@@ -2601,7 +2601,7 @@ window.addEventListener('hashchange',()=>{if(window.navTrack)navTrack();document
  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
  let deferred=null;
  const APPS={console:{m:'/console-manifest.json',i:'/img/app/apple-180.png',t:'Tafiki Admin',big:'/img/app/icon-192.png',name:'Tafiki Admin',sub:'Open the console from your home screen or desktop, full screen.'},
-  mart:{m:'/mart-manifest.json',i:'/img/app/mart-apple-180.png',t:'Tafiki Mart',big:'/img/app/mart-192.png',name:'Tafiki Mart',sub:'Open your mart portal from your home screen, full screen.',k:'s',th:'#FFF6E4'},
+  mart:{m:'/mart-manifest.json',i:'/img/app/mart-apple-180.png',t:'Tafiki Mart',big:'/img/app/mart-192.png',name:'Tafiki Mart',sub:'Open your mart portal from your home screen, full screen.',k:'s',th:'#1D4108',dark:1},
   member:{m:'/app-manifest.json',i:'/img/app/member-apple-180.png',t:'Tafiki',big:'/img/app/member-192.png',name:'Tafiki',sub:'Open your account from your home screen, full screen.'}};
  const onPortal=()=>/^(me|shop)/.test(route());
  const app=()=>onConsole()?APPS.console:/^shop/.test(route())?APPS.mart:APPS.member;
@@ -2610,7 +2610,7 @@ window.addEventListener('hashchange',()=>{if(window.navTrack)navTrack();document
  function head(){const a=app();
   setTag('app-manifest','link',{rel:'manifest',href:a.m});setTag('app-icon','link',{rel:'apple-touch-icon',href:a.i});
   setTag('app-cap','meta',{name:'apple-mobile-web-app-capable',content:'yes'});setTag('app-cap2','meta',{name:'mobile-web-app-capable',content:'yes'});
-  setTag('app-title','meta',{name:'apple-mobile-web-app-title',content:a.t});setTag('app-bar-st','meta',{name:'apple-mobile-web-app-status-bar-style',content:a===APPS.console?'black':'default'});
+  setTag('app-title','meta',{name:'apple-mobile-web-app-title',content:a.t});setTag('app-bar-st','meta',{name:'apple-mobile-web-app-status-bar-style',content:a===APPS.console||a.dark?'black':'default'});
   setTag('app-theme','meta',{name:'theme-color',content:a===APPS.console?'#20460F':a.th||'#FFFFFF'});
   /* iPhone launch screens, so the home-screen app opens on the Tafiki logo instead of a black screen */
   const k=a===APPS.console?'c':a.k||'m';SPLASH.forEach(([w,h,d],i)=>setTag('app-sp'+i,'link',{rel:'apple-touch-startup-image',href:'/img/app/splash/'+k+'-'+w*d+'x'+h*d+'.png',media:`(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)`}));}

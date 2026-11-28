@@ -4,7 +4,7 @@
    - Never stores API responses, balances or any money figures: those always come live from the server.
    - Shows a plain "you're offline" page if the app can't load at all. */
 const OFFLINE = 'tafiki-offline-v1';
-const SHELL = 'tafiki-shell-v3';
+const SHELL = 'tafiki-shell-v4';
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(OFFLINE).then(c => c.addAll(['/offline.html', '/img/app/icon-192.png'])));
