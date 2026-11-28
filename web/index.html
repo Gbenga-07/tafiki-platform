@@ -137,6 +137,19 @@
 .os-thumbs{display:flex;align-items:center;gap:10px;margin-top:14px}
 .os-thumbs span{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.95);border-radius:14px;padding:6px 12px 6px 6px;color:#132D04;font-size:13px;font-weight:600}
 .os-thumbs img{width:30px;height:30px;object-fit:contain;border-radius:8px;background:#F4F7F1}
+
+/* package actions */
+.pk-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid #EEF2EA}
+.fx-panel>.pk-acts{border-top:0;padding-top:0;margin:4px 0 16px}
+.pk-b{display:inline-flex;align-items:center;gap:6px;font:600 13px "Poppins",sans-serif;padding:8px 14px;border-radius:999px;border:1px solid #DCE5D3;background:#fff;color:#2B5A12;cursor:pointer}
+.pk-b svg{width:15px;height:15px}.pk-b:hover{background:#F4F8EF}
+.pk-b.red{color:#B42318;border-color:#F3D0CC}.pk-b.red:hover{background:#FDF2F1}
+.pk-note{display:flex;gap:8px;align-items:flex-start;background:#FFF6E6;border:1px solid #F5DDB0;color:#7A4A00;border-radius:12px;padding:9px 12px;font-size:13px;margin:10px 0 4px}
+.pk-note svg{width:16px;height:16px;flex:none;margin-top:1px}
+.ad-card.pk-sus{background:linear-gradient(180deg,#FFFDF8,#fff)}
+.ad-card.pk-del{opacity:.85;background:#FAFAF8}
+.so-inline.pz .pz-i{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#FFF1D6;color:#A86400}.so-inline.pz .pz-i svg{width:24px;height:24px}
+.so-inline.pz b{color:#7A4A00}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2522,7 +2535,8 @@ const store=id=>S.stores.find(s=>s.id===id);
 const me=()=>S.session&&user(S.session.userId);
 let taken=s=>S.holdings.filter(h=>h.storeId===s.id&&HELD.includes(h.status)).reduce((a,h)=>a+h.slots,0);
 let confirmedSlots=s=>S.holdings.filter(h=>h.storeId===s.id&&['reserved','active','redeem'].includes(h.status)).reduce((a,h)=>a+h.slots,0);
-let freeSlots=s=>S.st.slotsPerStore-taken(s);
+function pausedFor(s){return !!(s&&s.suspended&&!/^#?(admin|console)/.test(location.hash));}
+let freeSlots=s=>pausedFor(s)?0:S.st.slotsPerStore-taken(s);
 const perSlotQ=()=>Math.round(S.st.slotPrice*S.st.qRate);
 const payLine=()=>S.st.slotsPerStore*perSlotQ()/S.st.cycleDays/(S.st.markup/(1+S.st.markup));
 const stockValue=s=>Object.entries(s.stock||{}).reduce((a,[k,q])=>a+q*sku(k).cost,0);
@@ -2567,9 +2581,9 @@ const legend=(mine)=>`<div class="legend">${mine?'<span><i class="mine"></i>Your
    Pages still move by #hash inside the app; the address bar is tidied straight after, and Back/Forward keep working. */
 const CLEAN=(()=>{const m=document.querySelector('meta[name="tafiki-api"]');return !!(m&&m.content);})();
 window.__R='';
-const cleanPath=r=>/^(admin|console)/.test(r)?'/console':r==='privacy'?'/privacy':'/';
+const cleanPath=r=>/^(admin|console)/.test(r)?'/console':/^shop/.test(r)?'/mart':r==='privacy'?'/privacy':'/';
 function cleanUrl(){if(!CLEAN)return;const h=location.hash.slice(1);if(h)window.__R=h;try{history.replaceState({r:window.__R||'home'},'',cleanPath(window.__R||'home'));}catch(e){}}
-if(CLEAN){const h=location.hash.slice(1),p=location.pathname.replace(/\/+$/,'');window.__R=h||(history.state&&history.state.r)||(p==='/console'||p==='/control'?'admin':p==='/privacy'?'privacy':'home');cleanUrl();
+if(CLEAN){const h=location.hash.slice(1),p=location.pathname.replace(/\/+$/,'');window.__R=h||(history.state&&history.state.r)||(p==='/console'||p==='/control'?'admin':p==='/mart'?'shop':p==='/privacy'?'privacy':'home');cleanUrl();
  window.addEventListener('hashchange',cleanUrl);
  window.addEventListener('popstate',e=>{if(e.state&&e.state.r){window.__R=e.state.r;window.dispatchEvent(new HashChangeEvent('hashchange'));}});}
 const route=()=>(CLEAN?(location.hash.slice(1)||window.__R):location.hash.slice(1))||'home';
@@ -2587,24 +2601,26 @@ window.addEventListener('hashchange',()=>{if(window.navTrack)navTrack();document
  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
  let deferred=null;
  const APPS={console:{m:'/console-manifest.json',i:'/img/app/apple-180.png',t:'Tafiki Admin',big:'/img/app/icon-192.png',name:'Tafiki Admin',sub:'Open the console from your home screen or desktop, full screen.'},
+  mart:{m:'/mart-manifest.json',i:'/img/app/mart-apple-180.png',t:'Tafiki Mart',big:'/img/app/mart-192.png',name:'Tafiki Mart',sub:'Open your mart portal from your home screen, full screen.',k:'s',th:'#FFF6E4'},
   member:{m:'/app-manifest.json',i:'/img/app/member-apple-180.png',t:'Tafiki',big:'/img/app/member-192.png',name:'Tafiki',sub:'Open your account from your home screen, full screen.'}};
  const onPortal=()=>/^(me|shop)/.test(route());
- const app=()=>onConsole()?APPS.console:APPS.member;
+ const app=()=>onConsole()?APPS.console:/^shop/.test(route())?APPS.mart:APPS.member;
+ const hk=()=>onConsole()?'c':/^shop/.test(route())?'s':'m';
  const setTag=(id,tag,a)=>{let e=document.getElementById(id);if(!e)e=add(tag,{id});for(const k in a)e.setAttribute(k,a[k]);};
  function head(){const a=app();
   setTag('app-manifest','link',{rel:'manifest',href:a.m});setTag('app-icon','link',{rel:'apple-touch-icon',href:a.i});
   setTag('app-cap','meta',{name:'apple-mobile-web-app-capable',content:'yes'});setTag('app-cap2','meta',{name:'mobile-web-app-capable',content:'yes'});
   setTag('app-title','meta',{name:'apple-mobile-web-app-title',content:a.t});setTag('app-bar-st','meta',{name:'apple-mobile-web-app-status-bar-style',content:a===APPS.console?'black':'default'});
-  setTag('app-theme','meta',{name:'theme-color',content:a===APPS.console?'#20460F':'#FFFFFF'});
+  setTag('app-theme','meta',{name:'theme-color',content:a===APPS.console?'#20460F':a.th||'#FFFFFF'});
   /* iPhone launch screens, so the home-screen app opens on the Tafiki logo instead of a black screen */
-  const k=a===APPS.console?'c':'m';SPLASH.forEach(([w,h,d],i)=>setTag('app-sp'+i,'link',{rel:'apple-touch-startup-image',href:'/img/app/splash/'+k+'-'+w*d+'x'+h*d+'.png',media:`(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)`}));}
+  const k=a===APPS.console?'c':a.k||'m';SPLASH.forEach(([w,h,d],i)=>setTag('app-sp'+i,'link',{rel:'apple-touch-startup-image',href:'/img/app/splash/'+k+'-'+w*d+'x'+h*d+'.png',media:`(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)`}));}
  const SPLASH=[[440,956,3],[430,932,3],[428,926,3],[420,912,3],[414,896,3],[414,896,2],[402,874,3],[393,852,3],[390,844,3],[375,812,3],[375,667,2]];
  function bar(){const old=document.getElementById('app-inst');
-  const show=(onConsole()||onPortal()||/^(login|register|verify)/.test(route()))&&!standalone()&&ls('tfk-app-hide-'+(onConsole()?'c':'m'))!=='1'&&(deferred||(isIOS&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua)));
+  const show=(onConsole()||onPortal()||/^(login|register|verify)/.test(route()))&&!standalone()&&ls('tfk-app-hide-'+hk())!=='1'&&(deferred||(isIOS&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua)));
   if(!show){if(old)old.remove();return;}const A=app();if(old){old.classList.toggle('up',onPortal());if(old.dataset.app===A.t)return;old.remove();}
   const d=document.createElement('div');d.id='app-inst';d.className='app-bar';
   d.dataset.app=A.t;if(onPortal())d.classList.add('up');d.innerHTML=`<img src="${A.big}" alt=""><div><b>Install ${A.name}</b><span>${deferred?A.sub:'Add it to your home screen. It takes 4 taps.'}</span></div><button class="go" type="button">${deferred?'Install':'Show me'}</button><button class="x" type="button" aria-label="Hide">✕</button>`;
-  d.querySelector('.x').onclick=()=>{ls('tfk-app-hide-'+(onConsole()?'c':'m'),'1');d.remove();};
+  d.querySelector('.x').onclick=()=>{ls('tfk-app-hide-'+hk(),'1');d.remove();};
   const g=d.querySelector('.go');g.onclick=async()=>{if(!deferred){steps();return;}deferred.prompt();try{await deferred.userChoice;}catch(e){}deferred=null;d.remove();};d.querySelector('div').onclick=()=>{if(!deferred)steps();};
   document.body.appendChild(d);}
  function steps(){if(document.getElementById('app-steps'))return;const w=document.createElement('div');w.id='app-steps';w.className='app-steps';const A=app();w.innerHTML=`<div class="sh" role="dialog" aria-label="Install ${A.name}"><img src="${A.big}" alt=""><h3>Add ${A.name} to your Home Screen</h3><p class="n">Apple only lets you add apps from Safari’s own menu, so the button can’t do it for you. Follow these steps:</p><ol><li>Tap the <b>menu button</b> in Safari’s address bar: <i>≡</i> or <i>•••</i> (on older iPhones, the Share button <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i> at the bottom).</li><li>Tap <b>Share</b> <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>.</li><li>Scroll down and tap <b>Add to Home Screen</b> <i>⊞</i>.</li><li>Make sure <b>Open as Web App</b> is on, then tap <b>Add</b>.</li></ol><p class="n">The ${A.name} icon then appears on your Home Screen and opens ${A===APPS.console?"the console":"your account"} full screen.</p><button type="button" class="ok">Got it</button></div>`;w.onclick=e=>{if(e.target===w||e.target.classList.contains('ok'))w.remove();};document.body.appendChild(w);}
@@ -2840,7 +2856,7 @@ function pStore(s){
  <div><a href="#invest" class="small muted">← All marts</a><div class="row" style="margin-top:14px">${stageChip(s)}<span class="muted small">${s.route?esc(s.route)+' route · '+(ROUTES[s.route]||'')+' deliveries':''}</span></div>
  <h1 style="font-size:clamp(34px,5vw,54px);margin:12px 0 8px">${fcName(s)}</h1><p class="muted loc-l" style="font-size:17px">${esc(s.area)}, ${esc(s.city)}, ${esc(s.state)} State</p>
  <div class="stats"><div class="stat"><b class="num">${f}</b><span>units open</span></div><div class="stat"><b>${M(q)}</b><span>target per unit, each quarter</span></div><div class="stat"><b>${s.stage==='trading'?fd(s.opened):esc(s.target)}</b><span>${s.stage==='trading'?'opened':'target opening'}</span></div></div>
- ${f>0?`<button class="btn gold" data-a="startInvest" data-id="${s.id}">Buy units in this mart</button>`:`<div class="so-inline"><img src="${SOLD_IMG}" alt="" width="84" height="84"><div><b>Sold out</b><span>All ${S.st.slotsPerStore} units in this mart are taken.</span></div></div>`}</div>
+ ${f>0?`<button class="btn gold" data-a="startInvest" data-id="${s.id}">Buy units in this mart</button>`:s.suspended?`<div class="so-inline pz"><span class="pz-i">${ic('clock')}</span><div><b>Sales paused</b><span>New units in this mart are paused for now. Please check back soon.</span></div></div>`:`<div class="so-inline"><img src="${SOLD_IMG}" alt="" width="84" height="84"><div><b>Sold out</b><span>All ${S.st.slotsPerStore} units in this mart are taken.</span></div></div>`}</div>
  <div>${slotGrid(s)}<div style="margin-top:12px">${legend(false)}</div></div>
 </div></section>
 <section class="band"><div class="wrap grid g2" style="gap:24px;align-items:start">
@@ -3426,6 +3442,11 @@ function afterRender(r){wireSlides();if(r==='invest')updCalc();if(r==='admin-pay
 /* ============================== FX PORTALS (Figma design, customised for Tafiki) ============================== */
 DSTAT.splice(0,4,'Order Pending','Order Picked up','In-Transit','Order Delivered');
 const IC={
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+ play:'<path d="M7 5v14l11-7z"/>',
+ pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',
+ refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="7" r="2.5"/><path d="M17.5 13c2.2.3 3.6 1.8 4 4.5"/>',
@@ -4579,24 +4600,40 @@ function faDash(q){const shops=S.users.filter(u=>u.role==='retailer'),hr=new Dat
   <div class="ad-grp"><div class="ad-gh fu"><b>Funding</b><span>${fu.length}</span></div><div class="ad-rows">${fu.map(s=>{const c=confirmedSlots(s),st=pkgStage(s);return `<a href="#admin-pkg-${s.id}"><span class="t"><b>${esc(s.name)}</b><small>${c} of ${S.st.slotsPerStore} units confirmed</small></span><span class="ad-bar"><i style="width:${Math.min(100,c/S.st.slotsPerStore*100)}%"></i></span>${st[1]==='Funding'?`<span class="ad-pct num">${Math.round(c/S.st.slotsPerStore*100)}%</span>`:adChip(st)}</a>`;}).join('')||'<p class="ad-none">No packages funding</p>'}</div></div>`;})())}
  ${fxSec('FOODCORE Marts',fxVA('admin-shops'),`<div class="ad-rows">${shops.map(u=>`<a href="#admin-store-${u.id}"><span class="t"><b>${esc(u.shop)}</b><small>${shopUnits(u)?shopUnits(u)+' units · '+N(u.consigned-u.sold)+' on shelf':esc(u.area)}</small></span>${shopChip(u)}</a>`).join('')}</div>`)}</div>
  ${fxSec('Recent Activity','',`<div class="fx-list">${fxNoteRows(fxNotes(me()).slice(0,6))}</div>`)}</div>`;}
-function faPackages(){const f=['funding','trading'].includes(window.PKF)?window.PKF:'all',list=S.stores.filter(s=>f==='all'||(f==='trading'?s.stage==='trading':s.stage!=='trading'));
- const tabs=[['all','All',S.stores.length],['funding','Funding',S.stores.filter(s=>s.stage!=='trading').length],['trading','Trading',S.stores.filter(s=>s.stage==='trading').length]];
+function faPackages(){const DL=S.deletedPkgs||[],f=['funding','trading','suspended','deleted'].includes(window.PKF)?window.PKF:'all',list=f==='deleted'?DL:S.stores.filter(s=>f==='all'||(f==='suspended'?s.suspended:f==='trading'?s.stage==='trading':s.stage!=='trading'));
+ const nS=S.stores.filter(s=>s.suspended).length,tabs=[['all','All',S.stores.length],['funding','Funding',S.stores.filter(s=>s.stage!=='trading').length],['trading','Trading',S.stores.filter(s=>s.stage==='trading').length],...(nS?[['suspended','Suspended',nS]]:[]),...(DL.length?[['deleted','Deleted',DL.length]]:[])];
  return `<div class="fx-panel ad"><div class="ad-hello"><div><span>Packages</span><h1>Investment Packages</h1></div><button class="fx-btn" data-a="newStore">${ic('plus')}Add Package</button></div>
  <p class="ad-lead">Each package has ${S.st.slotsPerStore} units of ${N(S.st.slotPrice)}. When all units are confirmed, approve it once: the FOODCORE Mart opens and its stock is sent straight away.</p>
  <div class="ac-tabs">${tabs.map(([k,l,n])=>`<button class="${f===k?'on':''}" data-a="pkF" data-v="${k}">${l} · ${n}</button>`).join('')}</div>
  <div class="ad-cards">${list.map(s=>{const c=confirmedSlots(s),t=taken(s),sh=shopFor(s),hs=S.holdings.filter(h=>h.storeId===s.id&&HELD.includes(h.status));
   const act=s.stage==='funding'?(c>=S.st.slotsPerStore?`<button class="fx-btn sm" data-a="approvePkg" data-id="${s.id}">Approve And Open</button>`:`<span class="ad-sub">${S.st.slotsPerStore-c} units to go</span>`)
    :s.stage==='fitout'?`<button class="fx-btn sm" data-a="approvePkg" data-id="${s.id}">Approve And Open</button>`:sh?`<a class="ad-link" href="#admin-store-${sh.id}">${esc(sh.shop)}${ic('chev')}</a>`:`<button class="fx-btn sm" data-a="approvePkg" data-id="${s.id}">Link FOODCORE Mart</button>`;
-  return `<div class="ad-card"><div class="h"><div><b>${esc(s.name)}</b><small>${esc(s.area)}, ${esc(s.city)}</small></div>${adChip(pkgStage(s))}</div>
+  if(s.deleted)return `<div class="ad-card pk-del"><div class="h"><div><b>${esc(s.name)}</b><small>${esc(s.area)}, ${esc(s.city)}</small></div>${adChip(['','Deleted'])}</div><p class="ad-sub">Hidden from members and the website. All its records are kept.</p><div class="pk-acts">${pkBtn('pkRestore',s,'refresh','Restore')}</div></div>`;
+  return `<div class="ad-card ${s.suspended?'pk-sus':''}"><div class="h"><div><b>${esc(s.name)}</b><small>${esc(s.area)}, ${esc(s.city)}</small></div>${s.suspended?adChip(['w','Suspended']):adChip(pkgStage(s))}</div>${s.suspended?`<div class="pk-note">${ic('clock')}<span>New units are paused${s.suspendReason?': '+esc(s.suspendReason):''}. Existing stakes carry on.</span></div>`:''}
   <div class="ad-bar lg"><i style="width:${Math.min(100,c/S.st.slotsPerStore*100)}%"></i><i class="p" style="width:${Math.min(100,(t-c)/S.st.slotsPerStore*100)}%"></i></div>
   <div class="m"><span><b class="num">${c}</b> of ${S.st.slotsPerStore} units confirmed${t>c?' · '+(t-c)+' awaiting payment':''}</span></div>
   <dl><dt>${s.stage==='trading'?'Capital in stock':'Capital in escrow'}</dt><dd class="num">${N(c*S.st.slotPrice)}</dd><dt>Unit holders</dt><dd>${new Set(hs.map(h=>h.userId)).size}</dd><dt>${s.stage==='trading'?'Opened':'Target opening'}</dt><dd>${s.stage==='trading'?fd(s.opened):esc(s.target||'—')}</dd><dt>FOODCORE Mart</dt><dd>${sh?esc(sh.shop):'—'}</dd></dl>
-  <div class="f"><a class="ad-link" href="#admin-pkg-${s.id}">View Package${ic('chev')}</a>${act}</div></div>`;}).join('')||fxEmpty('No packages here')}</div></div>`;}
+  <div class="f"><a class="ad-link" href="#admin-pkg-${s.id}">View Package${ic('chev')}</a>${act}</div>${pkActs(s)}</div>`;}).join('')||fxEmpty('No packages here')}</div></div>`;}
+const pkBtn=(a,s,i,t,cls)=>`<button type="button" class="pk-b ${cls||''}" data-a="${a}" data-id="${s.id}">${ic(i)}${t}</button>`;
+const pkActs=s=>`<div class="pk-acts">${pkBtn('pkEdit',s,'edit','Edit')}${s.suspended?pkBtn('pkResume',s,'play','Resume'):pkBtn('pkSusp',s,'pause','Suspend')}${s.stage!=='trading'?pkBtn('pkDel',s,'trash','Delete','red'):''}</div>`;
+const pkFind=id=>S.stores.find(x=>x.id===id)||(S.deletedPkgs||[]).find(x=>x.id===id);
+A.pkEdit=d=>{const s=pkFind(d.id);if(!s)return;const tr=s.stage==='trading';openModal(`${mh('Edit package',esc(s.name))}<div class="modal-b"><div class="field"><label for="pe-n">Package name</label><input class="input" id="pe-n" value="${esc(s.name)}"></div><div class="grid g2"><div class="field"><label for="pe-a">Junction or landmark</label><input class="input" id="pe-a" value="${esc(s.area)}"></div><div class="field"><label for="pe-c">City</label><input class="input" id="pe-c" value="${esc(s.city)}"></div></div><div class="grid g2"><div class="field"><label for="pe-s">State</label><input class="input" id="pe-s" value="${esc(s.state||'')}"></div><div class="field"><label for="pe-t">Target opening</label><input class="input" id="pe-t" value="${esc(s.target&&s.target!=='TBC'?s.target:'')}" placeholder="Feb 2027"></div></div>${tr?'':`<div class="field"><label for="pe-u">Units in this package</label><input class="input" id="pe-u" type="number" min="1" max="200" value="${s._total||S.st.slotsPerStore}"><small class="muted">It cannot go below the ${taken(s)} unit${taken(s)===1?'':'s'} already taken.</small></div>`}</div><div class="modal-f"><button class="btn ghost" data-a="close">Cancel</button><button class="btn dark" data-a="pkEditGo" data-id="${s.id}">Save changes</button></div>`);};
+A.pkSusp=d=>{const s=pkFind(d.id);if(!s)return;openModal(`${mh('Suspend package',esc(s.name))}<div class="modal-b"><p>No new units can be bought while it is suspended. People who already hold units keep them, and deliveries, payouts and redemptions carry on as normal.</p><div class="field"><label for="ps-r">Reason (shown to the team)</label><textarea class="input" id="ps-r" rows="3" maxlength="300" placeholder="For example: site lease under review"></textarea></div></div><div class="modal-f"><button class="btn ghost" data-a="close">Cancel</button><button class="btn dark" data-a="pkSuspGo" data-id="${s.id}">Suspend package</button></div>`);};
+A.pkDel=d=>{const s=pkFind(d.id);if(!s)return;const t=taken(s);if(t)return openModal(`${mh('This package cannot be deleted',esc(s.name))}<div class="modal-b"><p>${t} unit${t>1?'s are':' is'} held or being paid for in this package. Suspend it instead to stop new sales, or wait until those units are released.</p></div><div class="modal-f"><button class="btn ghost" data-a="close">Close</button>${s.suspended?'':`<button class="btn dark" data-a="pkSusp" data-id="${s.id}">Suspend instead</button>`}</div>`);
+ openModal(`${mh('Delete package',esc(s.name))}<div class="modal-b"><p>The package is hidden from members, the website and the console lists. Nothing is erased: every record is kept, and you can restore it from the Deleted tab.</p><div class="field"><label for="pd-r">Reason</label><input class="input" id="pd-r" maxlength="300" placeholder="For example: created by mistake"></div></div><div class="modal-f"><button class="btn ghost" data-a="close">Cancel</button><button class="btn dt-red" data-a="pkDelGo" data-id="${s.id}">Delete package</button></div>`);};
+const pkV=id=>((document.getElementById(id)||{}).value||'').trim();
+A.pkEditGo=d=>{const s=pkFind(d.id),n=pkV('pe-n');if(!/^FOODCORE\s+\S/i.test(n))return toast('Package names start with FOODCORE.');if(pkV('pe-a').length<3)return toast('Add the junction or landmark.');const u=+pkV('pe-u');if(u&&u<taken(s))return toast(taken(s)+' units are already taken.');
+ Object.assign(s,{name:n,area:pkV('pe-a'),city:pkV('pe-c'),state:pkV('pe-s'),target:pkV('pe-t')||'TBC'});if(u)s._total=u;logA(n+' edited');closeModal();commit('Package saved.');};
+A.pkSuspGo=d=>{const s=pkFind(d.id);s.suspended=true;s.suspendReason=pkV('ps-r');logA(s.name+' suspended');closeModal();commit('Package suspended. No new units can be bought.');};
+A.pkResume=d=>{const s=pkFind(d.id);s.suspended=false;s.suspendReason='';logA(s.name+' resumed');commit('Package resumed. Units are on sale again.');};
+A.pkDelGo=d=>{const s=pkFind(d.id);S.stores=S.stores.filter(x=>x!==s);s.deleted=true;s.suspended=true;(S.deletedPkgs=S.deletedPkgs||[]).push(s);logA(s.name+' deleted');closeModal();commit('Package deleted. You can restore it from the Deleted tab.');};
+A.pkRestore=d=>{const s=pkFind(d.id);S.deletedPkgs=(S.deletedPkgs||[]).filter(x=>x!==s);s.deleted=false;S.stores.push(s);logA(s.name+' restored');commit('Package restored. It stays suspended until you resume it.');};
 A.pkF=d=>{window.PKF=d.v;render();};
 function faPkg(s){const hs=S.holdings.filter(h=>h.storeId===s.id&&h.status!=='cancelled').sort((a,b)=>b.slots-a.slots),c=confirmedSlots(s),sh=shopFor(s);
  const del=S.deliveries.filter(d=>d.toType==='store'&&d.toId===s.id&&d.holdingId),done=del.filter(d=>d.status===3),pays=S.payouts.filter(p=>p.storeId===s.id);
  return `<div class="fx-panel ad">${fxBack('admin-stores','Investment Packages')}
- <div class="ad-hello" style="margin-top:12px"><div><span>${esc(s.area)}, ${esc(s.city)}</span><h1>${esc(s.name)}</h1></div>${adChip(pkgStage(s))}</div>
+ <div class="ad-hello" style="margin-top:12px"><div><span>${esc(s.area)}, ${esc(s.city)}</span><h1>${esc(s.name)}</h1></div>${s.suspended?adChip(['w','Suspended']):adChip(pkgStage(s))}</div>
+ ${s.suspended?`<div class="pk-note">${ic('clock')}<span>New units are paused${s.suspendReason?': '+esc(s.suspendReason):''}. Existing stakes carry on.</span></div>`:''}${pkActs(s)}
  <div class="ad-kpi">${[['Units Confirmed',c+' of '+S.st.slotsPerStore,(taken(s)-c)+' awaiting payment'],['Capital',N(c*S.st.slotPrice),s.stage==='trading'?'deployed as stock':'held in escrow'],['FOODCORE Mart',sh?esc(sh.shop):'Not assigned',sh?'receives this package’s stock':'assigned when the package opens'],['Stock Delivered',N(done.reduce((a,d)=>a+dValue(d),0)),done.length+' orders · '+(del.length-done.length)+' on the way'],['Payouts Made',pays.length+' of '+termQ(),pays.length?N(pays.reduce((a,p)=>a+p.perSlot*p.slots,0))+' paid':'first payout after 90 days'],['Unit Holders',new Set(hs.filter(h=>HELD.includes(h.status)).map(h=>h.userId)).size,'members of the cooperative']].map(([l,v,sb],i)=>`<div class="k${i}"><span>${l}</span><b class="num">${v}</b><small>${sb}</small></div>`).join('')}</div>
  <div class="ad-acts">${s.stage==='funding'&&c>=S.st.slotsPerStore?`<button class="fx-btn" data-a="approvePkg" data-id="${s.id}">Approve And Open</button>`:''}${s.stage==='fitout'?`<button class="fx-btn" data-a="approvePkg" data-id="${s.id}">Approve And Open</button>`:''}${s.stage==='trading'&&!sh?`<button class="fx-btn" data-a="approvePkg" data-id="${s.id}">Link FOODCORE Mart</button>`:''}${sh?`<a class="fx-btn light" href="#admin-store-${sh.id}">View ${esc(sh.shop)}</a>`:''}</div>
  ${fxSec('Unit Holders','<span class="ad-sub">'+hs.length+' stake'+(hs.length===1?'':'s')+'</span>',`<div class="fx-tw"><table class="fx-t"><thead><tr><th class="l">Unit holder</th><th>Stake</th><th>Units</th><th>Capital</th><th>Stock orders</th><th>Status</th></tr></thead><tbody>${hs.map(h=>{const x=user(h.userId),n=del.filter(d=>d.holdingId===h.id&&d.status===3).length;return `<tr><td><a class="fx-pers" href="#admin-inv-${x.id}" style="text-decoration:none"><span class="fx-av md">${initials(x.name)}</span><div><b>${esc(x.name)}</b><span>${esc(x.email||'')}</span></div></a></td><td>${h.ref}</td><td>${h.slots}</td><td>${N(h.slots*S.st.slotPrice)}</td><td>${n?n+' delivered':'—'}</td><td><span class="fx-st ${HFX[h.status][0]}">${HFX[h.status][1]}</span></td></tr>`;}).join('')}</tbody></table></div>`)}</div>`;}
@@ -5747,7 +5784,7 @@ const ADM_ROLES=[['Super Admin','Full access to everything, including settings a
  ['Admin','View only. Can see every page and report but cannot change anything.',[]]];
 const ACT_GROUP={kyc:'members',kycM:'members',fxKyc:'members',approveShop:'members',umEdit:'members',umSave:'members',umReset:'members',umLink:'members',umTemp:'members',
  confirmPay:'payments',rejectPay:'payments',cancelRes:'payments',cancelYes:'payments',fpaid:'payments',
- approvePkg:'packages',openPkg:'packages',newStore:'packages',addStore:'packages',setPkg:'packages',pkAdd:'packages',pkDel:'packages',pkSave:'packages',pkReset:'packages',autoRestock:'packages',
+ approvePkg:'packages',pkEdit:'packages',pkEditGo:'packages',pkSusp:'packages',pkSuspGo:'packages',pkResume:'packages',pkDel:'packages',pkDelGo:'packages',pkRestore:'packages',openPkg:'packages',newStore:'packages',addStore:'packages',setPkg:'packages',pkAdd:'packages',pkDel:'packages',pkSave:'packages',pkReset:'packages',autoRestock:'packages',
  newRun:'logistics',newRunGo:'logistics',fxAdv:'logistics',fxForm:'logistics',fxPfSubmit:'logistics',fxPfVerify:'logistics',fxPfResend:'logistics',fxPfClose:'logistics',fxDelay:'logistics',fxDelayGo:'logistics',fxOverride:'logistics',fxOverrideGo:'logistics',fxAutoT:'logistics',deliver:'logistics',deliverGo:'logistics',advance:'logistics',recount:'logistics',
  auditOpen:'audit',auditOk:'audit',reconcile:'audit',fxRemitOk:'audit',
  runPayout:'payouts',runPayoutGo:'payouts',setProfit:'payouts',fxWdOk:'payouts',fxWdNo:'payouts',approveRedeem:'payouts',sendWd:'payouts',wdGo:'payouts',
@@ -5912,10 +5949,10 @@ S=baseState();
 function applyTerms(t){const T=t.terms;Object.assign(S.st,{slotPrice:T.unitPrice,slotsPerStore:T.unitsPerPackage,qRate:T.targetPerCycle,cycleDays:T.cycleDays,cover:T.coverFloor,reservePct:T.reservePct,capPct:T.capPct,lockMonths:T.minHoldMonths,cit:T.citRate,devLevy:T.devLevy,memberFee:T.membershipFee!=null?+T.membershipFee:50000,memberMonths:T.membershipMonths||12});
  if(t.escrow){S.st.escrowBank=t.escrow.bank;S.st.escrowAcct=t.escrow.accountNumber;}
  if(t.unitPackage)S.unitPack={items:t.unitPackage.items.map(i=>({id:'pk-'+i.sku,sku:i.sku,name:i.name,brand:i.brand,size:i.size,bags:i.bags,cost:i.cost,img:IMG[i.sku]})),updated:today()};}
-const mapPkg=p=>({id:p.id,name:p.name,area:p.area,city:p.city,state:p.state||'',route:p.route||'',stage:p.stage==='full'?'funding':p.stage,_full:p.stage==='full',target:p.targetOpen||p.target_open||'TBC',opened:day(p.openedAt||p.opened_at),shopId:p.storeUserId||p.store_user_id||null,_total:p.unitsTotal||p.units_total,_taken:p.unitsTaken,_confirmed:p.unitsConfirmed,cash:0,reserve:0,salesDay:0,margin:.1667,stock:{},shortfalls:0});
+const mapPkg=p=>({id:p.id,name:p.name,area:p.area,city:p.city,state:p.state||'',route:p.route||'',stage:p.stage==='full'?'funding':p.stage,_full:p.stage==='full',target:p.targetOpen||p.target_open||'TBC',opened:day(p.openedAt||p.opened_at),shopId:p.storeUserId||p.store_user_id||null,suspended:!!p.suspended,suspendReason:p.suspendReason||'',deleted:!!p.deleted,_total:p.unitsTotal||p.units_total,_taken:p.unitsTaken,_confirmed:p.unitsConfirmed,cash:0,reserve:0,salesDay:0,margin:.1667,stock:{},shortfalls:0});
 /* package counts come from the server, not from holdings in this browser */
 const _taken=taken,_free=freeSlots,_conf=confirmedSlots;
-taken=s=>s&&s._taken!=null?s._taken:_taken(s);freeSlots=s=>s&&s._taken!=null?Math.max(0,(s._total||S.st.slotsPerStore)-s._taken):_free(s);confirmedSlots=s=>s&&s._confirmed!=null?s._confirmed:_conf(s);
+taken=s=>s&&s._taken!=null?s._taken:_taken(s);freeSlots=s=>pausedFor(s)?0:s&&s._taken!=null?Math.max(0,(s._total||S.st.slotsPerStore)-s._taken):_free(s);confirmedSlots=s=>s&&s._confirmed!=null?s._confirmed:_conf(s);
 /* unit grid from server counts: a visitor's browser has no one else's holdings, so fill the grid from the package totals */
 const _slotGrid=slotGrid;slotGrid=function(s,mineId){if(!s||s._taken==null)return _slotGrid(s,mineId);
  const per=s._total||S.st.slotsPerStore,mineN=mineId?S.holdings.filter(h=>h.storeId===s.id&&h.userId===mineId&&HELD.includes(h.status)).reduce((a,h)=>a+h.slots,0):0;
@@ -5950,7 +5987,7 @@ async function loadAdmin(){const q=s=>API(s).catch(()=>null);
  const [us,pk,hs,pays,ds,st,rm,pr,wd,wt,em,act,adm,sec,ev,tm,kc,rd]=await Promise.all(['/api/admin/users','/api/admin/packages','/api/admin/holdings','/api/admin/payments','/api/admin/deliveries?full=1&limit=1000','/api/admin/stores','/api/admin/remittances','/api/admin/payouts','/api/admin/withdrawals','/api/admin/wallet-tx','/api/admin/emails?limit=1000','/api/admin/activity?limit=200','/api/admin/admins','/api/admin/admins/security','/api/admin/admins/login-events','/api/admin/settings/terms','/api/admin/kyc','/api/admin/redemptions'].map(q));
  if(tm)applyTerms({terms:tm.terms,escrow:tm.escrow});const up=await q('/api/admin/settings/unit-package');if(up)applyTerms({terms:tm.terms,unitPackage:up.unitPackage});
  S.users=(us?us.users:[]).map(mapUser);S.users.push({id:'a1',name:LV.admin.name,email:LV.admin.email,role:'admin',kyc:'verified'});S.session={userId:'a1'};
- S.stores=(pk?pk.packages:[]).map(mapPkg);
+ S.stores=(pk?pk.packages:[]).filter(p=>!p.deleted).map(mapPkg);S.deletedPkgs=(pk?pk.packages:[]).filter(p=>p.deleted).map(mapPkg);
  const payBy={};(pays?pays.payments:[]).forEach(p=>{if(['pending_review','initialized'].includes(p.status)&&!payBy[p.ref])payBy[p.ref]=p.id;});
  LV.relH=(hs&&hs.releaseAfterHours)||24;S.holdings=(hs?hs.holdings:[]).filter(h=>h.status!=='cancelled').map(h=>Object.assign(mapHold(h),{_payId:payBy[h.ref],_pv:!!h.payment_verified,_since:+new Date(h.last_payment_at||h.created_at)}));
  S.deliveries=(ds?ds.deliveries:[]).map(d=>mapDel(d));
@@ -6167,7 +6204,12 @@ if(window.LIVE){const act=window.liveAct;
  A.approveShop=act(async d=>{await API('/api/admin/users/'+d.id,{method:'PATCH',body:{kycStatus:'verified'}});},'Mart approved. It receives stock once a package is assigned to it.');
  A.pkSave=act(async()=>{if(typeof PKD==='undefined'||!PKD||!PKD.length)throw new Error('Add at least one product.');const bad=PKD.find(i=>!String(i.name).trim()||!(+i.bags>0)||!(+i.cost>0));if(bad)throw new Error('Each product needs a name, a number of bags and a cost per bag.');
   await API('/api/admin/settings/unit-package',{method:'PUT',body:{items:PKD.map(i=>({sku:String(i.sku||i.id||i.name).slice(0,40),name:String(i.name).trim(),brand:String(i.brand||'FOODCORE'),size:String(i.size||''),bags:Math.round(+i.bags),cost:Math.round(+i.cost)}))}});PKD=null;},'Unit package saved. New deliveries use it.');
- A.autoRestock=()=>{if(A.newRun)A.newRun({});};}
+ A.autoRestock=()=>{if(A.newRun)A.newRun({});};
+ A.pkEditGo=act(async d=>{const s=pkFind(d.id),body={name:pkV('pe-n'),area:pkV('pe-a'),city:pkV('pe-c'),state:pkV('pe-s')||undefined,targetOpen:pkV('pe-t')||undefined};if(!/^FOODCORE\s/i.test(body.name))body.name='FOODCORE '+body.name;const u=+pkV('pe-u');if(u&&s.stage!=='trading')body.unitsTotal=u;await API('/api/admin/packages/'+d.id,{method:'PATCH',body});},'Package saved.');
+ A.pkSuspGo=act(async d=>{await API('/api/admin/packages/'+d.id+'/suspend',{method:'POST',body:{reason:pkV('ps-r')||undefined}});},'Package suspended. No new units can be bought.');
+ A.pkResume=act(async d=>{await API('/api/admin/packages/'+d.id+'/resume',{method:'POST'});},'Package resumed. Units are on sale again.');
+ A.pkDelGo=act(async d=>{await API('/api/admin/packages/'+d.id,{method:'DELETE',body:{reason:pkV('pd-r')||undefined}});},'Package deleted. You can restore it from the Deleted tab.');
+ A.pkRestore=act(async d=>{await API('/api/admin/packages/'+d.id+'/restore',{method:'POST'});},'Package restored. It stays suspended until you resume it.');}
 /* ---------- mobile: the site menu and the console menu fold into a drop-down ---------- */
 const DDN={};
 function ddnMount(){document.querySelectorAll('.mnav,.fx-nav').forEach(nav=>{const k=nav.classList.contains('mnav')?'site':'portal';

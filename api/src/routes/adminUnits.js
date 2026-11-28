@@ -27,6 +27,7 @@ r.post('/packages', requirePerm('packages'), async (req, res) => {
 });
 r.patch('/packages/:id', requirePerm('packages'), async (req, res) => {
   const d = Pkg.partial().parse(req.body); const db = getDb(); const p = await db('packages').where({ id: req.params.id }).first(); if (!p) throw new HttpError(404, 'Package not found.');
+  if (p.deleted_at) throw bad('Restore this package before editing it.');
   const upd = {}; for (const [k, c] of [['name', 'name'], ['area', 'area'], ['city', 'city'], ['state', 'state'], ['route', 'route'], ['targetOpen', 'target_open']]) if (d[k] !== undefined) upd[c] = d[k];
   if (d.unitsTotal !== undefined) { const taken = await units.unitsTaken(p.id); if (d.unitsTotal < taken) throw bad(`${taken} units are already taken.`); upd.units_total = d.unitsTotal; }
   if (d.storeUserId !== undefined) { // assign the FOODCORE Mart that will receive this package's stock
@@ -37,6 +38,40 @@ r.patch('/packages/:id', requirePerm('packages'), async (req, res) => {
   if (Object.keys(upd).length) await db('packages').where({ id: p.id }).update(upd);
   await activity.log(me(req), 'package.updated', { type: 'package', id: p.id }, upd);
   res.json({ package: await shape(await db('packages').where({ id: p.id }).first()) });
+});
+// Suspend: no new units are sold; existing stakes, deliveries and payouts carry on. Resume undoes it.
+const pkgOr404 = async (id) => { const p = await getDb()('packages').where({ id }).first(); if (!p) throw new HttpError(404, 'Package not found.'); return p; };
+const Reason = z.object({ reason: z.string().trim().max(300).optional() });
+r.post('/packages/:id/suspend', requirePerm('packages'), async (req, res) => {
+  const d = Reason.parse(req.body || {}); const p = await pkgOr404(req.params.id); const db = getDb();
+  if (p.deleted_at) throw bad('This package has been deleted.');
+  if (!(await db('packages').where({ id: p.id }).whereNull('suspended_at').update({ suspended_at: new Date(), suspended_by: req.admin.name, suspend_reason: d.reason || null }))) throw bad('This package is already suspended.');
+  await activity.log(me(req), 'package.suspended', { type: 'package', id: p.id }, { name: p.name, reason: d.reason || null });
+  res.json({ package: await shape(await db('packages').where({ id: p.id }).first()) });
+});
+r.post('/packages/:id/resume', requirePerm('packages'), async (req, res) => {
+  const p = await pkgOr404(req.params.id); const db = getDb();
+  if (p.deleted_at) throw bad('Restore this package first.');
+  if (!(await db('packages').where({ id: p.id }).whereNotNull('suspended_at').update({ suspended_at: null, suspended_by: null, suspend_reason: null }))) throw bad('This package is not suspended.');
+  await activity.log(me(req), 'package.resumed', { type: 'package', id: p.id }, { name: p.name });
+  res.json({ package: await shape(await db('packages').where({ id: p.id }).first()) });
+});
+// Delete is soft: the package is hidden everywhere and every record is kept. Only a package nobody holds units in can be deleted.
+r.delete('/packages/:id', requirePerm('packages'), async (req, res) => {
+  const d = Reason.parse(req.body || {}); const p = await pkgOr404(req.params.id); const db = getDb();
+  if (p.deleted_at) throw bad('This package is already deleted.');
+  if (p.stage === 'trading') throw bad('A trading package cannot be deleted. Suspend it instead.');
+  const held = await units.unitsTaken(p.id);
+  if (held) throw bad(`${held} unit${held > 1 ? 's are' : ' is'} held or being paid for in this package. Suspend it instead, or wait until they are released.`);
+  if (!(await db('packages').where({ id: p.id }).whereNull('deleted_at').update({ deleted_at: new Date(), deleted_by: req.admin.name, delete_reason: d.reason || null, suspended_at: p.suspended_at || new Date() }))) throw bad('This package is already deleted.');
+  await activity.log(me(req), 'package.deleted', { type: 'package', id: p.id }, { name: p.name, reason: d.reason || null });
+  res.json({ ok: true });
+});
+r.post('/packages/:id/restore', requirePerm('packages'), async (req, res) => {
+  const p = await pkgOr404(req.params.id); const db = getDb();
+  if (!(await db('packages').where({ id: p.id }).whereNotNull('deleted_at').update({ deleted_at: null, deleted_by: null, delete_reason: null }))) throw bad('This package is not deleted.');
+  await activity.log(me(req), 'package.restored', { type: 'package', id: p.id }, { name: p.name });
+  res.json({ package: await shape(await db('packages').where({ id: p.id }).first()) }); // comes back suspended, so nothing is sold until it is resumed
 });
 r.post('/packages/:id/open', requirePerm('packages'), async (req, res) => { const p = await units.openPackage(req.params.id, req.body && req.body.storeUserId, me(req)); const ds = await require('../lib/ops').deliveriesForPackage(p.id, me(req)); res.json({ package: await shape(p), deliveries: ds.map((d) => d.code) }); });
 

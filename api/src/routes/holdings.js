@@ -51,7 +51,8 @@ r.post('/', async (req, res) => {
   const id = uuid(); let ref;
   await counters.retry(() => db.transaction(async (trx) => {
     const p = await trx('packages').where({ id: d.packageId }).forUpdate().first();
-    if (!p || p.stage !== 'funding') throw bad('This package is not open for new units.');
+    if (!p || p.stage !== 'funding' || p.deleted_at) throw bad('This package is not open for new units.');
+    if (p.suspended_at) throw bad(`Sales in ${p.name} are paused for now. Please check back later.`);
     const open = p.units_total - (await units.unitsTaken(p.id, trx));
     if (d.units > open) throw bad(open ? `Only ${open} unit${open > 1 ? 's are' : ' is'} still open in ${p.name}.` : `${p.name} has no units left.`);
     ref = 'FC-' + (await counters.next('holding', 1001, trx));

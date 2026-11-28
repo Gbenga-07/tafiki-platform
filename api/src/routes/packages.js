@@ -5,9 +5,9 @@ const { HttpError } = require('../lib/util');
 const { getTerms, getUnitPackage, packValue, getSetting } = require('../lib/terms');
 const units = require('../lib/units');
 const r = express.Router();
-async function shape(p) { const taken = await units.unitsTaken(p.id); const confirmed = await units.unitsConfirmed(p.id); return { id: p.id, name: p.name, area: p.area, city: p.city, state: p.state, route: p.route, targetOpen: p.target_open, stage: p.stage, unitsTotal: p.units_total, unitsTaken: taken, unitsConfirmed: confirmed, unitsOpen: Math.max(0, p.units_total - taken), openedAt: p.opened_at }; }
-r.get('/packages', async (req, res) => { const ps = await getDb()('packages').whereNot({ stage: 'closed' }).orderBy('created_at'); res.json({ packages: await Promise.all(ps.map(shape)) }); });
-r.get('/packages/:id', async (req, res) => { const p = await getDb()('packages').where({ id: req.params.id }).first(); if (!p) throw new HttpError(404, 'Package not found.'); res.json({ package: await shape(p) }); });
+async function shape(p) { const taken = await units.unitsTaken(p.id); const confirmed = await units.unitsConfirmed(p.id); return { id: p.id, name: p.name, area: p.area, city: p.city, state: p.state, route: p.route, targetOpen: p.target_open, stage: p.stage, unitsTotal: p.units_total, unitsTaken: taken, unitsConfirmed: confirmed, unitsOpen: Math.max(0, p.units_total - taken), openedAt: p.opened_at, suspended: !!p.suspended_at, suspendedAt: p.suspended_at || null, suspendReason: p.suspend_reason || null, deleted: !!p.deleted_at }; }
+r.get('/packages', async (req, res) => { const ps = await getDb()('packages').whereNot({ stage: 'closed' }).whereNull('deleted_at').orderBy('created_at'); res.json({ packages: await Promise.all(ps.map(shape)) }); });
+r.get('/packages/:id', async (req, res) => { const p = await getDb()('packages').where({ id: req.params.id }).whereNull('deleted_at').first(); if (!p) throw new HttpError(404, 'Package not found.'); res.json({ package: await shape(p) }); });
 r.get('/terms', async (req, res) => { const t = await getTerms(); const up = await getUnitPackage(); res.json({ terms: t, unitPackage: { ...up, value: packValue(up) }, escrow: await getSetting('escrow') }); });
 r.get('/certificates/:certNo/verify', async (req, res) => {
   const h = await getDb()('holdings').where({ cert_no: req.params.certNo }).first();

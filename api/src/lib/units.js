@@ -196,6 +196,8 @@ async function openPackage(packageId, storeUserId, actor) {
   const p = await db('packages').where({ id: packageId }).first();
   if (!p) throw new HttpError(404, 'Package not found.');
   if (p.stage === 'trading') throw bad('This package is already trading.');
+  if (p.deleted_at) throw bad('This package has been deleted.');
+  if (p.suspended_at) throw bad('This package is suspended. Resume it before opening it.');
   const confirmed = await unitsConfirmed(p.id);
   if (confirmed < p.units_total) throw bad(`Only ${confirmed} of ${p.units_total} units are confirmed. A package opens when every unit is confirmed.`);
   let store;
