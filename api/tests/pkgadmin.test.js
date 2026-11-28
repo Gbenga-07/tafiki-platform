@@ -46,3 +46,17 @@ test('delete is refused while units are held; an empty package is soft-deleted, 
   const rs = await sup.post('/api/admin/packages/' + empty + '/restore'); assert.equal(rs.status, 200); assert.equal(rs.body.package.deleted, false); assert.equal(rs.body.package.suspended, true, 'comes back suspended');
   const acts = await db('activity_log').whereIn('action', ['package.suspended', 'package.resumed', 'package.deleted', 'package.restored']); assert.equal(acts.length, 4);
 });
+
+test('released units count as 100%: lowering a package to its confirmed units makes it full, and it opens', async () => {
+  const p = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Ikorodu', area: 'Ikorodu garage', city: 'Lagos' })).body.package; assert.equal(p.unitsTotal, 40, 'standard is 40');
+  const ada = (await sup.get('/api/admin/users?role=investor')).body.users[0]; await sup.patch('/api/admin/users/' + ada.id).send({ kycStatus: 'verified' });
+  const h = await inv.post('/api/holdings').send({ packageId: p.id, units: 2, signedName: 'Ada Okafor', agree: true }); assert.equal(h.status, 201, JSON.stringify(h.body));
+  await inv.post('/api/holdings/' + h.body.holding.id + '/pay').send({ method: 'transfer' }); await inv.post('/api/holdings/' + h.body.holding.id + '/transfer-sent');
+  const pay = (await sup.get('/api/admin/payments?status=pending_review')).body.payments.find((x) => x.ref === h.body.holding.ref) || (await sup.get('/api/admin/payments?status=pending_review')).body.payments[0];
+  assert.equal((await sup.post('/api/admin/payments/' + pay.id + '/confirm')).status, 200);
+  assert.equal((await sup.post('/api/admin/packages/' + p.id + '/open').send({})).status, 400, '2 of 40 is not full');
+  const e = await sup.patch('/api/admin/packages/' + p.id).send({ unitsTotal: 2 }); assert.equal(e.status, 200);
+  assert.equal((await db('packages').where({ id: p.id }).first()).stage, 'full');
+  assert.ok(await db('emails').where('subject', 'like', '%FOODCORE Ikorodu is fully subscribed%').first(), 'team told it is ready');
+  const o = await sup.post('/api/admin/packages/' + p.id + '/open').send({}); assert.equal(o.status, 200, JSON.stringify(o.body)); assert.equal(o.body.package.stage, 'trading');
+});

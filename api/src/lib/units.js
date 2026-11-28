@@ -62,19 +62,7 @@ async function settle(holdingId, actor) {
   if (!won) return db('holdings').where({ id: h.id }).first(); // already settled by a parallel request
   await issueCertificate({ ...h, status }, u);
   await activity.log(actor, 'units.confirmed', { type: 'holding', id: h.id }, { ref: h.ref, units: h.units, status });
-  const terms = await getTerms();
-  const confirmed = await unitsConfirmed(p.id);
-  if (p.stage === 'funding' && confirmed >= p.units_total) {
-    if (!(await db('packages').where({ id: p.id, stage: 'funding' }).update({ stage: 'full' }))) return db('holdings').where({ id: h.id }).first();
-    await activity.log({ type: 'system' }, 'package.full', { type: 'package', id: p.id }, { units: confirmed });
-    const admins = await db('admins').where({ status: 'active' }).whereIn('role', ['Super Admin', 'Operations Manager']);
-    for (const a of admins) await sendEmail({ to: a.email, name: a.name.split(' ')[0], category: 'operations', ref: p.name, subject: `${p.name} is fully subscribed`,
-      title: 'A package is fully subscribed', lead: `Every unit in **${p.name}** is now paid and confirmed. It is ready to open.`,
-      hero: { label: 'Capital confirmed', value: K.N(p.units_total * terms.unitPrice), sub: `${K.units(p.units_total)} · held in escrow`, tone: 'in' },
-      blocks: [{ type: 'kv', title: 'Package', rows: [['Package', p.name], ['Location', [p.area, p.city].filter(Boolean).join(', ')], ['Units', `${p.units_total} of ${p.units_total} confirmed`], ['Unit price', K.N(terms.unitPrice)], ['Full since', K.when()]] }],
-      next: ['Open the package in the Tafiki Console and confirm its FOODCORE Mart.', 'Opening raises the first stock orders and starts the first 90-day cycle.', 'Unit holders are emailed automatically when it opens.'],
-      cta: { label: 'Open the Tafiki Console', url: K.consoleLink() }, help: 'This is an automatic alert for Super Admins and Operations Managers.' });
-  }
+  await markFullIfReady(p.id);
   return db('holdings').where({ id: h.id }).first();
 }
 
@@ -227,4 +215,23 @@ async function openPackage(packageId, storeUserId, actor) {
     cta: { label: 'Open my mart portal', url: K.link('login') } });
   return db('packages').where({ id: p.id }).first();
 }
-module.exports = { HELD, CONFIRMED, unitsTaken, unitsConfirmed, settle, markPaymentSuccess, onKycVerified, expireReservations, releaseUnconfirmed, waitingSince, releaseAfterHours, openPackage, verifyCode, issueCertificate };
+// A package is full when every released unit is paid and confirmed (the released number is 100%, even below the standard 40).
+// Called when units are confirmed, and when an admin changes the number of released units.
+async function markFullIfReady(packageId) {
+  const db = getDb(); const p = await db('packages').where({ id: packageId }).first(); if (!p) return false;
+  const terms = await getTerms(); const confirmed = await unitsConfirmed(p.id);
+  if (p.stage === 'full' && confirmed < p.units_total) { await db('packages').where({ id: p.id, stage: 'full' }).update({ stage: 'funding' }); return false; }
+  if (p.stage === 'funding' && confirmed >= p.units_total) {
+    if (!(await db('packages').where({ id: p.id, stage: 'funding' }).update({ stage: 'full' }))) return false;
+    await activity.log({ type: 'system' }, 'package.full', { type: 'package', id: p.id }, { units: confirmed });
+    const admins = await db('admins').where({ status: 'active' }).whereIn('role', ['Super Admin', 'Operations Manager']);
+    for (const a of admins) await sendEmail({ to: a.email, name: a.name.split(' ')[0], category: 'operations', ref: p.name, subject: `${p.name} is fully subscribed`,
+      title: 'A package is fully subscribed', lead: `Every unit in **${p.name}** is now paid and confirmed. It is ready to open.`,
+      hero: { label: 'Capital confirmed', value: K.N(p.units_total * terms.unitPrice), sub: `${K.units(p.units_total)} · held in escrow`, tone: 'in' },
+      blocks: [{ type: 'kv', title: 'Package', rows: [['Package', p.name], ['Location', [p.area, p.city].filter(Boolean).join(', ')], ['Units', `${p.units_total} of ${p.units_total} confirmed`], ['Unit price', K.N(terms.unitPrice)], ['Full since', K.when()]] }],
+      next: ['Open the package in the Tafiki Console and confirm its FOODCORE Mart.', 'Opening raises the first stock orders and starts the first 90-day cycle.', 'Unit holders are emailed automatically when it opens.'],
+      cta: { label: 'Open the Tafiki Console', url: K.consoleLink() }, help: 'This is an automatic alert for Super Admins and Operations Managers.' });
+  }
+  return p.stage === 'funding' && confirmed >= p.units_total;
+}
+module.exports = { markFullIfReady, HELD, CONFIRMED, unitsTaken, unitsConfirmed, settle, markPaymentSuccess, onKycVerified, expireReservations, releaseUnconfirmed, waitingSince, releaseAfterHours, openPackage, verifyCode, issueCertificate };

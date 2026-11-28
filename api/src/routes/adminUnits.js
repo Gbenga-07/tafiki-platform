@@ -39,6 +39,7 @@ r.patch('/packages/:id', requirePerm('packages'), async (req, res) => {
     upd.store_user_id = st.id;
   }
   if (Object.keys(upd).length) await db('packages').where({ id: p.id }).update(upd);
+  if (upd.units_total !== undefined) await units.markFullIfReady(p.id); // fewer units released: it may now be fully subscribed
   await activity.log(me(req), 'package.updated', { type: 'package', id: p.id }, upd);
   res.json({ package: await shape(await db('packages').where({ id: p.id }).first()) });
 });
