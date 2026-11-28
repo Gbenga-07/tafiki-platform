@@ -111,6 +111,32 @@
 .os-tl time{font-size:12px;color:#8A9682;white-space:nowrap;padding-top:2px}
 .os-note{margin:0 4px;font-size:13px;line-height:1.5;color:#7A8770;text-align:center}
 @media(max-width:380px){.os-hero,.os-card{padding:16px}.os-hero h2{font-size:26px}.os-bar span{font-size:11px}}
+
+/* order hero: deep green card */
+.os-hero{position:relative;overflow:hidden;border:0;color:#fff;background:radial-gradient(120% 90% at 100% 0%,rgba(168,214,120,.35) 0%,rgba(168,214,120,0) 55%),radial-gradient(90% 70% at 0% 100%,rgba(232,131,58,.18) 0%,rgba(232,131,58,0) 60%),linear-gradient(155deg,#2F6514 0%,#1D4107 55%,#132D04 100%);box-shadow:0 18px 40px rgba(19,45,4,.28),0 2px 6px rgba(19,45,4,.18)}
+.os-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:1px solid rgba(255,255,255,.10);box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 56px rgba(255,255,255,.025);pointer-events:none}
+.os-hero>*{position:relative;z-index:1}
+.os-hero .os-lbl{color:rgba(255,255,255,.62)}
+.os-hero h2{color:#fff;font-size:32px}
+.os-hero .os-sub{color:rgba(255,255,255,.78)}
+.os-hero .os-st{background:rgba(255,255,255,.14);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18)}
+.os-hero .os-st.ok{background:#E9F5DF;color:#1D4107;border-color:transparent}
+.os-hero .os-st.pend{background:#FFE7BF;color:#7A4A00;border-color:transparent}
+.os-hero .os-st em{background:#9FE07A;animation-name:ospw}
+@keyframes ospw{0%{box-shadow:0 0 0 0 rgba(159,224,122,.6)}70%{box-shadow:0 0 0 7px rgba(159,224,122,0)}100%{box-shadow:0 0 0 0 rgba(159,224,122,0)}}
+.os-hero .os-bar>div::before{background:rgba(255,255,255,.18)}
+.os-hero .os-bar>div.done::before,.os-hero .os-bar>div.now::before{background:#A8D678}
+.os-hero .os-bar i{background:transparent;border-color:rgba(255,255,255,.35)}
+.os-hero .os-bar .done i,.os-hero .os-bar .now i{background:#A8D678;border-color:#A8D678;color:#132D04}
+.os-hero .os-bar .now i{box-shadow:0 0 0 5px rgba(168,214,120,.22)}
+.os-hero .os-bar span{color:rgba(255,255,255,.5)}
+.os-hero .os-bar .done span,.os-hero .os-bar .now span{color:#fff}
+.os-hero .os-eta{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);color:#fff}
+.os-hero .os-eta svg{color:#A8D678}.os-hero .os-eta.ok{background:rgba(168,214,120,.18)}
+.os-hero .flw,.os-hero .flw *{color:inherit!important}
+.os-thumbs{display:flex;align-items:center;gap:10px;margin-top:14px}
+.os-thumbs span{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.95);border-radius:14px;padding:6px 12px 6px 6px;color:#132D04;font-size:13px;font-weight:600}
+.os-thumbs img{width:30px;height:30px;object-fit:contain;border-radius:8px;background:#F4F7F1}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3786,7 +3812,7 @@ function uOrder(d,role,back){const shop=role==='shop',to=dest(d),drv=(d.driver||
  const note=!shop&&h?(d.kind==='restock'?`Part of your original ${h.ref} stake, bought again from last cycle’s sales. Nothing new to pay.`:`Paid for by your ${h.ref} stake. It stays Tafiki stock on consignment until it sells.`):shop&&h?`Sent automatically from the units assigned to this mart. You pay Tafiki only after the goods sell.`:'';
  return `<div class="os">
  <section class="os-hero"><div class="os-h1"><span class="os-lbl">Stock order</span><span class="os-st ${st[0]}">${d.status===2?'<em></em>':''}${st[1]}</span></div>
-  <h2>#${d.code}</h2><p class="os-sub">${esc(sub)}</p>${bar}
+  <h2>#${d.code}</h2><p class="os-sub">${esc(sub)}</p><div class="os-thumbs">${d.lines.map(l=>{const k=sku(l.sku);return `<span>${k.img?`<img src="${k.img}" alt="">`:''}${l.qty.toLocaleString()} ${esc(k.name.replace(/\s*\(.*\)/,''))}</span>`;}).join('')}</div>${bar}
   <div class="os-eta ${d.status===3?'ok':''}">${ic(d.status===3?'check':'clock')}<span>${eta}</span></div></section>
  ${mart}
  <section class="os-card">${row('store',d.status===3?'Delivered to':'Delivering to',esc(to))}${row('box','Load',`${qty.toLocaleString()} ${unit}`)}${row('wallet','Stock value',N(dValue(d)))}${row('clock','Raised',fmt(tsAt(0)))}${drv?row('truck','Driver',esc(d.driver)):''}${shop&&d.status===3&&d.confirmedBy?row('check','Confirmed by',esc(d.confirmedBy)):''}</section>
