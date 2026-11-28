@@ -151,6 +151,23 @@
 .so-inline.pz .pz-i{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#FFF1D6;color:#A86400}.so-inline.pz .pz-i svg{width:24px;height:24px}
 .so-inline.pz b{color:#7A4A00}
 .slots{margin-inline:0}.pk-rel{font-style:normal;font-weight:600;color:#A86400}
+
+/* public mart page: one compact card */
+.sp-band{padding-top:18px!important;padding-bottom:28px!important}
+.sp-back{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:#4D5C44;text-decoration:none;margin-bottom:14px}
+.sp-back svg{width:16px;height:16px;transform:rotate(180deg)}
+.sp-wrap{max-width:520px}
+.sp-card{width:100%;margin:0}
+.sp-card h1{font:600 26px/1.15 "Poppins",sans-serif;color:#fff;margin:14px 0 6px;letter-spacing:-.01em}
+.sp-pills{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.sp-day{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:rgba(255,255,255,.78)}.sp-day svg{width:15px;height:15px}
+.fv-chip.tr i{background:#A8D678}
+.sp-end{display:flex;align-items:center;gap:14px;background:#F7F9F4;border:1px solid #E8EDE3;border-radius:18px;padding:10px 16px 10px 10px;margin:4px 20px 20px}
+.sp-end img{width:64px;height:58px;object-fit:contain;flex:none}
+.sp-end b{display:block;font:700 16px "Poppins",sans-serif;color:#5A1640}.sp-end span{display:block;font-size:13px;color:#6B7A62;margin-top:2px}
+.sp-end.pz .pz-i{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:#FFF1D6;color:#A86400;flex:none}.sp-end.pz .pz-i svg{width:22px;height:22px}.sp-end.pz b{color:#7A4A00}
+.sp-leg{margin:12px 4px 0;font-size:13px}
+.sp-card .fv-grid .slots{width:calc(min(200px,85%) * var(--sf,1));gap:5px}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2855,15 +2872,22 @@ function fundedSlides(id){const fs=S.stores.filter(s=>s.stage==='trading');if(!f
 function pStore(s){
   const f=freeSlots(s),q=perSlotQ();
   const perf=s.stage==='trading'?`<div class="card stack"><h3>How this mart is doing</h3><dl class="kv num"><dt>Daily sales, 30-day average</dt><dd>${M(s.salesDay)}</dd><dt>Daily sales that cover all payouts</dt><dd>${M(payLine())}</dd><dt>Stock and cash cover</dt><dd>${pct(cover(s),0)}</dd><dt>Payouts made</dt><dd>${S.payouts.filter(p=>p.storeId===s.id).length}</dd><dt>Next cycle closes</dt><dd>${fd(nextCycle(s))}</dd></dl></div>`:'';
-  return `<section class="on-dark band tight"><div class="wrap grid g2" style="align-items:center;gap:36px">
- <div><a href="#invest" class="small muted">← All marts</a><div class="row" style="margin-top:14px">${stageChip(s)}<span class="muted small">${s.route?esc(s.route)+' route · '+(ROUTES[s.route]||'')+' deliveries':''}</span></div>
- <h1 style="font-size:clamp(34px,5vw,54px);margin:12px 0 8px">${fcName(s)}</h1><p class="muted loc-l" style="font-size:17px">${esc(s.area)}, ${esc(s.city)}, ${esc(s.state)} State</p>
- <div class="stats"><div class="stat"><b class="num">${f}</b><span>units open</span></div><div class="stat"><b>${M(q)}</b><span>target per unit, each quarter</span></div><div class="stat"><b>${s.stage==='trading'?fd(s.opened):esc(s.target)}</b><span>${s.stage==='trading'?'opened':'target opening'}</span></div></div>
- ${f>0?`<button class="btn gold" data-a="startInvest" data-id="${s.id}">Buy units in this mart</button>`:s.suspended?`<div class="so-inline pz"><span class="pz-i">${ic('clock')}</span><div><b>Sales paused</b><span>New units in this mart are paused for now. Please check back soon.</span></div></div>`:`<div class="so-inline"><img src="${SOLD_IMG}" alt="" width="84" height="84"><div><b>Sold out</b><span>All ${pkTot(s)} units in this mart are taken.</span></div></div>`}</div>
- <div>${slotGrid(s)}<div style="margin-top:12px">${legend(false)}</div></div>
-</div></section>
+  const t=taken(s),tot=pkTot(s),pc=Math.min(1,t/tot),tr=s.stage==='trading';
+  const tag=s.suspended?'Sales paused':tr?'Trading':f<1?'Fully funded':pc>=.75?'Almost full':pc>=.4?'Filling fast':'Now open';
+  const foot=f>0?`<button class="fv-btn" data-a="startInvest" data-id="${s.id}">Buy Units<span>›</span></button>`:s.suspended?`<div class="sp-end pz"><span class="pz-i">${ic('clock')}</span><div><b>Sales paused</b><span>New units are paused for now. Please check back soon.</span></div></div>`:`<div class="sp-end"><img src="${SOLD_IMG}" alt="" width="64" height="58"><div><b>Sold out</b><span>All ${tot} units in this mart are taken.</span></div></div>`;
+  return `<section class="band sp-band"><div class="wrap"><a href="#invest" class="sp-back">${ic('chev')}All marts</a>
+ <div class="sp-wrap"><article class="fs-card fv sp-card">
+  <div class="fv-head"><div class="fv-top"><span class="fv-chip ${tr?'tr':''}"><i></i>${tag}</span><span class="fv-route">${s.route?esc(s.route)+' route':''}</span></div>
+   <h1>${fcName(s)}</h1><p class="fv-loc">${esc(s.area)}, ${esc(s.city)}, ${esc(s.state)} State</p>
+   <div class="sp-pills"><span class="fv-open">${tr?'Opened '+fd(s.opened):'Opens '+esc(s.target)}</span>${s.route&&ROUTES[s.route]?`<span class="sp-day">${ic('truck')}${ROUTES[s.route]}</span>`:''}</div></div>
+  <div class="fv-body"><div class="fv-ring" style="--p:${Math.round(pc*100)}"><div><b class="num">${Math.round(pc*100)}%</b><span>funded</span></div></div>
+   <div class="fv-grid">${slotGrid(s)}<small><b>${t}</b> of ${tot} units taken</small></div></div>
+  <div class="fv-cut" aria-hidden="true"></div>
+  <div class="fv-stats"><div class="a"><b class="num">${f}</b><span>Units Open</span></div><div class="b"><b class="num">${M(S.st.slotPrice)}</b><span>Per Unit</span></div><div class="c"><b class="num">${M(q)}</b><span>Target / Quarter</span></div></div>
+  ${foot}
+ </article><div class="sp-leg">${legend(false)}</div></div></div></section>
 <section class="band"><div class="wrap grid g2" style="gap:24px;align-items:start">
- <div class="card stack"><h3>What your unit pays for</h3><p class="muted">The ₦80M from 40 units stocks this mart with ${esc(packLine(40,' and '))}, bought at cost. FOODCORE pays for fit-out, rent, systems and staff from its own capital.</p>
+ <div class="card stack"><h3>What your unit pays for</h3><p class="muted">The ${M(pkTot(s)*S.st.slotPrice)} from ${pkTot(s)} units stocks this mart with ${esc(packLine(pkTot(s),' and '))}, bought at cost. FOODCORE pays for fit-out, rent, systems and staff from its own capital.</p>
   <div><span class="eyebrow">Each ₦2M unit buys</span>${packCards(1)}</div>
   <p class="note">${esc(packLine())} per unit, at cost. As stock sells, the takings buy the same goods again.</p></div>
  <div class="stack">${perf}<div class="card stack"><h3>Key terms</h3>${termsGrid()}<a class="link" href="#protection">Read protections and risks</a></div></div>
