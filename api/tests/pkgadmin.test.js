@@ -17,6 +17,8 @@ test('edit a package: details change; units cannot go below those taken; other r
   assert.equal((await logi.patch('/api/admin/packages/' + pid).send({ area: 'Nope area' })).status, 403);
   await inv.post('/api/holdings').send({ packageId: pid, units: 3, signedName: 'Ada Okafor', agree: true });
   assert.equal((await sup.patch('/api/admin/packages/' + pid).send({ unitsTotal: 2 })).status, 400);
+  assert.equal((await sup.patch('/api/admin/packages/' + pid).send({ unitsTotal: 41 })).status, 400, 'standard 40 is the most');
+  const lower = await sup.patch('/api/admin/packages/' + pid).send({ unitsTotal: 30 }); assert.equal(lower.status, 200); assert.equal(lower.body.package.unitsTotal, 30); assert.equal(lower.body.package.unitsOpen, 27);
 });
 
 test('suspend stops new units, shows on the public list, and resume opens it again', async () => {
