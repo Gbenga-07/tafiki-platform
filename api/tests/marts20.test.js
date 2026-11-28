@@ -159,8 +159,9 @@ test('6. full and confirmed marts open (double-clicked); marts without a manager
 async function deliverAll(m) {
   const ds = (await logi.get('/api/admin/deliveries?limit=1000')).body.deliveries.filter((d) => (d.store && d.store.id) === m.storeId || d.storeUserId === m.storeId || d.toId === m.storeId);
   assert.ok(ds.length > 0, 'deliveries for ' + m.area);
-  for (let i = 0; i < 3; i++) { await db('delivery_log').update({ at: new Date(Date.now() - 7 * 3600e3) }); await ops.autoAdvance(); }
+  for (let i = 0; i < 2; i++) { await db('delivery_log').update({ at: new Date(Date.now() - 7 * 3600e3) }); await ops.autoAdvance(); }
   for (const d of ds) {
+    if ((await logi.get('/api/admin/deliveries/' + d.id)).body.delivery.stage === 3) continue; // already delivered automatically after its time in transit
     const r = await logi.post('/api/admin/deliveries/' + d.id + '/override').send({ reason: 'Test data: mart manager confirmed receipt' }); assert.equal(r.status, 200, m.area + ' ' + JSON.stringify(r.body));
   }
 }

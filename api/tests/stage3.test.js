@@ -27,7 +27,7 @@ test('opening a package creates the stake delivery with stock for each unit', as
   const full = (await logi.get('/api/admin/deliveries/' + delivery.id)).body.delivery; assert.equal(full.lines.find((l) => l.sku === 'garri-5').qty, 1000);
 });
 
-test('stages move automatically; In Transit emails the delivery code to the mart', async () => {
+test('stages move automatically; In Transit asks the mart to confirm in its portal', async () => {
   await db('delivery_log').whereIn('delivery_id', db('deliveries').where({ bundle_code: delivery.id }).select('id')).update({ at: new Date(Date.now() - 7 * 3600e3) });
   assert.equal(await ops.autoAdvance(), 1);
   await db('delivery_log').whereIn('delivery_id', db('deliveries').where({ bundle_code: delivery.id }).select('id')).update({ at: new Date(Date.now() - 7 * 3600e3) });

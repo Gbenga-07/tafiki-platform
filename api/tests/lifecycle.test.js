@@ -115,7 +115,7 @@ test('5. people still in ID review keep their units waiting; approving them issu
   const pk = (await view.get('/api/admin/packages')).body.packages.find((x) => x.id === pkgId); assert.equal(pk.unitsConfirmed ?? pk.confirmed ?? N, N);
 });
 
-test('6. package opens once even when clicked 3 times; the delivery code is emailed to the mart; driver and console race to complete', async () => {
+test('6. package opens once even when clicked 3 times; the mart is emailed; driver and console race to complete', async () => {
   const op = await all([0, 1, 2].map(() => sup.post('/api/admin/packages/' + pkgId + '/open').send({})));
   assert.equal(op.filter((r) => r.status === 200).length, 1, op.map((r) => r.status).join(','));
   // the mart's stock for every stake goes out as one bundle; each stake keeps its own order

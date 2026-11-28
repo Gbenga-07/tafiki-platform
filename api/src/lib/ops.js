@@ -1,4 +1,4 @@
-// Deliveries, delivery codes, store cycles, audits, remittances and restocks.
+// Deliveries, store cycles, audits, remittances and restocks.
 const config = require('../config');
 const { getDb } = require('../db');
 const { uuid, randomCode, randomToken, sha256, HttpError, bad, now, addMinutes } = require('./util');
@@ -21,7 +21,7 @@ async function holdersOf(d) {
   return h ? [await db('users').where({ id: h.user_id }).first()] : [];
 }
 async function notifyStage(d) { if (!d.bundle_code) await notifyMart(d, null); await notifyHolders(d); }
-// the mart: one email per stage; for a bundle, one email for the whole bundle (lines added up, one delivery code)
+// the mart: one email per stage; for a bundle, one email for the whole bundle (lines added up)
 async function notifyMart(d, linesOverride, count) {
   const db = getDb(); const store = await db('users').where({ id: d.store_user_id }).first();
   const st = STAGES[d.status], si = d.status, L = DEFAULTS.logistics;
@@ -31,7 +31,7 @@ async function notifyMart(d, linesOverride, count) {
   const bags = ls.reduce((a, l) => a + Number(l.qty), 0);
   const type = d.kind === 'restock' ? `Restock · after cycle ${d.cycle}` : d.kind === 'stake' ? 'Opening stock' : 'Mart order';
   const driver = d.driver ? `${d.driver}${d.vehicle ? ' · ' + d.vehicle : ''}` : '';
-  const nextBy = si < 2 && at(si) ? K.when(new Date(new Date(at(si)).getTime() + (L.stageHours || 6) * 3600000)) : '';
+  const nextBy = si < 3 && at(si) ? K.when(new Date(new Date(at(si)).getTime() + (L.stageHours || 6) * 3600000)) : '';
   const steps = { type: 'steps', title: 'Delivery progress', steps: STAGES.map((label, i) => ({ label, state: i < si ? 'done' : i === si ? 'now' : 'todo', sub: i <= si && at(i) ? K.when(at(i)).replace(/ \d{4},/, ',').replace(' WAT', '') : 'Pending' })) };
   const items = (withValue) => ({ type: 'items', title: 'Items', head: withValue ? ['Product', 'Bags', 'Value'] : ['Product', 'Bags'], right: [1, 2],
     rows: ls.map((l) => [[`${l.name}`, [l.size, l.brand].filter(Boolean).join(' · ')], Number(l.qty).toLocaleString(), ...(withValue ? [K.N(l.qty * l.unit_cost)] : [])]),
@@ -40,23 +40,24 @@ async function notifyMart(d, linesOverride, count) {
   const lead = {
     0: `A stock order for **${store.shop}** has been raised and is being prepared at the Tafiki Distribution Centre. We will let you know as soon as it is collected for delivery.`,
     1: `Your order has been collected from the Tafiki Distribution Centre${driver ? ` by **${driver}**` : ''}. ${nextBy ? `The next update is expected by **${nextBy}**.` : 'We will update you at the next stage.'}`,
-    2: `Your order is now **in transit** to **${store.shop}**. When it arrives, count the bags, then tap **All received** in your mart portal. If anything is short or damaged, tap **Report a problem** instead.`,
-    3: `Your order has been delivered to **${store.shop}** and confirmed with your delivery code on **${K.when(at(3))}**. The stock has been added to your consignment account.` }[si];
+    2: `Your order is now **in transit** to **${store.shop}**. When it arrives, count the bags, then tap **All received** in your mart portal. If anything is short or damaged, tap **Report a problem** instead.${nextBy ? ` If nothing is reported, it is marked delivered automatically by **${nextBy}**.` : ''}`,
+    3: `Your order has been delivered to **${store.shop}** on **${K.when(at(3))}**${howDone(d) === 'auto' ? ', marked automatically at the end of its delivery window' : howDone(d) === 'console' ? ', completed by the Tafiki team' : ', confirmed in your mart portal'}. The stock has been added to your consignment account.` }[si];
   const next = {
     0: ['The order is packed and checked against the order list.', `A driver collects it, usually within ${L.stageHours || 6} hours.`, 'You receive an email at every stage until delivery.'],
-    1: [`The driver heads to ${store.shop}.`, 'You will receive an email with your **delivery code** when the order is in transit. It is also in your mart portal.', 'Make sure someone authorised is at the mart to receive it.'],
-    2: ['**Count the bags** against the list above.', 'All correct? Tap **All received** in your mart portal. The driver can leave once you have confirmed.', 'Short or damaged? Tap **Report a problem** instead of confirming. Tafiki sorts it out with you.'],
-    3: ['Record your sales as usual through your Tafiki mart portal.', `Your stock is audited on day ${L.auditDay || 28} of the cycle and the remittance is settled.`, 'The next restock is released after reconciliation.'] }[si];
+    1: [`The driver heads to ${store.shop}.`, 'You will receive an email when the order is in transit.', 'Make sure someone authorised is at the mart to receive it.'],
+    2: ['**Count the bags** against the list above.', 'All correct? Tap **All received** in your mart portal. The driver can leave once you have confirmed.', 'Short or damaged? Tap **Report a problem** instead of confirming. Tafiki sorts it out with you.', `If you do nothing, the order is marked delivered automatically ${L.stageHours || 6} hours after it went into transit.`],
+    3: [...(howDone(d) === 'auto' ? ['Something short or damaged? Tap **Report a problem** on this order in your mart portal within 48 hours.'] : []), 'Record your sales as usual through your Tafiki mart portal.', `Your stock is audited on day ${L.auditDay || 28} of the cycle and the remittance is settled.`, 'The next restock is released after reconciliation.'] }[si];
   let receipt;
   if (si === 3) { const acc = await storeAccount(store.id);
     receipt = { title: 'Goods received note', amount: Number(d.value), direction: 'goods', rows: [['Received by', store.shop], ['Order', `#${d.code} · ${type}`], ['Bags received', bags.toLocaleString()], ['Delivered', K.when(at(3))], ['Driver', driver], ['Stock on consignment now', K.N(acc.onShelf)]], total: ['Value received', K.N(d.value)], note: 'The stock stays Tafiki property until sold. Sales are recorded at the day-28 audit and become remittance due.' }; }
   await sendEmail({ to: store.email, name: 'Mart Manager', category: 'delivery', ref: d.code, subject: `Order #${d.code}: ${st}`, title: `Order #${d.code}: ${st}`, tag: st, preheader: `${bags.toLocaleString()} bags for ${store.shop} · ${st}`,
     lead, blocks: [{ type: 'kv', title: 'Order details', rows: [['Order number', '#' + d.code], ['Order type', type], ['Delivering to', store.shop], ['Supplied by', 'FOODCORE Cooperative Limited · Tafiki Distribution Centre'], ['Driver', si >= 1 ? driver : ''], ['Status', st]] }, items(true), steps,
       null,
-      si === 2 ? { type: 'note', tone: 'warn', title: 'Keep your delivery code private', text: 'The same code is in your mart portal. Never share it before the bags are counted. Tafiki staff will never ask for it.' } : null],
+      null],
     receipt, next, cta: si === 2 ? { label: 'Confirm receipt in my portal', url: K.link('shop-orders') } : undefined, help: `Questions about this order? Reply to this email quoting **#${d.code}**, or contact Tafiki Operations at **support@tafiki.com**.`, team: 'Tafiki Operations' });
 }
 // the unit holder whose stake this stock comes from: always their own order number and steps
+const howDone = (d) => (/^Automatic/.test(d.confirmed_by || '') ? 'auto' : /^Console/.test(d.confirmed_by || '') ? 'console' : 'mart');
 async function notifyHolders(d) {
   const db = getDb(); const store = await db('users').where({ id: d.store_user_id }).first();
   const st = STAGES[d.status], si = d.status, L = DEFAULTS.logistics;
@@ -72,10 +73,10 @@ async function notifyHolders(d) {
     total: ['Total', bags.toLocaleString(), ...(withValue ? [K.N(d.value)] : [])] });
   for (const u of await holdersOf(d)) {
     const h = await db('holdings').where({ id: d.holding_id }).first();
-    const hl = { 0: `We have received the stock order linked to your stake and it is being prepared at the Tafiki Distribution Centre for delivery to **${store.shop}**.`, 1: `The stock for your stake has been collected from the Tafiki Distribution Centre and is heading to **${store.shop}**.`, 2: `Your stock is now **in transit** to **${store.shop}**. The mart will confirm receipt with its delivery code when it arrives.`, 3: `Your stock has been delivered to **${store.shop}** and confirmed by the mart with its delivery code on **${K.when(at(3))}**. It is now on the shelf and trading.` }[si];
+    const hl = { 0: `We have received the stock order linked to your stake and it is being prepared at the Tafiki Distribution Centre for delivery to **${store.shop}**.`, 1: `The stock for your stake has been collected from the Tafiki Distribution Centre and is heading to **${store.shop}**.`, 2: `Your stock is now **in transit** to **${store.shop}**. It is expected there by **${K.when(new Date(new Date(at(2)).getTime() + (L.stageHours || 6) * 3600000))}**.`, 3: `Your stock has been delivered to **${store.shop}** on **${K.when(at(3))}**${howDone(d) === 'mart' ? ' and confirmed by the mart' : ''}. It is now on the shelf and trading.` }[si];
     await sendEmail({ to: u.email, name: K.first(u), category: 'delivery', ref: d.code, subject: `Order #${d.code}: ${st}`, tag: st, title: si === 3 ? 'Your stock is on the shelf' : `Your stock: ${st}`, lead: hl,
       blocks: [{ type: 'kv', title: 'Order details', rows: [['Order number', '#' + d.code], ['Order type', type], ['Your stake', h ? `${h.ref} · ${K.units(h.units)}` : ''], ['Delivering to', store.shop], ['Stock value', K.N(d.value)], ['Status', st]] }, items(true), steps],
-      next: si === 3 ? [d.kind === 'restock' ? 'This restock was bought from the last cycle’s sales, so there is nothing to pay.' : 'Your stake is now active in the current trading cycle.', 'Sales are recorded after the day-28 audit and the remittance is confirmed.', 'Your returns are paid to your Tafiki wallet at the end of each 90-day cycle.'] : ['You will get an email at each stage until the stock is delivered.', 'The mart confirms receipt with its own delivery code, so every delivery is accounted for.'],
+      next: si === 3 ? [d.kind === 'restock' ? 'This restock was bought from the last cycle’s sales, so there is nothing to pay.' : 'Your stake is now active in the current trading cycle.', 'Sales are recorded after the day-28 audit and the remittance is confirmed.', 'Your returns are paid to your Tafiki wallet at the end of each 90-day cycle.'] : ['You will get an email at each stage until the stock is delivered.', 'The mart confirms receipt in its Tafiki portal, so every delivery is accounted for.'],
       cta: { label: 'Track on my dashboard', url: K.link('me-invest') }, team: 'Tafiki Operations' });
   }
 }
@@ -102,7 +103,7 @@ async function deliveriesForPackage(packageId, actor) {
   const out = []; const todo = [];
   for (const h of hs) if (!(await db('deliveries').where({ holding_id: h.id, kind: 'stake' }).first())) todo.push(h);
   if (!todo.length) return out;
-  // one bundle for the whole mart: one order number, one delivery code, one truck; each stake keeps its own order
+  // one bundle for the whole mart: one order number, one truck; each stake keeps its own order
   const bundleCode = await newBundleCode(); const secret = randomCode(6);
   for (const h of todo) out.push(await createDelivery({ kind: 'stake', storeUserId: p.store_user_id, holdingId: h.id, packageId, lines: await linesForUnits(h.units), code: 'SO-' + h.ref.replace('FC-', ''), bundleCode, secret }, actor));
   await notifyBundle(bundleCode);
@@ -116,7 +117,7 @@ async function advance(id, actor, note, expectStatus, inner) {
   if (!d) throw new HttpError(404, 'Delivery not found.');
   if (d.bundle_code && !inner) return advanceBundle(d.bundle_code, actor, note, expectStatus);
   if (expectStatus !== undefined && d.status !== expectStatus) return null;
-  if (d.status >= 2) throw bad(d.status === 3 ? 'This delivery is complete.' : 'The last step needs the mart’s delivery code.');
+  if (d.status >= 2) throw bad(d.status === 3 ? 'This delivery is complete.' : 'The mart confirms the last step in its portal, or it completes automatically.');
   if (!(await db('deliveries').where({ id, status: d.status }).update({ status: d.status + 1, delay_minutes: 0 }))) { if (expectStatus !== undefined) return null; throw bad('This delivery has just moved on.'); }
   const nd = await db('deliveries').where({ id }).first();
   await logStage(nd, nd.status, note, actor ? actor.type + ':' + actor.id : 'auto');
@@ -137,7 +138,7 @@ async function markDelivered(d, how, actor, inner) {
   const won = await db('deliveries').where({ id: d.id }).where('status', '<', 3).update({ status: 3, delivered_at: at, override_reason: how.override || null, confirmed_by: how.who || null });
   if (!won) throw bad('This delivery is already complete.');
   const nd = await db('deliveries').where({ id: d.id }).first();
-  await logStage(nd, 3, how.note || (how.override ? 'Override: ' + how.override : 'Confirmed with delivery code'), how.by || 'driver');
+  await logStage(nd, 3, how.note || (how.override ? 'Override: ' + how.override : 'Delivered'), how.by || 'driver');
   // first stock of a cycle (stake delivery, or restock after reconciliation) starts the store's cycle
   const cur = await db('store_cycles').where({ store_user_id: d.store_user_id }).orderBy('k', 'desc').first();
   if (!cur || (cur.restock_released_at && d.kind === 'restock')) await ensureCycle(d.store_user_id, at);
@@ -230,7 +231,7 @@ async function reconcile(storeUserId, actor) {
     title: `Cycle ${c.k} is closed and reconciled`, lead: `Well done. Cycle **${c.k}** at **${store.shop}** is closed: the audit and your remittances match. Your restock is being released.`,
     blocks: [K.cycleSteps(4, { stock: 'Done', audit: 'Done', remit: 'Settled', done: K.short() })],
     receipt: { title: 'Cycle statement', rows: [['Mart', store.shop], ['Cycle', `${c.k} · ${K.short(c.start_at)} to ${K.day()}`], ['Audited sales', K.N(c.audited_value)], ['Remittance confirmed to date', K.N(acc.remittanceConfirmed)], ['Stock still on shelf', K.N(acc.onShelf)], ['Restock from', K.day(c.restock_at)]] },
-    next: [`The restock replaces what sold and follows on or after **${K.day(c.restock_at)}**.`, 'You will get an email at every delivery stage, with your delivery code when it is in transit.', 'A new cycle starts when the restock arrives.'] }); }
+    next: [`The restock replaces what sold and follows on or after **${K.day(c.restock_at)}**.`, 'You will get an email at every delivery stage.', 'A new cycle starts when the restock arrives.'] }); }
   await releaseRestocks(); // releases straight away if the restock date has passed
   return db('store_cycles').where({ id: c.id }).first();
 }
@@ -271,14 +272,20 @@ async function releaseRestocks() {
 }
 async function autoAdvance() {
   const db = getDb(); const L = await getSetting('logistics'); let n = 0;
-  const open = await db('deliveries').where({ auto: true }).whereIn('status', [0, 1]).orderBy('created_at');
+  const open = await db('deliveries').where({ auto: true }).whereIn('status', [0, 1, 2]).orderBy('created_at');
   const seen = new Set();
   for (const d of open) {
     if (d.bundle_code) { if (seen.has(d.bundle_code)) continue; seen.add(d.bundle_code); }
     const last = await db('delivery_log').where({ delivery_id: d.id, stage: d.status }).orderBy('id', 'desc').first();
     const at = new Date(last ? last.at : d.created_at).getTime() + (L.stageHours * 60 + d.delay_minutes) * 60000;
     if (at > Date.now()) continue;
-    try { if (await advance(d.id, null, 'Automatic update', d.status)) n++; }
+    try {
+      if (d.status < 2) { if (await advance(d.id, null, 'Automatic update', d.status)) n++; continue; }
+      // in transit: completes on its own at the end of the window, unless the mart has reported a problem
+      const v = d.bundle_code ? await bundleView(d.bundle_code) : d;
+      if ((v.members || [v]).some((m) => m.issue_at || m.status !== 2)) continue;
+      await markDelivered(v, { by: 'auto', who: `Automatic: ${L.stageHours} hours in transit`, note: `Delivered automatically after ${L.stageHours} hours in transit` }, null); n++;
+    }
     catch (e) { if (!(e instanceof HttpError)) throw e; } // moved on by someone else at the same moment
   }
   return n;
@@ -320,7 +327,7 @@ async function notifyBundle(code) { const v = await bundleView(code); await noti
 async function advanceBundle(code, actor, note, expectStatus) {
   const ms = await bundleMembers(code); const st = Math.min(...ms.map((m) => m.status));
   if (expectStatus !== undefined && st !== expectStatus) return null;
-  if (st >= 2) throw bad(st === 3 ? 'This delivery is complete.' : 'The last step needs the mart’s delivery code.');
+  if (st >= 2) throw bad(st === 3 ? 'This delivery is complete.' : 'The mart confirms the last step in its portal, or it completes automatically.');
   const db = getDb(); const mine = ms.filter((x) => x.status === st).map((x) => x.id);
   // one atomic step for the whole bundle, so two clicks (or two job runners) cannot move it twice
   if (!(await db('deliveries').whereIn('id', mine).where({ status: st }).update({ status: st + 1, delay_minutes: 0 }))) { if (expectStatus !== undefined) return null; throw bad('This delivery has just moved on.'); }
@@ -338,7 +345,7 @@ async function deliverBundle(code, how, actor) {
   const cur = await db('store_cycles').where({ store_user_id: open[0].store_user_id }).orderBy('k', 'desc').first();
   if (!cur || (cur.restock_released_at && open[0].kind === 'restock')) await ensureCycle(open[0].store_user_id, at);
   for (const nd of done) {
-    await logStage(nd, 3, how.note || (how.override ? 'Override: ' + how.override : 'Confirmed with delivery code'), how.by || 'driver');
+    await logStage(nd, 3, how.note || (how.override ? 'Override: ' + how.override : 'Delivered'), how.by || 'driver');
     await activity.log(actor || null, 'delivery.delivered', { type: 'delivery', id: nd.id }, { code: nd.code, bundle: code, override: how.override || null, by: how.who || null });
     await notifyHolders(nd);
   }
@@ -355,7 +362,8 @@ async function martReceive(d, store) {
 }
 async function martReportIssue(d, store, { lines, note }) {
   const db = getDb();
-  if (d.status === 3) throw bad('This delivery is already complete.');
+  const lateOk = d.status === 3 && /^Automatic/.test(d.confirmed_by || '') && Date.now() - new Date(d.delivered_at).getTime() < 48 * 3600000;
+  if (d.status === 3 && !lateOk) throw bad('This delivery is already complete.');
   if (d.status < 1) throw bad('This order has not left the Tafiki Distribution Centre yet.');
   const ids = d.members ? d.members.map((m) => m.id) : [d.id];
   const sent = d.members ? await bundleLines(d.members) : await db('delivery_lines').where({ delivery_id: d.id });
@@ -368,7 +376,7 @@ async function martReportIssue(d, store, { lines, note }) {
   await activity.log({ type: 'user', id: store.id }, 'delivery.issue_reported', { type: 'delivery', id: ids[0] }, { code: d.code, note: text, short: rows.filter((r) => r.received < r.sent).map((r) => `${r.name}: ${r.sent - r.received} short`) });
   const admins = await db('admins').where({ status: 'active' }).whereIn('role', ['Super Admin', 'Operations Manager', 'Logistics Officer']);
   for (const a of admins) await sendEmail({ to: a.email, name: a.name.split(' ')[0], category: 'operations', ref: d.code, subject: `Problem reported on order #${d.code}`, title: 'A mart reported a delivery problem',
-    lead: `**${store.shop}** reported a problem with order **#${d.code}** before confirming receipt. The order stays open until it is resolved.`,
+    lead: lateOk ? `**${store.shop}** reported a problem with order **#${d.code}**, which was marked delivered automatically. Please check the bags with the mart and the driver.` : `**${store.shop}** reported a problem with order **#${d.code}** before confirming receipt. The order stays open until it is resolved.`,
     blocks: [{ type: 'items', title: 'Bags sent and received', head: ['Product', 'Sent', 'Received'], right: [1, 2], rows: rows.map((r) => [[r.name, r.size || ''], r.sent.toLocaleString(), r.received.toLocaleString()]) },
       { type: 'kv', title: 'Report', rows: [['Order', '#' + d.code], ['Mart', store.shop], ['Reported by', store.name || 'Mart manager'], ['Driver', d.driver ? `${d.driver}${d.vehicle ? ' · ' + d.vehicle : ''}` : ''], ['Note', text], ['Reported', K.when()]].filter((r) => r[1]) }],
     next: ['Call the mart manager and the driver to agree what happened.', 'If the bags are found or brought back, the mart can still tap **All received**.', 'Otherwise complete the order in the console with **Resolve and complete**, giving a clear reason.'],
