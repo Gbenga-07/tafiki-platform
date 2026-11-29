@@ -11,6 +11,12 @@ const ROLES = {
   'Member Services': ['members'],
   Auditor: ['audit'],
   Admin: [], // view only
+  // For testing: can change everything except Settings, and cannot see Terms and Settings at all.
+  'Admin 2': Object.keys(GROUPS).filter((g) => g !== 'settings'),
 };
 const can = (role, group) => (ROLES[role] || []).includes(group);
-module.exports = { GROUPS, ROLES, can };
+// Roles that may not see Terms and Settings (terms, administrators, sign-in security, live chat set-up, platform data).
+const NO_SETTINGS = new Set(['Admin 2']);
+const HIDDEN = [/^\/settings\/terms/, /^\/admins(\/|$)/, /^\/livechat/, /^\/data\//];
+const hidesSettings = (role) => NO_SETTINGS.has(role);
+module.exports = { GROUPS, ROLES, can, hidesSettings, HIDDEN };

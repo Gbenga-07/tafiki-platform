@@ -3610,6 +3610,7 @@ const fxOid=d=>`<div class="fx-oid"><img src="img/fx/box.png" alt=""><div><b>Ord
 
 /* ---------- shell ---------- */
 function fxShell(u,nav,r,btn,content,prof){
+ if(r.startsWith('admin')&&window.noCtl&&noCtl()){nav=nav.filter(n=>n[0]!=='admin-config');if(prof==='admin-config')prof='admin-notifications';if(r==='admin-config')content=fxEmpty('Terms and Settings are not part of your access. Ask a Super Admin.');}
  const base=r.split('-')[0],nr=base+'-notifications',unread=fxNotes(u).some(n=>n.unread);
  const on=n=>r===n[0]||(n[4]||[]).some(p=>r.startsWith(p));
  return `<div class="fx"><aside class="fx-menu"><a class="fx-logo" href="#home" aria-label="Tafiki home"><img src="${LOGO_C}" alt="Tafiki"></a>
@@ -5863,7 +5864,7 @@ A.admPw=()=>{const ad=admMe(),v=id=>document.getElementById(id).value;if(hpw(v('
 A.admSec=()=>{const c=admCfg();c.twofa=document.getElementById('as-2fa').checked;c.timeout=+document.getElementById('as-to').value;c.maxFail=+document.getElementById('as-mf').value;logA('Console login security updated');save();toast('Login security saved.');render();};
 A.admToggle=d=>{const a=admCfg().admins.find(x=>x.id===d.id);a.status=a.status==='active'?'disabled':'active';logA('Administrator '+a.name+' '+(a.status==='active'?'enabled':'disabled'));save();render();};
 A.admEdit=d=>{const a=admCfg().admins.find(x=>x.id===d.id)||{name:'',email:'',role:'Operations'};
- fxModal(`<div class="mi">${ic('user')}</div><h2>${d.id?'Edit Administrator':'Add Administrator'}</h2><div class="um-f"><div class="ad-fld"><label class="ad-lbl" for="ae-n">Full name</label><input class="ad-in" id="ae-n" value="${esc(a.name)}"></div><div class="ad-fld"><label class="ad-lbl" for="ae-e">Email</label><input class="ad-in" id="ae-e" type="email" value="${esc(a.email)}"></div><div class="ad-fld"><label class="ad-lbl" for="ae-r">Role</label><select class="ad-in" id="ae-r">${ADM_ROLES.map(([r,dsc,g])=>`<option value="${r}" ${a.role===r?'selected':''}>${r}${r==='Admin'?' · view only':''}</option>`).join('')}</select></div></div>${d.id?'':'<p class="ad-sub">A temporary password is created and shown once after saving.</p>'}<div class="acts"><button class="fx-btn light" data-a="close">Cancel</button><button class="fx-btn" data-a="admSave" data-id="${d.id||''}">Save</button></div>`);};
+ fxModal(`<div class="mi">${ic('user')}</div><h2>${d.id?'Edit Administrator':'Add Administrator'}</h2><div class="um-f"><div class="ad-fld"><label class="ad-lbl" for="ae-n">Full name</label><input class="ad-in" id="ae-n" value="${esc(a.name)}"></div><div class="ad-fld"><label class="ad-lbl" for="ae-e">Email</label><input class="ad-in" id="ae-e" type="email" value="${esc(a.email)}"></div><div class="ad-fld"><label class="ad-lbl" for="ae-r">Role</label><select class="ad-in" id="ae-r">${ADM_ROLES.map(([r,dsc,g])=>`<option value="${r}" ${a.role===r?'selected':''}>${r}${r==='Admin'?' · view only':r==='Admin 2'?' · testing, no Terms and Settings':''}</option>`).join('')}</select></div></div>${d.id?'':'<p class="ad-sub">A temporary password is created and shown once after saving.</p>'}<div class="acts"><button class="fx-btn light" data-a="close">Cancel</button><button class="fx-btn" data-a="admSave" data-id="${d.id||''}">Save</button></div>`);};
 A.admSave=d=>{const c=admCfg(),n=document.getElementById('ae-n').value.trim(),e=document.getElementById('ae-e').value.trim().toLowerCase(),r=document.getElementById('ae-r').value;
  if(n.length<3)return toast('Enter the full name.');if(!/^\S+@\S+\.\S+$/.test(e))return toast('Enter a valid email.');if(c.admins.some(x=>x.email.toLowerCase()===e&&x.id!==d.id))return toast('That email is already an administrator.');
  if(d.id){const a=c.admins.find(x=>x.id===d.id);const em=a.email!==e;Object.assign(a,{name:n,email:e,role:r});if(em){const t=genPw();a.pw=hpw(t,e);a.mustChange=true;save();logA('Administrator '+n+' updated');return admShowPw(a,t,'The email changed, so a new temporary password was created.');}logA('Administrator '+n+' updated');save();closeModal();render();return;}
@@ -5916,7 +5917,8 @@ const ADM_ROLES=[['Super Admin','Full access to everything, including settings a
  ['Logistics Officer','Manages deliveries from the distribution centre to marts.',['logistics']],
  ['Member Services','Verifies members, approves marts and helps with account details.',['members']],
  ['Auditor','Records day-28 audits and reconciles mart accounts.',['audit']],
- ['Admin','View only. Can see every page and report but cannot change anything.',[]]];
+ ['Admin','View only. Can see every page and report but cannot change anything.',[]],
+ ['Admin 2','For testing. Can see and change everything except Terms and Settings, which it cannot see at all.',Object.keys(ADM_GROUPS).filter(g=>g!=='settings')]];
 const ACT_GROUP={kyc:'members',kycM:'members',fxKyc:'members',approveShop:'members',umEdit:'members',umSave:'members',umReset:'members',umLink:'members',umTemp:'members',
  confirmPay:'payments',rejectPay:'payments',cancelRes:'payments',cancelYes:'payments',fpaid:'payments',
  approvePkg:'packages',pkEdit:'packages',pkEditGo:'packages',pkSusp:'packages',pkSuspGo:'packages',pkResume:'packages',pkDel:'packages',pkDelGo:'packages',pkRestore:'packages',openPkg:'packages',newStore:'packages',addStore:'packages',setPkg:'packages',pkAdd:'packages',pkDel:'packages',pkSave:'packages',pkReset:'packages',autoRestock:'packages',
@@ -5929,7 +5931,9 @@ const CONSOLE_VIEW={email:'viewer@tafiki.com',pw:'View@2026'};
 const _admCfgL=admCfg;admCfg=function(){const c=_admCfgL();if(!c.v2){c.admins.forEach(a=>{if(a.role!=='Super Admin')a.role='Admin';});if(!c.admins.some(a=>a.email===CONSOLE_VIEW.email))c.admins.push({id:'a2',name:'Operations Viewer',email:CONSOLE_VIEW.email,role:'Admin',pw:hpw(CONSOLE_VIEW.pw,CONSOLE_VIEW.email),status:'active',last:null,created:today()});c.v2=1;save();}
  if(!c.v3){[['a3','Logistics Desk','logistics@tafiki.com','Logistics Officer','Move@2026'],['a4','Finance Desk','finance@tafiki.com','Finance Officer','Cash@2026']].forEach(([id,n,e,r,pw])=>{if(!c.admins.some(x=>x.email===e))c.admins.push({id,name:n,email:e,role:r,pw:hpw(pw,e),status:'active',last:null,created:today()});});c.v3=1;save();}return c;};
 const admGroups=()=>{const a=admMe();return a?roleOf(a.role)[2]:[];};
-let admCan=act=>{const a=admMe();if(!a)return false;if(a.role==='Super Admin')return true;if(RO_OK.has(act))return true;const g=ACT_GROUP[act];return !!g&&admGroups().includes(g);};
+const NO_CTL=new Set(['Admin 2']),noCtl=()=>{const a=admMe();return !!(a&&NO_CTL.has(a.role));};window.noCtl=noCtl;
+const ctlAct=act=>ACT_GROUP[act]==='settings'||/^(bk|data[A-Z])/.test(act)||act==='smSave'||act==='smTest';
+let admCan=act=>{const a=admMe();if(!a)return false;if(a.role==='Super Admin')return true;if(NO_CTL.has(a.role))return !ctlAct(act);if(RO_OK.has(act))return true;const g=ACT_GROUP[act];return !!g&&admGroups().includes(g);};
 const admRO=()=>{const a=admMe();return !!(a&&a.role!=='Super Admin');};
 const RO_OK=new Set('emPdf pfTog pfMode pfSel actTab admCopy admPw aiToggle cert close closeTo conBack conCode conEye conLogin conOut cycView dlAll dlF emAll emF emOpen fxTx fxViewForm fxOT go navBack previewDoc rmAll scrim slide slotAll stAll stPre stTab statement stmt stockReport tcGo tcPrint tcView viewAs viewCert viewDoc viewId shopF pkF coopCert reset'.split(' '));
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||!route().startsWith('admin')||!admAuthed())return;if(admCan(el.dataset.a))return;e.preventDefault();e.stopImmediatePropagation();const g=ACT_GROUP[el.dataset.a];toast((g?ADM_GROUPS[g][0]+' access is needed for this. ':'Only a Super Admin can do this. ')+'Ask a Super Admin.');},true);
@@ -5941,7 +5945,7 @@ const _arRO=afterRender;afterRender=function(r){_arRO(r);roMark();};
 new MutationObserver(()=>{if(admAuthed&&document.querySelector('#modal .modal'))roMark();}).observe(document.getElementById('modal')||document.body,{childList:true,subtree:false});
 const _adminShellRO=adminShell;adminShell=function(r){let h=_adminShellRO(r);if(!admAuthed())return h;const a=admMe(),gs=admGroups();
  h=h.replace(/<small>[^<]*<\/small><\/span><button data-a="conOut"/,`<small>${esc(a.role)}${gs.length?'':' · View only'}</small></span><button data-a="conOut"`);
- if(a.role!=='Super Admin')h=h.replace('<div class="fx-panel','<div class="ro-note">'+ic(gs.length?'shield':'eye')+`<span><b>${esc(a.role)} access.</b> ${gs.length?'You can make changes in: '+gs.map(g=>ADM_GROUPS[g][0]).join(', ')+'. Everything else is view only.':'You can see everything but cannot make changes.'}</span></div><div class="fx-panel`);
+ if(a.role!=='Super Admin')h=h.replace('<div class="fx-panel','<div class="ro-note">'+ic(gs.length?'shield':'eye')+`<span><b>${esc(a.role)} access.</b> ${NO_CTL.has(a.role)?'Testing access: you can make changes everywhere except Terms and Settings.':gs.length?'You can make changes in: '+gs.map(g=>ADM_GROUPS[g][0]).join(', ')+'. Everything else is view only.':'You can see everything but cannot make changes.'}</span></div><div class="fx-panel`);
  return h;};
 
 
@@ -6138,7 +6142,8 @@ async function loadMember(){const m=LV.me;const u=mapUser(m);S.users=[u];S.sessi
   S.deliveries=ds.deliveries.map(d=>mapDel(d,u.id));S.remits=rm.remittances.map(r=>mapRem(r,u.id));S.sreps=sl.sales.map(x=>{const c=(cy.cycles||[]).find(c=>c.k===x.cycle_k);return {id:'sr'+x.id,userId:u.id,amount:Number(x.amount),at:isoT(x.created_at),status:c&&c.audited_at?'audited':'submitted'};});}}
 async function loadAdmin(){const q=s=>API(s).catch(()=>null);
  const [us,pk,hs,pays,ds,st,rm,pr,wd,wt,em,act,adm,sec,ev,tm,kc,rd]=await Promise.all(['/api/admin/users','/api/admin/packages','/api/admin/holdings','/api/admin/payments','/api/admin/deliveries?full=1&limit=1000','/api/admin/stores','/api/admin/remittances','/api/admin/payouts','/api/admin/withdrawals','/api/admin/wallet-tx','/api/admin/emails?limit=1000','/api/admin/activity?limit=200','/api/admin/admins','/api/admin/admins/security','/api/admin/admins/login-events','/api/admin/settings/terms','/api/admin/kyc','/api/admin/redemptions'].map(q));
- if(tm)applyTerms({terms:tm.terms,escrow:tm.escrow});const up=await q('/api/admin/settings/unit-package');if(up)applyTerms({terms:tm.terms,unitPackage:up.unitPackage});
+ let tm2=tm;if(!tm2){const pt=await q('/api/terms');if(pt)tm2={terms:pt.terms,escrow:pt.escrow};}
+ if(tm2)applyTerms({terms:tm2.terms,escrow:tm2.escrow});const up=await q('/api/admin/settings/unit-package');if(up&&tm2)applyTerms({terms:tm2.terms,unitPackage:up.unitPackage});
  S.users=(us?us.users:[]).map(mapUser);S.users.push({id:'a1',name:LV.admin.name,email:LV.admin.email,role:'admin',kyc:'verified'});S.session={userId:'a1'};
  S.stores=(pk?pk.packages:[]).filter(p=>!p.deleted).map(mapPkg);S.deletedPkgs=(pk?pk.packages:[]).filter(p=>p.deleted).map(mapPkg);
  const payBy={};(pays?pays.payments:[]).forEach(p=>{if(['pending_review','initialized'].includes(p.status)&&!payBy[p.ref])payBy[p.ref]=p.id;});
@@ -6316,7 +6321,7 @@ const showPw=(a,t,note)=>setTimeout(()=>fxModal(`<div class="mi">${ic('key')}</d
 A.admSave=act(async d=>{const b={name:val('ae-n'),email:val('ae-e'),role:val('ae-r')};if(d.id){await API('/api/admin/admins/'+d.id,{method:'PATCH',body:b});return;}const r=await API('/api/admin/admins',{method:'POST',body:b});showPw(r.admin,r.temporaryPassword,'Share this privately. They will be asked to change it after signing in.');},'Administrator saved.');
 A.admReset=act(async d=>{const a=S.adm.admins.find(x=>x.id===d.id);const r=await API('/api/admin/admins/'+d.id+'/reset-password',{method:'POST'});showPw(a,r.temporaryPassword,'The previous password no longer works.');});
 /* the role checks shown in the console follow the server's permissions */
-if(typeof admCan==='function'){const _can=admCan;admCan=function(a){if(!LV.admin)return false;if(LV.admin.role==='Super Admin')return true;if(RO_OK.has(a))return true;const g=ACT_GROUP[a];return !!g&&LV.perms.includes(g);};}
+if(typeof admCan==='function'){const _can=admCan;admCan=function(a){if(!LV.admin)return false;if(LV.admin.role==='Super Admin')return true;if(NO_CTL.has(LV.admin.role))return !ctlAct(a);if(RO_OK.has(a))return true;const g=ACT_GROUP[a];return !!g&&LV.perms.includes(g);};}
 
 /* -------- start -------- */
 LV.booting=true;
@@ -6764,7 +6769,7 @@ function lcInner(){
  return `${wa}<div class="lc-wrap ${c?'sel':''}"><div class="lc-list"><div class="lc-tabs">${tabs}</div><div class="lc-items">${items}</div></div><div class="lc-conv">${conv}</div></div>`;}
 const LS={v:null,busy:false,open:false};
 function lsLoad(){if(isLive()){API('/api/admin/livechat').then(r=>{LS.v=r;if(route()==='admin-chat')render();}).catch(e=>{LS.v={err:e.message};});}else{const d=lcGet();LS.v={agentNumber:d.agentNumber,mode:d.mode,businessApi:false,route:d.mode==='relay'?'console':'direct'};}}
-function lsCard(){const v=LS.v;if(!v)return `<div class="ls-card"><p class="ad-note" style="margin:0">Loading live chat settings…</p></div>`;if(v.err)return '';
+function lsCard(){if(window.noCtl&&noCtl())return '';const v=LS.v;if(!v)return `<div class="ls-card"><p class="ad-note" style="margin:0">Loading live chat settings…</p></div>`;if(v.err)return '';
  const st={relay:['ok','Chats go to your WhatsApp automatically, and your swipe-replies come back into the member’s chat box.'],direct:['go','When Ewaife hands over, the member taps Continue on WhatsApp: WhatsApp opens on their phone with the chat filled in, ready to send to your number. You continue the chat on WhatsApp.'],console:['warn','Automatic sending needs the WhatsApp Business API keys on the server. Until then chats wait here; choose Automatic to give members the Continue on WhatsApp button instead.']}[v.route]||['warn',''];
  const modes=[['auto','Automatic',v.businessApi?'Business API is set up: chats are sent to your WhatsApp':'No Business API yet: members continue on WhatsApp with one tap'],['direct','Member continues on WhatsApp','Opens WhatsApp on the member’s phone with the chat filled in'],['relay','Send to my WhatsApp (Business API)',v.businessApi?'Replies come back into the chat box':'Needs the Business API keys on the server']];
  return `<div class="ls-card"><div class="ls-h">${ic('wa')}<div><b>Where hand-overs go</b><span>When Ewaife can’t help, the chat goes to this WhatsApp.</span></div></div>

@@ -41,6 +41,10 @@ function createApp() {
   app.use('/api/me', wrap(require('./routes/me')));
   const testLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: config.isProd ? 300 : 5000, standardHeaders: true, legacyHeaders: false });
   app.use('/api/testing', testLimit, wrap(require('./routes/testing')));
+  // Admin 2 (testing access) cannot see or reach Terms and Settings.
+  { const { hidesSettings, HIDDEN } = require('./lib/permissions');
+    app.use('/api/admin', (req, res, next) => (req.admin && hidesSettings(req.admin.role) && HIDDEN.some((x) => x.test(req.path))
+      ? next(new HttpError(403, 'Terms and Settings are not part of Admin 2 access.')) : next())); }
   app.use('/api/admin/testers', wrap(require('./routes/adminTesters')));
   app.use('/api/admin/auth', authLimit, wrap(require('./routes/adminAuth')));
   app.use('/api/admin/admins', wrap(require('./routes/admins')));
