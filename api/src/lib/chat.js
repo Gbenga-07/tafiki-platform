@@ -137,7 +137,7 @@ async function confirmPhone(chat, user, raw) {
   const p = normPhone(raw); if (!p) throw bad('Enter a valid phone number, for example 0803 123 4567.');
   const db = getDb();
   if (!(await db('chats').where({ id: chat.id, status: 'open', mode: 'confirm_phone' }).update({ mode: 'human', wa_phone: p, handed_at: new Date(), ai_busy_at: null }))) return null;
-  const note = await add(chat, 'system', `You’re now connected to the Tafiki team. They can see this whole chat and will reply here${wa.configured() ? `, and may also message you on WhatsApp at ${pretty(p)}` : ''}.`);
+  const note = await add(chat, 'system', 'You’re now connected to the Tafiki team. They can see this whole chat and will reply to you right here.');
   await handoff(await fresh(chat.id), user, note);
   return fresh(chat.id);
 }
@@ -148,7 +148,7 @@ async function handoff(chat, user, note) {
     .map((m) => `[${toDate(m.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' })}] ${m.sender === 'user' ? first(user) : m.sender === 'ai' ? (m.agent_name || ew.NAME) : 'Tafiki'}: ${m.body.replace(/\s+/g, ' ').slice(0, 600)}`);
   const head = [`🙋 Tafiki live chat ${chat.code} needs the team`, `${who(user)} · ${roleLabel(user)} · ${user.email}`, `WhatsApp: ${pretty(chat.wa_phone)} · wa.me/${chat.wa_phone}`,
     chat.topic ? `Topic: ${chat.topic}` : '', chat.handoff_reason ? `Why: ${chat.handoff_reason}` : '', chat.handoff_summary ? `${ew.NAME}’s summary: ${chat.handoff_summary}` : ''].filter(Boolean).join('\n');
-  const foot = `\n\nSwipe-reply to this message to answer in the chat, or message ${first(user)} on WhatsApp. Send /close ${chat.code} to end the chat.`;
+  const foot = `\n\n↩️ Swipe-reply to this message (or to any of ${first(user)}’s messages) and your reply appears in ${first(user)}’s chat box. With more than one chat open, swipe-reply or start your reply with ${chat.code}. Send /close ${chat.code} to end the chat.`;
   let body = lines.join('\n'); const room = 3900 - head.length - foot.length - 30;
   if (body.length > room) body = '…(earlier messages are in the console)\n' + body.slice(body.length - room + 45).replace(/^[^\n]*\n/, '');
   try { const id = await wa.sendText(`${head}\n\n— Chat so far —\n${body}${foot}`); if (id && note) await getDb()('chat_messages').where({ id: note.id }).update({ wa_id: id }); }
