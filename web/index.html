@@ -209,6 +209,15 @@
 @media(max-width:1100px){.odx{grid-template-columns:1fr}}
 @media(max-width:900px){.odx-p0.fx-panel{background:transparent;border:0;box-shadow:none;padding:0}.odx-top{padding:4px 2px 12px;flex-wrap:wrap;gap:10px}.odx-val{gap:20px}.odx-val b{font-size:21px}.odx-mg b{font-size:24px}}
 
+
+.af-card{background:#fff;border:1px solid #E8EDE3;border-radius:22px;padding:6px 16px 10px;box-shadow:0 1px 2px rgba(19,45,4,.04),0 8px 24px rgba(19,45,4,.05)}
+.af-card .af-day:first-child{margin-top:14px}
+button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;cursor:pointer}
+.af-flat::before{display:none}
+.af-flat .af-row+.af-row{border-top:1px solid #F1F4EC;border-radius:0}.af-flat .af-row:hover{border-radius:16px}
+.af-r b.in{color:#2B7A16}.af-r b.out{color:#132D04}
+.af-st.bad{background:#FCE8E1;color:#A63A16}
+
 /* activity feed */
 .fx-list:has(.af-grp){display:block}
 .af-day{display:flex;align-items:center;gap:12px;margin:18px 0 6px;font:600 11.5px/1 "Inter",system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8A9682}
@@ -3641,6 +3650,13 @@ function fxNotes(u){const out=[],role=u.role,P=x=>out.push(x);
  return out.sort((a,b)=>b.ts-a.ts);}
 /* Activity feed (console dashboard and console notifications): one tidy line per event, grouped by day */
 function afParse(n){const t=String(n.text||''),T=(cls,icn,title,sub,o={})=>({cls,icn,title,sub,...o});let m;
+ if(n.ttl){const c={truck:/picked/i.test(n.ttl)?'amb':'go',check:'ok',box:'mut',cert:'ok',in:'ok',cash:'ok',out:'out',user:'acc',shield:'acc'}[n.icon]||'mut';return T(c,n.icon||'bell',n.ttl,n.sub||'',{tag:(n.tags||[])[0]});}
+ if(m=t.match(/^Order #(\S+) is in transit to (.+?) · (.+)$/))return T('go','truck','In transit','To '+m[2],{tag:m[1],st:['amb','Confirm on arrival']});
+ if(m=t.match(/^Certificate (\S+) issued for (\S+)$/))return T('ok','cert','Certificate issued','For stake '+m[2],{tag:m[1]});
+ if(m=t.match(/^(₦[\d,]+) sent to (.+)$/))return T('out','out','Withdrawal sent','To '+m[2],{amt:m[1]});
+ if(m=t.match(/^You bought (\d+) units? in (.+?) \((\S+)\)$/))return T('acc','shield','Units bought',`${m[1]} unit${m[1]==='1'?'':'s'} · ${m[2]}`,{tag:m[3]});
+ if(m=t.match(/^(₦[\d,]+) payout from (.+?) · cycle (\d+)(?: landed in your wallet)?$/))return T('ok','in','Payout received',`${m[2]} · cycle ${m[3]} · in your wallet`,{amt:m[1]});
+ if(m=t.match(/^Tafiki confirmed your remittance of (₦[\d,]+)$/))return T('ok','check','Remittance confirmed','Thank you, it has been received',{amt:m[1]});
  if(m=t.match(/^Order #(\S+) picked up from (?:the )?(.+?)(?: by (.+))?$/))return T('amb','truck','Picked up',`From the ${m[2]}${m[3]?' · '+m[3]:''}`,{tag:m[1]});
  if(m=t.match(/^Order #(\S+) is in transit to (.+)$/))return T('go','truck','In transit','To '+m[2],{tag:m[1]});
  if(m=t.match(/^Order #(\S+) delivered to (.+?)!?$/))return T('ok','check','Delivered','To '+m[2],{tag:m[1]});
@@ -3661,8 +3677,7 @@ function ncSplit(n){if(n.ttl)return [n.ttl,n.sub||'',n.tags||[]];
  const tags=[...new Set((n.text.match(/#?(?:SO|BD)-\d+|FC-C-\d{4}-\d+|FC-\d+\b(?!-)/g)||[]))];
  if(n.sub)return [n.text,n.sub,tags];
  const i=n.text.indexOf(' · ');return i>0?[n.text.slice(0,i),n.text.slice(i+3),tags]:[n.text,'',tags];}
-function fxNoteCards(list){let last='';return list.map(n=>{const g=fxDayLabel(n.ts),h=g!==last?`<div class="nc-day">${g}</div>`:'';last=g;const [t,sb,tg0]=ncSplit(n),tg=n.ttl?tg0:tg0.filter(x=>!t.includes(x));
- return h+`<a class="nc ${NC_TONE[n.icon]||'acc'} ${n.unread?'unread':''}" href="#${n.href}"><span class="nc-ic">${ic(n.icon)}</span><span class="nc-b"><span class="nc-top"><b>${esc(t)}</b><time>${fxTime(n.ts)}</time></span>${sb?`<span class="nc-sub">${esc(sb)}</span>`:''}${tg.length?`<span class="nc-tags">${tg.map(x=>`<i>${esc(x)}</i>`).join('')}</span>`:''}</span></a>`;}).join('');}
+function fxNoteCards(list){return `<div class="af-card">${fxNoteRows(list)}</div>`;}
 function fxNotifPage(u){const list=fxNotes(u),card=u.role==='investor'||u.role==='retailer';return `<div class="fx-panel"><div class="fx-h2">Notifications <small>${list.filter(n=>n.unread).length} new</small></div><div class="${card?'nc-list':'fx-list'}">${list.length?(card?fxNoteCards(list):fxNoteRows(list)):fxEmpty('No notifications yet')}</div></div>`;}
 
 /* ---------- transactions ---------- */
@@ -3681,8 +3696,12 @@ function fxTxList(u){const out=[],role=u.role;
  else if(role==='retailer'){(S.remits||[]).filter(x=>x.userId===u.id).forEach(x=>out.push(remItem(x)));S.deliveries.filter(d=>inShop(d,u)&&d.status===3).forEach(d=>out.push(conItem(d)));}
  else{S.tx.forEach(t=>out.push(txItem(t)));(S.remits||[]).forEach(x=>out.push(remItem(x)));S.holdings.filter(h=>h.paidAt).forEach(h=>out.push(payItem(h)));}
  out.sort((a,b)=>b.ts-a.ts);out.forEach(x=>FXTX[x.id]=x);return out;}
-function fxTxRows(list,limit){let last='';return (limit?list.slice(0,limit):list).map(x=>{const g=fxDayLabel(x.ts),h=!limit&&g!==last?`<div class="fx-day">${g}</div>`:'';last=g;
- return h+`<button class="fx-row" data-a="fxTx" data-id="${x.id}"><span class="ic ${x.dir}">${ic(x.dir)}</span><span class="tx"><b>${esc(x.title)}</b><span>${esc(x.sub)}${limit?' · '+fdt(x.ts):''}</span></span><span class="fx-st sm ${x.status[0]}">${x.status[1]}</span><span class="amt">${x.dir==='in'?'+':'−'}${N(x.amount)}</span>${limit?'':`<span class="tm">${fxTime(x.ts)}</span>`}</button>`;}).join('');}
+function fxTxRows(list,limit){let last='',out='';const L=limit?list.slice(0,limit):list;if(!L.length)return '';
+ for(const x of L){const g=fxDayLabel(x.ts);if(!limit&&g!==last){if(last)out+='</div>';out+=`<div class="af-day"><span>${g}</span></div><div class="af-grp af-flat">`;last=g;}else if(limit&&!last){out+='<div class="af-grp af-flat">';last='-';}
+  const i=x.title.indexOf(' · '),t=i>0?x.title.slice(0,i):x.title,who=i>0?x.title.slice(i+3):'',cls=x.status[0]==='pend'?'amb':x.status[0]==='bad'?'out':x.dir==='in'?'ok':'out';
+  const quiet=['Paid to wallet','Sent','Confirmed','Received'].includes(x.status[1]);
+  out+=`<button class="af-row" data-a="fxTx" data-id="${x.id}"><span class="af-ic ${cls}">${ic(x.dir)}</span><span class="af-tx"><span class="af-t"><b>${esc(t)}</b>${quiet?'':`<em class="af-st ${x.status[0]==='ok'?'ok':x.status[0]==='bad'?'bad':'amb'}">${esc(x.status[1])}</em>`}</span><span class="af-s">${esc([who,x.sub].filter(Boolean).join(' · '))}</span></span><span class="af-r"><b class="num ${x.dir}">${x.dir==='in'?'+':'−'}${N(x.amount)}</b><time>${limit?shortD(x.ts)+' · ':''}${fxTime(x.ts)}</time></span></button>`;}
+ return out+'</div>';}
 function fxModal(html,cls='fxm'){document.getElementById('modal').innerHTML=`<div class="scrim" data-a="scrim"><div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div></div>`;const f=document.querySelector('.modal input,.modal .fx-btn');if(f)f.focus();}
 function fxTxModal(x){const d=new Date(x.ts);
  const acts=x.wd?`<button class="fx-btn bad" data-a="fxWdNo" data-id="${x.wd}">Decline</button><button class="fx-btn" data-a="fxWdOk" data-id="${x.wd}">Approve</button>`:x.rm?`<button class="fx-btn light" data-a="close">Later</button><button class="fx-btn" data-a="fxRemitOk" data-id="${x.rm}">Confirm settlement</button>`:`<button class="fx-btn" data-a="close">Done</button>`;
@@ -6343,6 +6362,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){ddnSet('site',false
 if(!window.LIVE)render();
 </script>
 <style id="lq-css">
+/* wallet and remittance history in the same style as the activity feed */
+.ut-mon{display:flex;align-items:center;gap:12px;font:600 11.5px/1 "Inter",system-ui,sans-serif;letter-spacing:.09em;color:#8A9682;padding:16px 10px 8px}
+.ut-mon::after{content:"";flex:1;height:1px;background:#EDF1E8}
+.ut-ic,.ut-ic[class*="k-"]{width:40px;height:40px;border-radius:13px;box-shadow:none;border:0;background:#F0F3EC;color:#5B6B52}
+.ut-ic::before{display:none}.ut-ic svg{width:19px;height:19px}
+.ut-ic.k-pay{background:#E7F4DC;color:#2B5A12}.ut-ic.k-wd{background:#FCEBE4;color:#B4401A}.ut-ic.k-buy{background:#F0EBFB;color:#6A46C2}
+.ut-ic.k-rem{background:#FFF3DF;color:#A86400}.ut-ic.k-stk{background:#EAF0FD;color:#2F5BD3}
+.ut-row{grid-template-columns:40px minmax(0,1fr) auto}
+.ut-m b{font:600 14.5px/1.3 "Poppins",system-ui,sans-serif;color:#132D04}.ut-m span{font:400 13px/1.4 "Inter",system-ui,sans-serif;color:#6B7A62}
+.ut-r b{font:600 14px "Poppins",system-ui,sans-serif;color:#132D04}.ut-r b.in{color:#2B7A16}.ut-r>span{font:500 12px "Inter",system-ui,sans-serif;color:#9AA592}
+@media(max-width:900px){.ut-row{grid-template-columns:40px minmax(0,1fr) auto}.ut-ic,.ut-ic[class*="k-"]{width:40px;height:40px}.ut-row+.ut-row::before{left:58px}}
+
 /* ============ Live chat (members and marts) ============ */
 .lq-fab{position:fixed;right:22px;bottom:24px;z-index:60;width:62px;height:62px;border-radius:50%;border:0;cursor:pointer;color:#fff;display:grid;place-items:center;
  background:radial-gradient(120% 80% at 30% 0%,rgba(255,255,255,.32) 0 38%,rgba(255,255,255,0) 40%),linear-gradient(160deg,#5E9A36,#2B5A12 55%,#1D4108);
