@@ -2670,7 +2670,7 @@ window.addEventListener('hashchange',()=>{if(window.navTrack)navTrack();document
 function protoBar(){
   const r=route(),area=r.startsWith('admin')?'admin':r.startsWith('me')?'investor':r.startsWith('shop')?'retailer':'public';
   const b=(k,t,to)=>`<button class="${area===k?'on':''}" data-a="viewAs" data-v="${k}">${t}</button>`;
-  return `<div class="proto"><div class="wrap"><b>Prototype</b><span>Sample data, kept in this browser. View as:</span><div class="seg">${b('public','Public site')}${b('investor','Investor')}${b('retailer','Franchise shop')}${b('admin','Admin')}</div><span class="sp"></span><button data-a="reset">Reset demo data</button></div></div>`;
+  return `<div class="proto"><div class="wrap"><b>Prototype</b><span>Sample data, kept in this browser. View as:</span><div class="seg">${b('public','Public site')}${b('investor','Investor')}${b('retailer','FOODCORE Mart')}${b('admin','Admin')}</div><span class="sp"></span><button data-a="reset">Reset demo data</button></div></div>`;
 }
 
 function render(){
@@ -2856,7 +2856,7 @@ function storefront(i){
  <rect x="0" y="150" width="160" height="10" fill="#B9B4A6"/><rect x="14" y="146" width="132" height="4" fill="${G}" opacity=".2"/>
  </svg>`;}
 function locationsStrip(){
- return `<div class="fslides locs" id="loc-slides"><div class="fs-track loc-track">${LOCATIONS.map(([a,c,t],i)=>`<figure class="loc">${storefront(i)}<figcaption><b class="loc-l">${LOCPIN}${a}</b><span>${c} · ${t==='store'?'FOODCORE Mart':'Franchise shop'}</span></figcaption></figure>`).join('')}</div>
+ return `<div class="fslides locs" id="loc-slides"><div class="fs-track loc-track">${LOCATIONS.map(([a,c,t],i)=>`<figure class="loc">${storefront(i)}<figcaption><b class="loc-l">${LOCPIN}${a}</b><span>${c} · ${t==='store'?'FOODCORE Mart':'FOODCORE Mart'}</span></figcaption></figure>`).join('')}</div>
  <div class="fs-nav"><button class="fs-btn" data-a="slide" data-id="loc-slides" data-d="-3" aria-label="Previous locations">‹</button><span class="small muted">${LOCATIONS.length} active locations</span><button class="fs-btn" data-a="slide" data-id="loc-slides" data-d="3" aria-label="Next locations">›</button></div></div>`;}
 
 const FPIN='<span class="fpin" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 1C6 1 1.5 5.5 1.5 11.3c0 7.6 9 16.4 9.9 17.2.3.3.9.3 1.2 0 .9-.8 9.9-9.6 9.9-17.2C22.5 5.5 18 1 12 1z"/><circle cx="12" cy="11.2" r="7.3"/></svg><img src="img/foodcore-mark.png" alt=""></span>';
@@ -2975,10 +2975,10 @@ function pRegister(){
   return `<section class="band" style="background:var(--cream)"><div class="wrap" style="max-width:520px"><div class="card stack" style="padding:28px;gap:16px">${prog}${inner}<p class="small muted" style="text-align:center">Already have an account? <a href="#login" class="link">Log in</a></p></div></div></section>`;
 }
 function pLogin(){
-  const acc=[['u1','Investor','Adaeze Okafor · stakes in 2 marts'],['r1','Franchise shop','FOODCORE Franchise · Mokola, Ibadan'],['a1','Admin','Tafiki operations console']];
+  const acc=[['u1','Investor','Adaeze Okafor · stakes in 2 marts'],['r1','FOODCORE Mart','FOODCORE Franchise · Mokola, Ibadan'],['a1','Admin','Tafiki operations console']];
   const mine=S.users.filter(u=>u.role!=='admin'&&!['u1','r1'].includes(u.id)&&u.created);
   return `<section class="band" style="background:var(--cream)"><div class="wrap" style="max-width:520px"><div class="card stack" style="padding:28px;gap:14px"><h2 style="font-size:28px">Log in</h2><p class="muted small">In this prototype, pick an account. The live site uses your email and password.</p>
-  ${acc.concat(mine.map(u=>[u.id,u.role==='investor'?'Investor':'Franchise shop',u.name+(u.shop?' · '+u.shop:'')])).map(([id,t,d])=>`<button class="choice" data-a="loginAs" data-id="${id}"><div class="av">${initials(user(id).name)}</div><div><b>${t}</b><span class="muted small">${esc(d)}</span></div></button>`).join('')}
+  ${acc.concat(mine.map(u=>[u.id,u.role==='investor'?'Investor':'FOODCORE Mart',u.name+(u.shop?' · '+u.shop:'')])).map(([id,t,d])=>`<button class="choice" data-a="loginAs" data-id="${id}"><div class="av">${initials(user(id).name)}</div><div><b>${t}</b><span class="muted small">${esc(d)}</span></div></button>`).join('')}
   <p class="small muted" style="text-align:center">New here? <a href="#register" class="link">Create an account</a></p></div></div></section>`;
 }
 
