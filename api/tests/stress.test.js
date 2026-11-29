@@ -32,7 +32,7 @@ before(async () => {
 after(async () => { await db.destroy(); });
 
 test('40 people reserve at the same moment: units are never oversold', async () => {
-  const p = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Alpha', area: 'Alpha market', city: 'Ibadan', unitsTotal: 10 })).body.package;
+  const p = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Alpha', area: 'Alpha market', city: 'Ibadan' })).body.package; await db('packages').where({ name: 'FOODCORE Alpha' }).update({ units_total: 10 }); // test fixture: a small package
   const people = []; for (let i = 0; i < 40; i++) people.push(await mkInvestor(i));
   const res = await Promise.all(people.map((x, i) => x.a.post('/api/holdings').send({ packageId: p.id, units: 1, signedName: 'Inv Number' + i, agree: true })));
   const ok = res.filter((r) => r.status === 201).length; const errs = res.filter((r) => r.status >= 500).length;
@@ -173,7 +173,7 @@ test('load: 300 mixed requests at once with no errors', async () => {
 });
 
 test('a late payment for units that were taken by someone else is flagged for refund', async () => {
-  const p = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Late', area: 'Late', city: 'Ibadan', unitsTotal: 1 })).body.package;
+  const p = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Late', area: 'Late', city: 'Ibadan' })).body.package; await db('packages').where({ name: 'FOODCORE Late' }).update({ units_total: 1 }); // test fixture: a small package
   const x = global.__people[35], y = global.__people[36];
   const hx = (await x.a.post('/api/holdings').send({ packageId: p.id, units: 1, signedName: 'Inv Number35', agree: true })).body.holding;
   const pay = await x.a.post('/api/holdings/' + hx.id + '/pay').send({ method: 'card' });

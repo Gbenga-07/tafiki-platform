@@ -150,7 +150,6 @@
 .ad-card.pk-del{opacity:.85;background:#FAFAF8}
 .so-inline.pz .pz-i{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#FFF1D6;color:#A86400}.so-inline.pz .pz-i svg{width:24px;height:24px}
 .so-inline.pz b{color:#7A4A00}
-.slots{margin-inline:0}.pk-rel{font-style:normal;font-weight:600;color:#A86400}
 
 /* public mart page: one compact card */
 .sp-band{padding-top:18px!important;padding-bottom:28px!important}
@@ -167,7 +166,7 @@
 .sp-end b{display:block;font:700 16px "Poppins",sans-serif;color:#5A1640}.sp-end span{display:block;font-size:13px;color:#6B7A62;margin-top:2px}
 .sp-end.pz .pz-i{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:#FFF1D6;color:#A86400;flex:none}.sp-end.pz .pz-i svg{width:22px;height:22px}.sp-end.pz b{color:#7A4A00}
 .sp-leg{margin:12px 4px 0;font-size:13px}
-.sp-card .fv-grid .slots{width:calc(min(200px,85%) * var(--sf,1));gap:5px}
+.sp-card .fv-grid .slots{width:min(200px,85%);gap:5px}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -773,7 +772,7 @@ body{color:#1F2A1A}
 .loc figcaption b{font-size:14.5px;font-weight:600}
 .loc figcaption span{font-size:11.5px;color:var(--muted)}
 @media(max-width:620px){.loc{flex-basis:138px}.loc svg{width:138px;height:138px}}
-.slots{width:calc(85% * var(--sf,1));gap:5px}
+.slots{width:85%;gap:5px}
 .slots i{border-radius:4px}
 .fc-name{display:flex;align-items:center;gap:.35em}
 .fc-name img{height:1em;width:auto;flex:none}
@@ -797,7 +796,7 @@ img.fcw{height:.82em;width:auto;display:inline-block;vertical-align:-.04em}
 .mini-card h3{font-size:15px;line-height:1.15}
 .mini-card .loc-l{font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini-card .chip{font-size:10.5px;padding:2px 7px;flex:none}
-.mini-card .slots{width:calc(62% * var(--sf,1));gap:3px}
+.mini-card .slots{width:62%;gap:3px}
 .mini-card .slots i{border-radius:3px}
 .mini-card .bar{height:5px}
 .mini-card .mini-f{gap:8px;flex-wrap:nowrap;font-size:11.5px}
@@ -2553,10 +2552,8 @@ const store=id=>S.stores.find(s=>s.id===id);
 const me=()=>S.session&&user(S.session.userId);
 let taken=s=>S.holdings.filter(h=>h.storeId===s.id&&HELD.includes(h.status)).reduce((a,h)=>a+h.slots,0);
 let confirmedSlots=s=>S.holdings.filter(h=>h.storeId===s.id&&['reserved','active','redeem'].includes(h.status)).reduce((a,h)=>a+h.slots,0);
-function slotCols(n){const STD=S.st.slotsPerStore||40,c=Math.min(10,Math.max(4,Math.ceil(n/5))),base=Math.max(4,Math.ceil(STD/5));return `grid-template-columns:repeat(${c},1fr);--sf:${Math.min(1.25,c/base).toFixed(3)}`;}
-function pkTot(s){return (s&&s._total)||S.st.slotsPerStore;}
 function pausedFor(s){return !!(s&&s.suspended&&!/^#?(admin|console)/.test(location.hash));}
-let freeSlots=s=>pausedFor(s)?0:pkTot(s)-taken(s);
+let freeSlots=s=>pausedFor(s)?0:S.st.slotsPerStore-taken(s);
 const perSlotQ=()=>Math.round(S.st.slotPrice*S.st.qRate);
 const payLine=()=>S.st.slotsPerStore*perSlotQ()/S.st.cycleDays/(S.st.markup/(1+S.st.markup));
 const stockValue=s=>Object.entries(s.stock||{}).reduce((a,[k,q])=>a+q*sku(k).cost,0);
@@ -2591,8 +2588,8 @@ function slotGrid(s,mineId){
   const out=[];
   S.holdings.filter(h=>h.storeId===s.id&&HELD.includes(h.status)).forEach(h=>{for(let i=0;i<h.slots;i++)out.push(h.userId===mineId?'mine':(['unpaid','confirming'].includes(h.status)?'pend':''));});
   out.sort((a,b)=>(a==='mine'?0:a===''?1:2)-(b==='mine'?0:b===''?1:2));
-  while(out.length<pkTot(s))out.push('free');
-  return `<div class="slots" style="${slotCols(pkTot(s))}" role="img" aria-label="${taken(s)} of ${pkTot(s)} units taken">${out.map(c=>`<i class="${c}"></i>`).join('')}</div>`;
+  while(out.length<S.st.slotsPerStore)out.push('free');
+  return `<div class="slots" role="img" aria-label="${taken(s)} of ${S.st.slotsPerStore} units taken">${out.map(c=>`<i class="${c}"></i>`).join('')}</div>`;
 }
 const legend=(mine)=>`<div class="legend">${mine?'<span><i class="mine"></i>Yours</span>':''}<span><i></i>Taken</span><span><i class="pend"></i>Awaiting payment</span><span><i class="free"></i>Open</span></div>`;
 
@@ -2872,7 +2869,7 @@ function fundedSlides(id){const fs=S.stores.filter(s=>s.stage==='trading');if(!f
 function pStore(s){
   const f=freeSlots(s),q=perSlotQ();
   const perf=s.stage==='trading'?`<div class="card stack"><h3>How this mart is doing</h3><dl class="kv num"><dt>Daily sales, 30-day average</dt><dd>${M(s.salesDay)}</dd><dt>Daily sales that cover all payouts</dt><dd>${M(payLine())}</dd><dt>Stock and cash cover</dt><dd>${pct(cover(s),0)}</dd><dt>Payouts made</dt><dd>${S.payouts.filter(p=>p.storeId===s.id).length}</dd><dt>Next cycle closes</dt><dd>${fd(nextCycle(s))}</dd></dl></div>`:'';
-  const t=taken(s),tot=pkTot(s),pc=Math.min(1,t/tot),tr=s.stage==='trading';
+  const t=taken(s),tot=S.st.slotsPerStore,pc=Math.min(1,t/tot),tr=s.stage==='trading';
   const tag=s.suspended?'Sales paused':tr?'Trading':f<1?'Fully funded':pc>=.75?'Almost full':pc>=.4?'Filling fast':'Now open';
   const foot=f>0?`<button class="fv-btn" data-a="startInvest" data-id="${s.id}">Buy Units<span>›</span></button>`:s.suspended?`<div class="sp-end pz"><span class="pz-i">${ic('clock')}</span><div><b>Sales paused</b><span>New units are paused for now. Please check back soon.</span></div></div>`:`<div class="sp-end"><img src="${SOLD_IMG}" alt="" width="64" height="58"><div><b>Sold out</b><span>All ${tot} units in this mart are taken.</span></div></div>`;
   return `<section class="band sp-band"><div class="wrap"><a href="#invest" class="sp-back">${ic('chev')}All marts</a>
@@ -2887,7 +2884,7 @@ function pStore(s){
   ${foot}
  </article><div class="sp-leg">${legend(false)}</div></div></div></section>
 <section class="band"><div class="wrap grid g2" style="gap:24px;align-items:start">
- <div class="card stack"><h3>What your unit pays for</h3><p class="muted">The ${M(pkTot(s)*S.st.slotPrice)} from ${pkTot(s)} units stocks this mart with ${esc(packLine(pkTot(s),' and '))}, bought at cost. FOODCORE pays for fit-out, rent, systems and staff from its own capital.</p>
+ <div class="card stack"><h3>What your unit pays for</h3><p class="muted">The ${M(S.st.slotsPerStore*S.st.slotPrice)} from ${S.st.slotsPerStore} units stocks this mart with ${esc(packLine(S.st.slotsPerStore,' and '))}, bought at cost. FOODCORE pays for fit-out, rent, systems and staff from its own capital.</p>
   <div><span class="eyebrow">Each ₦2M unit buys</span>${packCards(1)}</div>
   <p class="note">${esc(packLine())} per unit, at cost. As stock sells, the takings buy the same goods again.</p></div>
  <div class="stack">${perf}<div class="card stack"><h3>Key terms</h3>${termsGrid()}<a class="link" href="#protection">Read protections and risks</a></div></div>
@@ -3000,7 +2997,7 @@ function iOverview(u){
   const nx=nextList[0];
   const actions=hs.filter(h=>['unpaid','confirming'].includes(h.status));
   const shelf={};let shelfVal=0;
-  act.forEach(h=>{const s=store(h.storeId),sh=h.slots/pkTot(s);Object.entries(s.stock).forEach(([k,q])=>{shelf[k]=(shelf[k]||0)+q*sh;});shelfVal+=backing(s)*sh;});
+  act.forEach(h=>{const s=store(h.storeId),sh=h.slots/S.st.slotsPerStore;Object.entries(s.stock).forEach(([k,q])=>{shelf[k]=(shelf[k]||0)+q*sh;});shelfVal+=backing(s)*sh;});
   const shelfRows=Object.entries(shelf).sort((a,b)=>b[1]*sku(b[0]).cost-a[1]*sku(a[0]).cost);
   const maxV=shelfRows.length?shelfRows[0][1]*sku(shelfRows[0][0]).cost:1;
   const deliveries=S.deliveries.filter(d=>d.toType==='store'&&act.some(h=>h.storeId===d.toId)).slice(-3).reverse();
@@ -3775,8 +3772,8 @@ function fiSlot(h){const s=store(h.storeId),u=me(),le=lockEnd(h),canRedeem=h.sta
  const pays=S.tx.filter(t=>t.userId===u.id&&t.type==='payout'&&t.memo.startsWith(s.name));
  const firstPay=pays[0];
  const times=[fdt(h.signedAt,h.ref+'s'),h.issuedAt?fdt(h.issuedAt,h.ref+'c'):'',s.stage==='trading'?fdt(h.activeSince||s.opened,s.id):'',firstPay?fdt(firstPay.date,firstPay.id):''];
- const subs=[`Agreement signed for ${h.slots} unit${h.slots>1?'s':''}`,h.status==='confirming'?'Payment received · confirming with the bank':'Funds verified · certificate issued',s.stage==='trading'?s.name+' is trading':'Opens when all '+pkTot(s)+' units fill · '+s.target,'Payout every 90 days'];
- const share=h.slots/pkTot(s),shelf=Object.entries(s.stock||{}).map(([k,q])=>[sku(k),q*share]).sort((a,b)=>b[1]*b[0].cost-a[1]*a[0].cost).slice(0,3);
+ const subs=[`Agreement signed for ${h.slots} unit${h.slots>1?'s':''}`,h.status==='confirming'?'Payment received · confirming with the bank':'Funds verified · certificate issued',s.stage==='trading'?s.name+' is trading':'Opens when all '+S.st.slotsPerStore+' units fill · '+s.target,'Payout every 90 days'];
+ const share=h.slots/S.st.slotsPerStore,shelf=Object.entries(s.stock||{}).map(([k,q])=>[sku(k),q*share]).sort((a,b)=>b[1]*b[0].cost-a[1]*a[0].cost).slice(0,3);
  let up=[];if(s.stage==='trading'){let d=nextCycle(s);for(let i=0;i<3;i++){up.push(d);d=add(d,S.st.cycleDays);}}
  return `<div class="fx-panel"><div class="fx-sech">${fxBack('me-slots','Stake details')}<div style="display:flex;gap:8px;flex-wrap:wrap">${h.status==='unpaid'?`<button class="fx-btn" data-a="resumePay" data-id="${h.id}">Pay now</button><button class="fx-btn bad" data-a="cancelRes" data-id="${h.id}">Cancel</button>`:''}${h.status==='active'?`<button class="fx-btn light" ${canRedeem?'':'disabled title="Available after the 12-month hold"'} data-a="redeem" data-id="${h.id}">Request redemption</button>`:''}</div></div>
  <div class="fx-od"><div class="img"><img src="${FC_MARK}" alt="" style="width:110px;height:auto"></div><div><div class="hd"><b>Unit ${h.ref}</b>${hChip(h)}</div>
@@ -3946,7 +3943,7 @@ function uiSlot(h){const s=store(h.storeId),u=me(),le=lockEnd(h),canRedeem=h.sta
  <div class="u-grid2">${pays.length||up.length?`<div class="u-card"><h3>Payouts <small style="font:400 14px Figtree,sans-serif;color:#6b7a62">· ${hPaysUnit(h).length} of ${termQ()} made, ${hLeft(h)} to go</small></h3><ul class="u-pay">${pays.map((t,i)=>`<li><span>${fd(t.date)} · payout ${pU+i+1} of ${termQ()}</span><b class="num">${N(t.amount)}<span class="fx-st sm ok">Paid</span></b></li>`).join('')}${up.map((d,i)=>`<li><span>${fd(d)} · payout ${hPaysUnit(h).length+i+1} of ${termQ()}</span><b class="num">${N(h.slots*perSlotQ())}<span class="fx-st sm">Due</span></b></li>`).join('')}<li><span>Capital back at term end${le?' · '+fd(le):''}</span><b class="num">${N(h.slots*S.st.slotPrice)}<span class="fx-st sm">Capital</span></b></li>${!pays.length&&!up.length?`<li><span>4 quarterly payouts, the first 90 days after ${esc(s.name)} opens</span><b class="num">${N(4*h.slots*perSlotQ())}</b></li>`:''}</ul></div>
  `:''}<div class="u-card"><h3>Documents</h3>${h.certNo?`<div class="u-doc"><i>${ic('cert')}</i><div><b>Certificate Of Stake</b><span>${h.certNo}</span></div><button class="fx-pill" data-a="cert" data-id="${h.id}">Download</button></div>`:''}<div class="u-doc"><i>${ic('file')}</i><div><b>Unit Agreement</b><span>Signed ${fd(h.signedAt)}</span></div><button class="fx-pill" data-a="viewDoc" data-id="${h.id}">Open</button></div></div></div>
  ${acts?`<div class="u-acts">${acts}</div>`:''}
- ${s.stage==='trading'?`<p class="u-note">1-year term${le?', ending '+fd(le):', starting when the mart opens'}. ${esc(s.name)} holds stock and cash worth ${pct(cover(s),0)} of unit capital, counted every month and insured in transit by Leadway Assurance.</p>`:`<p class="u-note">Your money stays in escrow until all ${pkTot(s)} units in ${esc(s.name)} are filled.</p>`}`;}
+ ${s.stage==='trading'?`<p class="u-note">1-year term${le?', ending '+fd(le):', starting when the mart opens'}. ${esc(s.name)} holds stock and cash worth ${pct(cover(s),0)} of unit capital, counted every month and insured in transit by Leadway Assurance.</p>`:`<p class="u-note">Your money stays in escrow until all ${S.st.slotsPerStore} units in ${esc(s.name)} are filled.</p>`}`;}
 function uiWallet(u){const proc=-S.tx.filter(t=>t.userId===u.id&&t.status==='processing').reduce((a,t)=>a+t.amount,0);
  return `<div class="u-hero t-dark"><div><span>Available to withdraw</span><b class="big num">${N(balance(u.id))}</b><small>${esc(u.bank||'Add a bank in your profile')}</small></div>
  <div class="u-hero-side"><div><span>Earned so far</span><b class="num">${N(paidOut(u.id))}</b></div><div><span>On the way</span><b class="num">${N(proc)}</b></div></div>
@@ -4170,7 +4167,7 @@ function ensureStake(){if(S.fxStake)return;const P=upack();P.items.forEach(i=>{i
   S.deliveries.unshift({id:uid('d'),code:'TR-'+(1001+k),toType:'store',toId:s.id,opening:true,lines:lines40(),status:3,driver:DRIVERS[0],otp:String(1000+k*37),auto:false,log:[[0,add(o,-2)],[1,add(o,-2)],[2,add(o,-1)],[3,add(o,-1)]]});});
  ['TR-2041','TR-2039'].forEach((c,j)=>{const t=S.deliveries.find(d=>d.code===c);if(t&&t.toType==='store')t.lines=P.items.filter(i=>i.sku).map(i=>({sku:i.sku,qty:i.bags*(j?6:8)}));});
  S.fxStake=1;save();}
-const shareOf=(d,units)=>d.lines.map(l=>({k:sku(l.sku),q:Math.round(l.qty*units/pkTot(store(d.toId)))})).filter(x=>x.q>0);
+const shareOf=(d,units)=>d.lines.map(l=>({k:sku(l.sku),q:Math.round(l.qty*units/S.st.slotsPerStore)})).filter(x=>x.q>0);
 const shareText=(d,units)=>shareOf(d,units).map(x=>`${x.q.toLocaleString()} bags of ${x.k.size} ${x.k.name.replace(/\s*\(.*\)/,'')}`).join(' + ');
 const storeLoads=sid=>S.deliveries.filter(d=>d.toType==='store'&&d.toId===sid).sort((a,b)=>dTs(b,0)-dTs(a,0));
 /* tracker shown under each stake box */
@@ -4375,7 +4372,7 @@ const _efxL=ensureFx;ensureFx=function(){_efxL();ensureLink();let ch=false;S.use
 const _stageL=A.stage;
 A.stage=d=>{const s=store(d.id);
  if(d.v!=='trading')return _stageL(d);
- if(confirmedSlots(s)<pkTot(s))return toast('Only a fully subscribed package can be opened.');
+ if(confirmedSlots(s)<S.st.slotsPerStore)return toast('Only a fully subscribed package can be opened.');
  if(!d.shop){const shops=S.users.filter(u=>u.role==='retailer'&&u.kyc==='verified');if(!shops.length)return toast('Approve a FOODCORE Mart first, then assign this package to it.');
   const pk=upack().items.filter(i=>i.sku),units=confirmedSlots(s);
   return openModal(`${mh('Open '+esc(s.name),'Approve this fully subscribed package and choose the FOODCORE Mart it supplies.')}<div class="modal-b"><div class="field"><label for="op-shop">Assigned FOODCORE Mart</label><select class="input" id="op-shop">${shops.map(u=>`<option value="${u.id}">${esc(u.shop)} · ${esc(u.area)}${shopPkgs(u).length?' · '+shopPkgs(u).length+' package'+(shopPkgs(u).length>1?'s':'')+' already':''}</option>`).join('')}</select></div>
@@ -4584,7 +4581,7 @@ const _efxC=ensureFx;ensureFx=function(){_efxC();ensureCoop();};
 /* ============================== ADMIN v3 · structured around the member and mart journeys ============================== */
 function adQ(){const now=Date.now(),cs=S.users.filter(u=>u.role==='retailer').map(u=>cycState(u)).filter(Boolean);
  return {invK:S.users.filter(x=>x.role==='investor'&&x.kyc==='pending'&&x.status!=='closed').length,shopK:S.users.filter(x=>x.role==='retailer'&&x.kyc==='pending'&&x.status!=='closed').length,
-  pay:S.holdings.filter(h=>h.status==='confirming').length,fit:S.stores.filter(s=>s.stage==='funding'&&confirmedSlots(s)>=pkTot(s)).length,
+  pay:S.holdings.filter(h=>h.status==='confirming').length,fit:S.stores.filter(s=>s.stage==='funding'&&confirmedSlots(s)>=S.st.slotsPerStore).length,
   open:S.stores.filter(s=>s.stage==='fitout').length,unas:S.stores.filter(s=>s.stage==='trading'&&!s.shopId).length,
   disp:S.deliveries.filter(d=>d.status<3).length,aud:cs.filter(c=>now>=c.auditAt&&!c.audited).length,rm:(S.remits||[]).filter(x=>x.status==='pending').length,
   rec:cs.filter(c=>c.remOk&&!c.recd).length,wd:S.tx.filter(t=>t.status==='processing').length,req:S.holdings.filter(h=>h.status==='redeem').length};}
@@ -4605,7 +4602,7 @@ function adminShell(r){const u=me(),q=adQ();
  else c=({'admin-orders':faDeliveries,'admin-investors':faInvestors,'admin-shops':faShops,'admin-transactions':faTx,'admin-remittance':faRemit,'admin-audit':faAuditV3,'admin-notifications':()=>fxNotifPage(u),
   'admin-stores':faPackages,'admin-analytics':faAnalytics,'admin-slots':faSlots,'admin-stock':faStock,'admin-dispatch':()=>legacy(aDispatch()),'admin-payouts':faPayouts,'admin-requests':faRequests,'admin-emails':faEmails,'admin-package':aPackage,'admin-config':faConfig,'admin-inactive':faInactive}[r]||(()=>faDash(q)))();
  return fxShell(u,nav,r,`<div class="ai-topr">${aiToggle()}${fxBtn('New delivery','data-a="newRun"')}</div>`,c,'admin-config');}
-const pkgStage=s=>s.stage==='trading'?['ok','Trading']:confirmedSlots(s)>=pkTot(s)?['w','Ready To Approve']:['','Funding'];
+const pkgStage=s=>s.stage==='trading'?['ok','Trading']:confirmedSlots(s)>=S.st.slotsPerStore?['w','Ready To Approve']:['','Funding'];
 const adChip=([k,t])=>`<span class="ad-chip ${k}">${t}</span>`;
 function shopChip(u){const c=cycState(u),ps=shopPkgs(u);if(!c&&ps.some(x=>x.stage==='trading'))return adChip(['','Stock On The Way']);if(!c&&ps.length)return adChip(['',confirmedSlots(ps[0])>=S.st.slotsPerStore?'Ready To Open':'Opens When Package Is Full']);if(!c&&u.kyc!=='verified')return adChip(['','Awaiting Approval']);if(!c)return adChip(['','No Package Yet']);
  return adChip(c.recd?['ok','Reconciled']:c.remOk?['w','Ready To Reconcile']:c.audited?['','Awaiting Remittance']:Date.now()>=c.auditAt?['w','Audit Due']:['','Audit '+fd(new Date(c.auditAt))]);}
@@ -4624,7 +4621,7 @@ function faDash(q){const shops=S.users.filter(u=>u.role==='retailer'),hr=new Dat
  ${fxSec('Needs Your Attention',tasks.length?`<span class="ad-sub">${tasks.length} area${tasks.length>1?'s':''}</span>`:'',tasks.length?`<div class="ad-tasks">${tasks.map(([n,t,d,r2,b])=>`<a href="#${r2}"><span class="n num">${n}</span><span class="t"><b>${t}</b><small>${d}</small></span><span class="go">${b}${ic('chev')}</span></a>`).join('')}</div>`:`<div class="ad-clear">${ic('check')}Everything is up to date.</div>`)}
  <div class="ad-two">${fxSec('Investment Packages',fxVA('admin-stores'),(()=>{const tr=S.stores.filter(s=>s.stage==='trading'),fu=S.stores.filter(s=>s.stage!=='trading');
   return `<div class="ad-grp"><div class="ad-gh tr"><b>Trading</b><span>${tr.length}</span></div><div class="ad-rows">${tr.map(s=>{const sh=shopFor(s);return `<a href="#admin-pkg-${s.id}"><span class="t"><b>${esc(s.name)}</b>${sh?'':'<small>No mart assigned yet</small>'}</span>${sh?adChip(['ok','Mart Assigned']):adChip(['w','Assign Mart'])}</a>`;}).join('')||'<p class="ad-none">No trading packages yet</p>'}</div></div>
-  <div class="ad-grp"><div class="ad-gh fu"><b>Funding</b><span>${fu.length}</span></div><div class="ad-rows">${fu.map(s=>{const c=confirmedSlots(s),st=pkgStage(s);return `<a href="#admin-pkg-${s.id}"><span class="t"><b>${esc(s.name)}</b><small>${c} of ${pkTot(s)} units confirmed</small></span><span class="ad-bar"><i style="width:${Math.min(100,c/pkTot(s)*100)}%"></i></span>${st[1]==='Funding'?`<span class="ad-pct num">${Math.round(c/pkTot(s)*100)}%</span>`:adChip(st)}</a>`;}).join('')||'<p class="ad-none">No packages funding</p>'}</div></div>`;})())}
+  <div class="ad-grp"><div class="ad-gh fu"><b>Funding</b><span>${fu.length}</span></div><div class="ad-rows">${fu.map(s=>{const c=confirmedSlots(s),st=pkgStage(s);return `<a href="#admin-pkg-${s.id}"><span class="t"><b>${esc(s.name)}</b><small>${c} of ${S.st.slotsPerStore} units confirmed</small></span><span class="ad-bar"><i style="width:${Math.min(100,c/S.st.slotsPerStore*100)}%"></i></span>${st[1]==='Funding'?`<span class="ad-pct num">${Math.round(c/S.st.slotsPerStore*100)}%</span>`:adChip(st)}</a>`;}).join('')||'<p class="ad-none">No packages funding</p>'}</div></div>`;})())}
  ${fxSec('FOODCORE Marts',fxVA('admin-shops'),`<div class="ad-rows">${shops.map(u=>`<a href="#admin-store-${u.id}"><span class="t"><b>${esc(u.shop)}</b><small>${shopUnits(u)?shopUnits(u)+' units · '+N(u.consigned-u.sold)+' on shelf':esc(u.area)}</small></span>${shopChip(u)}</a>`).join('')}</div>`)}</div>
  ${fxSec('Recent Activity','',`<div class="fx-list">${fxNoteRows(fxNotes(me()).slice(0,6))}</div>`)}</div>`;}
 function faPackages(){const DL=S.deletedPkgs||[],f=['funding','trading','suspended','deleted'].includes(window.PKF)?window.PKF:'all',list=f==='deleted'?DL:S.stores.filter(s=>f==='all'||(f==='suspended'?s.suspended:f==='trading'?s.stage==='trading':s.stage!=='trading'));
@@ -4633,24 +4630,24 @@ function faPackages(){const DL=S.deletedPkgs||[],f=['funding','trading','suspend
  <p class="ad-lead">Each package has ${S.st.slotsPerStore} units of ${N(S.st.slotPrice)}. When all units are confirmed, approve it once: the FOODCORE Mart opens and its stock is sent straight away.</p>
  <div class="ac-tabs">${tabs.map(([k,l,n])=>`<button class="${f===k?'on':''}" data-a="pkF" data-v="${k}">${l} · ${n}</button>`).join('')}</div>
  <div class="ad-cards">${list.map(s=>{const c=confirmedSlots(s),t=taken(s),sh=shopFor(s),hs=S.holdings.filter(h=>h.storeId===s.id&&HELD.includes(h.status));
-  const act=s.stage==='funding'?(c>=pkTot(s)?`<button class="fx-btn sm" data-a="approvePkg" data-id="${s.id}">Approve And Open</button>`:`<span class="ad-sub">${pkTot(s)-c} units to go</span>`)
+  const act=s.stage==='funding'?(c>=S.st.slotsPerStore?`<button class="fx-btn sm" data-a="approvePkg" data-id="${s.id}">Approve And Open</button>`:`<span class="ad-sub">${S.st.slotsPerStore-c} units to go</span>`)
    :s.stage==='fitout'?`<button class="fx-btn sm" data-a="approvePkg" data-id="${s.id}">Approve And Open</button>`:sh?`<a class="ad-link" href="#admin-store-${sh.id}">${esc(sh.shop)}${ic('chev')}</a>`:`<button class="fx-btn sm" data-a="approvePkg" data-id="${s.id}">Link FOODCORE Mart</button>`;
   if(s.deleted)return `<div class="ad-card pk-del"><div class="h"><div><b>${esc(s.name)}</b><small>${esc(s.area)}, ${esc(s.city)}</small></div>${adChip(['','Deleted'])}</div><p class="ad-sub">Hidden from members and the website. All its records are kept.</p><div class="pk-acts">${pkBtn('pkRestore',s,'refresh','Restore')}</div></div>`;
   return `<div class="ad-card ${s.suspended?'pk-sus':''}"><div class="h"><div><b>${esc(s.name)}</b><small>${esc(s.area)}, ${esc(s.city)}</small></div>${s.suspended?adChip(['w','Suspended']):adChip(pkgStage(s))}</div>${s.suspended?`<div class="pk-note">${ic('clock')}<span>New units are paused${s.suspendReason?': '+esc(s.suspendReason):''}. Existing stakes carry on.</span></div>`:''}
-  <div class="ad-bar lg"><i style="width:${Math.min(100,c/pkTot(s)*100)}%"></i><i class="p" style="width:${Math.min(100,(t-c)/pkTot(s)*100)}%"></i></div>
-  <div class="m"><span><b class="num">${c}</b> of ${pkTot(s)} units confirmed${t>c?' · '+(t-c)+' awaiting payment':''}${pkTot(s)<S.st.slotsPerStore?` · <em class="pk-rel">${pkTot(s)} of ${S.st.slotsPerStore} released</em>`:''}</span></div>
+  <div class="ad-bar lg"><i style="width:${Math.min(100,c/S.st.slotsPerStore*100)}%"></i><i class="p" style="width:${Math.min(100,(t-c)/S.st.slotsPerStore*100)}%"></i></div>
+  <div class="m"><span><b class="num">${c}</b> of ${S.st.slotsPerStore} units confirmed${t>c?' · '+(t-c)+' awaiting payment':''}</span></div>
   <dl><dt>${s.stage==='trading'?'Capital in stock':'Capital in escrow'}</dt><dd class="num">${N(c*S.st.slotPrice)}</dd><dt>Unit holders</dt><dd>${new Set(hs.map(h=>h.userId)).size}</dd><dt>${s.stage==='trading'?'Opened':'Target opening'}</dt><dd>${s.stage==='trading'?fd(s.opened):esc(s.target||'—')}</dd><dt>FOODCORE Mart</dt><dd>${sh?esc(sh.shop):'—'}</dd></dl>
   <div class="f"><a class="ad-link" href="#admin-pkg-${s.id}">View Package${ic('chev')}</a>${act}</div>${pkActs(s)}</div>`;}).join('')||fxEmpty('No packages here')}</div></div>`;}
 const pkBtn=(a,s,i,t,cls)=>`<button type="button" class="pk-b ${cls||''}" data-a="${a}" data-id="${s.id}">${ic(i)}${t}</button>`;
 const pkActs=s=>`<div class="pk-acts">${pkBtn('pkEdit',s,'edit','Edit')}${s.suspended?pkBtn('pkResume',s,'play','Resume'):pkBtn('pkSusp',s,'pause','Suspend')}${s.stage!=='trading'?pkBtn('pkDel',s,'trash','Delete','red'):''}</div>`;
 const pkFind=id=>S.stores.find(x=>x.id===id)||(S.deletedPkgs||[]).find(x=>x.id===id);
-A.pkEdit=d=>{const s=pkFind(d.id);if(!s)return;const tr=s.stage==='trading';openModal(`${mh('Edit package',esc(s.name))}<div class="modal-b"><div class="field"><label for="pe-n">Package name</label><input class="input" id="pe-n" value="${esc(s.name)}"></div><div class="grid g2"><div class="field"><label for="pe-a">Junction or landmark</label><input class="input" id="pe-a" value="${esc(s.area)}"></div><div class="field"><label for="pe-c">City</label><input class="input" id="pe-c" value="${esc(s.city)}"></div></div><div class="grid g2"><div class="field"><label for="pe-s">State</label><input class="input" id="pe-s" value="${esc(s.state||'')}"></div><div class="field"><label for="pe-t">Target opening</label><input class="input" id="pe-t" value="${esc(s.target&&s.target!=='TBC'?s.target:'')}" placeholder="Feb 2027"></div></div>${tr?'':`<div class="field"><label for="pe-u">Units released in this package</label><input class="input" id="pe-u" type="number" min="1" max="${S.st.slotsPerStore}" value="${s._total||S.st.slotsPerStore}"><small class="muted">The standard is ${S.st.slotsPerStore}. You can release fewer; the mart opens when every released unit is confirmed. It cannot go below the ${taken(s)} unit${taken(s)===1?'':'s'} already taken.</small></div>`}</div><div class="modal-f"><button class="btn ghost" data-a="close">Cancel</button><button class="btn dark" data-a="pkEditGo" data-id="${s.id}">Save changes</button></div>`);};
+A.pkEdit=d=>{const s=pkFind(d.id);if(!s)return;const tr=s.stage==='trading';openModal(`${mh('Edit package',esc(s.name))}<div class="modal-b"><div class="field"><label for="pe-n">Package name</label><input class="input" id="pe-n" value="${esc(s.name)}"></div><div class="grid g2"><div class="field"><label for="pe-a">Junction or landmark</label><input class="input" id="pe-a" value="${esc(s.area)}"></div><div class="field"><label for="pe-c">City</label><input class="input" id="pe-c" value="${esc(s.city)}"></div></div><div class="grid g2"><div class="field"><label for="pe-s">State</label><input class="input" id="pe-s" value="${esc(s.state||'')}"></div><div class="field"><label for="pe-t">Target opening</label><input class="input" id="pe-t" value="${esc(s.target&&s.target!=='TBC'?s.target:'')}" placeholder="Feb 2027"></div></div><p class="small muted" style="margin:4px 0 0">Every package has ${S.st.slotsPerStore} units. It opens when all ${S.st.slotsPerStore} are confirmed.</p></div><div class="modal-f"><button class="btn ghost" data-a="close">Cancel</button><button class="btn dark" data-a="pkEditGo" data-id="${s.id}">Save changes</button></div>`);};
 A.pkSusp=d=>{const s=pkFind(d.id);if(!s)return;openModal(`${mh('Suspend package',esc(s.name))}<div class="modal-b"><p>No new units can be bought while it is suspended. People who already hold units keep them, and deliveries, payouts and redemptions carry on as normal.</p><div class="field"><label for="ps-r">Reason (shown to the team)</label><textarea class="input" id="ps-r" rows="3" maxlength="300" placeholder="For example: site lease under review"></textarea></div></div><div class="modal-f"><button class="btn ghost" data-a="close">Cancel</button><button class="btn dark" data-a="pkSuspGo" data-id="${s.id}">Suspend package</button></div>`);};
 A.pkDel=d=>{const s=pkFind(d.id);if(!s)return;const t=taken(s);if(t)return openModal(`${mh('This package cannot be deleted',esc(s.name))}<div class="modal-b"><p>${t} unit${t>1?'s are':' is'} held or being paid for in this package. Suspend it instead to stop new sales, or wait until those units are released.</p></div><div class="modal-f"><button class="btn ghost" data-a="close">Close</button>${s.suspended?'':`<button class="btn dark" data-a="pkSusp" data-id="${s.id}">Suspend instead</button>`}</div>`);
  openModal(`${mh('Delete package',esc(s.name))}<div class="modal-b"><p>The package is hidden from members, the website and the console lists. Nothing is erased: every record is kept, and you can restore it from the Deleted tab.</p><div class="field"><label for="pd-r">Reason</label><input class="input" id="pd-r" maxlength="300" placeholder="For example: created by mistake"></div></div><div class="modal-f"><button class="btn ghost" data-a="close">Cancel</button><button class="btn dt-red" data-a="pkDelGo" data-id="${s.id}">Delete package</button></div>`);};
 const pkV=id=>((document.getElementById(id)||{}).value||'').trim();
-A.pkEditGo=d=>{const s=pkFind(d.id),n=pkV('pe-n');if(!/^FOODCORE\s+\S/i.test(n))return toast('Package names start with FOODCORE.');if(pkV('pe-a').length<3)return toast('Add the junction or landmark.');const u=+pkV('pe-u');if(u&&u<taken(s))return toast(taken(s)+' units are already taken.');if(u>S.st.slotsPerStore)return toast('The most a package can have is '+S.st.slotsPerStore+' units.');
- Object.assign(s,{name:n,area:pkV('pe-a'),city:pkV('pe-c'),state:pkV('pe-s'),target:pkV('pe-t')||'TBC'});if(u)s._total=u;logA(n+' edited');closeModal();commit('Package saved.');};
+A.pkEditGo=d=>{const s=pkFind(d.id),n=pkV('pe-n');if(!/^FOODCORE\s+\S/i.test(n))return toast('Package names start with FOODCORE.');if(pkV('pe-a').length<3)return toast('Add the junction or landmark.');
+ Object.assign(s,{name:n,area:pkV('pe-a'),city:pkV('pe-c'),state:pkV('pe-s'),target:pkV('pe-t')||'TBC'});logA(n+' edited');closeModal();commit('Package saved.');};
 A.pkSuspGo=d=>{const s=pkFind(d.id);s.suspended=true;s.suspendReason=pkV('ps-r');logA(s.name+' suspended');closeModal();commit('Package suspended. No new units can be bought.');};
 A.pkResume=d=>{const s=pkFind(d.id);s.suspended=false;s.suspendReason='';logA(s.name+' resumed');commit('Package resumed. Units are on sale again.');};
 A.pkDelGo=d=>{const s=pkFind(d.id);S.stores=S.stores.filter(x=>x!==s);s.deleted=true;s.suspended=true;(S.deletedPkgs=S.deletedPkgs||[]).push(s);logA(s.name+' deleted');closeModal();commit('Package deleted. You can restore it from the Deleted tab.');};
@@ -4661,8 +4658,8 @@ function faPkg(s){const hs=S.holdings.filter(h=>h.storeId===s.id&&h.status!=='ca
  return `<div class="fx-panel ad">${fxBack('admin-stores','Investment Packages')}
  <div class="ad-hello" style="margin-top:12px"><div><span>${esc(s.area)}, ${esc(s.city)}</span><h1>${esc(s.name)}</h1></div>${s.suspended?adChip(['w','Suspended']):adChip(pkgStage(s))}</div>
  ${s.suspended?`<div class="pk-note">${ic('clock')}<span>New units are paused${s.suspendReason?': '+esc(s.suspendReason):''}. Existing stakes carry on.</span></div>`:''}${pkActs(s)}
- <div class="ad-kpi">${[['Units Confirmed',c+' of '+pkTot(s),(taken(s)-c)+' awaiting payment'],['Capital',N(c*S.st.slotPrice),s.stage==='trading'?'deployed as stock':'held in escrow'],['FOODCORE Mart',sh?esc(sh.shop):'Not assigned',sh?'receives this package’s stock':'assigned when the package opens'],['Stock Delivered',N(done.reduce((a,d)=>a+dValue(d),0)),done.length+' orders · '+(del.length-done.length)+' on the way'],['Payouts Made',pays.length+' of '+termQ(),pays.length?N(pays.reduce((a,p)=>a+p.perSlot*p.slots,0))+' paid':'first payout after 90 days'],['Unit Holders',new Set(hs.filter(h=>HELD.includes(h.status)).map(h=>h.userId)).size,'members of the cooperative']].map(([l,v,sb],i)=>`<div class="k${i}"><span>${l}</span><b class="num">${v}</b><small>${sb}</small></div>`).join('')}</div>
- <div class="ad-acts">${s.stage==='funding'&&c>=pkTot(s)?`<button class="fx-btn" data-a="approvePkg" data-id="${s.id}">Approve And Open</button>`:''}${s.stage==='fitout'?`<button class="fx-btn" data-a="approvePkg" data-id="${s.id}">Approve And Open</button>`:''}${s.stage==='trading'&&!sh?`<button class="fx-btn" data-a="approvePkg" data-id="${s.id}">Link FOODCORE Mart</button>`:''}${sh?`<a class="fx-btn light" href="#admin-store-${sh.id}">View ${esc(sh.shop)}</a>`:''}</div>
+ <div class="ad-kpi">${[['Units Confirmed',c+' of '+S.st.slotsPerStore,(taken(s)-c)+' awaiting payment'],['Capital',N(c*S.st.slotPrice),s.stage==='trading'?'deployed as stock':'held in escrow'],['FOODCORE Mart',sh?esc(sh.shop):'Not assigned',sh?'receives this package’s stock':'assigned when the package opens'],['Stock Delivered',N(done.reduce((a,d)=>a+dValue(d),0)),done.length+' orders · '+(del.length-done.length)+' on the way'],['Payouts Made',pays.length+' of '+termQ(),pays.length?N(pays.reduce((a,p)=>a+p.perSlot*p.slots,0))+' paid':'first payout after 90 days'],['Unit Holders',new Set(hs.filter(h=>HELD.includes(h.status)).map(h=>h.userId)).size,'members of the cooperative']].map(([l,v,sb],i)=>`<div class="k${i}"><span>${l}</span><b class="num">${v}</b><small>${sb}</small></div>`).join('')}</div>
+ <div class="ad-acts">${s.stage==='funding'&&c>=S.st.slotsPerStore?`<button class="fx-btn" data-a="approvePkg" data-id="${s.id}">Approve And Open</button>`:''}${s.stage==='fitout'?`<button class="fx-btn" data-a="approvePkg" data-id="${s.id}">Approve And Open</button>`:''}${s.stage==='trading'&&!sh?`<button class="fx-btn" data-a="approvePkg" data-id="${s.id}">Link FOODCORE Mart</button>`:''}${sh?`<a class="fx-btn light" href="#admin-store-${sh.id}">View ${esc(sh.shop)}</a>`:''}</div>
  ${fxSec('Unit Holders','<span class="ad-sub">'+hs.length+' stake'+(hs.length===1?'':'s')+'</span>',`<div class="fx-tw"><table class="fx-t"><thead><tr><th class="l">Unit holder</th><th>Stake</th><th>Units</th><th>Capital</th><th>Stock orders</th><th>Status</th></tr></thead><tbody>${hs.map(h=>{const x=user(h.userId),n=del.filter(d=>d.holdingId===h.id&&d.status===3).length;return `<tr><td><a class="fx-pers" href="#admin-inv-${x.id}" style="text-decoration:none"><span class="fx-av md">${initials(x.name)}</span><div><b>${esc(x.name)}</b><span>${esc(x.email||'')}</span></div></a></td><td>${h.ref}</td><td>${h.slots}</td><td>${N(h.slots*S.st.slotPrice)}</td><td>${n?n+' delivered':'—'}</td><td><span class="fx-st ${HFX[h.status][0]}">${HFX[h.status][1]}</span></td></tr>`;}).join('')}</tbody></table></div>`)}</div>`;}
 function faStore(u){const c=cycState(u),ps=shopPkgs(u),orders=S.deliveries.filter(d=>inShop(d,u)).sort((a,b)=>dTs(b,0)-dTs(a,0));
  const act=u.kyc!=='verified'?`<button class="fx-btn" data-a="approveShop" data-id="${u.id}">Approve Mart</button>`:c&&!c.audited?`<button class="fx-btn" data-a="auditOpen" data-id="${u.id}">${ic('shield')}Record Day-28 Audit</button>`:c&&!c.recd?`<button class="fx-btn ${c.remOk?'':'light'}" data-a="reconcile" data-id="${u.id}">${ic('check')}Reconcile Account</button>`:'';
@@ -4914,11 +4911,11 @@ function fundingSlides(id){
  const fs=S.stores.filter(s=>s.stage==='funding'&&freeSlots(s)>0).sort((a,b)=>taken(b)-taken(a));
  if(!fs.length)return '';
  const mine=route().startsWith('me')&&S.session&&S.session.userId;
- return `<div class="fslides" id="${id}"><div class="fs-track">${fs.map(s=>{const t=taken(s),f=freeSlots(s),pc=t/pkTot(s),tag=pc>=.75?'Almost Full':pc>=.4?'Filling Fast':'Now Open';return `<article class="fs-card fv">
+ return `<div class="fslides" id="${id}"><div class="fs-track">${fs.map(s=>{const t=taken(s),f=freeSlots(s),pc=t/S.st.slotsPerStore,tag=pc>=.75?'Almost Full':pc>=.4?'Filling Fast':'Now Open';return `<article class="fs-card fv">
   <div class="fv-head"><div class="fv-top"><span class="fv-chip"><i></i>${tag}</span><span class="fv-route">${s.route?esc(s.route)+' route':''}</span></div>
    <h3>${fcName(s)}</h3><p class="fv-loc">${esc(s.area)}, ${esc(s.city)}</p><span class="fv-open">Opens ${esc(s.target)}</span></div>
   <div class="fv-body"><div class="fv-ring" style="--p:${Math.round(pc*100)}"><div><b class="num">${Math.round(pc*100)}%</b><span>funded</span></div></div>
-   <div class="fv-grid">${slotGrid(s,mine)}<small><b>${t}</b> of ${pkTot(s)} units taken</small></div></div>
+   <div class="fv-grid">${slotGrid(s,mine)}<small><b>${t}</b> of ${S.st.slotsPerStore} units taken</small></div></div>
   <div class="fv-cut" aria-hidden="true"></div>
   <div class="fv-stats"><div class="a"><b class="num">${f}</b><span>Units Open</span></div><div class="b"><b class="num">${M(S.st.slotPrice)}</b><span>Per Unit</span></div><div class="c"><b class="num">${M(f*S.st.slotPrice)}</b><span>To Raise</span></div></div>
   <button class="fv-btn" data-a="startInvest" data-id="${s.id}">Buy Units<span>›</span></button>
@@ -5015,7 +5012,7 @@ function storeRecFor(s){let u=S.users.find(x=>x.role==='retailer'&&(s.shopId===x
  const key=s.name.replace(/^FOODCORE\s*/i,'').toLowerCase();u=S.users.find(x=>x.role==='retailer'&&String(x.shop||'').replace(/^FOODCORE\s*(Franchise\s*·\s*)?/i,'').toLowerCase()===key&&!S.stores.some(o=>o.shopId===x.id&&o.id!==s.id));
  if(!u){u={id:uid('r'),role:'retailer',name:s.name+' Mart',shop:s.name,area:s.area+', '+s.city,route:s.route,email:s.id+'@foodcore.ng',phone:'—',city:s.city,kyc:'verified',joined:today(),limit:0,consigned:0,sold:0,remitted:0,coop:{member:true,agreedAt:nowIso(),terms:TERMS_V}};S.users.push(u);coopNo(u);}
  u.kyc='verified';return u;}
-A.approvePkg=d=>{const s=store(d.id);if(s.stage!=='trading'&&confirmedSlots(s)<pkTot(s))return toast('Only a fully subscribed package can be approved.');
+A.approvePkg=d=>{const s=store(d.id);if(s.stage!=='trading'&&confirmedSlots(s)<S.st.slotsPerStore)return toast('Only a fully subscribed package can be approved.');
  const u=storeRecFor(s);if(s.stage==='trading'){s.shopId=u.id;syncShop(u);logA(s.name+' linked to its mart record');return commit(s.name+' linked.');}
  if(s.stage==='funding')s.stage='fitout';A.stage({id:s.id,v:'trading',shop:u.id});};
 A.assignPkg=d=>A.approvePkg(d);
@@ -5979,13 +5976,13 @@ function applyTerms(t){const T=t.terms;Object.assign(S.st,{slotPrice:T.unitPrice
 const mapPkg=p=>({id:p.id,name:p.name,area:p.area,city:p.city,state:p.state||'',route:p.route||'',stage:p.stage==='full'?'funding':p.stage,_full:p.stage==='full',target:p.targetOpen||p.target_open||'TBC',opened:day(p.openedAt||p.opened_at),shopId:p.storeUserId||p.store_user_id||null,suspended:!!p.suspended,suspendReason:p.suspendReason||'',deleted:!!p.deleted,_total:p.unitsTotal||p.units_total,_taken:p.unitsTaken,_confirmed:p.unitsConfirmed,cash:0,reserve:0,salesDay:0,margin:.1667,stock:{},shortfalls:0});
 /* package counts come from the server, not from holdings in this browser */
 const _taken=taken,_free=freeSlots,_conf=confirmedSlots;
-taken=s=>s&&s._taken!=null?s._taken:_taken(s);freeSlots=s=>pausedFor(s)?0:s&&s._taken!=null?Math.max(0,(s._total||S.st.slotsPerStore)-s._taken):_free(s);confirmedSlots=s=>s&&s._confirmed!=null?s._confirmed:_conf(s);
+taken=s=>s&&s._taken!=null?s._taken:_taken(s);freeSlots=s=>pausedFor(s)?0:s&&s._taken!=null?Math.max(0,S.st.slotsPerStore-s._taken):_free(s);confirmedSlots=s=>s&&s._confirmed!=null?s._confirmed:_conf(s);
 /* unit grid from server counts: a visitor's browser has no one else's holdings, so fill the grid from the package totals */
 const _slotGrid=slotGrid;slotGrid=function(s,mineId){if(!s||s._taken==null)return _slotGrid(s,mineId);
- const per=s._total||S.st.slotsPerStore,mineN=mineId?S.holdings.filter(h=>h.storeId===s.id&&h.userId===mineId&&HELD.includes(h.status)).reduce((a,h)=>a+h.slots,0):0;
+ const per=S.st.slotsPerStore,mineN=mineId?S.holdings.filter(h=>h.storeId===s.id&&h.userId===mineId&&HELD.includes(h.status)).reduce((a,h)=>a+h.slots,0):0;
  const t=Math.min(per,s._taken),conf=Math.min(t,s._confirmed!=null?s._confirmed:t),mine=Math.min(t,mineN),paid=Math.max(0,conf-mine),pend=Math.max(0,t-mine-paid),out=[];
  for(let k=0;k<mine;k++)out.push('mine');for(let k=0;k<paid;k++)out.push('');for(let k=0;k<pend;k++)out.push('pend');while(out.length<per)out.push('free');
- return `<div class="slots" style="${slotCols(per)}" role="img" aria-label="${t} of ${per} units taken">${out.map(c=>`<i class="${c}"></i>`).join('')}</div>`;};
+ return `<div class="slots" role="img" aria-label="${t} of ${per} units taken">${out.map(c=>`<i class="${c}"></i>`).join('')}</div>`;};
 const _dValue=dValue;dValue=d=>d&&d._value!=null?d._value:_dValue(d);
 const tsOf=x=>{const d=x&&toD(x);return d?+d:0}, regTs=(k,x)=>{const v=tsOf(x);if(v){(LV.ts=LV.ts||{})[k]=v}};
 const mapUser=u=>(regTs(u.id,u.createdAt),{id:u.id,memberUntil:day(u.membershipUntil||u.membership_until)||null,name:u.name,email:u.email,phone:u.phone,city:u.city||'—',role:u.role,kyc:u.kycStatus,joined:day(u.createdAt)||today(),bank:u.bank?u.bank.name+' ••'+(u.bank.accountLast4||String(u.bank.account||'').slice(-4)):null,bankAcct:u.bank?{bank:u.bank.name,number:u.bank.account||'',name:u.bank.accountName}:null,acct:u.bank&&u.bank.account,aname:u.bank&&u.bank.accountName,coop:u.coop?{member:true,agreedAt:isoT(u.coop.agreedAt),terms:u.coop.termsVersion,no:u.coop.number}:null,shop:u.shop,area:u.area,route:'',limit:0,consigned:0,sold:0,remitted:0,status:u.status,closedAt:u.closedAt||null,closedReason:u.closedReason||null,closedBy:u.closedBy||null,deleted:!!u.deleted,mustChange:u.mustChangePassword,created:true});
@@ -6221,9 +6218,8 @@ if(window.LIVE){API('/api/health').then(h=>{const m=h.modes||{};LV.modes=m;const
  const st=document.createElement('style');st.textContent='#lv-test{position:fixed;left:12px;bottom:12px;z-index:9999;max-width:min(560px,calc(100vw - 24px));background:#7A4B00;color:#fff;font:500 12px/1.45 Inter,system-ui,sans-serif;padding:7px 12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:.94;pointer-events:none}@media(max-width:640px){#lv-test{left:50%;transform:translateX(-50%);bottom:92px;padding:5px 12px;border-radius:999px}#lv-test span{display:none}}';document.head.appendChild(st);}).catch(()=>{});}
 /* live mode: package, mart and unit-package actions that the console still handled locally */
 if(window.LIVE){const act=window.liveAct;
- const _ns=A.newStore;A.newStore=d=>{_ns(d);const t=document.getElementById('ns-t');const box=t&&t.closest('.field');if(box&&!document.getElementById('ns-u')){box.insertAdjacentHTML('afterend',`<div class="field"><label for="ns-u">Units</label><input class="input" id="ns-u" type="number" min="1" max="${S.st.slotsPerStore||40}" value="${S.st.slotsPerStore||40}"></div>`);}};
  A.addStore=act(async()=>{const v=id=>(document.getElementById(id)||{value:''}).value.trim();let n=v('ns-n');if(!n)throw new Error('Give the package a name.');if(!/^FOODCORE\s/i.test(n))n='FOODCORE '+n;
-  const body={name:n,area:v('ns-a'),city:v('ns-c'),route:v('ns-r')||undefined,targetOpen:v('ns-t')||undefined,unitsTotal:+v('ns-u')||undefined};
+  const body={name:n,area:v('ns-a'),city:v('ns-c'),route:v('ns-r')||undefined,targetOpen:v('ns-t')||undefined};
   if(body.area.length<3)throw new Error('Add the junction or landmark (at least 3 letters).');if(body.city.length<2)throw new Error('Add the city.');
   await API('/api/admin/packages',{method:'POST',body});},'Package added. It is open for funding.');
  A.openPkg=act(async d=>{const v=(document.getElementById('op-shop')||{}).value;if(!v)throw new Error('Choose a FOODCORE Mart.');await API('/api/admin/packages/'+d.id+'/open',{method:'POST',body:{storeUserId:v}});},'Package opened. Stock deliveries have been created.');
@@ -6232,7 +6228,7 @@ if(window.LIVE){const act=window.liveAct;
  A.pkSave=act(async()=>{if(typeof PKD==='undefined'||!PKD||!PKD.length)throw new Error('Add at least one product.');const bad=PKD.find(i=>!String(i.name).trim()||!(+i.bags>0)||!(+i.cost>0));if(bad)throw new Error('Each product needs a name, a number of bags and a cost per bag.');
   await API('/api/admin/settings/unit-package',{method:'PUT',body:{items:PKD.map(i=>({sku:String(i.sku||i.id||i.name).slice(0,40),name:String(i.name).trim(),brand:String(i.brand||'FOODCORE'),size:String(i.size||''),bags:Math.round(+i.bags),cost:Math.round(+i.cost)}))}});PKD=null;},'Unit package saved. New deliveries use it.');
  A.autoRestock=()=>{if(A.newRun)A.newRun({});};
- A.pkEditGo=act(async d=>{const s=pkFind(d.id),body={name:pkV('pe-n'),area:pkV('pe-a'),city:pkV('pe-c'),state:pkV('pe-s')||undefined,targetOpen:pkV('pe-t')||undefined};if(!/^FOODCORE\s/i.test(body.name))body.name='FOODCORE '+body.name;const u=+pkV('pe-u');if(u>S.st.slotsPerStore)throw new Error('The most a package can have is '+S.st.slotsPerStore+' units.');if(u&&s.stage!=='trading')body.unitsTotal=u;await API('/api/admin/packages/'+d.id,{method:'PATCH',body});},'Package saved.');
+ A.pkEditGo=act(async d=>{const s=pkFind(d.id),body={name:pkV('pe-n'),area:pkV('pe-a'),city:pkV('pe-c'),state:pkV('pe-s')||undefined,targetOpen:pkV('pe-t')||undefined};if(!/^FOODCORE\s/i.test(body.name))body.name='FOODCORE '+body.name;await API('/api/admin/packages/'+d.id,{method:'PATCH',body});},'Package saved.');
  A.pkSuspGo=act(async d=>{await API('/api/admin/packages/'+d.id+'/suspend',{method:'POST',body:{reason:pkV('ps-r')||undefined}});},'Package suspended. No new units can be bought.');
  A.pkResume=act(async d=>{await API('/api/admin/packages/'+d.id+'/resume',{method:'POST'});},'Package resumed. Units are on sale again.');
  A.pkDelGo=act(async d=>{await API('/api/admin/packages/'+d.id,{method:'DELETE',body:{reason:pkV('pd-r')||undefined}});},'Package deleted. You can restore it from the Deleted tab.');

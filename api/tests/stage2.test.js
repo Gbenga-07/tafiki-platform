@@ -23,7 +23,7 @@ before(async () => {
 after(async () => { await db.destroy(); });
 
 test('admin creates a package; terms and unit package are public', async () => {
-  const p = await sup.post('/api/admin/packages').send({ name: 'FOODCORE Test', area: 'Bodija Market', city: 'Ibadan', unitsTotal: 3 });
+  const p = await sup.post('/api/admin/packages').send({ name: 'FOODCORE Test', area: 'Bodija Market', city: 'Ibadan' }); await db('packages').where({ name: 'FOODCORE Test' }).update({ units_total: 3 }); // test fixture: a small package
   assert.equal(p.status, 201, JSON.stringify(p.body)); packageId = p.body.package.id;
   const logi = agent(app); await logi.post('/api/admin/auth/login').send({ email: 'logi@tafiki.com', password: 'Passw0rd!' });
   assert.equal((await logi.post('/api/admin/packages').send({ name: 'FOODCORE X', area: 'Area', city: 'Lagos' })).status, 403);
@@ -74,7 +74,7 @@ test('bank transfer confirmed by finance fills the package; package opens to tra
 });
 
 test('unpaid reservations expire', async () => {
-  const p = await sup.post('/api/admin/packages').send({ name: 'FOODCORE Two', area: 'Ojoo', city: 'Ibadan', unitsTotal: 5 });
+  const p = await sup.post('/api/admin/packages').send({ name: 'FOODCORE Two', area: 'Ojoo', city: 'Ibadan' }); await db('packages').where({ name: 'FOODCORE Two' }).update({ units_total: 5 }); // test fixture: a small package
   const r = await inv.post('/api/holdings').send({ packageId: p.body.package.id, units: 2, signedName: 'Ada Okafor', agree: true });
   await db('holdings').where({ id: r.body.holding.id }).update({ reserved_until: new Date(Date.now() - 1000) });
   assert.equal(await units.expireReservations(), 1);

@@ -35,7 +35,7 @@ before(async () => {
   pkgId = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Bodija', area: 'Bodija market', city: 'Ibadan', unitsTotal: 40 })).body.package.id;
   pkg3 = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Akobo', area: 'Akobo junction', city: 'Ibadan', unitsTotal: 40 })).body.package.id;
   const st = agent(app); await st.post('/api/auth/register').send({ role: 'retailer', firstName: 'Kemi', lastName: 'Alade', email: 'kemi@example.com', phone: '08031110000', password: 'Secret123', shop: 'FOODCORE Bodija', area: 'Bodija, Ibadan', agreeTerms: true });
-  pkg2 = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Ojoo', area: 'Ojoo terminal', city: 'Ibadan', unitsTotal: 3 })).body.package.id;
+  pkg2 = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Ojoo', area: 'Ojoo terminal', city: 'Ibadan' })).body.package.id; await db('packages').where({ name: 'FOODCORE Ojoo' }).update({ units_total: 3 }); // test fixture: a small package
 });
 after(async () => { await db.destroy(); });
 

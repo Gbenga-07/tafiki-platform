@@ -16,9 +16,9 @@ test('edit a package: details change; units cannot go below those taken; other r
   const e = await sup.patch('/api/admin/packages/' + pid).send({ area: 'Ojota Interchange', targetOpen: 'Jan 2027' }); assert.equal(e.status, 200); assert.equal(e.body.package.area, 'Ojota Interchange'); assert.equal(e.body.package.targetOpen, 'Jan 2027');
   assert.equal((await logi.patch('/api/admin/packages/' + pid).send({ area: 'Nope area' })).status, 403);
   await inv.post('/api/holdings').send({ packageId: pid, units: 3, signedName: 'Ada Okafor', agree: true });
-  assert.equal((await sup.patch('/api/admin/packages/' + pid).send({ unitsTotal: 2 })).status, 400);
-  assert.equal((await sup.patch('/api/admin/packages/' + pid).send({ unitsTotal: 41 })).status, 400, 'standard 40 is the most');
-  const lower = await sup.patch('/api/admin/packages/' + pid).send({ unitsTotal: 30 }); assert.equal(lower.status, 200); assert.equal(lower.body.package.unitsTotal, 30); assert.equal(lower.body.package.unitsOpen, 27);
+  for (const n of [2, 30, 41]) assert.equal((await sup.patch('/api/admin/packages/' + pid).send({ unitsTotal: n })).status, 400, 'units are fixed at 40');
+  assert.equal((await sup.post('/api/admin/packages').send({ name: 'FOODCORE Yaba', area: 'Yaba market', city: 'Lagos', unitsTotal: 30 })).status, 400);
+  assert.equal((await db('packages').where({ id: pid }).first()).units_total, 40);
 });
 
 test('suspend stops new units, shows on the public list, and resume opens it again', async () => {
@@ -47,16 +47,7 @@ test('delete is refused while units are held; an empty package is soft-deleted, 
   const acts = await db('activity_log').whereIn('action', ['package.suspended', 'package.resumed', 'package.deleted', 'package.restored']); assert.equal(acts.length, 4);
 });
 
-test('released units count as 100%: lowering a package to its confirmed units makes it full, and it opens', async () => {
-  const p = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Ikorodu', area: 'Ikorodu garage', city: 'Lagos' })).body.package; assert.equal(p.unitsTotal, 40, 'standard is 40');
-  const ada = (await sup.get('/api/admin/users?role=investor')).body.users[0]; await sup.patch('/api/admin/users/' + ada.id).send({ kycStatus: 'verified' });
-  const h = await inv.post('/api/holdings').send({ packageId: p.id, units: 2, signedName: 'Ada Okafor', agree: true }); assert.equal(h.status, 201, JSON.stringify(h.body));
-  await inv.post('/api/holdings/' + h.body.holding.id + '/pay').send({ method: 'transfer' }); await inv.post('/api/holdings/' + h.body.holding.id + '/transfer-sent');
-  const pay = (await sup.get('/api/admin/payments?status=pending_review')).body.payments.find((x) => x.ref === h.body.holding.ref) || (await sup.get('/api/admin/payments?status=pending_review')).body.payments[0];
-  assert.equal((await sup.post('/api/admin/payments/' + pay.id + '/confirm')).status, 200);
-  assert.equal((await sup.post('/api/admin/packages/' + p.id + '/open').send({})).status, 400, '2 of 40 is not full');
-  const e = await sup.patch('/api/admin/packages/' + p.id).send({ unitsTotal: 2 }); assert.equal(e.status, 200);
-  assert.equal((await db('packages').where({ id: p.id }).first()).stage, 'full');
-  assert.ok(await db('emails').where('subject', 'like', '%FOODCORE Ikorodu is fully subscribed%').first(), 'team told it is ready');
-  const o = await sup.post('/api/admin/packages/' + p.id + '/open').send({}); assert.equal(o.status, 200, JSON.stringify(o.body)); assert.equal(o.body.package.stage, 'trading');
+test('a store opens only when all 40 units are confirmed', async () => {
+  const p = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Ikorodu', area: 'Ikorodu garage', city: 'Lagos' })).body.package; assert.equal(p.unitsTotal, 40);
+  const r = await sup.post('/api/admin/packages/' + p.id + '/open').send({}); assert.equal(r.status, 400); assert.match(r.body.error, /0 of 40/);
 });

@@ -15,11 +15,11 @@ r.use(requireAdmin);
 const me = (req) => ({ type: 'admin', id: req.admin.id });
 
 r.get('/packages', async (req, res) => { const ps = await getDb()('packages').orderBy('created_at'); res.json({ packages: await Promise.all(ps.map(async (p) => ({ ...(await shape(p)), storeUserId: p.store_user_id }))) }); });
-const Pkg = z.object({ name: z.string().trim().regex(/^FOODCORE\s+\S/i, 'Package names start with FOODCORE.').max(120), area: z.string().trim().min(3).max(160), city: z.string().trim().min(2).max(80), state: z.string().trim().max(40).optional(), route: z.string().trim().max(80).optional(), targetOpen: z.string().trim().max(40).optional(), unitsTotal: z.number().int().min(1).max(200).optional(), storeUserId: z.string().max(36).optional() });
+const Pkg = z.object({ name: z.string().trim().regex(/^FOODCORE\s+\S/i, 'Package names start with FOODCORE.').max(120), area: z.string().trim().min(3).max(160), city: z.string().trim().min(2).max(80), state: z.string().trim().max(40).optional(), route: z.string().trim().max(80).optional(), targetOpen: z.string().trim().max(40).optional(), unitsTotal: z.number().int().optional(), storeUserId: z.string().max(36).optional() });
 r.post('/packages', requirePerm('packages'), async (req, res) => {
   const d = Pkg.parse(req.body); const t = await getTerms(); const id = uuid();
-  if (d.unitsTotal && d.unitsTotal > t.unitsPerPackage) throw bad(`The most a package can have is ${t.unitsPerPackage} units.`);
-  await getDb()('packages').insert({ id, name: d.name, area: d.area, city: d.city, state: d.state || 'Oyo', route: d.route || null, target_open: d.targetOpen || null, units_total: d.unitsTotal || t.unitsPerPackage, store_user_id: d.storeUserId && (await getDb()('users').where({ id: d.storeUserId, role: 'retailer' }).first()) ? d.storeUserId : null });
+  if (d.unitsTotal !== undefined && d.unitsTotal !== t.unitsPerPackage) throw bad(`Every package has ${t.unitsPerPackage} units.`);
+  await getDb()('packages').insert({ id, name: d.name, area: d.area, city: d.city, state: d.state || 'Oyo', route: d.route || null, target_open: d.targetOpen || null, units_total: t.unitsPerPackage, store_user_id: d.storeUserId && (await getDb()('users').where({ id: d.storeUserId, role: 'retailer' }).first()) ? d.storeUserId : null });
   await activity.log(me(req), 'package.created', { type: 'package', id }, { name: d.name });
   const made = await require('../lib/marts').ensureMart(getDb(), await getDb()('packages').where({ id }).first());
   if (made.created) await activity.log(me(req), 'mart.auto_created', { type: 'user', id: made.store.id }, { package: id, shop: made.store.shop });
@@ -30,16 +30,13 @@ r.patch('/packages/:id', requirePerm('packages'), async (req, res) => {
   const d = Pkg.partial().parse(req.body); const db = getDb(); const p = await db('packages').where({ id: req.params.id }).first(); if (!p) throw new HttpError(404, 'Package not found.');
   if (p.deleted_at) throw bad('Restore this package before editing it.');
   const upd = {}; for (const [k, c] of [['name', 'name'], ['area', 'area'], ['city', 'city'], ['state', 'state'], ['route', 'route'], ['targetOpen', 'target_open']]) if (d[k] !== undefined) upd[c] = d[k];
-  if (d.unitsTotal !== undefined && p.stage === 'trading') throw bad('A trading package keeps its units.');
-  if (d.unitsTotal !== undefined && d.unitsTotal > (await getTerms()).unitsPerPackage) throw bad(`The most a package can have is ${(await getTerms()).unitsPerPackage} units.`);
-  if (d.unitsTotal !== undefined) { const taken = await units.unitsTaken(p.id); if (d.unitsTotal < taken) throw bad(`${taken} units are already taken.`); upd.units_total = d.unitsTotal; }
+  if (d.unitsTotal !== undefined && d.unitsTotal !== p.units_total) throw bad(`Every package has ${p.units_total} units. Stores open only when all of them are confirmed.`);
   if (d.storeUserId !== undefined) { // assign the FOODCORE Mart that will receive this package's stock
     const st = await db('users').where({ id: d.storeUserId, role: 'retailer' }).first(); if (!st) throw bad('That FOODCORE Mart account was not found.');
     if (p.stage === 'trading' && p.store_user_id && p.store_user_id !== st.id) throw bad('This package is already trading with another mart.');
     upd.store_user_id = st.id;
   }
   if (Object.keys(upd).length) await db('packages').where({ id: p.id }).update(upd);
-  if (upd.units_total !== undefined) await units.markFullIfReady(p.id); // fewer units released: it may now be fully subscribed
   await activity.log(me(req), 'package.updated', { type: 'package', id: p.id }, upd);
   res.json({ package: await shape(await db('packages').where({ id: p.id }).first()) });
 });
