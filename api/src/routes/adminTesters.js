@@ -22,7 +22,7 @@ r.get('/', async (req, res) => {
   const rows = await getDb()('testers').orderBy('created_at', 'asc');
   const testers = []; for (const t of rows) testers.push(await full(t, true));
   const s = await T.settings(); const act = testers.filter((t) => t.status === 'active');
-  res.json({ testers, settings: s, taken: act.length, left: s.spots ? Math.max(0, s.spots - act.length) : null, tasks: T.TASKS, link: `${String(require('../config').appUrl).replace(/\/$/, '')}/testing` });
+  res.json({ testers, settings: s, taken: act.length, left: s.spots ? Math.max(0, s.spots - act.length) : null, tasks: T.TASKS, link: `${String(require('../config').appUrl).replace(/\/$/, '')}/tester` });
 });
 r.get('/:id/shot/:task', async (req, res) => {
   const f = await getDb()('tester_feedback').where({ tester_id: req.params.id, task: String(req.params.task) }).first();

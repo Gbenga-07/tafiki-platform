@@ -54,14 +54,14 @@ const newToken = () => crypto.randomBytes(24).toString('base64url');
 // spots: 0 means no limit on the number of testers
 async function settings() { const s = await getSetting('testing'); return { open: s.open !== false, spots: Math.max(0, Number(s.spots) || 0), notes: String(s.notes || '') }; }
 async function taken() { return Number((await getDb()('testers').where({ status: 'active' }).count({ n: '*' }).first()).n) || 0; }
-const link = (token) => `${String(config.appUrl || 'https://tafiki.com').replace(/\/$/, '')}/testing?t=${token}`;
+const link = (token) => `${String(config.appUrl || 'https://tafiki.com').replace(/\/$/, '')}/tester?t=${token}`;
 async function welcome(t, token, again) {
-  await sendEmail({ to: t.email, name: t.name.split(' ')[0], category: 'account', tag: 'Tafiki testers', team: 'Tafiki Product Team', subject: again ? 'Your Tafiki tester link' : 'Welcome to the Tafiki tester group',
+  await sendEmail({ to: t.email, name: t.name.split(' ')[0], category: 'account', tag: 'Tafiki testers', team: 'Tafiki Product Team', subject: again ? 'Your Tafiki tester link' : 'Thank you for your Tafiki feedback',
     title: again ? 'Your private tester link' : 'Thank you for testing Tafiki', ref: 'testing',
-    lead: again ? 'Here is your private link to the tester page. It shows only your own answers.' : `Thank you for joining. There are ${TASKS.length} short processes to test. Work through them at your own pace and tell us honestly what worked and what didn’t.`,
-    blocks: [{ type: 'link', title: 'Your private tester page', url: link(token), label: 'Open my tester page', sub: 'Only you and the Tafiki team can see your answers' },
+    lead: again ? 'Here is your private link to your tester feedback. It shows only your own answers, and you can change them or add more.' : `We’ve received your feedback. Thank you! You can come back to your answers at any time with your private link: add more of the ${TASKS.length} processes as you test them, or change what you sent.`,
+    blocks: [{ type: 'link', title: 'Your feedback', url: link(token), label: 'View or change my answers', sub: 'Only you and the Tafiki team can see your answers' },
       { type: 'note', text: 'Tafiki is in test mode while you test: never use your real card or send real money. Use only the test details on your tester page.' },
-      { type: 'note', text: 'Keep this link private: anyone with it can see and edit your answers. Lost it? Ask for a new one on tafiki.com/testing.' }],
+      { type: 'note', text: 'Keep this link private: anyone with it can see and change your answers. Lost it? Ask for a new one on tafiki.com/tester.' }],
     help: true, notify: false });
 }
 module.exports = { TASKS, ALL_KEYS, hash, newToken, settings, taken, link, welcome };

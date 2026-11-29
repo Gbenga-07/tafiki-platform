@@ -17,7 +17,7 @@ test('joining needs consent, emails a private link and returns only the testerâ€
   assert.equal((await join({ consent: false })).status, 400);
   const r = await join(); assert.equal(r.status, 201, JSON.stringify(r.body)); tokA = r.body.token; assert.ok(tokA.length >= 30);
   assert.equal(r.body.tester.name, 'Ada Obi'); assert.deepEqual(r.body.feedback, []);
-  const e = await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'Welcome to the Tafiki tester group').first(); assert.ok(e); assert.match(e.body_text, /\/testing\?t=/); assert.match(e.body_text, /20 short processes/);
+  const e = await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'Thank you for your Tafiki feedback').first(); assert.ok(e); assert.match(e.body_text, /\/tester\?t=/); assert.match(e.body_text, /20 processes/);
   const t = await db('testers').first(); assert.notEqual(t.token_hash, tokA, 'only a hash of the token is stored');
   tokB = (await join({ name: 'Bayo Ade', email: 'bayo@example.com' })).body.token;
 });
@@ -54,4 +54,25 @@ test('console sees every tester with progress and feedback; members cannot; limi
   assert.equal((await join({ email: 'cee@example.com', name: 'Cee Obi' })).status, 201, 'a place opened up');
   await sup.put('/api/admin/testers/settings').send({ open: false, spots: 0 }); assert.equal((await join({ email: 'dee@example.com', name: 'Dee' })).status, 409);
   assert.equal((await sup.get(`/api/admin/testers/${a.id}/shot/signup`)).status, 404);
+});
+
+test('the one-page form: submit details and feedback together; resubmit with the link updates; same email without the link is refused', async () => {
+  await sup.put('/api/admin/testers/settings').send({ open: true, spots: 0 });
+  const form = { name: 'Efe Musa', email: 'efe@example.com', phone: '08035556666', city: 'Abuja', device: 'Android phone', interest: 'both', consent: true,
+    feedback: [{ task: 'first', outcome: 'worked', ease: 5, notes: 'Lovely' }, { task: 'card', outcome: 'failed', ease: 2, notes: 'Checkout spun forever', shot: PNG }, { task: 'browse' }],
+    overall: { rating: 4, recommend: 8, liked: 'Clean design', confusing: '', bugs: 'Checkout', ideas: '', invest: 'maybe' } };
+  const p = (b, tok) => { const q = st.post('/api/testing/submit').set('X-Tafiki-Client', '1'); if (tok) q.set('X-Tester-Token', tok); return q.send(b); };
+  assert.equal((await p({ ...form, feedback: [], overall: undefined })).status, 400, 'needs at least one answer');
+  assert.equal((await p({ ...form, consent: false })).status, 400);
+  const r = await p(form); assert.equal(r.status, 201, JSON.stringify(r.body)); const tok = r.body.token;
+  assert.equal(r.body.feedback.length, 2, 'blank processes are not stored'); assert.equal(r.body.feedback.find((f) => f.task === 'card').hasShot, true); assert.equal(r.body.overall.recommend, 8);
+  assert.ok(await db('emails').where({ to_email: 'efe@example.com', subject: 'Thank you for your Tafiki feedback' }).first());
+  const again = await p({ ...form, feedback: [{ task: 'first', outcome: 'failed', notes: 'Overwritten by someone else' }] }); assert.equal(again.status, 409);
+  assert.equal((await db('tester_feedback').join('testers', 'testers.id', 'tester_feedback.tester_id').where({ email: 'efe@example.com', task: 'first' }).first()).outcome, 'worked', 'not overwritten without the link');
+  const fresh = (await db('emails').where({ to_email: 'efe@example.com', subject: 'Your Tafiki tester link' }).first()); assert.ok(fresh, 'a link to edit was emailed');
+  const tok2 = /\/tester\?t=([\w-]+)/.exec(fresh.body_text)[1];
+  const up = await p({ ...form, feedback: [{ task: 'card', outcome: 'worked', ease: 4, notes: 'Works now' }, { task: 'ewaife', outcome: 'partly', notes: 'Slow' }] }, tok2); assert.equal(up.status, 200, JSON.stringify(up.body));
+  assert.equal(up.body.feedback.length, 3); assert.equal(up.body.feedback.find((f) => f.task === 'card').outcome, 'worked'); assert.equal(up.body.feedback.find((f) => f.task === 'card').hasShot, true, 'screenshot kept when not resent');
+  const c = (await sup.get('/api/admin/testers')).body; const efe = c.testers.find((t) => t.email === 'efe@example.com'); assert.equal(efe.done, 3); assert.equal(efe.overall.liked, 'Clean design'); assert.match(c.link, /\/tester$/);
+  assert.equal((await st.get('/api/testing/me').set(T(tok))).status, 401, 'the first link was replaced when a new one was emailed');
 });
