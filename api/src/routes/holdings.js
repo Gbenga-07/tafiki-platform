@@ -118,7 +118,7 @@ async function startCheckout(user, h, method) {
   try {
     if (provider === 'flutterwave') link = (await flutterwave.initialize({ reference, amountNaira: total, redirectUrl: callbackUrl, customer: { email: user.email, name: user.name, phonenumber: user.phone || undefined }, meta: { holding: h.ref, units: h.units, user: user.id, membership_fee: fee }, logo: `${config.appUrl}/img/email-logo.png` })).link;
     else { const channels = method === 'card' ? ['card'] : method === 'debit' ? ['bank', 'bank_transfer'] : ['card', 'bank', 'bank_transfer', 'ussd']; link = (await paystack.initialize({ email: user.email, amountNaira: total, reference, callbackUrl, channels, metadata: { holding: h.ref, units: h.units, user: user.id, membership_fee: fee } })).authorization_url; }
-  } catch (e) { await db('payments').where({ id: payId }).update({ status: 'failed' }); throw e; }
+  } catch (e) { await units.closePayments({ id: payId }, { source: 'checkout', reason: `Checkout could not start: ${String(e.message || 'gateway error').slice(0, 150)}` }, ['initialized']); throw e; }
   return { method: provider, reference, amount: total, breakdown, authorizationUrl: link };
 }
 r.post('/:id/pay', async (req, res) => {
@@ -150,7 +150,7 @@ r.get('/payments/:reference/verify', async (req, res) => {
   if (gateway.online.includes(pay.provider) && pay.status !== 'success') {
     const v = await gateway.check(pay);
     if (v.ok) await units.markPaymentSuccess(pay, { channel: v.channel, raw: v.raw });
-    else if (v.failed) await db('payments').where({ id: pay.id, status: 'initialized' }).update({ status: 'failed' });
+    else if (v.failed) await units.closePayments({ id: pay.id }, { source: pay.provider, reason: units.gatewayReason(pay, v) }, ['initialized']);
   }
   const h = await db('holdings').where({ id: pay.holding_id }).first(); const p2 = await db('payments').where({ id: pay.id }).first();
   res.json({ payment: { reference: p2.reference, status: p2.status }, holding: shapeH(h) });

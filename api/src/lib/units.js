@@ -126,7 +126,7 @@ async function expireReservations() {
     const won = await db('holdings').where({ id: h.id, status: 'unpaid', payment_verified: false }).update({ status: 'cancelled', cancel_reason: 'Reservation expired' });
     if (!won) continue; n++;
     const lastPay = await db('payments').where({ holding_id: h.id }).orderBy('created_at', 'desc').first();
-    await db('payments').where({ holding_id: h.id, status: 'initialized' }).update({ status: 'failed' });
+    await closePayments({ holding_id: h.id }, { source: 'expired', reason: 'Reservation expired before the payment was completed' }, ['initialized']);
     const u = await db('users').where({ id: h.user_id }).first();
     if (u && lastPay && lastPay.provider === 'transfer') { await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'units', ref: h.ref, subject: `Your units for ${h.ref} have been released`, title: 'Your units have been released',
       lead: `We did not receive word of your bank transfer for **${h.ref}** within ${releaseAfterHours()} hours, so its **${K.units(h.units)}** have been released for other members.`,
@@ -167,7 +167,7 @@ async function releaseUnconfirmed(holdingId, actor) {
   }
   const won = await db('holdings').where({ id: h.id, payment_verified: false }).whereIn('status', ['unpaid', 'confirming']).update({ status: 'cancelled', cancel_reason: `Payment not confirmed within ${hrs} hours`, reserved_until: null });
   if (!won) throw bad('This stake changed while you were looking at it. Refresh and try again.');
-  await db('payments').where({ holding_id: h.id }).whereIn('status', ['initialized', 'pending_review']).update({ status: 'failed' });
+  await closePayments({ holding_id: h.id }, { source: 'released', reason: `Payment not received or confirmed within ${hrs} hours; units released`, by: (actor && actor.name) || null });
   await activity.log(actor, 'units.released', { type: 'holding', id: h.id }, { ref: h.ref, units: h.units, waitingHours: Math.floor((now() - since) / 3600000) });
   const u = await db('users').where({ id: h.user_id }).first();
   if (u) await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'units', ref: h.ref, subject: `Your units for ${h.ref} have been released`,
@@ -234,4 +234,15 @@ async function markFullIfReady(packageId) {
   }
   return p.stage === 'funding' && confirmed >= p.units_total;
 }
-module.exports = { markFullIfReady, HELD, CONFIRMED, unitsTaken, unitsConfirmed, settle, markPaymentSuccess, onKycVerified, expireReservations, releaseUnconfirmed, waitingSince, releaseAfterHours, openPackage, verifyCode, issueCertificate };
+// Marks payments as failed or rejected and records why, for the console's record of payments that did not go through.
+// where: query conditions (and optional statuses); out: { status, source, reason, by }
+async function closePayments(where, out, statuses = ['initialized', 'pending_review']) {
+  return getDb()('payments').where(where).whereIn('status', statuses).update({ status: out.status || 'failed', closed_source: out.source, closed_reason: String(out.reason || '').slice(0, 200) || null, closed_by_name: out.by || null, closed_at: now() });
+}
+// The gateway's own words for a failed payment, e.g. "Declined" or "Insufficient funds".
+function gatewayReason(pay, v) {
+  const raw = (v && v.raw) || {}; const said = raw.processor_response || raw.gateway_response || raw.narration || '';
+  const who = pay.provider === 'paystack' ? 'Paystack' : 'Flutterwave';
+  return `${who} reported the payment as failed${said ? ': ' + String(said).slice(0, 140) : ''}`;
+}
+module.exports = { markFullIfReady, HELD, CONFIRMED, unitsTaken, unitsConfirmed, settle, markPaymentSuccess, onKycVerified, expireReservations, releaseUnconfirmed, waitingSince, releaseAfterHours, openPackage, verifyCode, issueCertificate, closePayments, gatewayReason };

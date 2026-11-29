@@ -94,6 +94,26 @@ r.get('/payments', async (req, res) => {
   if (req.query.status) q = q.where('y.status', req.query.status);
   res.json({ payments: await q });
 });
+// Record of payments that did not go through: rejected by Finance in the console, failed at Flutterwave or Paystack,
+// or never completed (reservation expired, units released after the waiting time, checkout could not start).
+r.get('/payments/unsuccessful', async (req, res) => {
+  const db = getDb();
+  let q = db('payments as y').join('holdings as h', 'h.id', 'y.holding_id').join('users as u', 'u.id', 'y.user_id').leftJoin('packages as p', 'p.id', 'h.package_id')
+    .whereIn('y.status', ['rejected', 'failed'])
+    .select('y.id', 'y.reference', 'y.provider', 'y.amount', 'y.fee_amount', 'y.status', 'y.created_at', 'y.closed_source', 'y.closed_reason', 'y.closed_by_name', 'y.closed_at',
+      'h.id as holding_id', 'h.ref as holding_ref', 'h.units', 'h.status as holding_status', 'u.id as user_id', 'u.name as member', 'u.email as member_email', 'p.name as package_name')
+    .orderByRaw('coalesce(y.closed_at, y.created_at) desc').limit(Math.min(5000, Number(req.query.limit) || 2000));
+  const kind = req.query.kind;
+  if (kind === 'rejected') q = q.where('y.status', 'rejected');
+  else if (kind === 'gateway') q = q.whereIn('y.closed_source', ['flutterwave', 'paystack']);
+  else if (kind === 'lapsed') q = q.where('y.status', 'failed').where((w) => w.whereNotIn('y.closed_source', ['flutterwave', 'paystack']).orWhereNull('y.closed_source'));
+  const rows = await q;
+  const outcome = (r) => (r.status === 'rejected' ? 'rejected' : ['flutterwave', 'paystack'].includes(r.closed_source) ? 'gateway' : 'lapsed');
+  const payments = rows.map((r) => ({ ...r, outcome: outcome(r) }));
+  const all = await db('payments').whereIn('status', ['rejected', 'failed']).select('status', 'closed_source', 'amount');
+  const sum = (f) => { const x = all.filter(f); return { count: x.length, amount: x.reduce((a, r) => a + Number(r.amount), 0) }; };
+  res.json({ payments, totals: { rejected: sum((r) => r.status === 'rejected'), gateway: sum((r) => r.status === 'failed' && ['flutterwave', 'paystack'].includes(r.closed_source)), lapsed: sum((r) => r.status === 'failed' && !['flutterwave', 'paystack'].includes(r.closed_source)) } });
+});
 r.post('/payments/:id/confirm', requirePerm('payments'), async (req, res) => {
   const pay = await getDb()('payments').where({ id: req.params.id }).first(); if (!pay) throw new HttpError(404, 'Payment not found.');
   if (pay.provider !== 'transfer' || !['pending_review', 'initialized'].includes(pay.status)) throw bad('Only bank transfers waiting for review can be confirmed here.');
@@ -104,8 +124,9 @@ r.post('/payments/:id/confirm', requirePerm('payments'), async (req, res) => {
 r.post('/payments/:id/reject', requirePerm('payments'), async (req, res) => {
   const db = getDb(); const pay = await db('payments').where({ id: req.params.id }).first(); if (!pay) throw new HttpError(404, 'Payment not found.');
   if (pay.status === 'success') throw bad('A successful payment cannot be rejected here.');
-  const reason = String((req.body && req.body.reason) || 'Transfer not found in the escrow account').slice(0, 120);
-  await db('payments').where({ id: pay.id }).update({ status: 'rejected', confirmed_by: req.admin.id });
+  if (pay.status === 'rejected') throw bad('This payment has already been rejected.');
+  const reason = String((req.body && req.body.reason) || '').trim().slice(0, 200) || 'Transfer not found in the escrow account';
+  await db('payments').where({ id: pay.id }).update({ status: 'rejected', confirmed_by: req.admin.id, closed_source: 'console', closed_reason: reason, closed_by_name: req.admin.name, closed_at: new Date() });
   await db('holdings').where({ id: pay.holding_id }).update({ status: 'cancelled', cancel_reason: reason });
   const h = await db('holdings').where({ id: pay.holding_id }).first(); const u = await db('users').where({ id: h.user_id }).first();
   await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'units', ref: h.ref, subject: `We could not confirm the payment for ${h.ref}`, title: 'We could not confirm your payment',

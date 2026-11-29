@@ -29,7 +29,7 @@ r.post('/flutterwave', express.json({ limit: '1mb' }), async (req, res) => {
     if (!pay || pay.status === 'success') return;
     const v = await gateway.check(pay);
     if (v.ok) await units.markPaymentSuccess(pay, { channel: v.channel, raw: v.raw });
-    else if (v.failed) await getDb()('payments').where({ id: pay.id, status: 'initialized' }).update({ status: 'failed' });
+    else if (v.failed) await units.closePayments({ id: pay.id }, { source: pay.provider, reason: units.gatewayReason(pay, v) }, ['initialized']);
   } catch (e) { console.error('flutterwave webhook', e.message); }
 });
 // WhatsApp Cloud API: Meta checks the address once (GET), then posts replies sent from the support phone (POST).

@@ -6164,7 +6164,7 @@ const _conPage=consolePage;consolePage=function(){return _conPage().replace(/<p 
 
 /* -------- console actions -------- */
 A.confirmPay=act(async d=>{const h=S.holdings.find(x=>x.id===d.id);if(!h._payId)throw new Error('No bank transfer is waiting for this purchase. Card and bank-debit payments confirm automatically.');await API('/api/admin/payments/'+h._payId+'/confirm',{method:'POST'});},'Payment confirmed.');
-A.rejectPay=act(async d=>{const h=S.holdings.find(x=>x.id===d.id);if(!h._payId)throw new Error('No bank transfer is waiting for this purchase.');await API('/api/admin/payments/'+h._payId+'/reject',{method:'POST',body:{reason:'Transfer not found in the escrow account'}});},'Payment rejected. The member has been emailed.');
+A.rejectPay=act(async d=>{const h=S.holdings.find(x=>x.id===d.id);if(!h._payId)throw new Error('No bank transfer is waiting for this purchase.');await API('/api/admin/payments/'+h._payId+'/reject',{method:'POST',body:{reason:d.reason||'Transfer not found in the escrow account'}});},'Payment rejected. The member has been emailed.');
 A.kyc=act(async d=>{await API('/api/admin/users/'+d.id,{method:'PATCH',body:{kycStatus:d.v}});},d=>'Identity '+(d&&d.changed?'updated':'saved')+'.');
 A.kycM=d=>A.kyc(d);
 A.approvePkg=act(async d=>{await API('/api/admin/packages/'+d.id+'/open',{method:'POST',body:{}});},'Package opened. Stock deliveries have been created.');
@@ -6525,6 +6525,78 @@ A.lcReply=async d=>{const ta=el('lc-ta'),v=ta&&ta.value.trim();if(!v||L.busy)ret
 A.lcClose=async d=>{if(!confirm('End this chat? A transcript will be emailed to the member and to support.'))return;
  try{if(isLive())await API('/api/admin/chats/'+d.id+'/close',{method:'POST'});else demoClose({id:d.id},'console');toast('Chat ended. Transcript emailed.');}catch(e){toast(e.message);}lcLoad();};
 document.addEventListener('keydown',e=>{if(e.target.id==='lc-ta'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){const b=document.querySelector('[data-a="lcReply"]');if(b)A.lcReply(b.dataset);}});
+})();
+</script>
+
+<style id="pr-css">
+.pr-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.pr-tabs button{border:0;background:#F1F5EC;color:#3a4a31;font:600 12.5px system-ui,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer}
+.pr-tabs button.on{background:#1D4108;color:#fff}.pr-tabs button span{opacity:.7;margin-left:4px}
+.pr-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}
+.pr-sum div{background:#fff;border:1px solid #E7EEDF;border-radius:14px;padding:12px 14px}
+.pr-sum b{display:block;font:700 18px var(--num,system-ui);color:#1f2a19}.pr-sum span{font-size:12px;color:#6b7a62}
+.pr-sum .r b{color:#B4401A}.pr-sum .g b{color:#B85A14}
+.pr-why{max-width:260px;white-space:normal;font-size:12.5px;color:#3a4a31;line-height:1.35}
+.pr-chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.pr-chip.rejected{background:#FCE8E1;color:#A63A16}.pr-chip.gateway{background:#FDEEE2;color:#A85512}.pr-chip.lapsed{background:#EEF1EA;color:#56634d}
+.pr-m h2{margin:0 0 6px}.pr-m p{margin:0 0 14px;color:#5b6b52}
+.pr-opts{display:grid;gap:8px;margin-bottom:12px}
+.pr-opts label{display:flex;gap:10px;align-items:center;border:1.5px solid #E1EAD6;border-radius:12px;padding:10px 12px;cursor:pointer;font-size:14px}
+.pr-opts label:has(input:checked){border-color:#3E7A1E;background:#F4F9EE}
+@media(max-width:900px){.pr-sum{grid-template-columns:1fr}}
+</style>
+<script>
+/* ============ Rejected and failed payments: a record for the console ============
+   Payments that never reached Tafiki: rejected by Finance (transfer not found, wrong amount...), failed at Flutterwave,
+   or not completed (reservation expired, units released after the waiting time). Kept with time, reason and who. */
+(function(){
+const OUT={rejected:'Rejected by Finance',gateway:'Failed at Flutterwave',lapsed:'Not completed'};
+const SRC={console:'Finance (console)',flutterwave:'Flutterwave',paystack:'Paystack',expired:'Reservation expired',released:'Units released',checkout:'Checkout did not start'};
+const REASONS=['Transfer not found in the escrow account','Amount received does not match','Reference or name does not match the transfer','Payment was reversed by the bank'];
+ACT_GROUP.rejectPayGo='payments';['prTab','prAll','prCsv'].forEach(a=>RO_OK.add(a));
+const live=()=>!!window.LIVE;
+const admName=()=>{try{return (live()?LV.admin&&LV.admin.name:(admMe()||{}).name)||'Finance';}catch(e){return 'Finance';}};
+/* demo records live in S.payRecs; a few samples so the section has something to show */
+function demoRecs(){if(!S.payRecs){const inv=S.users.filter(u=>u.role==='investor'),st=S.stores;const d=n=>new Date(Date.now()-n*864e5).toISOString();
+  S.payRecs=inv.length&&st.length?[
+   {id:'pr1',at:d(2),ref:'FC-1041',payRef:'FLW-1041-8821',userId:inv[0].id,storeId:st[0].id,units:2,amount:2*S.st.slotPrice,outcome:'gateway',source:'flutterwave',reason:'Flutterwave reported the payment as failed: Insufficient funds',by:null},
+   {id:'pr2',at:d(5),ref:'FC-1033',payRef:'TRF-1033',userId:(inv[1]||inv[0]).id,storeId:(st[1]||st[0]).id,units:1,amount:S.st.slotPrice,outcome:'rejected',source:'console',reason:'Transfer not found in the escrow account',by:'Tafiki Operations'},
+   {id:'pr3',at:d(9),ref:'FC-1019',payRef:'TRF-1019',userId:(inv[2]||inv[0]).id,storeId:st[0].id,units:3,amount:3*S.st.slotPrice,outcome:'lapsed',source:'expired',reason:'Reservation expired before the payment was completed',by:null}]:[];}
+ return S.payRecs;}
+function liveRecs(){if(window.PREC===undefined){window.PREC=null;API('/api/admin/payments/unsuccessful').then(r=>{window.PREC=r.payments.map(p=>({id:p.id,at:p.closed_at||p.created_at,ref:p.holding_ref,payRef:p.reference,member:p.member,email:p.member_email,userId:p.user_id,pkg:p.package_name,units:p.units,amount:Number(p.amount),outcome:p.outcome,source:p.closed_source,reason:p.closed_reason,by:p.closed_by_name}));if(route()==='admin-slots')render();}).catch(e=>{window.PREC=[];window.PREC_ERR=e.message;if(route()==='admin-slots')render();});}
+ return window.PREC;}
+const rows=()=>live()?liveRecs():demoRecs();
+const who=r=>{const u=r.userId&&user(r.userId);return {name:r.member||(u&&u.name)||'Member',id:u&&u.id};};
+const pkgName=r=>r.pkg||(r.storeId&&store(r.storeId)?store(r.storeId).name:'')||'';
+const when=x=>{const d=new Date(x);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});};
+function section(){const all=rows();if(all===null)return fxSec('Rejected and Failed Payments','',`<p class="ad-note">Loading the record…</p>`);
+ const f=window.PRF||'all',list=all.filter(r=>f==='all'||r.outcome===f),lim=window.PRALL?list.length:15;
+ const sum=k=>{const x=all.filter(r=>r.outcome===k);return [x.length,x.reduce((a,r)=>a+r.amount,0)];};
+ const tabs=[['all','All',all.length],...Object.keys(OUT).map(k=>[k,OUT[k],sum(k)[0]])].map(([k,t,n])=>`<button class="${f===k?'on':''}" data-a="prTab" data-t="${k}">${t}<span>${n}</span></button>`).join('');
+ const right=`<div class="ad-row">${all.length?`<button class="fx-btn light sm" data-a="prCsv">${ic('file')}Download CSV</button>`:''}</div>`;
+ const tot=`<div class="pr-sum">${[['r','rejected'],['g','gateway'],['','lapsed']].map(([c,k])=>{const [n,a]=sum(k);return `<div class="${c}"><b class="num">${N(a)}</b><span>${OUT[k]} · ${n} payment${n===1?'':'s'}</span></div>`;}).join('')}</div>`;
+ const body=`<p class="ad-note" style="margin-top:0">Payments Tafiki did not receive, kept for the record: rejected by Finance, declined by Flutterwave, or never completed. No units were issued for any of them.</p>${tot}<div class="pr-tabs" style="margin-bottom:10px">${tabs}</div>`+
+  adTable(['Date','Stake','Member','Package','Units','Amount','Outcome','Reason','By'],list.slice(0,lim).map(r=>{const w=who(r);return `<tr><td class="l"><small>${when(r.at)}</small></td><td><b>${esc(r.ref||'')}</b><br><small>${esc(r.payRef||'')}</small></td><td>${w.id?`<a class="ad-link" href="#admin-inv-${w.id}">${esc(w.name)}</a>`:esc(w.name)}</td><td>${esc(pkgName(r).replace('FOODCORE ',''))}</td><td>${r.units||''}</td><td>${N(r.amount)}</td><td><span class="pr-chip ${r.outcome}">${OUT[r.outcome]||r.outcome}</span></td><td><div class="pr-why">${esc(r.reason||SRC[r.source]||'')}</div></td><td><small>${esc(r.by||SRC[r.source]||'')}</small></td></tr>`;}),f==='all'?'No rejected or failed payments yet':'None in this group')+
+  (list.length>lim?`<div class="ad-row" style="justify-content:center;margin-top:10px"><button class="fx-btn light sm" data-a="prAll">Show all ${list.length}</button></div>`:'')+(window.PREC_ERR?`<p class="ad-note">${esc(window.PREC_ERR)}</p>`:'');
+ return fxSec('Rejected and Failed Payments',right,body);}
+const _fs=faSlots;faSlots=function(){const h=_fs();const i=h.lastIndexOf('</div>');return h.slice(0,i)+section()+h.slice(i);};
+A.prTab=d=>{window.PRF=d.t;window.PRALL=0;render();};
+A.prAll=()=>{window.PRALL=1;render();};
+A.prCsv=()=>{const all=rows()||[],f=window.PRF||'all',list=all.filter(r=>f==='all'||r.outcome===f);const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ const csv=[['Date','Stake reference','Payment reference','Member','Package','Units','Amount (NGN)','Outcome','Closed by system','Reason','By'].map(q).join(','),...list.map(r=>[new Date(r.at).toISOString(),r.ref,r.payRef,who(r).name,pkgName(r),r.units,r.amount,OUT[r.outcome],SRC[r.source]||r.source,r.reason,r.by||''].map(q).join(','))].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='tafiki-rejected-failed-payments.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
+/* Reject asks for the reason first, so every rejection is on record with why */
+const _rej=A.rejectPay;
+A.rejectPay=d=>{const h=S.holdings.find(x=>x.id===d.id);if(!h)return;if(h.gatewayVerified&&!live())return _rej(d);
+ fxModal(`<div class="pr-m"><h2>Reject this payment?</h2><p><b>${esc(h.ref)}</b> · ${esc((user(h.userId)||{}).name||'')} · ${N(h.slots*S.st.slotPrice+feeOf(h))}. The purchase is cancelled, the member is emailed the reason, and it is kept in Rejected and Failed Payments.</p>
+ <div class="pr-opts">${REASONS.map((r,i)=>`<label><input type="radio" name="pr-r" value="${esc(r)}" ${i?'':'checked'}>${esc(r)}</label>`).join('')}<label><input type="radio" name="pr-r" value="other">Other reason</label></div>
+ <div class="ad-fld"><label class="ad-lbl" for="pr-note">Note for the member (optional, or the reason if Other)</label><input class="ad-in" id="pr-note" maxlength="150" placeholder="e.g. We received ₦1,000,000 instead of ₦2,000,000"></div>
+ <div class="acts" style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button class="fx-btn light" data-a="close">Cancel</button><button class="fx-btn" data-a="rejectPayGo" data-id="${h.id}">Reject payment</button></div></div>`,'fxm');};
+A.rejectPayGo=d=>{const pick=(document.querySelector('input[name="pr-r"]:checked')||{}).value,note=((document.getElementById('pr-note')||{}).value||'').trim();
+ const reason=(pick==='other'?note:note?pick+'. '+note:pick).slice(0,200);if(!reason)return toast('Type the reason first.');
+ const h=S.holdings.find(x=>x.id===d.id);document.getElementById('modal').innerHTML='';
+ if(!live()&&h){demoRecs().unshift({id:'pr'+Date.now(),at:new Date().toISOString(),ref:h.ref,payRef:h.payRef||('TRF-'+h.ref.replace(/^\D+/,'')),userId:h.userId,storeId:h.storeId,units:h.slots,amount:h.slots*S.st.slotPrice+feeOf(h),outcome:'rejected',source:'console',reason,by:admName()});save();}
+ const r=_rej({...d,reason});if(live()){Promise.resolve(r).finally(()=>{window.PREC=undefined;render();});}return r;};
 })();
 </script>
 
