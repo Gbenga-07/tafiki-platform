@@ -208,6 +208,31 @@
 .odx-b .r{text-align:right}.odx-b .r span{white-space:nowrap}
 @media(max-width:1100px){.odx{grid-template-columns:1fr}}
 @media(max-width:900px){.odx-p0.fx-panel{background:transparent;border:0;box-shadow:none;padding:0}.odx-top{padding:4px 2px 12px;flex-wrap:wrap;gap:10px}.odx-val{gap:20px}.odx-val b{font-size:21px}.odx-mg b{font-size:24px}}
+
+/* activity feed */
+.fx-list:has(.af-grp){display:block}
+.af-day{display:flex;align-items:center;gap:12px;margin:18px 0 6px;font:600 11.5px/1 "Inter",system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8A9682}
+.af-day:first-child{margin-top:4px}.af-day::after{content:"";flex:1;height:1px;background:#EDF1E8}
+.af-grp{position:relative}
+.af-grp::before{content:"";position:absolute;left:19px;top:22px;bottom:22px;width:2px;background:linear-gradient(#EAF0E3,#F3F6EF);border-radius:2px}
+.af-row{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 10px 10px 0;border-radius:16px;text-decoration:none;color:inherit;transition:background .15s}
+.af-row:hover{background:#F7FAF4}
+.af-ic{position:relative;z-index:1;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;box-shadow:0 0 0 4px #fff}
+.af-ic svg{width:19px;height:19px}
+.af-ic.go{background:#EAF0FD;color:#2F5BD3}.af-ic.amb{background:#FFF3DF;color:#A86400}.af-ic.ok{background:#E7F4DC;color:#2B5A12}
+.af-ic.mut{background:#F0F3EC;color:#5B6B52}.af-ic.acc{background:#F0EBFB;color:#6A46C2}.af-ic.out{background:#FCEBE4;color:#B4401A}
+.af-tx{min-width:0}
+.af-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.af-t b{font:600 14.5px/1.3 "Poppins",system-ui,sans-serif;color:#132D04}
+.af-tag{font:600 11.5px/1 "Inter",system-ui,sans-serif;font-style:normal;color:#3E5A2A;background:#F1F5EC;border:1px solid #E3EBDA;padding:4px 8px;border-radius:999px;letter-spacing:.02em}
+.af-st{font:600 11px/1 "Inter",system-ui,sans-serif;font-style:normal;padding:4px 8px;border-radius:999px}
+.af-st.amb{background:#FFF1DA;color:#94570A}.af-st.ok{background:#E7F4DC;color:#2B5A12}
+.af-s{display:block;margin-top:3px;font:400 13px/1.4 "Inter",system-ui,sans-serif;color:#6B7A62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.af-r{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}
+.af-r b{font:600 14px "Poppins",system-ui,sans-serif;color:#132D04}
+.af-r time{font:500 12px "Inter",system-ui,sans-serif;color:#9AA592}
+.af-row.unread .af-t b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#EC7C27;margin-left:8px;vertical-align:2px}
+@media(max-width:900px){.af-row{gap:12px;padding-right:2px}.af-s{white-space:normal}.af-t b{font-size:14px}}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3614,8 +3639,22 @@ function fxNotes(u){const out=[],role=u.role,P=x=>out.push(x);
   S.users.filter(x=>x.kyc==='pending').forEach(x=>P({ts:fxTs(x.joined||today(),x.id),icon:'user',tone:'',text:`${x.name} registered · ID waiting for review`,href:x.role==='investor'?'admin-inv-'+x.id:'admin-shops'}));}
  const seen=(S.fxSeen||{})[u.id]||0;out.forEach(n=>n.unread=n.ts>seen);
  return out.sort((a,b)=>b.ts-a.ts);}
-function fxNoteRows(list){let last='';return list.map(n=>{const g=fxDayLabel(n.ts),h=g!==last?`<div class="fx-day">${g}</div>`:'';last=g;
- return h+`<a class="fx-row nt ${n.unread?'unread':''}" href="#${n.href}"><span class="ic ${n.tone}">${ic(n.icon)}</span><span class="tx"><b>${esc(n.text)}</b>${n.sub?`<span class="nt-sub">${esc(n.sub)}</span>`:''}</span><span class="tm">${fxTime(n.ts)}</span></a>`;}).join('');}
+/* Activity feed (console dashboard and console notifications): one tidy line per event, grouped by day */
+function afParse(n){const t=String(n.text||''),T=(cls,icn,title,sub,o={})=>({cls,icn,title,sub,...o});let m;
+ if(m=t.match(/^Order #(\S+) picked up from (?:the )?(.+?)(?: by (.+))?$/))return T('amb','truck','Picked up',`From the ${m[2]}${m[3]?' · '+m[3]:''}`,{tag:m[1]});
+ if(m=t.match(/^Order #(\S+) is in transit to (.+)$/))return T('go','truck','In transit','To '+m[2],{tag:m[1]});
+ if(m=t.match(/^Order #(\S+) delivered to (.+?)!?$/))return T('ok','check','Delivered','To '+m[2],{tag:m[1]});
+ if(m=t.match(/^Order #(\S+) created(?: · (.+))?$/))return T('mut','box','Order created',m[2]?m[2].charAt(0).toUpperCase()+m[2].slice(1):'',{tag:m[1]});
+ if(m=t.match(/^(.+?) paid (₦[\d,]+) for (\d+) units? in (.+?)(?: · (.+))?$/))return T('ok','cash','Unit payment',`${m[1]} · ${m[3]} unit${m[3]==='1'?'':'s'} · ${m[4]}`,{amt:m[2],st:m[5]?(/confirm/i.test(m[5])?['amb','To confirm']:['ok',m[5]]):null});
+ if(m=t.match(/^(.+?) made a remittance of (₦[\d,]+)(?: · (.+))?$/))return T('ok','in','Remittance',m[1],{amt:m[2],st:m[3]?(/confirmed/i.test(m[3])?['ok','Confirmed']:['amb',m[3]]):['amb','To confirm']});
+ if(m=t.match(/^(.+?) requested a withdrawal of (₦[\d,]+)(?: · (.+))?$/))return T('out','out','Withdrawal request',m[1],{amt:m[2],st:m[3]?['ok',m[3].charAt(0).toUpperCase()+m[3].slice(1)]:['amb','To approve']});
+ if(m=t.match(/^(.+?) registered(?: · (.+))?$/))return T('acc','user','New member',m[1],{st:m[2]&&/review/i.test(m[2])?['amb','ID to review']:null});
+ const [ti,sb,tg]=ncSplit(n);return T({go:'go',ok:'ok',in:'ok',out:'out'}[n.tone]||'mut',n.icon||'bell',ti,sb,{tag:(tg||[]).filter(x=>!ti.includes(x))[0]});}
+function fxNoteRows(list){let last='',out='';
+ for(const n of list){const g=fxDayLabel(n.ts);if(g!==last){if(last)out+='</div>';out+=`<div class="af-day"><span>${g}</span></div><div class="af-grp">`;last=g;}
+  const x=afParse(n);
+  out+=`<a class="af-row ${n.unread?'unread':''}" href="#${n.href}"><span class="af-ic ${x.cls}">${ic(x.icn)}</span><span class="af-tx"><span class="af-t"><b>${esc(x.title)}</b>${x.tag?`<i class="af-tag">#${esc(String(x.tag).replace(/^#/,''))}</i>`:''}${x.st?`<em class="af-st ${x.st[0]}">${esc(x.st[1])}</em>`:''}</span>${x.sub?`<span class="af-s">${esc(x.sub)}</span>`:''}</span><span class="af-r">${x.amt?`<b class="num">${esc(x.amt)}</b>`:''}<time>${fxTime(n.ts)}</time></span></a>`;}
+ return out+(last?'</div>':'');}
 /* Notification cards (member and mart Notifications pages) */
 const NC_TONE={truck:'go',box:'new',check:'ok',cert:'ok',file:'ok',in:'ok',cash:'ok',wallet:'ok',shield:'acc',user:'acc',clock:'new',bell:'acc'};
 function ncSplit(n){if(n.ttl)return [n.ttl,n.sub||'',n.tags||[]];
