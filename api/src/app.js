@@ -34,7 +34,7 @@ function createApp() {
     payments: fk ? (fk.startsWith('FLWSECK_TEST') ? 'test' : 'live') : !pk ? 'off' : pk.startsWith('sk_live_') ? 'live' : 'test',
     gateway: fk ? 'flutterwave' : pk ? 'paystack' : 'none', bankTransfer: !['0', 'false', 'off'].includes(String(process.env.MANUAL_TRANSFERS || 'on').toLowerCase()),
     identity: !process.env.SMILE_PARTNER_ID ? 'off' : process.env.SMILE_ENV === 'production' ? 'live' : 'sandbox',
-    email: process.env.SMTP_HOST ? 'live' : 'outbox' }; };
+    email: process.env.SMTP_HOST ? 'live' : 'outbox', whatsapp: require('./lib/whatsapp').configured() ? 'live' : 'off' }; };
   app.get('/api/health', (req, res) => res.json({ ok: true, service: 'tafiki-api', time: new Date().toISOString(), modes: modes() }));
   app.use('/api/auth', authLimit, wrap(require('./routes/auth')));
   app.use('/api/me', wrap(require('./routes/me')));
@@ -51,6 +51,8 @@ function createApp() {
   app.use('/api/admin', wrap(require('./routes/adminMoney')));
   app.use('/api/admin', wrap(require('./routes/adminMisc')));
   app.use('/api/admin', wrap(require('./routes/adminData')));
+  app.use('/api/chat', wrap(require('./routes/chat')));
+  app.use('/api/admin', wrap(require('./routes/adminChat')));
   app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {

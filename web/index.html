@@ -4604,7 +4604,7 @@ function adminShell(r){const u=me(),q=adQ();
   ['-','Packages'],['admin-stores','Investment Packages','layers',nz(q.fit+q.open+q.unas),['admin-pkg-']],['admin-package','Unit Package','box'],
   ['-','FOODCORE Marts'],['admin-shops','Marts','store','',['admin-store-']],['admin-audit','Audit and Reconciliation','shield',nz(q.aud+q.rec)],['admin-remittance','Remittance','cash',nz(q.rm)],
   ['-','Logistics'],['admin-orders','Deliveries','truck','',['admin-od-']],['admin-stock','Stock on Shelves','layers'],
-  ['-','System'],['admin-emails','Email Correspondence','file'],['admin-config','Terms and Settings','settings']];
+  ['-','System'],['admin-chat','Live Chat','chat'],['admin-emails','Email Correspondence','file'],['admin-config','Terms and Settings','settings']];
  let c;
  if(r.startsWith('admin-od-')){const d=S.deliveries.find(x=>x.id===r.slice(9));c=d?fxOD(d,'admin','admin-orders'):fxEmpty('Order not found');}
  else if(r.startsWith('admin-inv-')){const x=user(r.slice(10));c=x?faInvestor(x):fxEmpty('Investor not found');}
@@ -4612,7 +4612,7 @@ function adminShell(r){const u=me(),q=adQ();
  else if(r.startsWith('admin-pkg-')){const s=S.stores.find(x=>x.id===r.slice(10));c=s?faPkg(s):fxEmpty('Package not found');}
  else if(r.startsWith('admin-store-')){const x=S.users.find(y=>y.id===r.slice(12)&&y.role==='retailer');c=x?faStore(x):fxEmpty('Mart not found');}
  else c=({'admin-orders':faDeliveries,'admin-investors':faInvestors,'admin-shops':faShops,'admin-transactions':faTx,'admin-remittance':faRemit,'admin-audit':faAuditV3,'admin-notifications':()=>fxNotifPage(u),
-  'admin-stores':faPackages,'admin-analytics':faAnalytics,'admin-slots':faSlots,'admin-stock':faStock,'admin-dispatch':()=>legacy(aDispatch()),'admin-payouts':faPayouts,'admin-requests':faRequests,'admin-emails':faEmails,'admin-package':aPackage,'admin-config':faConfig,'admin-inactive':faInactive}[r]||(()=>faDash(q)))();
+  'admin-stores':faPackages,'admin-analytics':faAnalytics,'admin-slots':faSlots,'admin-stock':faStock,'admin-dispatch':()=>legacy(aDispatch()),'admin-payouts':faPayouts,'admin-requests':faRequests,'admin-emails':faEmails,'admin-package':aPackage,'admin-config':faConfig,'admin-chat':()=>window.faChat?faChat():'','admin-inactive':faInactive}[r]||(()=>faDash(q)))();
  return fxShell(u,nav,r,`<div class="ai-topr">${aiToggle()}${fxBtn('New delivery','data-a="newRun"')}</div>`,c,'admin-config');}
 const pkgStage=s=>s.stage==='trading'?['ok','Trading']:confirmedSlots(s)>=S.st.slotsPerStore?['w','Ready To Approve']:['','Funding'];
 const adChip=([k,t])=>`<span class="ad-chip ${k}">${t}</span>`;
@@ -6264,5 +6264,269 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){ddnSet('site',false
 {const _rDD=render;render=function(){_rDD();try{ddnMount();}catch(e){}};}
 if(!window.LIVE)render();
 </script>
+<style id="lq-css">
+/* ============ Live chat (members and marts) ============ */
+.lq-fab{position:fixed;right:22px;bottom:24px;z-index:60;width:62px;height:62px;border-radius:50%;border:0;cursor:pointer;color:#fff;display:grid;place-items:center;
+ background:radial-gradient(120% 80% at 30% 0%,rgba(255,255,255,.32) 0 38%,rgba(255,255,255,0) 40%),linear-gradient(160deg,#5E9A36,#2B5A12 55%,#1D4108);
+ box-shadow:0 12px 28px rgba(29,65,8,.35),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .25s cubic-bezier(.2,.9,.3,1.3),opacity .2s}
+.lq-fab:hover{transform:translateY(-2px) scale(1.04)}.lq-fab:active{transform:scale(.95)}
+.lq-fab svg{width:28px;height:28px}
+.lq-fab .lq-badge{position:absolute;top:-3px;right:-3px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#EC7C27;color:#fff;font:700 12px/22px var(--num,system-ui);border:2px solid #fff;box-shadow:0 3px 8px rgba(236,124,39,.4)}
+.lq-fab .lq-ring{position:absolute;inset:0;border-radius:50%;border:2px solid #6FA544;animation:lqRing 2.4s ease-out infinite;pointer-events:none}
+@keyframes lqRing{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(1.45);opacity:0}}
+.lq-fab.open{transform:scale(.85);opacity:0;pointer-events:none}
+.lq-hint{position:fixed;right:96px;bottom:36px;z-index:60;background:#fff;color:#1D4108;font:600 13px/1.3 system-ui,sans-serif;padding:10px 14px;border-radius:16px 16px 4px 16px;box-shadow:0 10px 26px rgba(29,65,8,.18);animation:lqPop .35s cubic-bezier(.2,.9,.3,1.3)}
+.lq-hint button{border:0;background:none;color:#8a9a80;margin-left:6px;cursor:pointer;font-size:15px;line-height:1}
+.lq-panel{position:fixed;right:22px;bottom:24px;z-index:61;width:380px;height:min(620px,calc(100vh - 48px));display:flex;flex-direction:column;background:#F6F8F1;border-radius:26px;overflow:hidden;
+ box-shadow:0 28px 70px rgba(18,40,5,.32),0 0 0 1px rgba(29,65,8,.06);transform-origin:bottom right;animation:lqOpen .32s cubic-bezier(.2,.9,.3,1.15);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+@keyframes lqOpen{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes lqPop{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+.lq-head{position:relative;padding:18px 18px 22px;color:#fff;background:radial-gradient(90% 120% at 100% 0%,rgba(236,124,39,.35),rgba(236,124,39,0) 55%),linear-gradient(150deg,#3E7A1E,#1D4108 70%)}
+.lq-head:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:14px;background:#F6F8F1;border-radius:14px 14px 0 0}
+.lq-top{display:flex;align-items:center;gap:12px}
+.lq-av{position:relative;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.lq-av img{width:34px;height:34px;object-fit:contain}
+.lq-av i{position:absolute;right:0;bottom:1px;width:12px;height:12px;border-radius:50%;background:#7BD150;border:2px solid #1D4108}
+.lq-who{flex:1;min-width:0}.lq-who b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}.lq-who small{display:block;font-size:12.5px;opacity:.85;margin-top:2px}
+.lq-ib{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.lq-ib:hover{background:rgba(255,255,255,.24)}.lq-ib svg{width:18px;height:18px}
+.lq-end{margin-top:12px;display:inline-flex;align-items:center;gap:6px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 12px system-ui,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer}
+.lq-end:hover{background:rgba(255,255,255,.24)}.lq-end svg{width:14px;height:14px;flex:none}
+.lq-body{flex:1;overflow-y:auto;padding:6px 16px 12px;scroll-behavior:smooth;overscroll-behavior:contain}
+.lq-welcome{background:#fff;border-radius:20px;padding:18px;margin:4px 0 14px;box-shadow:0 4px 16px rgba(29,65,8,.07);animation:lqPop .4s ease}
+.lq-welcome h3{font:700 19px/1.25 var(--display,system-ui);color:#1D4108;margin:0 0 4px}.lq-welcome p{margin:0;color:#5b6b52;font-size:14px;line-height:1.45}
+.lq-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lq-chips button{border:1.5px solid #D5E3C6;background:#F4F9EE;color:#2B5A12;font:600 13px system-ui,sans-serif;padding:8px 13px;border-radius:999px;cursor:pointer;transition:all .15s}
+.lq-chips button:hover,.lq-chips button.on{background:#2B5A12;border-color:#2B5A12;color:#fff}
+.lq-day{text-align:center;margin:10px 0 8px}.lq-day span{font-size:11.5px;color:#7d8c73;background:#E9EFE1;padding:4px 10px;border-radius:999px}
+.lq-sys{text-align:center;margin:8px 12px;font-size:12px;color:#6f7f66;line-height:1.4}
+.lq-row{display:flex;gap:8px;margin:3px 0;align-items:flex-end;animation:lqPop .25s ease}
+.lq-row.me{justify-content:flex-end}
+.lq-row .lq-mini{width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 2px 6px rgba(29,65,8,.12)}
+.lq-row .lq-mini img{width:19px;height:19px;object-fit:contain}.lq-row .lq-mini.blank{visibility:hidden}
+.lq-b{max-width:78%;padding:10px 13px 7px;border-radius:20px;font-size:14.5px;line-height:1.42;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}
+.lq-row.them .lq-b{background:#fff;color:#22301b;border-bottom-left-radius:6px;box-shadow:0 2px 8px rgba(29,65,8,.07)}
+.lq-row.me .lq-b{background:linear-gradient(160deg,#3E7A1E,#1D4108);color:#fff;border-bottom-right-radius:6px;box-shadow:0 4px 12px rgba(29,65,8,.2)}
+.lq-b .lq-t{display:block;text-align:right;font-size:10.5px;margin-top:3px;opacity:.6}
+.lq-row.me .lq-b .lq-t{opacity:.75}
+.lq-name{font-size:11.5px;color:#6f7f66;margin:8px 0 2px 34px;font-weight:600}
+.lq-typing{display:inline-flex;gap:4px;padding:13px 15px}.lq-typing i{width:7px;height:7px;border-radius:50%;background:#9DB58A;animation:lqDot 1.2s infinite}
+.lq-typing i:nth-child(2){animation-delay:.15s}.lq-typing i:nth-child(3){animation-delay:.3s}
+@keyframes lqDot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+.lq-wait{display:flex;align-items:center;gap:6px;justify-content:center;font-size:12px;color:#6f7f66;margin:10px 0 4px}
+.lq-wait svg{width:14px;height:14px;color:#3E7A1E}
+.lq-foot{padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E6EDDD}
+.lq-in{display:flex;align-items:flex-end;gap:8px;background:#F3F7EE;border:1.5px solid #E1EAD6;border-radius:24px;padding:5px 5px 5px 16px;transition:border-color .15s,box-shadow .15s}
+.lq-in:focus-within{border-color:#6FA544;box-shadow:0 0 0 4px rgba(111,165,68,.15);background:#fff}
+.lq-in textarea{flex:1;border:0;background:transparent;resize:none;font:15px/1.4 system-ui,sans-serif;color:#1f2a19;padding:8px 0;max-height:110px;outline:none}
+.lq-send{width:40px;height:40px;border-radius:50%;border:0;flex:none;cursor:pointer;color:#fff;display:grid;place-items:center;background:linear-gradient(160deg,#F29144,#EC7C27);box-shadow:0 4px 10px rgba(236,124,39,.35);transition:transform .15s,opacity .15s}
+.lq-send:disabled{opacity:.35;box-shadow:none;cursor:default}.lq-send:not(:disabled):active{transform:scale(.9)}.lq-send svg{width:18px;height:18px}
+.lq-note{text-align:center;font-size:11px;color:#8a9a80;margin-top:7px}
+.lq-ended{background:#fff;border-radius:20px;padding:18px;text-align:center;margin:12px 0;box-shadow:0 4px 16px rgba(29,65,8,.07);animation:lqPop .35s ease}
+.lq-ended .lq-ok{width:48px;height:48px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:#EAF4E0;color:#2B5A12}.lq-ended .lq-ok svg{width:24px;height:24px}
+.lq-ended b{display:block;color:#1D4108;font-size:16px}.lq-ended p{margin:6px 0 14px;color:#5b6b52;font-size:13.5px;line-height:1.45}
+.lq-btn{border:0;border-radius:999px;padding:11px 18px;font:700 14px system-ui,sans-serif;cursor:pointer;background:linear-gradient(160deg,#3E7A1E,#1D4108);color:#fff;box-shadow:0 4px 12px rgba(29,65,8,.22)}
+.lq-btn.ghost{background:#EEF3E8;color:#2B5A12;box-shadow:none}.lq-btn.warm{background:linear-gradient(160deg,#F29144,#EC7C27);box-shadow:0 4px 12px rgba(236,124,39,.3)}
+.lq-sheet{position:absolute;inset:0;z-index:2;background:rgba(18,40,5,.35);display:flex;align-items:flex-end;animation:lqFade .2s}
+@keyframes lqFade{from{opacity:0}}
+.lq-sheet>div{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));animation:lqUp .28s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes lqUp{from{transform:translateY(100%)}}
+.lq-sheet h4{margin:0 0 6px;font:700 18px var(--display,system-ui);color:#1D4108}.lq-sheet p{margin:0 0 18px;color:#5b6b52;font-size:14px;line-height:1.45}
+.lq-sheet .acts{display:flex;gap:10px}.lq-sheet .acts button{flex:1}
+.lq-err{margin:6px 0 0;color:#B4401A;font-size:12px;text-align:center}
+@media(max-width:900px){
+ .lq-fab{right:16px;bottom:calc(92px + env(safe-area-inset-bottom));width:56px;height:56px}
+ .lq-hint{right:82px;bottom:calc(102px + env(safe-area-inset-bottom))}
+ .lq-panel{left:0;right:0;bottom:0;width:auto;height:calc(100% - 44px);max-height:none;border-radius:26px 26px 0 0;transform-origin:bottom center}
+ body.lq-lock{overflow:hidden}
+}
+/* console inbox */
+.lc-wrap{display:grid;grid-template-columns:320px 1fr;gap:16px;min-height:560px}
+.lc-list{background:#fff;border:1px solid #E3EBD9;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.lc-tabs{display:flex;gap:6px;padding:12px;border-bottom:1px solid #EEF2E8}
+.lc-tabs button{border:0;background:#F1F5EC;color:#3a4a31;font:600 12.5px system-ui;padding:7px 12px;border-radius:999px;cursor:pointer}.lc-tabs button.on{background:#1D4108;color:#fff}
+.lc-items{overflow:auto;flex:1}
+.lc-it{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid #F1F4EC;cursor:pointer;align-items:flex-start}
+.lc-it:hover{background:#F8FBF4}.lc-it.on{background:#EEF5E6}
+.lc-it .fx-av{flex:none}.lc-it .t{flex:1;min-width:0}.lc-it b{display:flex;justify-content:space-between;gap:6px;font-size:14px;color:#1f2a19}.lc-it b small{font-weight:500;color:#8a9a80;font-size:11.5px}
+.lc-it .s{display:block;font-size:12.5px;color:#6b7a62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.lc-it .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#EAF4E0;color:#2B5A12;margin-top:5px}.lc-it .tag.mart{background:#FDEEE2;color:#B85A14}
+.lc-it .wt{width:8px;height:8px;border-radius:50%;background:#EC7C27;flex:none;margin-top:6px}
+.lc-conv{background:#F6F8F1;border:1px solid #E3EBD9;border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+.lc-ch{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border-bottom:1px solid #EEF2E8}
+.lc-ch .t{flex:1;min-width:0}.lc-ch b{display:block;color:#1f2a19}.lc-ch small{color:#6b7a62;font-size:12.5px}
+.lc-msgs{flex:1;overflow:auto;padding:14px 18px;min-height:340px;max-height:56vh}
+.lc-msgs .lq-row.me{justify-content:flex-start}.lc-msgs .lq-row.them{justify-content:flex-end}
+.lc-msgs .lq-row.me .lq-b{background:#fff;color:#22301b;border-radius:20px;border-bottom-left-radius:6px;box-shadow:0 2px 8px rgba(29,65,8,.07)}
+.lc-msgs .lq-row.them .lq-b{background:linear-gradient(160deg,#3E7A1E,#1D4108);color:#fff;border-radius:20px;border-bottom-right-radius:6px}
+.lc-msgs .lq-name,.lc-msgs .lq-mini{display:none}.lc-ch .fx-btn svg{width:16px;height:16px}
+@media(min-width:901px){.lc-ch [data-a=lcBack]{display:none}}
+.lc-reply{padding:12px;background:#fff;border-top:1px solid #EEF2E8}
+.lc-empty{display:grid;place-items:center;text-align:center;color:#6b7a62;padding:40px 20px;flex:1}.lc-empty svg{width:40px;height:40px;color:#9DB58A;margin-bottom:8px}
+.lc-wa{display:flex;gap:10px;align-items:flex-start;background:#F4F9EE;border:1px solid #D9E7CB;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#3a4a31;line-height:1.45}
+.lc-wa.off{background:#FFF7EF;border-color:#F6D9BE}.lc-wa svg{width:20px;height:20px;flex:none;color:#25A244}
+@media(max-width:900px){.lc-wrap{grid-template-columns:1fr}.lc-wrap.sel .lc-list{display:none}.lc-wrap:not(.sel) .lc-conv{display:none}}
+</style>
+<script>
+/* ============================== LIVE CHAT ==============================
+   Members and FOODCORE Marts chat with Tafiki Support from a floating bubble. On the live site each message goes to
+   Tafiki's WhatsApp and replies from WhatsApp (or the console's Live Chat page) come back here. Closing a chat emails a
+   transcript to the member and to the support inbox. In the demo, replies are simulated and kept in this browser. */
+(function(){
+IC.chat='<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.4"/>';
+IC.send='<path d="M5 12h13M12 5l7 7-7 7"/>';
+IC.dots='<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>';
+IC.x='<path d="M6 6l12 12M18 6 6 18"/>';
+IC.wa='<path d="M3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 8 19.4l-4.5 1.1Z"/><path d="M9 8.6c.2-.4.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1 1.4 1.8 2.4 2.4.2.1.4.1.5 0l.6-.6c.2-.2.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.2.6-.5.8-.6.4-1.4.5-2.1.3-2.4-.8-4.3-2.7-5.1-5.1-.2-.7-.1-1.5.3-2.1Z" fill="currentColor" stroke="none"/>';
+ACT_GROUP.lcReply='members';ACT_GROUP.lcClose='members';['lcOpen','lcTab','lcBack','tcToggle','tcTopic','tcSend','tcAsk','tcNo','tcEnd','tcNew','tcHintX','tcKeep'].forEach(a=>RO_OK.add(a));
+const MARK='img/foodcore-mark.png',TOPICS=['Payments','My units','Deliveries','My account','Something else'];
+const T={open:false,chat:null,msgs:[],topic:null,busy:false,unread:0,err:'',confirm:false,ended:null,poll:null,bg:null,hint:false,typing:false};
+const isLive=()=>!!window.LIVE;
+const meU=()=>{try{return (typeof me==='function'&&me())||(window.LV&&LV.me)||null;}catch(e){return null;}};
+const onUserRoute=()=>{const r=route();if(!(r.startsWith('me')||r.startsWith('shop')))return false;if(isLive())return !!(window.LV&&LV.me);return !!meU();};
+const tm=d=>{const x=new Date(d);return isNaN(x)?'':x.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});};
+const dy=d=>{const x=new Date(d),t=new Date();if(isNaN(x))return '';if(x.toDateString()===t.toDateString())return 'Today';const y=new Date(t-864e5);if(x.toDateString()===y.toDateString())return 'Yesterday';return x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});};
+const first=u=>String((u&&(u.firstName||u.name))||'').split(' ')[0]||'there';
+const emailOf=u=>(u&&u.email)||'your email';
+/* ---------- demo store (this browser only) ---------- */
+const DK='tafiki-chat-demo';
+const dGet=()=>{try{return JSON.parse(localStorage.getItem(DK))||{seq:1000,chats:[]};}catch(e){return {seq:1000,chats:[]};}};
+const dPut=s=>{try{localStorage.setItem(DK,JSON.stringify(s));}catch(e){}};
+const nid=()=>Math.random().toString(36).slice(2,10);
+const dMsg=(c,from,body,agent)=>{const at=new Date().toISOString(),m={id:nid(),from,body,at,agent:from==='agent'?(agent||'Tafiki Support'):null};c.messages.push(m);if(from!=='system')c.lastAt=at;return m;};
+const dOpenFor=(s,uid)=>s.chats.find(c=>c.userId===uid&&c.status==='open');
+const DEMO_REPLY={Payments:'Thanks for reaching out about payments. Bank transfers are confirmed within 24 hours of reaching the escrow account, and card payments show straight away. Could you share your payment reference so I can check it for you?',
+ 'My units':'Happy to help with your units. You can see every unit, its package and its status under Units. Which package is your question about?',
+ Deliveries:'Thanks! Deliveries are tracked under Orders, and each stage is emailed to you. Share the order number and I will check where it is right now.',
+ 'My account':'Of course. Tell me what you would like to change on your account and I will guide you through it.'};
+function demoReply(c){const s=dGet(),x=s.chats.find(y=>y.id===c.id);if(!x||x.status!=='open')return;
+ const n=x.messages.filter(m=>m.from==='agent').length,u=meU();
+ dMsg(x,'agent',n?'Got it, thank you. I am checking this now and will update you here in a moment.':(DEMO_REPLY[x.topic]||`Hi ${x.first||'there'}, thanks for messaging Tafiki. How can I help you today?`)+'\n\n(This is the demo. On the live site, a real person replies from WhatsApp.)');
+ dPut(s);if(T.chat&&T.chat.id===x.id){T.msgs=x.messages.slice();T.typing=false;if(!T.open)T.unread++;paint(true);}}
+function demoClose(c,by){const s=dGet(),x=s.chats.find(y=>y.id===c.id);if(!x||x.status!=='open')return x;x.status='closed';x.closedAt=new Date().toISOString();x.closedBy=by;
+ dMsg(x,'system',(by==='member'?'You ended the chat.':'Tafiki Support ended the chat.')+' A transcript has been emailed to you.');dPut(s);return x;}
+/* ---------- data ---------- */
+async function load(){
+ if(isLive()){const r=await API('/api/chat');T.chat=r.chat;T.msgs=r.messages||[];return;}
+ const u=meU(),x=u&&dOpenFor(dGet(),u.id);T.chat=x?{...x}:null;T.msgs=x?x.messages.slice():[];}
+async function refresh(){if(!T.chat)return;
+ if(isLive()){const last=T.msgs[T.msgs.length-1],q=last?'?after='+encodeURIComponent(last.at):'';const r=await API(`/api/chat/${T.chat.id}/messages${q}`);
+  const fresh=(r.messages||[]).filter(m=>!T.msgs.some(o=>o.id===m.id));T.chat=r.chat;
+  if(fresh.length){T.msgs=T.msgs.concat(fresh);const agentN=fresh.filter(m=>m.from==='agent').length;if(agentN){T.typing=false;if(!T.open){T.unread+=agentN;hintNew();}}}
+  if(T.chat.status==='closed'&&!T.ended){T.ended=T.chat;}
+  return fresh.length||T.chat.status==='closed';}
+ const x=dGet().chats.find(c=>c.id===T.chat.id);if(!x)return;const ch=x.messages.length!==T.msgs.length||x.status!==T.chat.status;T.chat={...x};T.msgs=x.messages.slice();if(x.status==='closed'&&!T.ended)T.ended=T.chat;return ch;}
+async function send(text){const u=meU();if(!text||T.busy)return;T.busy=true;T.err='';
+ const tmp={id:'tmp'+nid(),from:'user',body:text,at:new Date().toISOString(),pending:1};T.msgs.push(tmp);T.ended=null;paint(true);
+ try{
+  if(isLive()){const r=await API('/api/chat/messages',{method:'POST',body:{body:text,...(T.topic&&!T.chat?{topic:T.topic}:{})}});
+   const fresh=!T.chat||T.chat.id!==r.chat.id;T.chat=r.chat;T.msgs=T.msgs.filter(m=>m!==tmp);
+   if(fresh){const g=await API('/api/chat');T.msgs=g.messages||[r.message];}else if(!T.msgs.some(m=>m.id===r.message.id))T.msgs.push(r.message);}
+  else{const s=dGet();let x=dOpenFor(s,u.id);if(!x){x={id:nid(),code:'C-'+(++s.seq),userId:u.id,name:u.role==='retailer'?(u.shop||u.name):u.name,role:u.role,email:u.email,first:first(u),status:'open',topic:T.topic,createdAt:new Date().toISOString(),lastAt:null,messages:[]};
+    s.chats.unshift(x);dMsg(x,'system',`Chat ${x.code} started. A member of the Tafiki team will reply here, usually within a few minutes during working hours.`);}
+   dMsg(x,'user',text);dPut(s);T.chat={...x};T.msgs=x.messages.slice();
+   const agentLast=[...x.messages].reverse().find(m=>m.from!=='system');if(!x._replyQ){T.typing=true;setTimeout(()=>demoReply(x),2200+Math.random()*1200);}}
+ }catch(e){T.msgs=T.msgs.filter(m=>m!==tmp);T.err=e.message||'Message not sent. Try again.';const ta=document.getElementById('lq-ta');if(ta&&!ta.value)ta.value=text;}
+ T.busy=false;paint(true);startPoll();}
+async function endChat(){if(!T.chat)return;T.confirm=false;T.busy=true;paint();
+ try{if(isLive()){const r=await API(`/api/chat/${T.chat.id}/close`,{method:'POST'});T.chat=r.chat;T.msgs=r.messages;}else{const x=demoClose(T.chat,'member');T.chat={...x};T.msgs=x.messages.slice();}
+  T.ended=T.chat;T.typing=false;}catch(e){T.err=e.message;}
+ T.busy=false;paint(true);}
+/* ---------- polling: every 3 s while open, every 20 s in the background while a chat is open ---------- */
+function startPoll(){stopPoll();if(!T.chat||T.chat.status!=='open')return;
+ T.poll=setInterval(async()=>{if(document.hidden)return;try{const ch=await refresh();if(ch)paint(true);if(T.chat&&T.chat.status!=='open')stopPoll();}catch(e){}},T.open?3000:20000);}
+function stopPoll(){if(T.poll)clearInterval(T.poll);T.poll=null;}
+/* ---------- rendering ---------- */
+function el(id){return document.getElementById(id);}
+function ensure(){if(el('lq-root'))return;const d=document.createElement('div');d.id='lq-root';document.body.appendChild(d);}
+function bubbles(list,mine){let out='',lastDay='',prev=null;
+ for(const m of list){const d=dy(m.at);if(d&&d!==lastDay){out+=`<div class="lq-day"><span>${d}</span></div>`;lastDay=d;prev=null;}
+  if(m.from==='system'){out+=`<div class="lq-sys">${esc(m.body)}</div>`;prev=null;continue;}
+  const side=m.from===mine?'me':'them',same=prev&&prev.from===m.from;
+  if(side==='them'&&!same&&m.from==='agent')out+=`<div class="lq-name">${esc(m.agent||'Tafiki Support')}</div>`;
+  if(side==='them'&&!same&&m.from==='user'&&mine!=='user')out+='';
+  out+=`<div class="lq-row ${side}">${side==='them'&&mine==='user'?`<span class="lq-mini ${same?'blank':''}"><img src="${MARK}" alt=""></span>`:''}<div class="lq-b">${esc(m.body)}<span class="lq-t">${tm(m.at)}${side==='me'&&mine==='user'?(m.pending?' · Sending…':' ✓'):''}</span></div></div>`;prev=m;}
+ return out;}
+function paint(scroll){ensure();const root=el('lq-root'),show=onUserRoute();
+ if(!show){root.innerHTML='';document.body.classList.remove('lq-lock');return;}
+ const u=meU(),body=el('lq-body'),nearBottom=!body||body.scrollHeight-body.scrollTop-body.clientHeight<80,keep=el('lq-ta')?el('lq-ta').value:'',hadFocus=document.activeElement&&document.activeElement.id==='lq-ta';
+ const fab=`<button class="lq-fab ${T.open?'open':''}" data-a="tcToggle" aria-label="Chat with Tafiki Support${T.unread?', '+T.unread+' new':''}">${T.unread?'':'<span class="lq-ring"></span>'}${ic('chat')}${T.unread?`<span class="lq-badge">${T.unread}</span>`:''}</button>`;
+ const hint=!T.open&&T.hint?`<div class="lq-hint">${T.unread?'New reply from Tafiki Support':'Questions? Chat with us'}<button data-a="tcHintX" aria-label="Dismiss">×</button></div>`:'';
+ if(!T.open){root.innerHTML=fab+hint;document.body.classList.remove('lq-lock');return;}
+ const open=T.chat&&T.chat.status==='open',hasUser=T.msgs.some(m=>m.from==='user'),waiting=open&&hasUser&&!T.msgs.slice(T.msgs.findLastIndex?T.msgs.findLastIndex(m=>m.from==='user'):0).some(m=>m.from==='agent');
+ const welcome=!hasUser&&!T.ended?`<div class="lq-welcome"><h3>Hi ${esc(first(u))} 👋</h3><p>We’re here to help with your ${u&&u.role==='retailer'?'mart, stock and deliveries':'units, payments and account'}. Pick a topic or just type below.</p>
+  <div class="lq-chips">${TOPICS.filter(t=>!(u&&u.role==='retailer'&&t==='My units')).map(t=>`<button data-a="tcTopic" data-t="${t}" class="${T.topic===t?'on':''}">${t}</button>`).join('')}</div></div>`:'';
+ const list=T.ended&&!open?T.msgs:T.msgs;
+ const typing=T.typing&&open?`<div class="lq-row them"><span class="lq-mini"><img src="${MARK}" alt=""></span><div class="lq-b" style="padding:0"><span class="lq-typing"><i></i><i></i><i></i></span></div></div>`:'';
+ const wait=waiting&&!T.typing?`<div class="lq-wait">${ic('check')}Sent to the Tafiki team. We’ll reply right here.</div>`:'';
+ const ended=T.ended&&!open?`<div class="lq-ended"><div class="lq-ok">${ic('check')}</div><b>Chat ended</b><p>A transcript is on its way to <b style="display:inline;font-size:inherit">${esc(emailOf(u))}</b>. Thanks for chatting with us!</p><button class="lq-btn warm" data-a="tcNew">Start a new chat</button></div>`:'';
+ const sheet=T.confirm?`<div class="lq-sheet" data-a="tcNo"><div data-a="tcKeep"><h4>End this chat?</h4><p>We’ll email a copy of this conversation to <b>${esc(emailOf(u))}</b> and to the Tafiki support team.</p><div class="acts"><button class="lq-btn ghost" data-a="tcNo">Keep chatting</button><button class="lq-btn" data-a="tcEnd">End chat</button></div></div></div>`:'';
+ root.innerHTML=fab+`<section class="lq-panel" role="dialog" aria-label="Chat with Tafiki Support">
+  <div class="lq-head"><div class="lq-top"><span class="lq-av"><img src="${MARK}" alt=""><i></i></span><span class="lq-who"><b>Tafiki Support</b><small>${open&&T.chat?esc(T.chat.code)+' · ':''}Usually replies in a few minutes</small></span><button class="lq-ib" data-a="tcToggle" aria-label="Minimise chat">${ic('x')}</button></div>
+  ${open&&hasUser?`<button class="lq-end" data-a="tcAsk">${ic('check')}End chat and email transcript</button>`:''}</div>
+  <div class="lq-body" id="lq-body">${welcome}${bubbles(list,'user')}${typing}${wait}${ended}${T.err?`<p class="lq-err">${esc(T.err)}</p>`:''}</div>
+  ${T.ended&&!open?'':`<div class="lq-foot"><div class="lq-in"><textarea id="lq-ta" rows="1" placeholder="Type your message…" maxlength="2000" aria-label="Message"></textarea><button class="lq-send" id="lq-send" data-a="tcSend" aria-label="Send" disabled>${ic('send')}</button></div><div class="lq-note">Replies arrive here. When the chat ends, we email you a transcript.</div></div>`}
+  ${sheet}</section>`;
+ document.body.classList.toggle('lq-lock',innerWidth<=900);
+ const ta=el('lq-ta');if(ta){ta.value=keep;grow(ta);if(hadFocus||scroll===true&&innerWidth>900)ta.focus();}
+ const b=el('lq-body');if(b&&(scroll||nearBottom)){b.style.scrollBehavior='auto';b.scrollTop=b.scrollHeight;b.style.scrollBehavior='';}}
+function grow(ta){ta.style.height='auto';ta.style.height=Math.min(110,ta.scrollHeight)+'px';const s=el('lq-send');if(s)s.disabled=!ta.value.trim()||T.busy;}
+function hintNew(){T.hint=true;setTimeout(()=>{T.hint=false;paint();},6000);}
+document.addEventListener('input',e=>{if(e.target.id==='lq-ta')grow(e.target);});
+document.addEventListener('keydown',e=>{if(e.target.id==='lq-ta'&&e.key==='Enter'&&!e.shiftKey&&innerWidth>900){e.preventDefault();A.tcSend();}if(e.key==='Escape'&&T.open){T.confirm?A.tcNo():A.tcToggle();}});
+A.tcToggle=async()=>{T.open=!T.open;T.hint=false;if(T.open){T.unread=0;T.err='';paint();try{await load();}catch(e){T.err=e.message;}paint(true);}else{T.confirm=false;paint();}startPoll();};
+A.tcTopic=d=>{T.topic=T.topic===d.t?null:d.t;paint();const ta=el('lq-ta');if(ta&&T.topic&&!ta.value){ta.value=({Payments:'Hi, I have a question about a payment.','My units':'Hi, I have a question about my units.',Deliveries:'Hi, I have a question about a delivery.','My account':'Hi, I need help with my account.'}[T.topic]||'');grow(ta);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}};
+A.tcSend=()=>{const ta=el('lq-ta');if(!ta)return;const v=ta.value.trim();if(!v)return;ta.value='';grow(ta);send(v);};
+A.tcKeep=()=>{};A.tcAsk=()=>{T.confirm=true;paint();};A.tcNo=()=>{T.confirm=false;paint();};A.tcEnd=()=>endChat();
+A.tcNew=()=>{T.chat=null;T.msgs=[];T.ended=null;T.topic=null;T.err='';paint(true);};
+A.tcHintX=()=>{T.hint=false;try{sessionStorage.setItem('lq-hint','1');}catch(e){}paint();};
+/* show on member and mart pages only; refresh after every page render */
+function sync(){const was=!!el('lq-root')&&!!el('lq-root').innerHTML,show=onUserRoute();
+ if(show&&!was){(async()=>{try{await load();}catch(e){}if(T.chat&&T.chat.status==='open'){const lastA=[...T.msgs].reverse().find(m=>m.from!=='system');}paint();startPoll();
+   try{if(!sessionStorage.getItem('lq-hint')&&!T.chat){setTimeout(()=>{if(onUserRoute()&&!T.open){T.hint=true;paint();setTimeout(()=>{T.hint=false;paint();},7000);try{sessionStorage.setItem('lq-hint','1');}catch(e){}}},2500);}}catch(e){}})();}
+ if(!show){stopPoll();T.open=false;T.chat=null;T.msgs=[];T.ended=null;}
+ paint();}
+{const _rTC=render;render=function(){_rTC();try{sync();}catch(e){}};}
+window.addEventListener('storage',e=>{if(e.key===DK&&T.chat){refresh().then(ch=>{if(ch){const a=T.msgs.filter(m=>m.from==='agent').length;paint(true);}});}});
+setTimeout(()=>{try{sync();}catch(e){}},300);
+window.TC=T;
+
+/* ============ Console: Live Chat inbox ============ */
+const L={tab:'open',sel:null,list:null,conv:null,wa:null,timer:null,busy:false};
+function lcDemo(){const s=dGet();return s.chats.map(c=>({id:c.id,code:c.code,status:c.status,topic:c.topic,createdAt:c.createdAt,lastAt:c.lastAt||c.createdAt,closedAt:c.closedAt,closedBy:c.closedBy,
+ user:{name:c.name,email:c.email,role:c.role},last:[...c.messages].reverse().find(m=>m.from!=='system')||null,waiting:(()=>{const l=[...c.messages].reverse().find(m=>m.from!=='system');return c.status==='open'&&l&&l.from==='user';})(),messages:c.messages}));}
+async function lcLoad(){
+ if(isLive()){try{const r=await API('/api/admin/chats?status='+L.tab);L.list=r.chats;L.wa=r.whatsapp;if(L.sel){const c=await API('/api/admin/chats/'+L.sel);L.conv=c;}}catch(e){L.err=e.message;}}
+ else{L.list=lcDemo().filter(c=>L.tab==='all'||c.status===L.tab);L.wa=false;if(L.sel){const c=lcDemo().find(x=>x.id===L.sel);L.conv=c?{chat:c,messages:c.messages,user:c.user}:null;}}
+ if(route()==='admin-chat')lcPaint();}
+function lcPaint(){const host=el('lc-host');if(!host)return render();const keep=el('lc-ta')?el('lc-ta').value:'';host.innerHTML=lcInner();const ta=el('lc-ta');if(ta)ta.value=keep;const m=el('lc-msgs');if(m)m.scrollTop=m.scrollHeight;}
+function lcInner(){
+ const list=L.list,items=list==null?'<p class="ad-none" style="padding:16px">Loading…</p>':list.length?list.map(c=>{const u=c.user||{},w=c.waiting!=null?c.waiting:(c.last&&c.last.from==='user'&&c.status==='open');
+  return `<div class="lc-it ${L.sel===c.id?'on':''}" data-a="lcOpen" data-id="${c.id}"><span class="fx-av">${initials(u.name||'?')}</span><span class="t"><b><span class="fx-ell">${esc(u.name||'Member')}</span><small>${tm(c.lastAt)}</small></b><span class="s">${c.last?(c.last.from==='agent'?'You: ':'')+esc(c.last.body):'No messages yet'}</span><span class="tag ${u.role==='retailer'?'mart':''}">${u.role==='retailer'?'FOODCORE Mart':'Member'} · ${esc(c.code)}${c.topic?' · '+esc(c.topic):''}</span></span>${w?'<i class="wt" title="Waiting for a reply"></i>':''}</div>`;}).join(''):`<div class="lc-empty"><div>${ic('chat')}<p>No ${L.tab==='open'?'open ':''}chats.</p></div></div>`;
+ const cv=L.conv,c=cv&&cv.chat,u=cv&&(cv.user||(c&&c.user))||{};
+ const conv=!c?`<div class="lc-empty"><div>${ic('chat')}<p><b>Pick a chat</b><br>Messages from members and marts appear here${L.wa?' and on your WhatsApp':''}.</p></div></div>`:
+  `<div class="lc-ch"><button class="fx-btn light" data-a="lcBack" style="padding:0 10px">${ic('back')}</button><span class="fx-av">${initials(u.name||'?')}</span><span class="t"><b>${esc(u.name||'Member')}</b><small>${esc(u.email||'')} · ${u.role==='retailer'?'FOODCORE Mart':'Member'} · ${esc(c.code)}${c.status==='closed'?' · Closed':''}</small></span>${c.status==='open'?`<button class="fx-btn light" data-a="lcClose" data-id="${c.id}">${ic('check')}End and email transcript</button>`:''}</div>
+  <div class="lc-msgs" id="lc-msgs">${bubbles(cv.messages||[],'user')}</div>
+  ${c.status==='open'?`<div class="lc-reply"><div class="lq-in"><textarea id="lc-ta" rows="2" placeholder="Type your reply…" maxlength="2000"></textarea><button class="lq-send" data-a="lcReply" data-id="${c.id}" aria-label="Send reply">${ic('send')}</button></div></div>`:''}`;
+ const tabs=[['open','Open'],['closed','Closed'],['all','All']].map(([k,t])=>`<button class="${L.tab===k?'on':''}" data-a="lcTab" data-t="${k}">${t}</button>`).join('');
+ const wa=L.wa?`<div class="lc-wa">${ic('wa')}<span><b>WhatsApp is connected.</b> New messages go to your WhatsApp. Swipe-reply there, or start a reply with the chat code (for example C-1001). Send <b>/close C-1001</b> to end a chat. You can also reply here.</span></div>`:
+  `<div class="lc-wa off">${ic('wa')}<span><b>${isLive()?'WhatsApp is not connected yet.':'Demo inbox.'}</b> ${isLive()?'Reply to chats here. Add the WhatsApp keys to the server settings to get chats on your phone.':'Start a chat from the member or mart portal in this browser, then reply here.'}</span></div>`;
+ return `${wa}<div class="lc-wrap ${c?'sel':''}"><div class="lc-list"><div class="lc-tabs">${tabs}</div><div class="lc-items">${items}</div></div><div class="lc-conv">${conv}</div></div>`;}
+window.faChat=function(){if(!L.timer){L.timer=setInterval(()=>{if(route()!=='admin-chat'){clearInterval(L.timer);L.timer=null;return;}if(!document.hidden)lcLoad();},isLive()?5000:2500);}
+ if(L.list==null)setTimeout(lcLoad,0);
+ return `<div class="fx-panel ad"><div class="u-top" style="margin-bottom:6px"><h1>Live Chat</h1></div><div id="lc-host">${lcInner()}</div></div>`;};
+A.lcTab=d=>{L.tab=d.t;L.list=null;lcPaint();lcLoad();};
+A.lcOpen=d=>{L.sel=d.id;L.conv=null;lcLoad();};
+A.lcBack=()=>{L.sel=null;L.conv=null;lcPaint();};
+A.lcReply=async d=>{const ta=el('lc-ta'),v=ta&&ta.value.trim();if(!v||L.busy)return;L.busy=true;
+ try{if(isLive())await API('/api/admin/chats/'+d.id+'/reply',{method:'POST',body:{body:v}});
+  else{const s=dGet(),x=s.chats.find(c=>c.id===d.id);if(x&&x.status==='open'){const a=(typeof admMe==='function'&&admMe())||{};dMsg(x,'agent',v,'Tafiki Support');x._replyQ=1;dPut(s);}}
+  ta.value='';}catch(e){toast(e.message);}L.busy=false;lcLoad();};
+A.lcClose=async d=>{if(!confirm('End this chat? A transcript will be emailed to the member and to support.'))return;
+ try{if(isLive())await API('/api/admin/chats/'+d.id+'/close',{method:'POST'});else demoClose({id:d.id},'console');toast('Chat ended. Transcript emailed.');}catch(e){toast(e.message);}lcLoad();};
+document.addEventListener('keydown',e=>{if(e.target.id==='lc-ta'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){const b=document.querySelector('[data-a="lcReply"]');if(b)A.lcReply(b.dataset);}});
+})();
+</script>
+
 </body>
 </html>

@@ -32,6 +32,20 @@ r.post('/flutterwave', express.json({ limit: '1mb' }), async (req, res) => {
     else if (v.failed) await getDb()('payments').where({ id: pay.id, status: 'initialized' }).update({ status: 'failed' });
   } catch (e) { console.error('flutterwave webhook', e.message); }
 });
+// WhatsApp Cloud API: Meta checks the address once (GET), then posts replies sent from the support phone (POST).
+r.get('/whatsapp', (req, res) => {
+  const ok = req.query['hub.mode'] === 'subscribe' && process.env.WHATSAPP_VERIFY_TOKEN && req.query['hub.verify_token'] === process.env.WHATSAPP_VERIFY_TOKEN;
+  if (!ok) return res.status(403).end();
+  res.status(200).type('text/plain').send(String(req.query['hub.challenge'] || ''));
+});
+r.post('/whatsapp', express.raw({ type: '*/*', limit: '2mb' }), async (req, res) => {
+  const wa = require('../lib/whatsapp'); const chat = require('../lib/chat');
+  const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body || {}));
+  if (!wa.validSignature(raw, req.get('x-hub-signature-256'))) return res.status(401).end();
+  let ev; try { ev = JSON.parse(raw.toString('utf8')); } catch { return res.status(400).end(); }
+  for (const m of wa.incoming(ev)) { try { await chat.fromWhatsApp(m); } catch (e) { console.error('whatsapp webhook', e.message); } }
+  res.status(200).end(); // quick DB work only; Meta retries if it gets no 200
+});
 // Smile ID posts identity results here. The signature and timestamp prove they came from Smile ID.
 r.post('/smileid', express.json({ limit: '2mb' }), async (req, res) => {
   const kyc = require('../lib/kyc');

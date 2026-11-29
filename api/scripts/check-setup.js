@@ -62,6 +62,17 @@ const mask = (v) => (v ? v.slice(0, 8) + '…' : '(empty)');
   console.log('\nSecurity codes');
   ['0', 'false', 'off'].includes(String(e.OTP_REQUIRED || 'on').toLowerCase()) ? warn('OTP_REQUIRED is off: withdrawals and bank changes do not ask for a code') : ok('Withdrawals and bank changes need a 6-digit code sent by email');
 
+  console.log('\nLive chat (WhatsApp)');
+  if (!e.WHATSAPP_TOKEN || !e.WHATSAPP_PHONE_NUMBER_ID || !e.WHATSAPP_AGENT_NUMBER) warn('WhatsApp keys are empty: live chat is answered from the console (Live chat page)');
+  else {
+    ok('WhatsApp relay to the agent number ending ' + String(e.WHATSAPP_AGENT_NUMBER).replace(/\D/g, '').slice(-4));
+    e.WHATSAPP_VERIFY_TOKEN ? ok('Webhook verify token set') : bad('WHATSAPP_VERIFY_TOKEN is empty: Meta cannot verify the webhook');
+    e.WHATSAPP_APP_SECRET ? ok('App secret set: webhook calls are signature-checked') : warn('WHATSAPP_APP_SECRET is empty: webhook calls are not signature-checked');
+    e.WHATSAPP_TEMPLATE ? ok('Template fallback: ' + e.WHATSAPP_TEMPLATE) : warn('No WHATSAPP_TEMPLATE: message the business number from your WhatsApp once a day so chats keep reaching you');
+    console.log('    Webhook URL for Meta: ' + (e.API_URL || 'https://api.tafiki.com') + '/webhooks/whatsapp (subscribe to "messages")');
+  }
+  ok('Transcripts go to ' + (e.SUPPORT_EMAIL || 'support@tafiki.com') + ' and the member');
+
   console.log('\nEmail');
   e.SMTP_HOST ? ok(`SMTP ${e.SMTP_HOST}:${e.SMTP_PORT || 587} as ${e.SMTP_USER || '(no user)'}`) : warn('No SMTP: emails are kept in the console (Email Correspondence) and not sent');
   console.log(process.exitCode ? '\nSome checks failed. Fix the ✘ lines above.\n' : '\nAll required checks passed.\n');
