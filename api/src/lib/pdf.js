@@ -43,7 +43,7 @@ async function receiptPdf(r, to = {}, issuer = 'Tafiki Finance') {
   };
   const half = (CW - 14) / 2;
   const dir = r.direction === 'out' ? ['Paid by', 'Paid to'] : r.direction === 'goods' ? ['Supplied by', 'Received by'] : ['Received by', 'Received from'];
-  box(X, half, dir[0], r.direction === 'out' ? ['Tafiki Technology', 'on behalf of FOODCORE Cooperative Limited', 'support@tafiki.com'] : r.direction === 'goods' ? ['Tafiki Distribution Centre', 'for FOODCORE Cooperative Limited', 'support@tafiki.com'] : ['Tafiki Technology', 'for FOODCORE Cooperative Limited', 'support@tafiki.com']);
+  box(X, half, dir[0], r.direction === 'out' ? ['Tafiki Technology LLC', 'on behalf of FOODCORE Cooperative Limited', 'support@tafiki.com'] : r.direction === 'goods' ? ['Tafiki Distribution Centre', 'for FOODCORE Cooperative Limited', 'support@tafiki.com'] : ['Tafiki Technology LLC', 'for FOODCORE Cooperative Limited', 'support@tafiki.com']);
   box(X + half + 14, half, dir[1], [to.name || '', to.email || '']);
   // detail rows
   y += 104;
