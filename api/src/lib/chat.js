@@ -198,7 +198,9 @@ async function sendTranscript(chat) {
   const lines = ms.map((m) => ({ who: name(m), side: m.sender === 'user' ? 'me' : m.sender === 'system' ? 'sys' : 'them', at: m.created_at, text: m.body }));
   const rows = [['Chat', chat.code], ['Started', K.when(chat.created_at)], ['Ended', K.when(chat.closed_at)], ['Messages', String(ms.filter((m) => m.sender !== 'system').length)], ['Answered by', chat.handed_at ? `${ew.NAME} and the Tafiki team` : chat.mode === 'human' ? 'The Tafiki team' : `${ew.NAME}, Tafiki’s assistant`]];
   if (chat.wa_phone) rows.push(['WhatsApp', pretty(chat.wa_phone)]);
-  const base = { category: 'account', ref: chat.code, subject: `Your Tafiki chat transcript · ${chat.code}`, title: 'Chat transcript', blocks: [{ type: 'kv', title: 'Chat details', rows }, { type: 'chat', title: 'Conversation', lines }], help: false };
+  const transcript = { code: chat.code, who: who(u), role: roleLabel(u), email: u.email, waPhone: chat.wa_phone ? pretty(chat.wa_phone) : null, started: iso(chat.created_at), ended: iso(chat.closed_at || new Date()),
+    answeredBy: rows.find((r) => r[0] === 'Answered by')[1], count: ms.filter((m) => m.sender !== 'system').length, lines: lines.map((l) => ({ ...l, at: iso(l.at) })) };
+  const base = { category: 'account', ref: chat.code, subject: `Your Tafiki chat transcript · ${chat.code}`, title: 'Chat transcript', blocks: [{ type: 'kv', title: 'Chat details', rows }, { type: 'chat', title: 'Conversation', lines }], transcript, help: false };
   await sendEmail({ ...base, to: u.email, name: K.first(u), lead: 'Thanks for chatting with Tafiki. Here is a copy of your conversation for your records. Reply to this email if you need anything else.' });
   await sendEmail({ ...base, to: supportEmail(), name: 'Tafiki Support', subject: `Chat transcript · ${chat.code} · ${who(u)}`, lead: `Transcript of live chat **${chat.code}** with **${who(u)}** (${roleLabel(u)}, ${u.email}).`, notify: false });
   await db('chats').where({ id: chat.id }).update({ transcript_sent: true });

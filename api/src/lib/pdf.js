@@ -124,4 +124,61 @@ async function certificatePdf(c) {
   txt(`Issued under the Unit Subscription and Security Agreement signed by ${c.signedName || c.holder} on ${day(c.signedAt || c.issuedAt)}. Capital is secured by a registered charge over the mart's stock and takings, held by an independent trustee, with recourse limited to that mart. Returns are targets, not guaranteed. Units issued by FOODCORE Cooperative Limited, registered with the Lagos State MCCTI.`, CX, mm(184), { s: 7, c: MU, w: CWd, lg: 1 });
   return done(doc);
 }
-module.exports = { receiptPdf, certificatePdf };
+
+/* ------------------------------------------------ Chat transcript (A4 portrait) ------------------------------------------------ */
+// t: { code, who, role, email, started, ended, answeredBy, waPhone, lines: [{ who, side: 'me'|'them'|'sys', at, text }] }
+const noEmoji = (s) => String(s == null ? '' : s).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/[ \t]{2,}/g, ' ').trim();
+async function transcriptPdf(t) {
+  const doc = make({ info: { Title: `Chat transcript ${t.code}`, Subject: 'Tafiki live chat transcript', Author: 'Tafiki Support' } });
+  const W = doc.page.width, H = doc.page.height, X = 48, CW = W - 96, BOTTOM = H - 70;
+  let page = 1;
+  const foot = () => {
+    doc.font('R').fontSize(7.8).fillColor(MU).text(`Page ${page++}`, X, H - 42, { width: CW, align: 'right', lineBreak: false });
+    doc.moveTo(X, H - 52).lineTo(X + CW, H - 52).lineWidth(0.6).strokeColor(LINE).stroke();
+    doc.font('R').fontSize(7.8).fillColor(MU).text(`Tafiki live chat ${t.code} · ${t.who} · tafiki.com · support@tafiki.com`, X, H - 42, { width: CW * 0.75, lineBreak: false });
+  };
+  // header band
+  doc.rect(0, 0, W, 112).fill(G); doc.rect(0, 112, W, 4).fill(O);
+  doc.image(A('logo-light.png'), X, 38, { height: 36 });
+  doc.font('H').fontSize(18).fillColor('#FFFFFF').text('CHAT TRANSCRIPT', X, 36, { width: CW, align: 'right', characterSpacing: 0.6 });
+  doc.font('M').fontSize(10.5).fillColor('#BFD8A4').text(`Chat ${t.code}`, X, 62, { width: CW, align: 'right' });
+  doc.font('R').fontSize(9.5).fillColor('#BFD8A4').text(`Ended ${fmtDate(t.ended)}`, X, 78, { width: CW, align: 'right' });
+  // details
+  let y = 140;
+  const rows = [['Chat with', `${t.who} · ${t.role}`], ['Email', t.email], t.waPhone ? ['WhatsApp', t.waPhone] : null, ['Started', fmtDate(t.started)], ['Ended', fmtDate(t.ended)], ['Answered by', t.answeredBy], ['Messages', String(t.count)]].filter(Boolean);
+  const bh = 22 + rows.length * 19;
+  doc.roundedRect(X, y, CW, bh, 10).fill(SOFT);
+  rows.forEach(([k, v], i) => { const ry = y + 13 + i * 19; doc.font('R').fontSize(9.5).fillColor(MU).text(k, X + 16, ry, { width: 120 }); doc.font('M').fontSize(10).fillColor(INK).text(noEmoji(v), X + 140, ry, { width: CW - 156, lineBreak: false, ellipsis: true }); });
+  y += bh + 24;
+  doc.font('S').fontSize(8).fillColor(MU).text('CONVERSATION', X, y, { characterSpacing: 0.9 }); y += 18;
+  // bubbles
+  const BW = CW * 0.72, PAD = 11;
+  let lastDay = '';
+  for (const l of t.lines) {
+    const dy = day(l.at);
+    if (dy !== lastDay) { if (y + 30 > BOTTOM) { foot(); doc.addPage(); y = 56; } doc.font('S').fontSize(8).fillColor(MU).text(dy, X, y, { width: CW, align: 'center' }); y += 18; lastDay = dy; }
+    const text = noEmoji(l.text); const time = new Date(l.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' });
+    if (l.side === 'sys') {
+      const h = doc.font('R').fontSize(8.8).heightOfString(text, { width: CW - 80 });
+      if (y + h + 12 > BOTTOM) { foot(); doc.addPage(); y = 56; }
+      doc.font('R').fontSize(8.8).fillColor(MU).text(text, X + 40, y, { width: CW - 80, align: 'center' }); y += h + 12; continue;
+    }
+    const me = l.side === 'me';
+    doc.font('R').fontSize(10);
+    const tw = Math.min(BW - PAD * 2, Math.max(doc.widthOfString(text) + 2, 40));
+    const th = doc.heightOfString(text, { width: tw, lineGap: 1.5 });
+    const h = th + PAD * 2 - 2, w = tw + PAD * 2;
+    if (y + h + 18 > BOTTOM) { foot(); doc.addPage(); y = 56; }
+    const bx = me ? X + CW - w : X;
+    doc.font('S').fontSize(8).fillColor(me ? G : MU).text(`${noEmoji(l.who)}  ·  ${time}`, me ? X : X + 2, y, { width: me ? CW - 2 : CW, align: me ? 'right' : 'left' }); y += 12;
+    doc.roundedRect(bx, y, w, h, 10).fill(me ? G : '#FFFFFF');
+    if (!me) doc.roundedRect(bx, y, w, h, 10).lineWidth(0.8).strokeColor(LINE).stroke();
+    doc.font('R').fontSize(10).fillColor(me ? '#FFFFFF' : INK).text(text, bx + PAD, y + PAD, { width: tw, lineGap: 1.5 });
+    y += h + 10;
+  }
+  y += 6; if (y + 40 > BOTTOM) { foot(); doc.addPage(); y = 56; }
+  doc.font('R').fontSize(8.5).fillColor(MU).text('This transcript was produced automatically when the chat ended. Ewaife is Tafiki’s AI assistant; her answers are general guidance, not advice. Reply to the email it came with if you need anything else.', X, y, { width: CW, lineGap: 2 });
+  foot();
+  return done(doc);
+}
+module.exports = { receiptPdf, certificatePdf, transcriptPdf };

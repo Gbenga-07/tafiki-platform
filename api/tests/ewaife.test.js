@@ -93,5 +93,10 @@ test('if the AI service fails she apologises and moves to the WhatsApp step; a c
 test('closing emails a transcript that names Ewaife', async () => {
   const id = (await a.get('/api/chat')).body.chat.id; await a.post(`/api/chat/${id}/close`);
   const e = await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'like', 'Your Tafiki chat transcript%').first();
+  const spec = JSON.parse(e.attach); assert.equal(spec[0].kind, 'transcript');
+  const files = await require('../src/lib/mailer').buildAttachments(spec); assert.equal(files.length, 1);
+  assert.match(files[0].filename, /^Tafiki-Chat-Transcript-C-\d{4}\.pdf$/); assert.equal(files[0].content.slice(0, 4).toString(), '%PDF'); assert.ok(files[0].content.length > 5000);
+  assert.match(e.body_text, /Tafiki-Chat-Transcript-C-\d{4}\.pdf \(PDF\)/);
+  const s2 = await db('emails').where({ to_email: 'support@tafiki.com' }).where('subject', 'like', 'Chat transcript%').first(); assert.equal(JSON.parse(s2.attach)[0].kind, 'transcript');
   assert.match(e.body_text, /Ewaife · Tafiki assistant/); assert.match(e.body_text, /WhatsApp: \+234 803 111 2222/); assert.match(e.body_text, /Ewaife and the Tafiki team/);
 });

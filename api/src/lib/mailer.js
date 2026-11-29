@@ -109,12 +109,13 @@ async function buildAttachments(spec) {
   for (const a of spec || []) {
     try {
       if (a.kind === 'receipt') out.push({ filename: `Tafiki-${slug(a.data.title.replace(/\b\w/g, (c) => c.toUpperCase()))}-${a.data.number}.pdf`, content: await pdf.receiptPdf(a.data, a.to, a.issuer), contentType: 'application/pdf' });
+      if (a.kind === 'transcript') out.push({ filename: `Tafiki-Chat-Transcript-${slug(a.data.code)}.pdf`, content: await pdf.transcriptPdf(a.data), contentType: 'application/pdf' });
       if (a.kind === 'certificate') { const d = { ...a.data }; const items = d.pack || []; d.packLine = items.length ? (n) => items.map((i) => `${(i.bags * n).toLocaleString()} bags of ${i.size} ${i.name}`).join(' + ') : null; out.push({ filename: `Certificate-of-Stake-${d.certNo}.pdf`, content: await pdf.certificatePdf(d), contentType: 'application/pdf' }); }
     } catch (e) { console.error('PDF attachment failed:', e.message); }
   }
   return out;
 }
-const attachNames = (spec) => (spec || []).map((a) => (a.kind === 'receipt' ? `Tafiki-${slug(a.data.title.replace(/\b\w/g, (c) => c.toUpperCase()))}-${a.data.number}.pdf` : `Certificate-of-Stake-${a.data.certNo}.pdf`));
+const attachNames = (spec) => (spec || []).map((a) => (a.kind === 'transcript' ? `Tafiki-Chat-Transcript-${slug(a.data.code)}.pdf` : a.kind === 'receipt' ? `Tafiki-${slug(a.data.title.replace(/\b\w/g, (c) => c.toUpperCase()))}-${a.data.number}.pdf` : `Certificate-of-Stake-${a.data.certNo}.pdf`));
 async function nextReceiptNo(db) { const y = new Date().getFullYear(); const n = await require('./counters').next('receipt:' + y, 1); return `TFK-${y}-${String(n).padStart(6, '0')}`; }
 // receipt: { title, rows: [[label, value]], total: [label, value], note, amount, direction: 'in' (paid to Tafiki) | 'out' (paid by Tafiki) }
 // m: { to, name, category, subject, ref, title, lead, hero:{label,value,sub,tone}, paragraphs:[], blocks:[{type:'kv'|'items'|'steps'|'list'|'code'|'note'|'button',...}],
@@ -132,6 +133,7 @@ async function sendEmail(m) {
   const spec = [];
   if (receipt) spec.push({ kind: 'receipt', data: { title: receipt.title, number: receipt.number, date: receipt.date, rows: receipt.rows, total: receipt.total, note: receipt.note, direction: receipt.direction }, to: { name: m.fullName || name, email: to }, issuer: m.team || TEAM_BY_CAT[category] || 'Tafiki Finance' });
   if (m.certificate) spec.push({ kind: 'certificate', data: m.certificate });
+  if (m.transcript) spec.push({ kind: 'transcript', data: m.transcript });
   if (spec.length) m.blocks = [...(m.blocks || []), { type: 'note', tone: 'info', title: 'Attached', text: attachNames(spec).join(', ') + ' (PDF). Keep it for your records.' }];
   const text = textVersion(m);
   const html = layout(m);
