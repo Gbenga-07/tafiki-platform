@@ -11,7 +11,7 @@ const config = {
   jwtSecret: env.JWT_SECRET || '',
   cookieDomain: env.COOKIE_DOMAIN || undefined,
   mail: { from: env.MAIL_FROM || 'Tafiki <updates@tafiki.com>', replyTo: env.MAIL_REPLY_TO || 'support@tafiki.com', host: env.SMTP_HOST, port: +(env.SMTP_PORT || 587), user: env.SMTP_USER, pass: env.SMTP_PASS },
-  termsVersion: '2.2 · November 2026',
+  termsVersion: '2.3 · November 2026',
   memberSessionHours: 24 * 7,
 };
 config.isProd = config.env === 'production';

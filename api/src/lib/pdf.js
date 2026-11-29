@@ -81,7 +81,7 @@ async function receiptPdf(r, to = {}, issuer = 'Tafiki Finance') {
   doc.image(A('logo.png'), X, fy + 16, { height: 22 });
   doc.font('S').fontSize(9.5).fillColor(G).text(issuer, X, fy + 44);
   doc.font('R').fontSize(8.5).fillColor(MU).text('tafiki.com · support@tafiki.com', X, fy + 58);
-  doc.font('R').fontSize(7.8).fillColor(MU).text(`This ${String(r.title).toLowerCase()} was issued electronically by Tafiki and is valid without a signature. Quote ${r.number} in any question about it. FOODCORE is a product of FOODCORE Cooperative Limited, registered with the Corporate Affairs Commission (CAC) and the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment.`, X + CW * 0.42, fy + 16, { width: CW * 0.58, lineGap: 1.5 });
+  doc.font('R').fontSize(7.8).fillColor(MU).text(`This ${String(r.title).toLowerCase()} was issued electronically by Tafiki and is valid without a signature. Quote ${r.number} in any question about it. FOODCORE is a product of FOODCORE Cooperative Limited, registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment.`, X + CW * 0.42, fy + 16, { width: CW * 0.58, lineGap: 1.5 });
   return done(doc);
 }
 
@@ -121,7 +121,7 @@ async function certificatePdf(c) {
   doc.image(A('foodcore-mark.png'), mm(95), mm(140), { width: mm(14) });
   [[mm(95), 'FOODCORE Cooperative Limited', 'Authorised signatory'], [mm(190), '[Trustee name]', 'Independent trustee for unit holders']].forEach(([x, a, b]) => { doc.moveTo(x, mm(160)).lineTo(x + mm(80), mm(160)).lineWidth(0.8).strokeColor(INK).stroke(); txt(a, x, mm(162), { b: 1, s: 9, c: INK }); txt(b, x, mm(167), { s: 8, c: MU }); });
   txt(`Issued electronically on Tafiki. Verification code ${c.verifyCode} · verify at tafiki.com/verify`, mm(95), mm(175), { b: 1, s: 8, c: G, w: W - mm(114) });
-  txt(`Issued under the Unit Subscription and Security Agreement signed by ${c.signedName || c.holder} on ${day(c.signedAt || c.issuedAt)}. Capital is secured by a registered charge over the mart's stock and takings, held by an independent trustee, with recourse limited to that mart. Returns are targets, not guaranteed. Units issued by FOODCORE Cooperative Limited, registered with the CAC and the Lagos State MCCTI.`, CX, mm(184), { s: 7, c: MU, w: CWd, lg: 1 });
+  txt(`Issued under the Unit Subscription and Security Agreement signed by ${c.signedName || c.holder} on ${day(c.signedAt || c.issuedAt)}. Capital is secured by a registered charge over the mart's stock and takings, held by an independent trustee, with recourse limited to that mart. Returns are targets, not guaranteed. Units issued by FOODCORE Cooperative Limited, registered with the Lagos State MCCTI.`, CX, mm(184), { s: 7, c: MU, w: CWd, lg: 1 });
   return done(doc);
 }
 module.exports = { receiptPdf, certificatePdf };
