@@ -6,8 +6,12 @@
 const crypto = require('crypto');
 const E = (k) => String(process.env[k] || '').trim();
 const digits = (s) => String(s || '').replace(/\D/g, '');
-const configured = () => !!(E('WHATSAPP_TOKEN') && E('WHATSAPP_PHONE_NUMBER_ID') && digits(E('WHATSAPP_AGENT_NUMBER')));
-const agentNumber = () => digits(E('WHATSAPP_AGENT_NUMBER'));
+// The team's WhatsApp number comes from the console (Live Chat > settings), then WHATSAPP_AGENT_NUMBER, then the default.
+let agentOverride = null;
+const setAgent = (n) => { agentOverride = digits(n) || null; };
+const agentNumber = () => agentOverride || digits(E('WHATSAPP_AGENT_NUMBER'));
+const relayKeys = () => !!(E('WHATSAPP_TOKEN') && E('WHATSAPP_PHONE_NUMBER_ID'));
+const configured = () => relayKeys() && !!agentNumber();
 const API = () => `https://graph.facebook.com/${E('WHATSAPP_API_VERSION') || 'v21.0'}/${E('WHATSAPP_PHONE_NUMBER_ID')}/messages`;
 async function call(body) {
   const r = await fetch(API(), { method: 'POST', headers: { Authorization: 'Bearer ' + E('WHATSAPP_TOKEN'), 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to: agentNumber(), ...body }) });
@@ -67,4 +71,4 @@ async function account() {
   if (!r.ok) { const e = new Error((j.error && j.error.message) || 'WhatsApp check failed'); e.code = j.error && j.error.code; throw e; }
   return j;
 }
-module.exports = { configured, sendText, validSignature, incoming, agentNumber, explain, account };
+module.exports = { setAgent, relayKeys, digits, configured, sendText, validSignature, incoming, agentNumber, explain, account };

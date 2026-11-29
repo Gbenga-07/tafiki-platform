@@ -105,6 +105,21 @@ test('if WhatsApp refuses the hand-over, the console sees why in plain words and
   assert.equal(wa.length, before + 1); assert.match(wa[wa.length - 1].text.body, /Cee: Help please/);
   assert.match(require('../src/lib/whatsapp').explain({ code: 131047 }), /24-hour rule/);
 });
+test('Live Chat settings: the team number and "member continues on WhatsApp" mode give a ready-filled wa.me link', async () => {
+  assert.equal((await sup.put('/api/admin/livechat').send({ agentNumber: '12' })).status, 400);
+  let s = await sup.put('/api/admin/livechat').send({ agentNumber: '+1 (470) 583-7872', mode: 'direct' }); assert.equal(s.status, 200);
+  assert.equal(s.body.agentNumber, '+1 (470) 583-7872'); assert.equal(s.body.route, 'direct'); assert.equal(s.body.businessApi, true);
+  const [d] = await signUp('investor', 'dee@example.com', { firstName: 'Dee', phone: '08034445555' });
+  script.push(use('hand_over_to_team', { reason: 'Needs a person', summary: 'Dee wants to change her bank.' }), say('Let me bring in the team.'));
+  await d.post('/api/chat/messages').send({ body: 'Change my bank please' }); await settle();
+  const n = wa.length; await d.post('/api/chat/messages').send({ body: 'yes' });
+  const g = await d.get('/api/chat'); assert.equal(g.body.chat.mode, 'human'); assert.equal(g.body.chat.waDirect, true); assert.equal(wa.length, n, 'nothing sent by the server');
+  assert.match(g.body.waContinue, /^https:\/\/wa\.me\/14705837872\?text=/); const txt = decodeURIComponent(g.body.waContinue.split('text=')[1]);
+  assert.match(txt, /continuing live chat C-\d{4}/); assert.match(txt, /Summary: Dee wants to change her bank/); assert.match(txt, /Me: Change my bank please/);
+  assert.match(g.body.messages.pop().body, /Continue on WhatsApp/);
+  s = await sup.put('/api/admin/livechat').send({ mode: 'auto' }); assert.equal(s.body.route, 'relay', 'with the Business API keys, automatic relays');
+  assert.equal((await sup.get('/api/admin/livechat')).body.agentNumber, '+1 (470) 583-7872');
+});
 test('closing emails a transcript that names Ewaife', async () => {
   const id = (await a.get('/api/chat')).body.chat.id; await a.post(`/api/chat/${id}/close`);
   const e = await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'like', 'Your Tafiki chat transcript%').first();

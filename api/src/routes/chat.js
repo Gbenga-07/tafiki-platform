@@ -12,7 +12,7 @@ const mine = async (req) => { const c = await getDb()('chats').where({ id: req.p
 // the open chat (if any) with its messages, or the most recent closed one so the member can see it ended
 r.get('/', async (req, res) => {
   const c = (await chat.openFor(req.user.id)) || null;
-  res.json({ chat: chat.shape(c), messages: c ? await chat.messages(c.id) : [], online: true, assistant: { name: ew.NAME, on: ew.enabled() }, phone: req.user.phone ? chat.pretty(chat.normPhone(req.user.phone) || '') : null });
+  res.json({ chat: chat.shape(c), waContinue: c && c.wa_direct ? await chat.waLink(c, req.user) : null, messages: c ? await chat.messages(c.id) : [], online: true, assistant: { name: ew.NAME, on: ew.enabled() }, phone: req.user.phone ? chat.pretty(chat.normPhone(req.user.phone) || '') : null });
 });
 r.post('/messages', async (req, res) => {
   const d = z.object({ body: z.string().max(2000), topic: z.string().max(80).optional() }).parse(req.body || {});
@@ -20,7 +20,7 @@ r.post('/messages', async (req, res) => {
 });
 r.get('/:id/messages', async (req, res) => {
   const c = await mine(req); const after = req.query.after && !isNaN(Date.parse(req.query.after)) ? req.query.after : null;
-  res.json({ chat: chat.shape(c), messages: await chat.messages(c.id, after) });
+  res.json({ chat: chat.shape(c), waContinue: c.wa_direct && c.status === 'open' ? await chat.waLink(c, req.user) : null, messages: await chat.messages(c.id, after) });
 });
 r.post('/:id/close', async (req, res) => {
   const c = await mine(req);
@@ -35,6 +35,7 @@ r.post('/:id/whatsapp', async (req, res) => {
   const raw = d.phone && d.phone.trim() ? d.phone : d.confirm ? req.user.phone : null;
   if (!raw || !chat.normPhone(raw)) throw new HttpError(400, 'Enter a valid WhatsApp number, for example 0803 123 4567.');
   await chat.confirmPhone(c, req.user, raw);
-  res.json({ chat: chat.shape(await getDb()('chats').where({ id: c.id }).first()), messages: await chat.messages(c.id) });
+  const c2 = await getDb()('chats').where({ id: c.id }).first();
+  res.json({ chat: chat.shape(c2), waContinue: c2.wa_direct ? await chat.waLink(c2, req.user) : null, messages: await chat.messages(c.id) });
 });
 module.exports = r;

@@ -14,6 +14,26 @@ const K = require('./emailkit');
 const wa = require('./whatsapp');
 const ew = require('./ewaife');
 const activity = require('./activity');
+const { getSetting } = require('./settings');
+const DEFAULT_AGENT = '14705837872';
+// How hand-overs reach the team: 'relay' (Business API: the chat goes to the team's WhatsApp and replies come back into the
+// chat box), 'direct' (no Business API: the member taps Continue on WhatsApp and messages the team's number themselves).
+async function liveChat() {
+  const s = await getSetting('livechat');
+  wa.setAgent(s.agentNumber || process.env.WHATSAPP_AGENT_NUMBER || DEFAULT_AGENT);
+  const mode = ['relay', 'direct', 'auto'].includes(s.mode) ? s.mode : 'auto';
+  const agent = wa.agentNumber(); const keys = wa.relayKeys();
+  const route = !agent ? 'console' : mode === 'direct' ? 'direct' : mode === 'relay' ? (keys ? 'relay' : 'console') : keys ? 'relay' : 'direct';
+  return { agent, mode, keys, route };
+}
+async function waLink(chat, user) {
+  const lc = await liveChat(); if (!lc.agent) return null;
+  const ms = await getDb()('chat_messages').where({ chat_id: chat.id }).whereIn('sender', ['user', 'ai', 'agent']).orderBy('created_at').orderBy('id');
+  const lines = ms.map((m) => `${m.sender === 'user' ? 'Me' : m.sender === 'ai' ? (m.agent_name || ew.NAME) : 'Tafiki'}: ${m.body.replace(/\s+/g, ' ').slice(0, 300)}`);
+  const head = `Hi Tafiki, this is ${who(user)} (${user.email}). I’m continuing live chat ${chat.code} from tafiki.com.${chat.handoff_summary ? '\n\nSummary: ' + chat.handoff_summary : ''}\n\nChat so far:\n`;
+  let body = lines.join('\n'); const room = 1400 - head.length; if (body.length > room) body = '…\n' + body.slice(body.length - room);
+  return `https://wa.me/${lc.agent}?text=${encodeURIComponent(head + body)}`;
+}
 const IDLE_MIN = () => Number(process.env.CHAT_IDLE_MINUTES || 30);
 const AI_MAX_TURNS = () => Number(process.env.EWAIFE_MAX_TURNS || 40);
 const supportEmail = () => String(process.env.SUPPORT_EMAIL || 'support@tafiki.com').trim();
@@ -23,7 +43,7 @@ const first = (u) => String(u.name || '').split(' ')[0] || 'there';
 const toDate = (d) => (d == null ? null : new Date(typeof d === 'string' && /^\d+$/.test(d) ? Number(d) : d));
 const iso = (d) => (d == null ? null : toDate(d).toISOString());
 const shape = (c) => c && { id: c.id, code: c.code, status: c.status, topic: c.topic, createdAt: iso(c.created_at), lastAt: iso(c.last_at), closedAt: iso(c.closed_at), closedBy: c.closed_by,
-  waError: c.wa_error || null, mode: c.mode || 'human', waPhone: c.wa_phone ? pretty(c.wa_phone) : null, aiBusy: !!(c.ai_busy_at && Date.now() - toDate(c.ai_busy_at).getTime() < 90000), handedAt: iso(c.handed_at) };
+  waError: c.wa_error || null, waDirect: !!c.wa_direct, mode: c.mode || 'human', waPhone: c.wa_phone ? pretty(c.wa_phone) : null, aiBusy: !!(c.ai_busy_at && Date.now() - toDate(c.ai_busy_at).getTime() < 90000), handedAt: iso(c.handed_at) };
 const shapeM = (m) => ({ id: m.id, from: m.sender, body: m.body, at: iso(m.created_at), agent: m.sender === 'agent' ? m.agent_name || 'Tafiki Support' : m.sender === 'ai' ? m.agent_name || ew.NAME : null });
 
 // Phone numbers: Nigerian numbers written as 0803… become 234803…; numbers written with + keep their country code.
@@ -74,7 +94,8 @@ async function start(user, topic) {
 }
 // once with the team, each new message goes to the team's WhatsApp
 async function relay(chat, user, m) {
-  if (!wa.configured() || chat.mode !== 'human') return;
+  if (chat.mode !== 'human' || chat.wa_direct) return;
+  if ((await liveChat()).route !== 'relay') return;
   try { const id = await wa.sendText(`💬 ${chat.code} · ${who(user)}\n\n${m.body}`); if (id) await getDb()('chat_messages').where({ id: m.id }).update({ wa_id: id }); await waOk(chat); }
   catch (e) { await waFail(chat, e, 'relay'); }
 }
@@ -136,7 +157,9 @@ async function phoneAnswer(chat, user, text) {
 async function confirmPhone(chat, user, raw) {
   const p = normPhone(raw); if (!p) throw bad('Enter a valid phone number, for example 0803 123 4567.');
   const db = getDb();
-  if (!(await db('chats').where({ id: chat.id, status: 'open', mode: 'confirm_phone' }).update({ mode: 'human', wa_phone: p, handed_at: new Date(), ai_busy_at: null }))) return null;
+  const lc = await liveChat(); const direct = lc.route === 'direct';
+  if (!(await db('chats').where({ id: chat.id, status: 'open', mode: 'confirm_phone' }).update({ mode: 'human', wa_phone: p, handed_at: new Date(), ai_busy_at: null, wa_direct: direct }))) return null;
+  if (direct) { await add(chat, 'system', 'Tap “Continue on WhatsApp” to chat with the Tafiki team on WhatsApp. Your chat so far is already filled in, so just press send.'); return fresh(chat.id); }
   const note = await add(chat, 'system', 'You’re now connected to the Tafiki team. They can see this whole chat and will reply to you right here.');
   await handoff(await fresh(chat.id), user, note);
   return fresh(chat.id);
@@ -146,7 +169,7 @@ async function confirmPhone(chat, user, raw) {
 async function waFail(chat, e, what) { const why = wa.explain(e); console.error(`whatsapp ${what}`, chat.code, e.code || '', e.message); await getDb()('chats').where({ id: chat.id }).update({ wa_error: String(why).slice(0, 300) }).catch(() => {}); }
 async function waOk(chat) { if (chat.wa_error) await getDb()('chats').where({ id: chat.id }).update({ wa_error: null }).catch(() => {}); }
 async function handoff(chat, user, note) {
-  if (!wa.configured()) { await getDb()('chats').where({ id: chat.id }).update({ wa_error: 'WhatsApp is not set up on the server (WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID and WHATSAPP_AGENT_NUMBER in api/.env), so this chat is waiting here in the console.' }); return; }
+  if ((await liveChat()).route !== 'relay') { await getDb()('chats').where({ id: chat.id }).update({ wa_error: 'WhatsApp is not set up on the server (WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID and WHATSAPP_AGENT_NUMBER in api/.env), so this chat is waiting here in the console.' }); return; }
   const lines = (await getDb()('chat_messages').where({ chat_id: chat.id }).whereNot({ sender: 'system' }).orderBy('created_at').orderBy('id'))
     .map((m) => `[${toDate(m.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' })}] ${m.sender === 'user' ? first(user) : m.sender === 'ai' ? (m.agent_name || ew.NAME) : 'Tafiki'}: ${m.body.replace(/\s+/g, ' ').slice(0, 600)}`);
   const head = [`🙋 Tafiki live chat ${chat.code} needs the team`, `${who(user)} · ${roleLabel(user)} · ${user.email}`, `WhatsApp: ${pretty(chat.wa_phone)} · wa.me/${chat.wa_phone}`,
@@ -214,5 +237,5 @@ async function closeIdle() {
   for (const c of idle) { try { await close(c, 'timeout'); } catch (e) { console.error('chat idle close', c.code, e.message); } }
   return idle.length;
 }
-async function resendHandoff(chat) { const u = await getDb()('users').where({ id: chat.user_id }).first(); if (!u || chat.mode !== 'human') throw bad('This chat is not with the team.'); const note = await getDb()('chat_messages').where({ chat_id: chat.id, sender: 'system' }).where('body', 'like', '%connected to the Tafiki team%').orderBy('created_at', 'desc').first(); await handoff(chat, u, note); return fresh(chat.id); }
-module.exports = { resendHandoff, start, post, messages, close, closeIdle, agentReply, fromWhatsApp, openFor, shape, shapeM, who, roleLabel, confirmPhone, phoneAnswer, normPhone, pretty, settle, aiTurn };
+async function resendHandoff(chat) { const u = await getDb()('users').where({ id: chat.user_id }).first(); if (!u || chat.mode !== 'human') throw bad('This chat is not with the team.'); if (chat.wa_direct) throw bad('The member was given the Continue on WhatsApp button for this chat.'); const note = await getDb()('chat_messages').where({ chat_id: chat.id, sender: 'system' }).where('body', 'like', '%connected to the Tafiki team%').orderBy('created_at', 'desc').first(); await handoff(chat, u, note); return fresh(chat.id); }
+module.exports = { liveChat, waLink, resendHandoff, start, post, messages, close, closeIdle, agentReply, fromWhatsApp, openFor, shape, shapeM, who, roleLabel, confirmPhone, phoneAnswer, normPhone, pretty, settle, aiTurn };

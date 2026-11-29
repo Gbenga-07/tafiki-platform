@@ -43,6 +43,7 @@ r.post('/whatsapp', express.raw({ type: '*/*', limit: '2mb' }), async (req, res)
   const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body || {}));
   if (!wa.validSignature(raw, req.get('x-hub-signature-256'))) return res.status(401).end();
   let ev; try { ev = JSON.parse(raw.toString('utf8')); } catch { return res.status(400).end(); }
+  await chat.liveChat(); // loads the team's WhatsApp number set in the console
   for (const m of wa.incoming(ev)) { try { await chat.fromWhatsApp(m); } catch (e) { console.error('whatsapp webhook', e.message); } }
   res.status(200).end(); // quick DB work only; Meta retries if it gets no 200
 });
