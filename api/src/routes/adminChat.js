@@ -21,6 +21,38 @@ r.get('/chats', async (req, res) => {
   const lc = await chat.liveChat();
   res.json({ chats: out, whatsapp: lc.route === 'relay', route: lc.route, open: out.filter((c) => c.status === 'open').length });
 });
+// Records: every live chat, with who it was with, how long, how many messages and who answered. Filters: q (name, email,
+// mart or chat code), role (member|mart), status, handled (ewaife|team), from/to dates, userId.
+r.get('/chats/records', async (req, res) => {
+  const db = getDb(); const Q = req.query;
+  let q = db('chats as c').join('users as u', 'u.id', 'c.user_id').select('c.*', 'u.name as u_name', 'u.email as u_email', 'u.role as u_role', 'u.shop as u_shop', 'u.phone as u_phone');
+  if (['open', 'closed'].includes(Q.status)) q = q.where('c.status', Q.status);
+  if (Q.role === 'mart') q = q.where('u.role', 'retailer'); else if (Q.role === 'member') q = q.where('u.role', 'investor');
+  if (Q.handled === 'team') q = q.whereNotNull('c.handed_at'); else if (Q.handled === 'ewaife') q = q.whereNull('c.handed_at').whereNot('c.mode', 'human');
+  if (Q.userId) q = q.where('c.user_id', String(Q.userId));
+  if (Q.from && !isNaN(Date.parse(Q.from))) q = q.where('c.created_at', '>=', new Date(Q.from));
+  if (Q.to && !isNaN(Date.parse(Q.to))) q = q.where('c.created_at', '<', new Date(Date.parse(Q.to) + 864e5));
+  if (Q.q && String(Q.q).trim()) { const t = '%' + String(Q.q).trim().toLowerCase() + '%'; q = q.where((w) => w.whereRaw('lower(u.name) like ?', [t]).orWhereRaw('lower(u.email) like ?', [t]).orWhereRaw('lower(coalesce(u.shop, \'\')) like ?', [t]).orWhereRaw('lower(c.code) like ?', [t]).orWhereRaw('lower(coalesce(c.topic, \'\')) like ?', [t])); }
+  const rows = await q.orderBy('c.created_at', 'desc').limit(Math.min(5000, Number(Q.limit) || 2000));
+  const ids = rows.map((r) => r.id); const counts = {};
+  for (let i = 0; i < ids.length; i += 500) {
+    for (const x of await db('chat_messages').whereIn('chat_id', ids.slice(i, i + 500)).groupBy('chat_id', 'sender').select('chat_id', 'sender').count({ n: '*' })) (counts[x.chat_id] = counts[x.chat_id] || {})[x.sender] = Number(x.n);
+  }
+  const ms = (d) => (d == null ? null : new Date(typeof d === 'string' && /^\d+$/.test(d) ? Number(d) : d).getTime());
+  const records = rows.map((c) => { const k = counts[c.id] || {}; const end = ms(c.closed_at) || ms(c.last_at);
+    return { id: c.id, code: c.code, status: c.status, topic: c.topic, startedAt: new Date(ms(c.created_at)).toISOString(), endedAt: c.closed_at ? new Date(ms(c.closed_at)).toISOString() : null, closedBy: c.closed_by,
+      minutes: Math.max(1, Math.round((end - ms(c.created_at)) / 60000)), messages: (k.user || 0) + (k.ai || 0) + (k.agent || 0), fromMember: k.user || 0, fromEwaife: k.ai || 0, fromTeam: k.agent || 0,
+      handled: c.handed_at ? 'team' : c.mode === 'human' ? 'team' : 'ewaife', handoffReason: c.handoff_reason || null, waPhone: c.wa_phone ? chat.pretty(c.wa_phone) : null, waDirect: !!c.wa_direct, transcriptSent: !!c.transcript_sent,
+      user: { id: c.user_id, name: c.u_role === 'retailer' ? c.u_shop || c.u_name : c.u_name, contact: c.u_name, email: c.u_email, role: c.u_role } }; });
+  const sum = { total: records.length, open: records.filter((r) => r.status === 'open').length, ewaife: records.filter((r) => r.handled === 'ewaife').length, team: records.filter((r) => r.handled === 'team').length };
+  res.json({ records, summary: sum });
+});
+// the transcript of any chat as a PDF, for the console's records
+r.get('/chats/:id/transcript.pdf', async (req, res) => {
+  const c = await get(req.params.id); const u = await getDb()('users').where({ id: c.user_id }).first();
+  const body = await require('../lib/pdf').transcriptPdf(await chat.transcriptData(c, u));
+  res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="Tafiki-Chat-Transcript-${c.code}.pdf"`, 'Cache-Control': 'private, no-store' }).send(body);
+});
 r.get('/chats/:id', async (req, res) => { const c = await get(req.params.id); res.json({ chat: await withUser(c), messages: await chat.messages(c.id) }); });
 r.post('/chats/:id/reply', requirePerm('members'), async (req, res) => {
   const d = z.object({ body: z.string().trim().min(1).max(2000) }).parse(req.body || {}); const c = await get(req.params.id);

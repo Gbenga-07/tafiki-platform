@@ -6548,6 +6548,17 @@ if(!window.LIVE)render();
 .ct-f .fx-btn svg{width:16px;height:16px}
 
 body:has(.ct-modal) .lq-fab,body:has(.ct-modal) .lq-hint{display:none}
+
+.cr-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cr-seg{display:inline-flex;background:#EEF2E8;border-radius:999px;padding:4px}
+.cr-seg button{border:0;background:none;padding:8px 16px;border-radius:999px;font:600 13px system-ui,sans-serif;color:#4E5E45;cursor:pointer}.cr-seg button.on{background:#1D4108;color:#fff}
+.pr-sum.cr-sum{grid-template-columns:repeat(4,1fr)}
+.cr-f{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr;gap:8px;margin:4px 0 12px}
+.cr-in{height:40px;padding:0 12px;font-size:13.5px}
+.cr-bar{justify-content:space-between;align-items:center;margin-bottom:8px}
+.cr-st{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}.cr-st.open{background:#FFF1DA;color:#94570A}.cr-st.closed{background:#EEF1EA;color:#56634d}
+.cr-acts{display:flex;gap:6px;justify-content:flex-end}
+@media(max-width:1100px){.cr-f{grid-template-columns:1fr 1fr}.cr-q{grid-column:1/-1}.pr-sum.cr-sum{grid-template-columns:1fr 1fr}}
 </style>
 <script>
 /* ============================== LIVE CHAT ==============================
@@ -6734,7 +6745,7 @@ function lcDemo(){const s=dGet();return s.chats.map(c=>({id:c.id,code:c.code,sta
 async function lcLoad(){
  if(isLive()){try{const r=await API('/api/admin/chats?status='+L.tab);L.list=r.chats;L.wa=r.whatsapp;if(L.sel){const c=await API('/api/admin/chats/'+L.sel);L.conv=c;}}catch(e){L.err=e.message;}}
  else{L.list=lcDemo().filter(c=>L.tab==='all'||c.status===L.tab);L.wa=false;if(L.sel){const c=lcDemo().find(x=>x.id===L.sel);L.conv=c?{chat:c,messages:c.messages,user:c.user}:null;}}
- if(route()==='admin-chat')lcPaint();}
+ if(route()==='admin-chat'&&L.view!=='records')lcPaint();}
 function lcPaint(){const host=el('lc-host');if(!host)return render();const keep=el('lc-ta')?el('lc-ta').value:'';host.innerHTML=lcInner();const ta=el('lc-ta');if(ta)ta.value=keep;const m=el('lc-msgs');if(m)m.scrollTop=m.scrollHeight;}
 function lcInner(){
  const list=L.list,items=list==null?'<p class="ad-none" style="padding:16px">Loading…</p>':list.length?list.map(c=>{const u=c.user||{},w=c.waiting!=null?c.waiting:(c.last&&c.last.from==='user'&&c.status==='open');
@@ -6766,7 +6777,50 @@ A.lsTest=async()=>{try{const r=await API('/api/admin/livechat/test',{method:'POS
 ACT_GROUP.lsSave='settings';ACT_GROUP.lsTest='settings';
 window.faChat=function(){if(!LS.v)lsLoad();if(!L.timer){L.timer=setInterval(()=>{if(route()!=='admin-chat'){clearInterval(L.timer);L.timer=null;return;}if(!document.hidden)lcLoad();},isLive()?5000:2500);}
  if(L.list==null)setTimeout(lcLoad,0);
- return `<div class="fx-panel ad"><div class="u-top" style="margin-bottom:6px"><h1>Live Chat</h1></div>${lsCard()}<div id="lc-host">${lcInner()}</div></div>`;};
+ const seg=`<div class="cr-seg">${[['inbox','Inbox'],['records','Records']].map(([k,t])=>`<button class="${(L.view||'inbox')===k?'on':''}" data-a="crView" data-v="${k}">${t}</button>`).join('')}</div>`;
+ if(L.view==='records'){if(CR.list==null)setTimeout(crLoad,0);return `<div class="fx-panel ad"><div class="u-top cr-top" style="margin-bottom:6px"><h1>Live Chat</h1>${seg}</div><div id="cr-host">${crInner()}</div></div>`;}
+ return `<div class="fx-panel ad"><div class="u-top cr-top" style="margin-bottom:6px"><h1>Live Chat</h1>${seg}</div>${lsCard()}<div id="lc-host">${lcInner()}</div></div>`;};
+/* ---------- Records: every live chat by members and marts ---------- */
+const CR={list:null,sum:null,f:{q:'',role:'',handled:'',status:'',from:'',to:''},all:false,err:''};
+const crAns={ewaife:['ai','Ewaife'],team:['hu','Tafiki team']};
+function crDemo(f,userId){const now=Date.now();return dGet().chats.map(c=>{const m=c.messages||[],cnt=k=>m.filter(x=>x.from===k).length,st=new Date(c.createdAt).getTime(),en=c.closedAt?new Date(c.closedAt).getTime():new Date(c.lastAt||c.createdAt).getTime();
+  return {id:c.id,code:c.code,status:c.status,topic:c.topic,startedAt:c.createdAt,endedAt:c.closedAt||null,closedBy:c.closedBy,minutes:Math.max(1,Math.round((en-st)/6e4)),messages:cnt('user')+cnt('ai')+cnt('agent'),fromMember:cnt('user'),fromEwaife:cnt('ai'),fromTeam:cnt('agent'),
+   handled:(c.mode||'ai')==='human'?'team':'ewaife',handoffReason:null,waPhone:c.waPhone||null,waDirect:!!c.waDirect,transcriptSent:c.status==='closed',user:{id:c.userId,name:c.name,contact:c.name,email:c.email,role:c.role}};})
+ .filter(r=>(!userId||r.user.id===userId)&&(!f.status||r.status===f.status)&&(!f.handled||r.handled===f.handled)&&(!f.role||(f.role==='mart'?r.user.role==='retailer':r.user.role!=='retailer'))&&(!f.q||[r.user.name,r.user.email,r.code,r.topic].join(' ').toLowerCase().includes(f.q.toLowerCase()))&&(!f.from||r.startedAt>=f.from)&&(!f.to||r.startedAt.slice(0,10)<=f.to));}
+const crSum=l=>({total:l.length,open:l.filter(r=>r.status==='open').length,ewaife:l.filter(r=>r.handled==='ewaife').length,team:l.filter(r=>r.handled==='team').length});
+async function crLoad(){const f=CR.f;
+ try{if(isLive()){const q=new URLSearchParams(Object.entries(f).filter(([,v])=>v));const r=await API('/api/admin/chats/records?'+q);CR.list=r.records;CR.sum=r.summary;}else{CR.list=crDemo(f);CR.sum=crSum(CR.list);}CR.err='';}catch(e){CR.err=e.message;CR.list=CR.list||[];}
+ const h=el('cr-res');if(h)h.innerHTML=crRes();else{const g=el('cr-host');if(g)g.innerHTML=crInner();}}
+const crWhen=x=>{const d=new Date(x);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});};
+const crDur=m=>m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';
+function crRows(list,showUser){return list.map(r=>{const a=crAns[r.handled]||crAns.ewaife,u=r.user||{};
+ return `<tr><td class="l"><small>${crWhen(r.startedAt)}</small></td><td><b>${esc(r.code)}</b>${r.topic?`<br><small>${esc(r.topic)}</small>`:''}</td>${showUser?`<td>${u.role!=='retailer'&&u.id?`<a class="ad-link" href="#admin-inv-${u.id}">${esc(u.name||'')}</a>`:esc(u.name||'')}<br><small>${u.role==='retailer'?'FOODCORE Mart':'Member'} · ${esc(u.email||'')}</small></td>`:''}<td>${r.messages}<br><small>${r.fromMember} in · ${r.fromEwaife} Ewaife · ${r.fromTeam} team</small></td><td>${crDur(r.minutes)}</td><td><span class="lc-tag2 ${a[0]}">${a[1]}</span>${r.waDirect?'<br><small>Continued on WhatsApp</small>':r.waPhone?`<br><small>WhatsApp ${esc(r.waPhone)}</small>`:''}</td><td><span class="cr-st ${r.status}">${r.status==='open'?'Open':'Closed'}</span>${r.closedBy?`<br><small>${{member:'Ended by member',support:'Ended from WhatsApp',console:'Ended in console',timeout:'Closed when idle'}[r.closedBy]||''}</small>`:''}</td><td><div class="cr-acts"><button class="fx-btn light sm" data-a="crOpen" data-id="${r.id}">View</button><button class="fx-btn light sm" data-a="crPdf" data-id="${r.id}" data-code="${esc(r.code)}">PDF</button></div></td></tr>`;});}
+function crInner(){const f=CR.f;
+ const sel=(k,opts)=>`<select class="ad-in cr-in" data-crf="${k}">${opts.map(([v,t])=>`<option value="${v}" ${f[k]===v?'selected':''}>${t}</option>`).join('')}</select>`;
+ const filters=`<div class="cr-f"><input class="ad-in cr-in cr-q" data-crf="q" type="search" placeholder="Search name, email, mart or chat code" value="${esc(f.q)}">${sel('role',[['','Members and marts'],['member','Members'],['mart','FOODCORE Marts']])}${sel('handled',[['','Anyone answered'],['ewaife','Ewaife only'],['team','Handed to the team']])}${sel('status',[['','Open and closed'],['open','Open'],['closed','Closed']])}<input class="ad-in cr-in" data-crf="from" type="date" value="${esc(f.from)}" aria-label="From"><input class="ad-in cr-in" data-crf="to" type="date" value="${esc(f.to)}" aria-label="To"></div>`;
+ return `${filters}<div id="cr-res">${crRes()}</div>`;}
+function crRes(){const f=CR.f,l=CR.list,s=CR.sum||{total:0,open:0,ewaife:0,team:0};
+ const tiles=`<div class="pr-sum cr-sum">${[['',s.total,'Chats'],['g',s.ewaife,'Answered by Ewaife'],['',s.team,'Handed to the team'],['r',s.open,'Open now']].map(([c,n,t])=>`<div class="${c}"><b class="num">${n}</b><span>${t}</span></div>`).join('')}</div>`;
+ if(l==null)return tiles+'<p class="ad-note">Loading chat records…</p>';
+ const lim=CR.all?l.length:25;
+ return `${tiles}<div class="ad-row cr-bar"><span class="ad-note" style="margin:0">${l.length} chat${l.length===1?'':'s'}${Object.values(f).some(Boolean)?' match these filters':''}</span>${l.length?`<button class="fx-btn light sm" data-a="crCsv">${ic('file')}Download CSV</button>`:''}</div>`+
+  adTable(['Started','Chat','Member or mart','Messages','Length','Answered by','Status',''],crRows(l.slice(0,lim),true),'No live chats yet')+(l.length>lim?`<div class="ad-row" style="justify-content:center;margin-top:10px"><button class="fx-btn light sm" data-a="crAll">Show all ${l.length}</button></div>`:'')+(CR.err?`<p class="ad-note">${esc(CR.err)}</p>`:'');}
+let crT=null;document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.crf;if(!k)return;CR.f[k]=e.target.value;CR.all=false;clearTimeout(crT);crT=setTimeout(crLoad,k==='q'?350:0);});
+A.crView=d=>{L.view=d.v;if(d.v==='records')CR.list=null;render();};
+A.crAll=()=>{CR.all=true;const h=el('cr-res');if(h)h.innerHTML=crRes();};
+A.crOpen=d=>{L.view='inbox';L.tab='all';L.sel=d.id;L.list=null;L.conv=null;render();lcLoad();};
+A.crPdf=async d=>{if(!isLive())return toast('The PDF is available on the live site.');
+ try{const r=await fetch(LIVE_API+'/api/admin/chats/'+d.id+'/transcript.pdf',{credentials:'include'});if(!r.ok)throw new Error('Could not download the PDF.');const u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download='Tafiki-Chat-Transcript-'+d.code+'.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},800);}catch(e){toast(e.message);}};
+A.crCsv=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',l=CR.list||[];
+ const csv=[['Chat','Started','Ended','Status','Ended how','Member or mart','Type','Email','Topic','Messages','From member','From Ewaife','From team','Minutes','Answered by','Hand-over reason','WhatsApp'].map(q).join(','),...l.map(r=>[r.code,r.startedAt,r.endedAt||'',r.status,r.closedBy||'',r.user.name,r.user.role==='retailer'?'FOODCORE Mart':'Member',r.user.email,r.topic||'',r.messages,r.fromMember,r.fromEwaife,r.fromTeam,r.minutes,r.handled==='team'?'Tafiki team':'Ewaife',r.handoffReason||'',r.waPhone||''].map(q).join(','))].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='tafiki-live-chat-records.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
+['crView','crAll','crOpen','crPdf','crCsv','mcOpen'].forEach(a=>RO_OK.add(a));
+/* a member's own chats, on their page in the console */
+const MC={};
+function mcSection(u){const v=MC[u.id];
+ if(v===undefined){MC[u.id]=null;(async()=>{try{MC[u.id]=isLive()?(await API('/api/admin/chats/records?userId='+encodeURIComponent(u.id))).records:crDemo({},u.id);}catch(e){MC[u.id]=[];}if(route()==='admin-inv-'+u.id)render();})();}
+ const l=MC[u.id];return fxSec('Live Chats',l&&l.length?`<span class="ad-note" style="margin:0">${l.length} chat${l.length===1?'':'s'}</span>`:'',l==null?'<p class="ad-note">Loading…</p>':adTable(['Started','Chat','Messages','Length','Answered by','Status',''],crRows(l.slice(0,10),false),'No live chats with this member yet'));}
+{const _fi=faInvestor;faInvestor=function(u){const h=_fi(u);const i=h.lastIndexOf('</div>');return h.slice(0,i)+mcSection(u)+h.slice(i);};}
 A.lcTab=d=>{L.tab=d.t;L.list=null;lcPaint();lcLoad();};
 A.lcOpen=d=>{L.sel=d.id;L.conv=null;lcLoad();};
 A.lcBack=()=>{L.sel=null;L.conv=null;lcPaint();};

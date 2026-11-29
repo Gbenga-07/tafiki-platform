@@ -140,3 +140,18 @@ test('closing emails a transcript that names Ewaife', async () => {
   const s2 = await db('emails').where({ to_email: 'support@tafiki.com' }).where('subject', 'like', 'Chat transcript%').first(); assert.equal(JSON.parse(s2.attach)[0].kind, 'transcript');
   assert.match(e.body_text, /Ewaife · Tafiki assistant/); assert.match(e.body_text, /WhatsApp: \+234 803 111 2222/); assert.match(e.body_text, /Ewaife and the Tafiki team/);
 });
+test('console records: every chat with counts, who answered, filters, and a PDF of any transcript', async () => {
+  const r = await sup.get('/api/admin/chats/records'); assert.equal(r.status, 200);
+  const recs = r.body.records; assert.ok(recs.length >= 5); assert.equal(r.body.summary.total, recs.length);
+  const ada = recs.find((x) => x.user.email === 'ada@example.com'); assert.equal(ada.status, 'closed'); assert.equal(ada.handled, 'team'); assert.ok(ada.fromMember >= 3 && ada.fromEwaife >= 2); assert.equal(ada.messages, ada.fromMember + ada.fromEwaife + ada.fromTeam);
+  assert.equal(ada.waPhone, '+234 803 111 2222'); assert.match(ada.handoffReason, /refund/); assert.ok(ada.minutes >= 1); assert.equal(ada.transcriptSent, true);
+  const marts = (await sup.get('/api/admin/chats/records?role=mart')).body.records; assert.ok(marts.length >= 1); assert.ok(marts.every((x) => x.user.role === 'retailer')); assert.equal(marts[0].user.name, 'FOODCORE Obi Stores');
+  assert.ok((await sup.get('/api/admin/chats/records?role=member')).body.records.every((x) => x.user.role === 'investor'));
+  const q = (await sup.get('/api/admin/chats/records?q=' + ada.code)).body.records; assert.equal(q.length, 1); assert.equal(q[0].id, ada.id);
+  assert.equal((await sup.get('/api/admin/chats/records?q=bayo')).body.records[0].user.email, 'bayo@example.com');
+  assert.ok((await sup.get('/api/admin/chats/records?status=open')).body.records.every((x) => x.status === 'open'));
+  assert.equal((await sup.get('/api/admin/chats/records?userId=' + ada.user.id)).body.records.length, recs.filter((x) => x.user.id === ada.user.id).length);
+  assert.equal((await sup.get('/api/admin/chats/records?from=2000-01-01&to=2000-01-02')).body.records.length, 0);
+  const pdf = await sup.get(`/api/admin/chats/${ada.id}/transcript.pdf`); assert.equal(pdf.status, 200); assert.equal(pdf.type, 'application/pdf');
+  assert.equal((await a.get('/api/admin/chats/records')).status, 401, 'members cannot see records');
+});
