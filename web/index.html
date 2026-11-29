@@ -167,6 +167,18 @@
 .sp-end.pz .pz-i{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:#FFF1D6;color:#A86400;flex:none}.sp-end.pz .pz-i svg{width:22px;height:22px}.sp-end.pz b{color:#7A4A00}
 .sp-leg{margin:12px 4px 0;font-size:13px}
 .sp-card .fv-grid .slots{width:min(200px,85%);gap:5px}
+
+/* purchases row: status as a green pill under the amount, never on top of it */
+.u-buy{flex-wrap:nowrap!important;align-items:center}
+.u-buy .d{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.u-buy .d b{font-weight:600;font-size:15px;color:#1E2A17}
+.u-buy .d .m{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.u-buy .d em{display:inline;font-size:12.5px}
+.u-buy .d .fx-st{display:inline-flex;align-items:center;gap:5px;font:600 11.5px "Poppins",sans-serif;padding:4px 10px;border-radius:999px;background:#E6F3DA;color:#2B5A12;border:1px solid #CFE6B8;white-space:nowrap!important}
+.u-buy .d .fx-st::before{content:"";width:6px;height:6px;border-radius:50%;background:#4F8A2A}
+.u-buy .d .fx-st.ok{background:#2F6514;color:#fff;border-color:#2F6514}.u-buy .d .fx-st.ok::before{background:#A8D678}
+.u-buy .d .fx-st.pend{background:#FFF3DE;color:#8A5300;border-color:#F5DDB0}.u-buy .d .fx-st.pend::before{background:#E8A33A}
+.u-buy .d .fx-st.bad{background:#FDECEA;color:#B42318;border-color:#F3D0CC}.u-buy .d .fx-st.bad::before{background:#B42318}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3899,7 +3911,7 @@ function uStoreCard({s,list}){
  return `<div class="u-slot gl t-light"><div class="top">${fcAv('md')}<div><b>${esc(s.name)}</b><span>Your stake: ${slots} unit${slots===1?'':'s'} · ${list.length} purchase${list.length===1?'':'s'}</span></div>${hChip(top)}</div>
  <div class="mid"><div><span>Earned so far</span><b class="num">${N(earned)}</b></div><div><span>${act.length?'Next payout':s.stage==='trading'?'Status':'Mart opens'}</span><b>${act.length?fd(nc):s.stage==='trading'?HFX[top.status][1]:esc(s.target)}</b><small style="display:block;margin:0">${N(perQ)} each quarter</small></div></div>
  ${s.stage!=='trading'?`<div class="u-bar"><i style="width:${taken(s)/40*100}%"></i></div><small>${taken(s)} of 40 units filled · your ${termQ()} payouts start when it opens</small>`:act.length?payBar(act[0]):''}
- <div class="u-buys"><span class="lbl">Your purchases</span>${list.map(h=>`<a class="u-buy" href="#me-slot-${h.id}"><span class="r">${h.ref}</span><span class="d">${h.slots} unit${h.slots>1?'s':''} · ${N(h.slots*S.st.slotPrice)}<em>${fd(h.signedAt)}</em></span>${hChip(h)}${ic('chev')}</a>`).join('')}</div>${uStakeTrack(s,slots,list)}</div>`;}
+ <div class="u-buys"><span class="lbl">Your purchases</span>${list.map(h=>`<a class="u-buy" href="#me-slot-${h.id}"><span class="r">${h.ref}</span><span class="d"><b>${h.slots} unit${h.slots>1?'s':''} · ${N(h.slots*S.st.slotPrice)}</b><span class="m"><em>${fd(h.signedAt)}</em>${hChip(h)}</span></span>${ic('chev')}</a>`).join('')}</div>${uStakeTrack(s,slots,list)}</div>`;}
 function uSlotCard(h){const s=store(h.storeId),act=h.status==='active',nc=act?nextCycle(s):null;
  return `<a class="u-slot gl t-light" href="#me-slot-${h.id}"><div class="top">${fcAv('md')}<div><b>${esc(s.name)}</b><span>${h.slots} unit${h.slots>1?'s':''} · ${esc(s.city)}</span></div>${hChip(h)}</div>
  <div class="mid"><div><span>Earned so far</span><b class="num">${N(hEarned(h))}</b></div><div><span>${act?'Next payout':s.stage==='trading'?'Status':'Mart opens'}</span><b>${act?fd(nc):s.stage==='trading'?HFX[h.status][1]:esc(s.target)}</b><small style="display:block;margin:0">${N(h.slots*perSlotQ())} each quarter</small></div></div>
