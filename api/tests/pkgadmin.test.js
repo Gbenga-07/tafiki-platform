@@ -51,3 +51,10 @@ test('a store opens only when all 40 units are confirmed', async () => {
   const p = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Ikorodu', area: 'Ikorodu garage', city: 'Lagos' })).body.package; assert.equal(p.unitsTotal, 40);
   const r = await sup.post('/api/admin/packages/' + p.id + '/open').send({}); assert.equal(r.status, 400); assert.match(r.body.error, /0 of 40/);
 });
+
+test('a package wrongly left as "full" with units still open lets members buy (it goes back to funding)', async () => {
+  const p = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Ojodu', area: 'Ojodu Berger', city: 'Lagos' })).body.package;
+  await db('packages').where({ id: p.id }).update({ stage: 'full' });
+  const r = await inv.post('/api/holdings').send({ packageId: p.id, units: 2, signedName: 'Ada Okafor', agree: true }); assert.equal(r.status, 201, JSON.stringify(r.body));
+  assert.equal((await db('packages').where({ id: p.id }).first()).stage, 'funding');
+});

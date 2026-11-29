@@ -51,7 +51,11 @@ r.post('/', async (req, res) => {
   const id = uuid(); let ref;
   await counters.retry(() => db.transaction(async (trx) => {
     const p = await trx('packages').where({ id: d.packageId }).forUpdate().first();
-    if (!p || p.stage !== 'funding' || p.deleted_at) throw bad('This package is not open for new units.');
+    if (!p || p.deleted_at) throw bad('This package is not available.');
+    // a package marked full that still has unconfirmed room (e.g. after its unit count went back to 40) is funding again
+    if (p.stage === 'full' && (await units.unitsConfirmed(p.id, trx)) < p.units_total) { await trx('packages').where({ id: p.id, stage: 'full' }).update({ stage: 'funding' }); p.stage = 'funding'; }
+    if (p.stage === 'trading') throw bad(`${p.name} is already trading, so its units are all taken.`);
+    if (p.stage !== 'funding') throw bad(`All units in ${p.name} are paid and confirmed. It opens soon.`);
     if (p.suspended_at) throw bad(`Sales in ${p.name} are paused for now. Please check back later.`);
     const open = p.units_total - (await units.unitsTaken(p.id, trx));
     if (d.units > open) throw bad(open ? `Only ${open} unit${open > 1 ? 's are' : ' is'} still open in ${p.name}.` : `${p.name} has no units left.`);
