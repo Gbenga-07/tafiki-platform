@@ -50,7 +50,7 @@ r.patch('/:id', requirePerm('members'), async (req, res) => {
     await sendEmail({ to: upd.email, name: (upd.name || u.name).split(' ')[0], category: 'account', subject: `You now manage ${upd.shop || u.shop} on Tafiki`, ref: u.id, title: `You now manage ${upd.shop || u.shop}`,
       lead: `Tafiki has set you up as the manager of **${upd.shop || u.shop}**. Welcome aboard.`,
       blocks: [{ type: 'kv', title: 'Your mart', rows: [['Mart', upd.shop || u.shop], ['Manager', upd.name || u.name], ['Sign-in email', upd.email], ['Phone', upd.phone || u.phone || '']] }],
-      next: ['Go to the Tafiki sign-in page and choose **Forgot your password?**', 'Enter this email address to set your own password.', 'Your mart portal shows incoming deliveries, delivery codes, sales and remittances.'],
+      next: ['Go to the Tafiki sign-in page and choose **Forgot your password?**', 'Enter this email address to set your own password.', 'Your mart portal shows incoming deliveries, sales and remittances.'],
       cta: { label: 'Set my password', url: K.link('login') } });
     return res.json({ user: present.userFull(await db('users').where({ id: u.id }).first()), changed });
   }

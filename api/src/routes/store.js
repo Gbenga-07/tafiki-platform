@@ -1,4 +1,4 @@
-// FOODCORE store portal: account, deliveries and delivery codes, sales reports, remittances, cycles.
+// FOODCORE store portal: account, deliveries (confirmed in the portal), sales reports, remittances, cycles.
 const express = require('express');
 const { z } = require('zod');
 const { getDb } = require('../db');

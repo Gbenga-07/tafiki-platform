@@ -58,8 +58,8 @@ async function run(packageId, profit, actor, note) {
     title: 'Your returns are in your wallet', preheader: `${K.N(h.amount)} from ${p.name}, cycle ${cycleNo}`,
     lead: `Your returns for **cycle ${cycleNo}** of **${p.name}** have been paid into your Tafiki wallet.`,
     hero: { label: 'Paid to your wallet', value: K.N(h.amount), sub: `${K.units(h.units)} × ${K.N(c.perUnit)} per unit · cycle ${cycleNo}`, tone: 'out' },
-    blocks: [{ type: 'kv', title: 'How this cycle went', rows: [['Trading period', `${K.short(start)} to ${K.day()}`], ['Mart profit after tax', K.N(c.profit - c.tax)], ['Paid per unit', K.N(c.perUnit)], ['Your returns to date', K.N(Number((await db('wallet_tx').where({ holding_id: h.id, type: 'payout' }).sum({ s: 'amount' }).first()).s) || h.amount)]] }],
-    receipt: { title: 'Payout advice', amount: h.amount, direction: 'out', rows: [['Paid to', `${u.name}${u.coop_no ? ' · ' + u.coop_no : ''}`], ['FOODCORE Mart', p.name], ['Cycle', `${cycleNo} · ${K.short(start)} to ${K.day()}`], ['Stake reference', h.ref], ['Units', `${h.units} × ${K.N(c.perUnit)} per unit`], ['Paid into', 'Tafiki wallet'], ['Wallet balance now', K.N(await walletBalance(u.id))]], total: ['Payout', K.N(h.amount)], note: 'Payouts come from the mart’s realised profit after tax. Targets are not guaranteed.' },
+    blocks: [{ type: 'kv', title: 'How this cycle went', rows: [['Trading period', `${K.day(start)} to ${K.day()}`], ['Mart profit after tax', K.N(c.profit - c.tax)], ['Paid per unit', K.N(c.perUnit)], ['Your returns to date', K.N(Number((await db('wallet_tx').where({ holding_id: h.id, type: 'payout' }).sum({ s: 'amount' }).first()).s) || h.amount)]] }],
+    receipt: { title: 'Payout advice', amount: h.amount, direction: 'out', rows: [['Paid to', `${u.name}${u.coop_no ? ' · ' + u.coop_no : ''}`], ['FOODCORE Mart', p.name], ['Cycle', `${cycleNo} · ${K.day(start)} to ${K.day()}`], ['Stake reference', h.ref], ['Units', `${h.units} × ${K.N(c.perUnit)} per unit`], ['Paid into', 'Tafiki wallet'], ['Wallet balance now', K.N(await walletBalance(u.id))]], total: ['Payout', K.N(h.amount)], note: 'Payouts come from the mart’s realised profit after tax. Targets are not guaranteed.' },
     next: ['Withdraw to your bank any time from **Wallet** on your dashboard. You will be asked for a code we email you.', `The next cycle runs for ${t.cycleDays} days; its payout is paid the same way.`, 'Your units keep earning until you choose to redeem them.'],
     cta: { label: 'Open my wallet', url: K.link('me-wallet') } }); }
   await activity.log(actor, 'payout.run', { type: 'package', id: packageId }, { cycleNo, profit: c.profit, perUnit: c.perUnit, investors: c.investorsTotal });
@@ -136,8 +136,8 @@ async function requestRedemption(user, holdingId) {
     hero: { label: 'Capital to be returned', value: K.N(h.amount), sub: `Settles on or after ${K.day(settleAfter)}`, tone: 'info' },
     blocks: [K.payoutSteps(0, { requested: K.short(), processing: '90-day notice', paid: 'From ' + K.short(settleAfter) }),
       { type: 'kv', title: 'Redemption details', rows: [['Stake reference', h.ref], ['Certificate', h.cert_no || ''], ['FOODCORE Mart', (await db('packages').where({ id: h.package_id }).first() || {}).name || ''], ['Units', K.units(h.units)], ['Unit capital', K.N(h.amount)], ['Requested', K.when()], ['Earliest settlement', K.day(settleAfter)]] }],
-    next: ['Payouts continue for these units until the redemption settles.', 'At settlement your unit capital is paid into your Tafiki wallet, with a settlement statement.', 'Changed your mind? You can cancel the request from **My Investments** before it settles.'],
-    cta: { label: 'View my investments', url: K.link('me-invest') } });
+    next: ['Payouts continue for these units until the redemption settles.', 'At settlement your unit capital is paid into your Tafiki wallet, with a settlement statement.', 'Changed your mind? You can cancel the request from **My stakes** before it settles.'],
+    cta: { label: 'View my stakes', url: K.link('me-slots') } });
   return db('redemptions').where({ id }).first();
 }
 async function cancelRedemption(user, holdingId) {

@@ -77,7 +77,7 @@ async function notifyHolders(d) {
     await sendEmail({ to: u.email, name: K.first(u), category: 'delivery', ref: d.code, subject: `Order #${d.code}: ${st}`, tag: st, title: si === 3 ? 'Your stock is on the shelf' : `Your stock: ${st}`, lead: hl,
       blocks: [{ type: 'kv', title: 'Order details', rows: [['Order number', '#' + d.code], ['Order type', type], ['Your stake', h ? `${h.ref} · ${K.units(h.units)}` : ''], ['Delivering to', store.shop], ['Stock value', K.N(d.value)], ['Status', st]] }, items(true), steps],
       next: si === 3 ? [d.kind === 'restock' ? 'This restock was bought from the last cycle’s sales, so there is nothing to pay.' : 'Your stake is now active in the current trading cycle.', 'Sales are recorded after the day-28 audit and the remittance is confirmed.', 'Your returns are paid to your Tafiki wallet at the end of each 90-day cycle.'] : ['You will get an email at each stage until the stock is delivered.', 'The mart confirms receipt in its Tafiki portal, so every delivery is accounted for.'],
-      cta: { label: 'Track on my dashboard', url: K.link('me-invest') }, team: 'Tafiki Operations' });
+      cta: { label: 'Track on my dashboard', url: K.link('me-slots') }, team: 'Tafiki Operations' });
   }
 }
 async function logStage(d, stage, note, actor) { await getDb()('delivery_log').insert({ delivery_id: d.id, stage, note: note || null, actor: actor || 'system', at: new Date() }); }
@@ -230,7 +230,7 @@ async function reconcile(storeUserId, actor) {
   { const store = await db('users').where({ id: storeUserId }).first(); await sendEmail({ to: store.email, name: 'Mart Manager', category: 'audit', ref: 'cycle-' + c.k, subject: `Cycle ${c.k} reconciled for ${store.shop}`,
     title: `Cycle ${c.k} is closed and reconciled`, lead: `Well done. Cycle **${c.k}** at **${store.shop}** is closed: the audit and your remittances match. Your restock is being released.`,
     blocks: [K.cycleSteps(4, { stock: 'Done', audit: 'Done', remit: 'Settled', done: K.short() })],
-    receipt: { title: 'Cycle statement', rows: [['Mart', store.shop], ['Cycle', `${c.k} · ${K.short(c.start_at)} to ${K.day()}`], ['Audited sales', K.N(c.audited_value)], ['Remittance confirmed to date', K.N(acc.remittanceConfirmed)], ['Stock still on shelf', K.N(acc.onShelf)], ['Restock from', K.day(c.restock_at)]] },
+    receipt: { title: 'Cycle statement', rows: [['Mart', store.shop], ['Cycle', `${c.k} · ${K.day(c.start_at)} to ${K.day()}`], ['Audited sales', K.N(c.audited_value)], ['Remittance confirmed to date', K.N(acc.remittanceConfirmed)], ['Stock still on shelf', K.N(acc.onShelf)], ['Restock from', K.day(c.restock_at)]] },
     next: [`The restock replaces what sold and follows on or after **${K.day(c.restock_at)}**.`, 'You will get an email at every delivery stage.', 'A new cycle starts when the restock arrives.'] }); }
   await releaseRestocks(); // releases straight away if the restock date has passed
   return db('store_cycles').where({ id: c.id }).first();

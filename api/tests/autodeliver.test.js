@@ -41,7 +41,7 @@ test('every stage is automatic: after 6 hours in transit the order is delivered,
 });
 
 test('a problem reported in transit stops the automatic delivery', async () => {
-  const p = await sup.post('/api/admin/packages').send({ name: 'FOODCORE Bodija 2', area: 'Bodija Market', city: 'Ibadan' }); await db('packages').where({ name: 'FOODCORE Bodija 2' }).update({ units_total: 1 }); // test fixture: a small package
+  const p = await sup.post('/api/admin/packages').send({ name: 'FOODCORE Akobo', area: 'Bodija Market', city: 'Ibadan' }); await db('packages').where({ name: 'FOODCORE Akobo' }).update({ units_total: 1 }); // test fixture: a small package
   const h = await inv.post('/api/holdings').send({ packageId: p.body.package.id, units: 1, signedName: 'Ada Okafor', agree: true });
   await inv.post('/api/holdings/' + h.body.holding.id + '/pay').send({ method: 'transfer' }); await inv.post('/api/holdings/' + h.body.holding.id + '/transfer-sent');
   const pay = (await sup.get('/api/admin/payments?status=pending_review')).body.payments[0]; await sup.post('/api/admin/payments/' + pay.id + '/confirm');

@@ -105,7 +105,7 @@ async function startCheckout(user, h, method) {
         { type: 'kv', title: 'Your purchase', rows: [['Stake reference', h.ref], ['FOODCORE Mart', pkg ? pkg.name : ''], ['Units', K.units(h.units)], ['Held until', K.when(until)]] },
         { type: 'note', tone: 'warn', title: 'Pay only into this escrow account', text: 'Tafiki never asks you to pay into a personal account. Use the reference exactly so we can match your transfer.' }],
       next: ['Transfer the exact amount and use the reference as the narration.', `Tap **I've sent the transfer** on your dashboard within ${hours} hours, or the units are released.`, 'Finance matches it in the escrow account, usually within one working day, and you get a numbered receipt with a PDF copy.'],
-      cta: { label: 'Open my dashboard', url: K.link('me-invest') } });
+      cta: { label: 'Open my stake', url: K.link('me-slots') } });
     return { method: 'transfer', reference, amount: total, breakdown, escrow, holdUntil: until, holdHours: hours, note: 'Use the reference as the transfer narration, then tap "I have sent the transfer".' };
   }
   await db('holdings').where({ id: h.id }).update({ method: provider === 'flutterwave' ? 'flutterwave' : method === 'any' ? 'card' : method });

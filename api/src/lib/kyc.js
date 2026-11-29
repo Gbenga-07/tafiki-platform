@@ -35,7 +35,7 @@ async function sendVerified(u, by) {
   return sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'account', ref: u.id, subject: 'Your Tafiki account is verified', title: 'Your account is verified',
     lead: smileId ? 'Smile ID has **confirmed your identity**, so your Tafiki account is now fully verified.' : 'Our team has **checked and verified your identity**, so your Tafiki account is now fully verified.',
     blocks: [{ type: 'kv', title: 'Verification', rows: [['Name', retailer ? (u.shop || u.name) : u.name], ['Membership number', u.coop_no || ''], ['Checked by', smileId ? 'Smile ID (automatic)' : 'Tafiki team (manual review)'], ['Result', 'Verified'], ['Verified on', K.when()]].filter((r) => r[1]) }],
-    next: retailer ? ['Your mart portal is fully open: deliveries, delivery codes, sales and remittances.', 'Tafiki emails you when a package is assigned to your mart.']
+    next: retailer ? ['Your mart portal is fully open: deliveries, sales and remittances.', 'Tafiki emails you when a package is assigned to your mart.']
       : ['Any units you have already paid for are now confirmed, and your **Certificate of Stake** follows by email.', 'You can now withdraw from your wallet to your bank account.', 'You can take part in every member offer from your dashboard.'],
     cta: { label: retailer ? 'Open my mart portal' : 'Go to my dashboard', url: K.link('login') } });
 }

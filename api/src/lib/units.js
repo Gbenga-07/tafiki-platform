@@ -38,8 +38,8 @@ async function issueCertificate(h, user, trx) {
     blocks: [{ type: 'kv', title: 'Certificate details', rows: [['Certificate number', certNo], ['Issued to', user.name + (user.coop_no ? ' · ' + user.coop_no : '')], ['Stake reference', h.ref], ['FOODCORE Mart', (await getDb()('packages').where({ id: h.package_id }).first() || {}).name || ''], ['Units', `${K.units(h.units)} · ${K.N(h.units * (await getTerms()).unitPrice)} unit capital`], ['Issued on', K.day()], ['Verification code', verifyCode(h.ref, certNo, user.name)]] },
       K.stakeSteps(h.status === 'active' ? 3 : 2, { paid: h.paid_at ? K.short(h.paid_at) : undefined, confirmed: K.short(), trading: h.status === 'active' ? 'Earning now' : 'When the package is full' }),
       { type: 'note', tone: 'ok', text: 'Anyone can check this certificate is genuine with the verification code above. Keep it safe; it is your proof of ownership of these units.' }],
-    next: h.status === 'active' ? ['Your units are already trading and earning.', 'Returns are paid into your Tafiki wallet at the end of each 90-day cycle.', 'Download the certificate any time from **My Investments** on your dashboard.'] : ['The package opens once every unit in it is paid and confirmed.', 'Stock then goes to the mart and your units start earning.', 'Download the certificate any time from **My Investments** on your dashboard.'],
-    cta: { label: 'Download my certificate', url: K.link('me-invest') }, fullName: user.name,
+    next: h.status === 'active' ? ['Your units are already trading and earning.', 'Returns are paid into your Tafiki wallet at the end of each 90-day cycle.', 'Download the certificate any time from **My stakes** on your dashboard.'] : ['The package opens once every unit in it is paid and confirmed.', 'Stock then goes to the mart and your units start earning.', 'Download the certificate any time from **My stakes** on your dashboard.'],
+    cta: { label: 'Download my certificate', url: K.link('me-slots') }, fullName: user.name,
     certificate: await (async () => { const db = getDb(); const t = await getTerms(); const p = await db('packages').where({ id: h.package_id }).first() || {}; const pay = await db('payments').where({ holding_id: h.id, status: 'success' }).orderBy('created_at', 'desc').first(); const up = await require('./terms').getUnitPackage();
       return { certNo, holder: user.name, ref: h.ref, units: h.units, unitPrice: t.unitPrice, packageName: p.name || 'FOODCORE', area: p.area, city: p.city, state: p.state, targetPct: t.targetPerCycle, cycleDays: t.cycleDays, minHoldMonths: t.minHoldMonths, paidBy: pay ? (pay.provider === 'transfer' ? 'Bank transfer' : pay.provider === 'flutterwave' ? 'Flutterwave' : 'Card via Paystack') : '', payRef: pay ? pay.reference : '', issuedAt: new Date(), signedName: h.signed_name, signedAt: h.signed_at, verifyCode: verifyCode(h.ref, certNo, user.name), confirmedInMart: await unitsConfirmed(h.package_id), totalUnits: p.units_total || 40, pack: (up && up.items) || [] }; })() });
   return certNo;
@@ -107,7 +107,7 @@ async function markPaymentSuccess(payment, { channel, raw, by, mustWin } = {}) {
     blocks: [K.stakeSteps(u.kyc_status === 'verified' ? 2 : 1, { bought: K.short(h.created_at), paid: K.short(), confirmed: u.kyc_status === 'verified' ? 'Certificate next' : 'After ID check', trading: pkg ? `${await unitsConfirmed(pkg.id)} of ${pkg.units_total} units paid` : undefined })],
     receipt: { title: 'Payment receipt', amount: Number(payment.amount), direction: 'in', rows: [['Paid by', `${u.name}${u.coop_no ? ' · ' + u.coop_no : ''}`], ['FOODCORE Mart', pkg ? pkg.name : ''], ['Stake reference', h.ref], ['Units', `${h.units} × ${fmtN(stakePart / h.units)}`], ['Units subtotal', fmtN(stakePart)], fee ? ['Yearly membership fee', fmtN(fee) + (u.membership_until ? ' · valid until ' + K.day(u.membership_until) : '')] : null, ['Method', payment.provider === 'transfer' ? 'Bank transfer to escrow' : payment.provider === 'flutterwave' ? 'Online via Flutterwave' : 'Card / bank via Paystack'], ['Payment reference', payment.reference]].filter(Boolean), total: ['Total paid', fmtN(payment.amount)], note: fee ? 'Unit capital is held in escrow until the mart opens. The membership fee is not unit capital: it is non-refundable and earns no returns.' : 'Unit capital is held in escrow until the mart opens.' },
     next: [u.kyc_status === 'verified' ? 'Your units are confirmed now. Your **Certificate of Stake** follows in a separate email.' : 'Complete your **identity check** from your dashboard. Your units are confirmed as soon as it passes.', 'When every unit in the package is paid, it opens and stock goes to the mart.', 'From then on, returns are paid into your Tafiki wallet at the end of each 90-day cycle.'],
-    cta: { label: 'View my stake', url: K.link('me-invest') } });
+    cta: { label: 'View my stake', url: K.link('me-slots') } });
   return settle(h.id, by ? { type: 'admin', id: by } : { type: 'system' });
 }
 
@@ -136,7 +136,7 @@ async function expireReservations() {
     if (u) await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'units', ref: h.ref, subject: `Your checkout for ${h.ref} was not completed`,
       title: 'Your checkout was not completed', lead: `The payment for **${K.units(h.units)}** (${h.ref}) was not completed in time, so the units have been released. **No money was taken.**`,
       blocks: [{ type: 'kv', title: 'Purchase', rows: [['Stake reference', h.ref], ['FOODCORE Mart', (await db('packages').where({ id: h.package_id }).first() || {}).name || ''], ['Units', K.units(h.units)], ['Started', K.when(h.created_at)], ['Released', K.when()]] },
-        { type: 'note', tone: 'info', text: 'If money did leave your account, it is usually reversed by your bank within 24 hours. If not, reply with the Paystack reference and we will sort it out.' }],
+        { type: 'note', tone: 'info', text: 'If money did leave your account, it is usually reversed by your bank within 24 hours. If not, reply with the payment reference and we will sort it out.' }],
       next: ['You can buy again from your dashboard while units are still open.', 'Checkout holds your units for 30 minutes, so keep the payment page open until it says **successful**.'],
       cta: { label: 'Buy units', url: K.link('invest') } });
   }
@@ -173,7 +173,7 @@ async function releaseUnconfirmed(holdingId, actor) {
   if (u) await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'units', ref: h.ref, subject: `Your units for ${h.ref} have been released`,
     title: 'Your units have been released', lead: `We could not confirm a payment for **${h.ref}** within ${hrs} hours, so its **${K.units(h.units)}** have been released for other members.`,
     blocks: [{ type: 'kv', title: 'Purchase', rows: [['Stake reference', h.ref], ['FOODCORE Mart', (await db('packages').where({ id: h.package_id }).first() || {}).name || ''], ['Units', K.units(h.units)], ['Waiting since', K.when(since)], ['Released', K.when()]] },
-      { type: 'note', tone: 'warn', title: 'Did you pay?', text: 'Reply to this email with your **proof of payment** (bank receipt or Paystack reference). We will check it and either refund you in full or offer you units in another open package.' }],
+      { type: 'note', tone: 'warn', title: 'Did you pay?', text: 'Reply to this email with your **proof of payment** (bank receipt or payment reference). We will check it and either refund you in full or offer you units in another open package.' }],
     next: ['You can buy again from your dashboard while units are still open.'],
     cta: { label: 'Go to my dashboard', url: K.link('me') } });
   return db('holdings').where({ id: h.id }).first();
@@ -199,19 +199,19 @@ async function openPackage(packageId, storeUserId, actor) {
     await db('holdings').where({ id: h.id }).update({ status: 'active', active_since: now() });
     const u = await db('users').where({ id: h.user_id }).first();
     await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'units', ref: h.ref, subject: `${p.name} is open and trading`,
-      title: 'Your units are now earning', preheader: `${p.name} is open and trading at ${store.shop}`,
+      title: 'Your units are now earning', preheader: p.name === store.shop ? `${p.name} is open and trading` : `${p.name} is open and trading at ${store.shop}`,
       lead: `Good news. **${p.name}** is fully funded and now trading at **${store.shop}**. Your **${K.units(h.units)}** (${h.ref}) are earning from today.`,
       blocks: [K.stakeSteps(3, { bought: K.short(h.created_at), paid: h.paid_at ? K.short(h.paid_at) : undefined, confirmed: h.issued_at ? K.short(h.issued_at) : undefined, trading: 'From ' + K.short() }),
         { type: 'kv', title: 'Your stake', rows: [['Stake reference', h.ref], ['Certificate', h.cert_no || ''], ['FOODCORE Mart', store.shop], ['Units', `${K.units(h.units)} · ${K.N(h.units * (await getTerms()).unitPrice)}`], ['Trading from', K.day()], ['First cycle ends', K.day(K.addDays(Date.now(), (await getTerms()).cycleDays || 90))]] }],
       next: ['Stock is on its way to the mart. You will get an email when it is delivered.', `The mart's sales are audited on day 28 of each cycle and its remittance is checked.`, 'Your returns are paid into your Tafiki wallet at the end of each 90-day cycle, with an email advice.'],
-      cta: { label: 'Track my stake', url: K.link('me-invest') } });
+      cta: { label: 'Track my stake', url: K.link('me-slots') } });
   }
   await activity.log(actor, 'package.opened', { type: 'package', id: p.id }, { store: store.shop, holdings: hs.length });
-  await sendEmail({ to: store.email, name: 'Mart Manager', category: 'operations', ref: p.name, subject: `${p.name} is open: stock is on its way to ${store.shop}`,
+  await sendEmail({ to: store.email, name: 'Mart Manager', category: 'operations', ref: p.name, subject: p.name === store.shop ? `${p.name} is open: your opening stock is on its way` : `${p.name} is open: stock is on its way to ${store.shop}`,
     title: `${store.shop} is open for trading`, lead: `**${p.name}** is fully funded and now trading at **${store.shop}**. Your first stock orders have been raised at the Tafiki Distribution Centre.`,
-    hero: { label: 'Stock value to receive', value: K.N(p.units_total * (await getTerms()).unitPrice), sub: `${p.units_total} stock packs · on consignment`, tone: 'info' },
+    hero: { label: 'Stock value to receive', value: K.N(p.units_total * (await getTerms()).unitPrice), sub: `${p.units_total} stock pack${p.units_total === 1 ? '' : 's'} · on consignment`, tone: 'info' },
     blocks: [{ type: 'kv', title: 'Your mart', rows: [['Mart', store.shop], ['Package', p.name], ['Stock packs', String(p.units_total)], ['Opened', K.when()], ['First audit', 'Day 28 · ' + K.day(K.addDays(Date.now(), 28))], ['Cycle ends', K.day(K.addDays(Date.now(), (await getTerms()).cycleDays || 90))]] }, K.cycleSteps(0, { stock: 'On the way' })],
-    next: ['You will get an email at every delivery stage, with your **delivery code** when a load is in transit. It is also in your mart portal.', 'Count the bags before you give the driver the code. A goods-received note follows each delivery.', 'Record your sales in the mart portal. Your stock is audited on day 28 and the remittance is settled after it.'],
+    next: ['You will get an email at every delivery stage.', 'When a load arrives, count the bags, then tap **All received** in your mart portal, or **Report a problem** if anything is short. A goods received note follows each delivery.', 'Record your sales in the mart portal. Your stock is audited on day 28 and the remittance is settled after it.'],
     cta: { label: 'Open my mart portal', url: K.link('login') } });
   return db('packages').where({ id: p.id }).first();
 }
