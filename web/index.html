@@ -179,6 +179,35 @@
 .u-buy .d .fx-st.ok{background:#2F6514;color:#fff;border-color:#2F6514}.u-buy .d .fx-st.ok::before{background:#A8D678}
 .u-buy .d .fx-st.pend{background:#FFF3DE;color:#8A5300;border-color:#F5DDB0}.u-buy .d .fx-st.pend::before{background:#E8A33A}
 .u-buy .d .fx-st.bad{background:#FDECEA;color:#B42318;border-color:#F3D0CC}.u-buy .d .fx-st.bad::before{background:#B42318}
+
+/* order details (console, member, mart): sleek cards */
+.odx{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.odx-a,.odx-b2{display:flex;flex-direction:column;gap:16px;min-width:0}
+.odx .ctl{margin:0;border-radius:22px}
+.odx-val{display:flex;gap:28px;margin:16px 0 4px}
+.odx-val span{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.odx-val b{display:block;font:600 24px/1.2 "Poppins",sans-serif;color:#fff;margin-top:4px}.odx-val small{font:500 13px "Inter",sans-serif;opacity:.75}
+.odx .os-thumbs{margin-top:14px}
+.odx-c{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 7px;margin-left:6px;border-radius:999px;background:#F1F5EC;color:#5B6B52;font:600 12px "Inter",sans-serif;vertical-align:2px}
+.odx .os-card h3{margin-bottom:10px}
+.odx .os-r.ok b{color:#2B5A12}
+.odx-dest{display:flex;align-items:center;gap:14px}
+.odx-dest b{display:block;font:600 16px "Poppins",sans-serif;color:#132D04}.odx-dest span{display:block;font-size:13.5px;color:#6B7A62;margin-top:2px}
+.odx-form{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px 14px;border-radius:16px;border:1px solid #E3EBDA;background:#F7FAF4;color:#3E7A1C;text-align:left;cursor:pointer;font:inherit}
+.odx-form>svg{width:20px;height:20px;flex:none}.odx-form span{flex:1}.odx-form b{display:block;font-size:14px;color:#132D04}.odx-form small{display:block;font-size:12px;color:#7A8770}
+.odx-form.off{cursor:default;color:#9AA592}.odx-form.off b{color:#6B7A62}
+.odx-money .odx-mg{border-radius:18px;padding:16px 18px;background:linear-gradient(150deg,#EEF7E6,#E2F0D4);color:#1D4107}
+.odx-mg span{display:block;font-size:13px;font-weight:600;color:#3E7A1C}.odx-mg b{display:block;font:700 28px/1.15 "Poppins",sans-serif;margin:4px 0 2px}.odx-mg small{font-size:12px;color:#5B7A44}
+.odx-ml{margin-top:6px}.odx-ml>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid #F0F3EC;font-size:13.5px;color:#6B7A62}
+.odx-ml>div:first-child{border-top:0}.odx-ml b{color:#132D04;font-weight:600;text-align:right;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.odx-ml i{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;background:#3E7A1C;color:#fff}.odx-ml i svg{width:11px;height:11px}
+.odx-p{margin:-4px 0 6px;font-size:13px;color:#7A8770;line-height:1.45}
+.odx-b{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #F0F3EC}
+.odx-b i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#F3F7EF;color:#3E7A1C}.odx-b i svg{width:17px;height:17px}
+.odx-b b{display:block;font-size:14px;font-weight:600;color:#132D04}.odx-b span{display:block;font-size:12.5px;color:#7A8770;margin-top:2px}
+.odx-b .r{text-align:right}.odx-b .r span{white-space:nowrap}
+@media(max-width:1100px){.odx{grid-template-columns:1fr}}
+@media(max-width:900px){.odx-p0.fx-panel{background:transparent;border:0;box-shadow:none;padding:0}.odx-top{padding:4px 2px 12px;flex-wrap:wrap;gap:10px}.odx-val{gap:20px}.odx-val b{font-size:21px}.odx-mg b{font-size:24px}}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3635,29 +3664,39 @@ A.mrOkGoDemo=d=>{if(CLEAN)return A.mrOkLive(d);const x=S.deliveries.find(y=>y.id
 A.mrIssueGoDemo=d=>{if(CLEAN)return A.mrIssueLive(d);const x=S.deliveries.find(y=>y.id===d.id);const ls=mrLines(),note=(document.getElementById('mr-note')||{}).value||'';x.issue={at:new Date().toISOString(),by:me().shop,note,lines:x.lines.map(l=>({sku:l.sku,name:sku(l.sku).name,sent:l.qty,received:(ls.find(z=>z.sku===l.sku)||{received:l.qty}).received}))};save();closeModal&&closeModal();toast('Thanks. Tafiki has been told and will contact you.');render();};
 A.mrOkGo=d=>A.mrOkGoDemo(d);A.mrIssueGo=d=>A.mrIssueGoDemo(d);
 function fxOD(d,role,backR){
- const shop=d.toType==='shop',items=d.lines.reduce((a,l)=>a+l.qty,0),val=dValue(d),retail=d.lines.reduce((a,l)=>a+l.qty*sku(l.sku).price,0),to=dest(d),run=ROUTES[destRoute(d)]||'',drv=(d.driver||'').split(' ·')[0];
- const act=role==='admin'?(d.status<2?fxBtn(['Mark picked up','Mark in transit'][d.status],`data-a="fxAdv" data-id="${d.id}"`,'truck'):d.status===2?fxBtn('Complete with a reason',`data-a="fxOverride" data-id="${d.id}"`,'check'):''):role==='shop'&&d.status>=1&&d.status<3?fxBtn('All received',`data-a="mrOk" data-id="${d.id}"`,'check'):'';
- const subs=[(shop?'Your':'The mart’s')+' order is waiting for pick-up at the Tafiki Distribution Centre',`Picked up${drv?' by '+drv:''}`,`On its way to ${to}`,`Delivered to ${to}`];
- return `<div class="fx-panel">
- <div class="fx-sech">${fxBack(backR,'Order Details')}<div style="display:flex;gap:8px">${act}</div></div>
- <div class="fx-od"><div class="img"><img src="img/fx/box.png" alt=""></div><div><div class="hd"><b>Order #${d.code}</b>${dChip(d)}</div>
- <div class="cols"><div>${fkv('Order date',dAt(d,0))}${fkv('Items',items.toLocaleString()+(d.lines.every(l=>/-5$/.test(l.sku))?' bags · ':' units · ')+d.lines.length+' product'+(d.lines.length>1?'s':''))}${fkv('Driver',esc(d.driver||'Assigned at pick-up'))}${shop?fkv('Supplier',esc(supName(d))):''}</div>
- <div>${fkv(shop?'Wholesale value':'Value at cost',N(val))}${fkv('Payment',d.bundle?(d.kind==='restock'?'Restock · cycle '+(d.cycle+1)+' · ':'First cycle · ')+d.bundle.count+' stake'+(d.bundle.count>1?'s':'')+' in one bundle':shop?'Consignment · pay after sale':d.holdingId?(h=>(d.kind==='restock'?'Restock · cycle '+(d.cycle+1)+' · continues stake ':'First cycle · original investment · stake ')+h.ref+' · '+esc(user(h.userId).name)+(d.kind==='restock'?' · no new payment':''))(S.holdings.find(x=>x.id===d.holdingId)):'Mart restock from sales takings')}${fkv(d.status===3?'Delivered':'Expected delivery',d.status===3?dAt(d,3):esc(destRoute(d)+' run · '+run),d.status===3?'ok':'')}</div></div></div></div>
- <hr class="fx-hr">
- ${role==='admin'&&d.issue&&d.status<3?`<div class="fx-alert warn mr-adm"><div><b>${esc(d.issue.by||'The mart')} reported a problem</b>${d.issue.note?`<span>“${esc(d.issue.note)}”</span>`:''}<table class="mr-t"><tr><th>Product</th><th>Sent</th><th>Received</th></tr>${(d.issue.lines||[]).map(l=>`<tr class="${l.received<l.sent?'short':''}"><td>${esc(l.name)}</td><td>${Number(l.sent).toLocaleString()}</td><td>${Number(l.received).toLocaleString()}</td></tr>`).join('')}</table><span>Call the mart and the driver. If the bags turn up the mart taps All received; otherwise complete it here with a clear reason.</span><div style="margin-top:8px">${fxBtn('Resolve and complete',`data-a="fxOverride" data-id="${d.id}"`,'check')}</div></div></div>`:''}
- ${role==='admin'&&d.status===3&&d.confirmedBy?`<div class="fx-alert info"><span>Confirmed by ${esc(d.confirmedBy)}.</span></div>`:''}
- ${role==='admin'?fxCtl(d):''}
- ${fxSec('Delivery Progress','',fxProgress(DSTAT,subs,[0,1,2,3].map(i=>dAt(d,i)),d.status))}
- ${role==='admin'&&d.bundle?`<hr class="fx-hr">${fxSec(`Orders in this bundle <small>(${d.bundle.count})</small>`,'',`<p class="fx-sub" style="margin:0 0 10px">One truck for the mart, confirmed once in its portal. Each member tracks their own order below, step by step.</p><div class="fx-list">${d.bundle.orders.map(o=>`<div class="fx-row bd-row"><span class="ic">${ic('shield')}</span><span class="tx"><b>Order #${esc(o.code)}</b><span>${esc(o.member||'')}${o.holdingRef?' · '+esc(o.holdingRef):''}${o.units?' · '+o.units+' unit'+(o.units>1?'s':''):''}</span></span><span class="amt">${N(o.value)}</span><span class="tm">${esc(o.stageName||'')}</span></div>`).join('')}</div>`)}`:''}
-
- <hr class="fx-hr">
- ${fxSec(`Products <small>(${d.lines.length})</small>`,'',`<div class="fx-prods">${d.lines.map(l=>{const k=sku(l.sku);return `<div class="fx-prod"><div class="pi ${k.img?'':'ph'}">${k.img?`<img src="${k.img}" alt="">`:ic('box')}</div><div><b>${esc(k.brand==='FOODCORE'?'FOODCORE':k.brand)} ${esc(k.name)}</b><strong class="num">${N(shop?ws(k):k.cost)} × ${l.qty}</strong><span>${k.size} · ${N(lineValue(l,shop?'ws':'cost'))}</span></div></div>`;}).join('')}</div>`)}
- <hr class="fx-hr">
- ${fxSec('Delivery to','',`<div class="fx-dest"><div class="w">${destAv(d,'md')}<div><b>${esc(to)}</b><span>${esc(destAddr(d))}</span></div></div>${d.form?`<button class="fx-pill" data-a="fxViewForm" data-id="${d.id}">${ic('file')}View delivery form</button>`:`<span class="fx-pill" style="cursor:default;opacity:.55">${ic('file')}Delivery form after drop-off</span>`}</div>`)}
- <div class="fx-ret"><div class="rbar"><span>${shop?'Expected margin for the shop':'Expected gross margin on this load'}</span><b class="num">${N(retail-val)}</b></div><ul>
-  <li class="${d.status===3?'paid':''}"><span>${shop?'Wholesale value, paid to Tafiki after sale':'Stock at cost, backing unit holders'}</span><b class="num">${N(val)}<i>${icb('check')}</i></b></li>
-  <li><span>Shelf value at retail</span><b class="num">${N(retail)}</b></li>
-  ${shop?`<li><span>Remittance</span><b>${d.status<3?'Starts when goods sell':'Settles as goods sell'}</b></li>`:`<li><span>Unit holder share at 8.33% a quarter</span><b class="num">${N(val*S.st.qRate)}</b></li>`}</ul></div></div>`;}
+ const shop=d.toType==='shop',adm=role==='admin',qty=d.lines.reduce((a,l)=>a+l.qty,0),unit=d.lines.every(l=>/-5$/.test(l.sku))?'bags':'units',val=dValue(d),retail=d.lines.reduce((a,l)=>a+l.qty*sku(l.sku).price,0),to=dest(d),rt=destRoute(d)||'',run=ROUTES[rt]||'',drv=(d.driver||'').split(' ·')[0];
+ const act=adm?(d.status<2?fxBtn(['Mark picked up','Mark in transit'][d.status],`data-a="fxAdv" data-id="${d.id}"`,'truck'):d.status===2?fxBtn('Complete with a reason',`data-a="fxOverride" data-id="${d.id}"`,'check'):''):role==='shop'&&d.status>=1&&d.status<3?fxBtn('All received',`data-a="mrOk" data-id="${d.id}"`,'check'):'';
+ const ST=[['pend','Pending'],['go','Picked up'],['go','In transit'],['ok','Delivered']],st=ST[d.status];
+ const h=d.holdingId?S.holdings.find(x=>x.id===d.holdingId):null;
+ const kind=d.kind==='restock'?`Restock · cycle ${d.cycle+1}`:'First cycle';
+ const fund=d.bundle?`${kind} · ${d.bundle.count} stake${d.bundle.count>1?'s':''} in one bundle`:shop?'Consignment · pay after sale':h?`${kind} · stake ${h.ref}${d.kind==='restock'?' · no new payment':''}`:'Mart restock from sales takings';
+ const sub=[d.bundle?'Bundle delivery':h||shop||d.kind==='restock'?kind:'Mart order',esc(to)].join(' · ');
+ const tsAt=i=>dTs(d,i),fmt=t=>t?`${fxTime(t)} · ${shortD(t)}`:'';
+ const bar=`<div class="os-bar">${ST.map((x,i)=>`<div class="${i<d.status||d.status===3?'done':i===d.status?'now':''}"><i>${i<=d.status?icb('check'):''}</i><span>${x[1]}</span></div>`).join('')}</div>`;
+ const eta=d.status===3?`Delivered ${fmt(tsAt(3))}`:dStatusLine(d);
+ const row=(icn,k,v,cls)=>`<div class="os-r ${cls||''}"><i>${ic(icn)}</i><span>${k}</span><b>${v}</b></div>`;
+ const steps=[['Order raised','Prepared at the Tafiki Distribution Centre'],['Picked up',drv?'Collected by '+esc(drv):'Collected for delivery'],['In transit','On its way to '+esc(to)],['Delivered',d.confirmedBy?(/^Automatic/.test(d.confirmedBy)?'Completed at the end of the delivery window':'Confirmed by '+esc(d.confirmedBy)):'Received at '+esc(to)]];
+ const issue=adm&&d.issue&&d.status<3?`<div class="fx-alert warn mr-adm"><div><b>${esc(d.issue.by||'The mart')} reported a problem</b>${d.issue.note?`<span>“${esc(d.issue.note)}”</span>`:''}<table class="mr-t"><tr><th>Product</th><th>Sent</th><th>Received</th></tr>${(d.issue.lines||[]).map(l=>`<tr class="${l.received<l.sent?'short':''}"><td>${esc(l.name)}</td><td>${Number(l.sent).toLocaleString()}</td><td>${Number(l.received).toLocaleString()}</td></tr>`).join('')}</table><span>Call the mart and the driver. If the bags turn up the mart taps All received; otherwise complete it here with a clear reason.</span><div style="margin-top:8px">${fxBtn('Resolve and complete',`data-a="fxOverride" data-id="${d.id}"`,'check')}</div></div></div>`:'';
+ const hero=`<section class="os-hero"><div class="os-h1"><span class="os-lbl">${d.bundle?'Bundle delivery':'Stock order'}</span><span class="os-st ${st[0]}">${d.status===2?'<em></em>':''}${st[1]}</span></div>
+  <h2>#${esc(d.code)}</h2><p class="os-sub">${sub}</p>
+  <div class="odx-val"><div><span>${shop?'Wholesale value':'Value at cost'}</span><b class="num">${N(val)}</b></div><div><span>Load</span><b class="num">${qty.toLocaleString()} <small>${unit}</small></b></div></div>
+  <div class="os-thumbs">${d.lines.map(l=>{const k=sku(l.sku);return `<span>${k.img?`<img src="${k.img}" alt="">`:''}${l.qty.toLocaleString()} ${esc(k.name.replace(/\s*\(.*\)/,''))}</span>`;}).join('')}</div>${bar}
+  <div class="os-eta ${d.status===3?'ok':''}">${ic(d.status===3?'check':'clock')}<span>${eta}</span></div></section>`;
+ const details=`<section class="os-card"><h3>Order details</h3>${row('clock','Raised',fmt(tsAt(0)))}${row('wallet','Funding',esc(fund))}${row('truck','Driver',esc(d.driver||'Assigned at pick-up'))}${shop||adm?row('box','Supplier',esc(supName(d))):''}${d.status===3?row('check','Delivered',fmt(tsAt(3)),'ok'):run||rt?row('layers','Route',esc([rt&&rt+' run',run].filter(Boolean).join(' · '))):''}</section>`;
+ const dest2=`<section class="os-card"><h3>Delivering to</h3><div class="odx-dest">${destAv(d,'md')}<div><b>${esc(to)}</b><span>${esc(destAddr(d))}</span></div></div>
+  ${d.form?`<button class="odx-form" data-a="fxViewForm" data-id="${d.id}">${ic('file')}<span><b>Delivery form</b><small>Signed at drop-off</small></span>${ic('chev')}</button>`:`<div class="odx-form off">${ic('file')}<span><b>Delivery form</b><small>${d.status===3?'Not attached':'Added after drop-off'}</small></span></div>`}</section>`;
+ const items=`<section class="os-card"><h3>Products <small class="odx-c">${d.lines.length}</small></h3>${d.lines.map(l=>{const k=sku(l.sku),pr=shop?ws(k):k.cost;return `<div class="os-it">${k.img?`<img src="${k.img}" alt="">`:`<span class="ph">${ic('box')}</span>`}<div><b>${esc(k.brand==='FOODCORE'?'FOODCORE ':'')}${esc(k.name)}</b><span>${k.size} · ${N(pr)} × ${l.qty.toLocaleString()}</span></div><strong class="num">${N(lineValue(l,shop?'ws':'cost'))}<small>${l.qty.toLocaleString()} ${unit}</small></strong></div>`;}).join('')}
+  <div class="os-tot"><span>Total</span><b class="num">${qty.toLocaleString()} ${unit} · ${N(val)}</b></div></section>`;
+ const money=`<section class="os-card odx-money"><h3>${shop?'Value on the shelf':'Value of this load'}</h3>
+  <div class="odx-mg"><span>${shop?'Expected margin for the mart':'Expected gross margin'}</span><b class="num">${N(retail-val)}</b><small>${retail?Math.round((retail-val)/retail*100):0}% of shelf value</small></div>
+  <div class="odx-ml"><div><span>${shop?'Wholesale value, paid to Tafiki after sale':'Stock at cost, backing unit holders'}</span><b class="num">${N(val)}${d.status===3?`<i class="ok">${icb('check')}</i>`:''}</b></div>
+  <div><span>Shelf value at retail</span><b class="num">${N(retail)}</b></div>
+  ${shop?`<div><span>Remittance</span><b>${d.status<3?'Starts when goods sell':'Settles as goods sell'}</b></div>`:`<div><span>Unit holder share at 8.33% a quarter</span><b class="num">${N(val*S.st.qRate)}</b></div>`}</div></section>`;
+ const bundle=adm&&d.bundle?`<section class="os-card"><h3>Orders in this bundle <small class="odx-c">${d.bundle.count}</small></h3><p class="odx-p">One truck for the mart, confirmed once in its portal. Each member tracks their own order.</p>${d.bundle.orders.map(o=>`<div class="odx-b"><i>${ic('shield')}</i><div><b>#${esc(o.code)}</b><span>${[esc(o.member||''),o.holdingRef?esc(o.holdingRef):'',o.units?o.units+' unit'+(o.units>1?'s':''):''].filter(Boolean).join(' · ')}</span></div><div class="r"><b class="num">${N(o.value)}</b><span>${esc(o.stageName||'')}</span></div></div>`).join('')}</section>`:'';
+ const updates=`<section class="os-card"><h3>Updates</h3><ol class="os-tl">${steps.map((x,i)=>{const t=tsAt(i),c=i<d.status||d.status===3?'done':i===d.status?'now':'';return `<li class="${c}"><i></i><div><b>${x[0]}</b><span>${i<=d.status?x[1]:'Pending'}</span></div><time>${i<=d.status?fmt(t):''}</time></li>`;}).reverse().join('')}</ol></section>`;
+ const conf=adm&&d.status===3&&d.confirmedBy?`<div class="fx-alert info"><span>Confirmed by ${esc(d.confirmedBy)}.</span></div>`:'';
+ return `<div class="fx-panel odx-p0"><div class="fx-sech odx-top">${fxBack(backR,'Order Details')}<div style="display:flex;gap:8px">${act}</div></div>
+ <div class="odx"><div class="odx-a">${hero}${issue}${conf}${adm?fxCtl(d):''}${bundle}${items}</div><div class="odx-b2">${details}${dest2}${money}${updates}</div></div></div>`;}
 
 /* ---------- driver app: delivery form → OTP → complete ---------- */
 let PF=null;
