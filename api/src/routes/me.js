@@ -13,9 +13,9 @@ r.use(requireUser);
 r.get('/', (req, res) => res.json({ user: present.user(req.user) }));
 // Notifications: the member's or mart's important account updates (the same ones they are emailed), newest first
 r.get('/notifications', async (req, res) => {
-  const rows = await getDb()('emails').where({ to_email: req.user.email, notify: true }).orderBy('created_at', 'desc').limit(150).select('id', 'category', 'subject', 'lead', 'created_at', 'receipt_no');
+  const rows = await getDb()('emails').where({ to_email: req.user.email, notify: true }).orderBy('created_at', 'desc').limit(150).select('id', 'category', 'subject', 'lead', 'created_at', 'receipt_no', 'ref');
   const seen = req.user.notes_seen_at ? new Date(req.user.notes_seen_at).getTime() : 0;
-  const notes = rows.map((e) => ({ id: e.id, category: e.category, title: String(e.subject || '').replace(/ · [A-Z]+-[\w-]+$/, ''), text: e.lead || '', at: e.created_at, receiptNo: e.receipt_no || null, unread: new Date(e.created_at).getTime() > seen }));
+  const notes = rows.map((e) => ({ id: e.id, category: e.category, title: String(e.subject || '').replace(/ · [A-Z]+-[\w-]+$/, ''), text: e.lead || '', at: e.created_at, receiptNo: e.receipt_no || null, ref: e.ref && !/^[0-9a-f-]{30,}$/i.test(e.ref) ? e.ref : null, chat: /chat transcript/i.test(e.subject || '') && /^C-\d+$/.test(e.ref || '') ? e.ref : null, unread: new Date(e.created_at).getTime() > seen }));
   res.json({ notes, unread: notes.filter((n) => n.unread).length });
 });
 r.post('/notifications/seen', async (req, res) => {

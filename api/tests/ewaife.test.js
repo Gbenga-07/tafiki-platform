@@ -128,6 +128,12 @@ test('closing emails a transcript that names Ewaife', async () => {
   const id = (await a.get('/api/chat')).body.chat.id; await a.post(`/api/chat/${id}/close`);
   const e = await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'like', 'Your Tafiki chat transcript%').first();
   const spec = JSON.parse(e.attach); assert.equal(spec[0].kind, 'transcript');
+  const nt = (await a.get('/api/me/notifications')).body.notes.find((n) => /chat transcript/i.test(n.title)); assert.match(nt.chat, /^C-\d{4}$/); assert.equal(nt.ref, nt.chat);
+  const all = (await a.get('/api/me/notifications')).body.notes; assert.ok(all.every((n) => !n.ref || !/^[0-9a-f-]{30,}$/i.test(n.ref)), 'no internal ids as refs');
+  const h = await a.get('/api/chat/history/' + nt.chat); assert.equal(h.status, 200); assert.equal(h.body.chat.status, 'closed'); assert.ok(h.body.messages.length > 3); assert.match(h.body.answeredBy, /Ewaife/);
+  const pd = await a.get('/api/chat/history/' + nt.chat + '/transcript.pdf').buffer(true).parse((res, cb) => { const d = []; res.on('data', (c) => d.push(c)); res.on('end', () => cb(null, Buffer.concat(d))); });
+  assert.equal(pd.status, 200); assert.equal(pd.body.slice(0, 4).toString(), '%PDF');
+  assert.equal((await mart.get('/api/chat/history/' + nt.chat)).status, 404, 'only the member’s own chats');
   const files = await require('../src/lib/mailer').buildAttachments(spec); assert.equal(files.length, 1);
   assert.match(files[0].filename, /^Tafiki-Chat-Transcript-C-\d{4}\.pdf$/); assert.equal(files[0].content.slice(0, 4).toString(), '%PDF'); assert.ok(files[0].content.length > 5000);
   assert.match(e.body_text, /Tafiki-Chat-Transcript-C-\d{4}\.pdf \(PDF\)/);

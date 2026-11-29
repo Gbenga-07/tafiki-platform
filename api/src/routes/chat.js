@@ -18,6 +18,13 @@ r.post('/messages', async (req, res) => {
   const d = z.object({ body: z.string().max(2000), topic: z.string().max(80).optional() }).parse(req.body || {});
   res.status(201).json(await chat.post(req.user, d.body, d.topic));
 });
+// a past chat by its code (C-1007), for the member's own transcript, with a PDF copy
+const byCode = async (req) => { const c = await getDb()('chats').where({ code: String(req.params.code || '').toUpperCase(), user_id: req.user.id }).first(); if (!c) throw new HttpError(404, 'Chat not found.'); return c; };
+r.get('/history/:code', async (req, res) => { const c = await byCode(req); const t = await chat.transcriptData(c, req.user); res.json({ chat: chat.shape(c), answeredBy: t.answeredBy, messages: await chat.messages(c.id) }); });
+r.get('/history/:code/transcript.pdf', async (req, res) => {
+  const c = await byCode(req); const body = await require('../lib/pdf').transcriptPdf(await chat.transcriptData(c, req.user));
+  res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="Tafiki-Chat-Transcript-${c.code}.pdf"`, 'Cache-Control': 'private, no-store' }).send(body);
+});
 r.get('/:id/messages', async (req, res) => {
   const c = await mine(req); const after = req.query.after && !isNaN(Date.parse(req.query.after)) ? req.query.after : null;
   res.json({ chat: chat.shape(c), waContinue: c.wa_direct && c.status === 'open' ? await chat.waLinks(c, req.user) : null, messages: await chat.messages(c.id, after) });

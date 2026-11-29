@@ -6064,6 +6064,24 @@ A.smTest=()=>{const r=smileFake({}, 'NIN','00000000001',true);toast('Test check 
    Turned on when <meta name="tafiki-api" content="https://api.tafiki.com"> has an address.
    Without it the site runs as the demo with sample data, exactly as before. */
 const LIVE_API=((document.querySelector('meta[name="tafiki-api"]')||{}).content||'').replace(/\/$/,'');
+/* Where a member's or mart's notification opens: the exact stake or order when it can be found, otherwise the page
+   that holds that kind of record (Wallet for money, Remittance for mart payments, Profile for account and security). */
+function noteRoute(n,u){const inv=u.role==='investor',b=inv?'me':'shop',t=String(n.title||''),c=n.category,refs=[n.ref,...(t.match(/#?[A-Z]{2,4}-[\dA-Z-]+/g)||[])].filter(Boolean).map(x=>String(x).replace(/^#/,''));
+ const del=()=>{for(const r of refs){const d=(S.deliveries||[]).find(x=>x.code===r);if(d)return (inv?'me-od-':'shop-od-')+d.id;}return null;};
+ const stake=()=>{for(const r of refs){const h=(S.holdings||[]).find(x=>x.userId===u.id&&(x.ref===r||x.payRef===r));if(h)return 'me-slot-'+h.id;}
+  const m=(S.stores||[]).find(x=>t.includes(x.name)||n.ref===x.name);if(m){const h=(S.holdings||[]).find(x=>x.userId===u.id&&x.storeId===m.id&&x.status!=='cancelled');if(h)return 'me-slot-'+h.id;}return null;};
+ if(c==='delivery'||/^Order #/.test(t))return del()||(inv?'me-slots':'shop-orders');
+ if(c==='operations')return del()||'shop-orders';
+ if(!inv&&(c==='receipts'||c==='remittance'))return 'shop-pay';
+ if(!inv&&c==='audit')return /audit recorded/i.test(t)?'shop-pay':'shop';
+ if(c==='payouts'||c==='wallet')return 'me-wallet';
+ if(c==='units'||c==='receipts')return stake()||(/released|not completed|could not confirm/i.test(t)?'me-invest':'me-slots');
+ const prof=inv?'me-profile':'shop'; /* marts have no profile page; their account details sit on the mart home */
+ if(c==='security')return prof;
+ if(c==='account')return /welcome|now manage|is active\b/i.test(t)?b:prof;
+ return b;}
+/* older page names from earlier designs, so no notification ever lands on a page that no longer exists */
+const NOTE_FIX={'me-transactions':'me-wallet','me-payouts':'me-wallet','me-orders':'me-slots','me-docs':'me-slots','shop-transactions':'shop-pay','shop-sales':'shop-pay','shop-deliveries':'shop-orders','shop-order':'shop-orders','shop-profile':'shop'};
 window.LIVE=!!LIVE_API;
 if(window.LIVE){
 const API=async(path,opts={})=>{const o={method:opts.method||'GET',credentials:'include',headers:{'Content-Type':'application/json','X-Tafiki-Client':'1'}};if(opts.body!==undefined)o.body=JSON.stringify(opts.body);
@@ -6141,8 +6159,8 @@ async function loadAdmin(){const q=s=>API(s).catch(()=>null);
 /* Notifications (live): the member's or mart's important updates, the same ones they are emailed */
 const NOTE_IC={units:'shield',payouts:'in',wallet:'cash',receipts:'file',account:'user',security:'shield',delivery:'truck',remittance:'check',operations:'box',audit:'file'};
 const _fxNotesBase=fxNotes;fxNotes=function(u){if(!(CLEAN&&LV.notes&&u&&(u.role==='investor'||u.role==='retailer')))return _fxNotesBase(u);
- const inv=u.role==='investor',b=inv?'me':'shop',H={units:inv?'me-slots':'shop',payouts:'me-transactions',wallet:b+'-transactions',receipts:b+'-transactions',remittance:'shop-transactions',delivery:inv?'me-orders':'shop-deliveries',operations:b,audit:b,account:b+'-profile',security:b+'-profile'};
- return LV.notes.map(n=>({ts:new Date(n.at).getTime(),icon:NOTE_IC[n.category]||'bell',tone:/payouts|wallet|receipts/.test(n.category)?'in':'',text:n.title,sub:n.text,href:H[n.category]||b,unread:n.unread})).sort((a,c)=>c.ts-a.ts);};
+ const inv=u.role==='investor',b=inv?'me':'shop',H={units:inv?'me-slots':'shop',payouts:'me-transactions',wallet:b+'-transactions',receipts:b+'-transactions',remittance:'shop-transactions',delivery:inv?'me-orders':'shop-deliveries',operations:b,audit:b,account:inv?'me-profile':'shop',security:inv?'me-profile':'shop'};
+ return LV.notes.map(n=>({ts:new Date(n.at).getTime(),icon:n.chat?'chat':NOTE_IC[n.category]||'bell',tone:/payouts|wallet|receipts/.test(n.category)?'in':'',text:n.title,sub:n.chat?'Tap to read your chat with Tafiki and download it as a PDF.':String(n.text||'').replace(/\*\*(.+?)\*\*/g,'$1'),cat:n.category,ref:n.ref,href:n.chat?b+'-chat-'+n.chat:noteRoute(n,u),unread:n.unread})).sort((a,c)=>c.ts-a.ts);};
 async function liveLoad(){const area=route(),adm=area.startsWith('admin')||area==='console';
  LV.pre=area.startsWith('me')?Promise.all([API('/api/holdings'),API('/api/me/wallet')]).catch(()=>null):null;
  /* who-am-I and the public data are fetched together, not one after the other */
@@ -6519,6 +6537,17 @@ if(!window.LIVE)render();
 .lq-gos{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .lq-gos .lq-gobtn{justify-content:center}
 .lq-gobtn.alt{background:#fff;color:#1E7A3A;border:1.5px solid #9BD3AE;box-shadow:none}.lq-gobtn.alt svg{color:#1E7A3A}
+
+.ct-modal{max-width:520px!important;width:calc(100vw - 24px)!important;padding:0!important;overflow:hidden;border-radius:24px!important}
+.ct-m{display:flex;flex-direction:column;max-height:min(86vh,760px);background:#F6F8F1}
+.ct-h{display:flex;align-items:center;gap:12px;padding:16px 16px 14px;background:linear-gradient(150deg,#3E7A1E,#1D4108);color:#fff}
+.ct-h h2{margin:0;font:700 18px "Poppins",system-ui,sans-serif;color:#fff}.ct-h p{margin:2px 0 0;font-size:12.5px;opacity:.85}.ct-h>div{flex:1;min-width:0}
+.ct-ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.16)}.ct-ic svg{width:21px;height:21px}
+.ct-body{flex:1;overflow-y:auto;padding:10px 16px 14px}
+.ct-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E6EDDD}
+.ct-f .fx-btn svg{width:16px;height:16px}
+
+body:has(.ct-modal) .lq-fab,body:has(.ct-modal) .lq-hint{display:none}
 </style>
 <script>
 /* ============================== LIVE CHAT ==============================
@@ -6680,6 +6709,23 @@ function sync(){const was=!!el('lq-root')&&!!el('lq-root').innerHTML,show=onUser
 window.addEventListener('storage',e=>{if(e.key===DK&&T.chat){refresh().then(ch=>{if(ch){const a=T.msgs.filter(m=>m.from==='agent').length;paint(true);}});}});
 setTimeout(()=>{try{sync();}catch(e){}},300);
 window.TC=T;
+{const _fxN=fxNotes;fxNotes=function(u){const l=_fxN(u);if(!u||!(u.role==='investor'||u.role==='retailer'))return l;return l.map(n=>NOTE_FIX[n.href]?{...n,href:NOTE_FIX[n.href]}:n);};}
+/* a past chat, opened from its transcript notification: the conversation and a PDF download */
+async function openTranscript(code){let c,msgs,by;
+ try{if(isLive()){const r=await API('/api/chat/history/'+encodeURIComponent(code));c=r.chat;msgs=r.messages;by=r.answeredBy;}
+  else{const x=dGet().chats.find(y=>y.code===code);if(!x)throw new Error('This chat is not in this browser.');c=x;msgs=x.messages;by=x.waDirect||x.mode==='human'?'Ewaife and the Tafiki team':'Ewaife, Tafiki’s assistant';}}
+ catch(e){return toast(e.message||'Could not open this chat.');}
+ const d=new Date(c.createdAt||c.created_at||Date.now());
+ fxModal(`<div class="ct-m"><div class="ct-h"><span class="ct-ic">${ic('chat')}</span><div><h2>Chat ${esc(code)}</h2><p>${d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} · ${esc(by||'')}${c.status==='open'?' · still open':''}</p></div><button class="lq-ib ct-x" data-a="close" aria-label="Close">${ic('x')}</button></div>
+  <div class="ct-body lq-body">${bubbles(msgs||[],'user')}</div>
+  <div class="ct-f"><button class="fx-btn" data-a="ctPdf" data-code="${esc(code)}">${ic('file')}Download PDF</button><button class="fx-btn light" data-a="close">Close</button></div></div>`,'fxm ct-modal');
+ const b=document.querySelector('.ct-body');if(b)b.scrollTop=b.scrollHeight;}
+A.ctPdf=async d=>{if(!isLive())return toast('The PDF is available on the live site.');
+ try{const r=await fetch(LIVE_API+'/api/chat/history/'+encodeURIComponent(d.code)+'/transcript.pdf',{credentials:'include'});if(!r.ok)throw new Error('Could not download the PDF. Try again.');
+  const u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download='Tafiki-Chat-Transcript-'+d.code+'.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},800);}catch(e){toast(e.message);}};
+RO_OK.add('ctPdf');
+function ctRoute(){const m=/^(me|shop)-chat-(C-\d+)$/i.exec(route());if(!m)return false;location.replace('#'+m[1]+'-notifications');setTimeout(()=>openTranscript(m[2].toUpperCase()),60);return true;}
+window.addEventListener('hashchange',ctRoute);setTimeout(ctRoute,400);
 
 /* ============ Console: Live Chat inbox ============ */
 const L={tab:'open',sel:null,list:null,conv:null,wa:null,timer:null,busy:false};
