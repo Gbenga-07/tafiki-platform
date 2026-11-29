@@ -26,13 +26,41 @@ async function liveChat() {
   const route = !agent ? 'console' : mode === 'direct' ? 'direct' : mode === 'relay' ? (keys ? 'relay' : 'console') : keys ? 'relay' : 'direct';
   return { agent, mode, keys, route };
 }
-async function waLink(chat, user) {
+// what the chat looks like so far (also used for the emailed transcript)
+async function transcriptData(chat, u) {
+  const ms = (await getDb()('chat_messages').where({ chat_id: chat.id }).orderBy('created_at').orderBy('id')).filter((m) => m.sender !== 'system' || /ended|closed|started/.test(m.body));
+  const name = (m) => (m.sender === 'user' ? who(u) : m.sender === 'agent' ? m.agent_name || 'Tafiki Support' : m.sender === 'ai' ? (m.agent_name === ew.NAME ? `${ew.NAME} · Tafiki assistant` : m.agent_name || 'Tafiki') : 'Tafiki');
+  const lines = ms.map((m) => ({ who: name(m), side: m.sender === 'user' ? 'me' : m.sender === 'system' ? 'sys' : 'them', at: iso(m.created_at), text: m.body }));
+  const answeredBy = chat.handed_at ? `${ew.NAME} and the Tafiki team` : chat.mode === 'human' ? 'The Tafiki team' : `${ew.NAME}, Tafiki’s assistant`;
+  return { code: chat.code, who: who(u), role: roleLabel(u), email: u.email, waPhone: chat.wa_phone ? pretty(chat.wa_phone) : null, reason: chat.handoff_reason || null, summary: chat.handoff_summary || null,
+    started: iso(chat.created_at), ended: iso(chat.closed_at || new Date()), answeredBy, count: ms.filter((m) => m.sender !== 'system').length, lines };
+}
+const config = require('../config');
+async function shareUrls(chat) {
+  let c = (await fresh(chat.id)) || chat; // always the stored token, so links made a moment apart match
+  if (!c.share_token || !c.share_expires || toDate(c.share_expires) < new Date()) {
+    const token = require('crypto').randomBytes(24).toString('base64url');
+    await getDb()('chats').where({ id: c.id }).update({ share_token: token, share_expires: new Date(Date.now() + 30 * 864e5) }); c = await fresh(c.id);
+  }
+  const base = `${String(config.apiUrl).replace(/\/$/, '')}/api/chat-share/${c.share_token}`;
+  return { image: base + '.jpg', pdf: base + '.pdf', pdfName: `Tafiki-Chat-${c.code}.pdf` };
+}
+// a short, tidy WhatsApp message with a link to the chat as an image or a PDF (WhatsApp links can only carry text)
+async function waLink(chat, user, format = 'image') {
   const lc = await liveChat(); if (!lc.agent) return null;
-  const ms = await getDb()('chat_messages').where({ chat_id: chat.id }).whereIn('sender', ['user', 'ai', 'agent']).orderBy('created_at').orderBy('id');
-  const lines = ms.map((m) => `${m.sender === 'user' ? 'Me' : m.sender === 'ai' ? (m.agent_name || ew.NAME) : 'Tafiki'}: ${m.body.replace(/\s+/g, ' ').slice(0, 300)}`);
-  const head = `Hi Tafiki, this is ${who(user)} (${user.email}). I’m continuing live chat ${chat.code} from tafiki.com.${chat.handoff_summary ? '\n\nSummary: ' + chat.handoff_summary : ''}\n\nChat so far:\n`;
-  let body = lines.join('\n'); const room = 1400 - head.length; if (body.length > room) body = '…\n' + body.slice(body.length - room);
-  return `https://wa.me/${lc.agent}?text=${encodeURIComponent(head + body)}`;
+  const u = await shareUrls(chat);
+  const text = [`Hi Tafiki, this is ${who(user)} (${user.email}).`, `I’m continuing live chat ${chat.code} from tafiki.com.`, chat.handoff_reason ? `\nWhy: ${chat.handoff_reason}` : '',
+    `\nMy chat so far (${format === 'pdf' ? 'PDF' : 'image'}):`, format === 'pdf' ? u.pdf : u.image].filter(Boolean).join('\n');
+  return `https://wa.me/${lc.agent}?text=${encodeURIComponent(text)}`;
+}
+async function waLinks(chat, user) { return { image: await waLink(chat, user, 'image'), pdf: await waLink(chat, user, 'pdf') }; }
+async function sharedFile(token, ext) {
+  const c = await getDb()('chats').where({ share_token: String(token || '') }).first();
+  if (!c || !c.share_expires || toDate(c.share_expires) < new Date()) return null;
+  const u = await getDb()('users').where({ id: c.user_id }).first(); if (!u) return null;
+  const t = await transcriptData(c, u);
+  if (ext === 'pdf') return { type: 'application/pdf', name: `Tafiki-Chat-${c.code}.pdf`, body: await require('./pdf').transcriptPdf({ ...t, answeredBy: t.answeredBy + (c.status === 'open' ? ' (chat still open)' : '') }) };
+  return { type: 'image/jpeg', name: `Tafiki-Chat-${c.code}.jpg`, body: require('./chatimage').chatJpeg(t) };
 }
 const IDLE_MIN = () => Number(process.env.CHAT_IDLE_MINUTES || 30);
 const AI_MAX_TURNS = () => Number(process.env.EWAIFE_MAX_TURNS || 40);
@@ -159,7 +187,7 @@ async function confirmPhone(chat, user, raw) {
   const db = getDb();
   const lc = await liveChat(); const direct = lc.route === 'direct';
   if (!(await db('chats').where({ id: chat.id, status: 'open', mode: 'confirm_phone' }).update({ mode: 'human', wa_phone: p, handed_at: new Date(), ai_busy_at: null, wa_direct: direct }))) return null;
-  if (direct) { await add(chat, 'system', 'Tap “Continue on WhatsApp” to chat with the Tafiki team on WhatsApp. Your chat so far is already filled in, so just press send.'); return fresh(chat.id); }
+  if (direct) { await add(chat, 'system', 'Choose how to send your chat to the Tafiki team on WhatsApp: as an image or as a PDF. It keeps the same layout as this chat.'); return fresh(chat.id); }
   const note = await add(chat, 'system', 'You’re now connected to the Tafiki team. They can see this whole chat and will reply to you right here.');
   await handoff(await fresh(chat.id), user, note);
   return fresh(chat.id);
@@ -177,8 +205,16 @@ async function handoff(chat, user, note) {
   const foot = `\n\n↩️ Swipe-reply to this message (or to any of ${first(user)}’s messages) and your reply appears in ${first(user)}’s chat box. With more than one chat open, swipe-reply or start your reply with ${chat.code}. Send /close ${chat.code} to end the chat.`;
   let body = lines.join('\n'); const room = 3900 - head.length - foot.length - 30;
   if (body.length > room) body = '…(earlier messages are in the console)\n' + body.slice(body.length - room + 45).replace(/^[^\n]*\n/, '');
-  try { const id = await wa.sendText(`${head}\n\n— Chat so far —\n${body}${foot}`); if (id && note) await getDb()('chat_messages').where({ id: note.id }).update({ wa_id: id }); await waOk(chat); }
-  catch (e) { await waFail(chat, e, 'handoff'); }
+  try {
+    let id = null;
+    try { // the chat as a picture, laid out like the chat box, plus a PDF copy
+      const u = await shareUrls(chat);
+      id = await wa.sendMedia('image', u.image, `${head}${foot}`.slice(0, 1024));
+      await wa.sendMedia('document', u.pdf, `Chat ${chat.code} as a PDF`, u.pdfName).catch((e) => console.error('whatsapp pdf', chat.code, e.message));
+    } catch (e) { if ([190, 10, 200, 131030, 131047, 131026, 100].includes(Number(e.code))) throw e; console.error('whatsapp image', chat.code, e.message); }
+    if (!id) id = await wa.sendText(`${head}\n\n— Chat so far —\n${body}${foot}`); // plain-text copy if the picture could not be sent
+    if (id && note) await getDb()('chat_messages').where({ id: note.id }).update({ wa_id: id }); await waOk(chat);
+  } catch (e) { await waFail(chat, e, 'handoff'); }
 }
 // a reply from the console takes the chat over from Ewaife
 async function agentReply(chat, text, extra = {}) {
@@ -219,13 +255,10 @@ async function close(chat, by, actor) {
 }
 async function sendTranscript(chat) {
   const db = getDb(); const u = await db('users').where({ id: chat.user_id }).first(); if (!u) return;
-  const ms = (await db('chat_messages').where({ chat_id: chat.id }).orderBy('created_at').orderBy('id')).filter((m) => m.sender !== 'system' || /ended|closed/.test(m.body));
-  const name = (m) => (m.sender === 'user' ? who(u) : m.sender === 'agent' ? m.agent_name || 'Tafiki Support' : m.sender === 'ai' ? (m.agent_name === ew.NAME ? `${ew.NAME} · Tafiki assistant` : m.agent_name || 'Tafiki') : 'Tafiki');
-  const lines = ms.map((m) => ({ who: name(m), side: m.sender === 'user' ? 'me' : m.sender === 'system' ? 'sys' : 'them', at: m.created_at, text: m.body }));
-  const rows = [['Chat', chat.code], ['Started', K.when(chat.created_at)], ['Ended', K.when(chat.closed_at)], ['Messages', String(ms.filter((m) => m.sender !== 'system').length)], ['Answered by', chat.handed_at ? `${ew.NAME} and the Tafiki team` : chat.mode === 'human' ? 'The Tafiki team' : `${ew.NAME}, Tafiki’s assistant`]];
+  const transcript = await transcriptData(chat, u); const lines = transcript.lines.filter((l) => l.side !== 'sys' || /ended|closed/.test(l.text));
+  const rows = [['Chat', chat.code], ['Started', K.when(chat.created_at)], ['Ended', K.when(chat.closed_at)], ['Messages', String(transcript.count)], ['Answered by', transcript.answeredBy]];
   if (chat.wa_phone) rows.push(['WhatsApp', pretty(chat.wa_phone)]);
-  const transcript = { code: chat.code, who: who(u), role: roleLabel(u), email: u.email, waPhone: chat.wa_phone ? pretty(chat.wa_phone) : null, started: iso(chat.created_at), ended: iso(chat.closed_at || new Date()),
-    answeredBy: rows.find((r) => r[0] === 'Answered by')[1], count: ms.filter((m) => m.sender !== 'system').length, lines: lines.map((l) => ({ ...l, at: iso(l.at) })) };
+  transcript.lines = lines;
   const base = { category: 'account', ref: chat.code, subject: `Your Tafiki chat transcript · ${chat.code}`, title: 'Chat transcript', blocks: [{ type: 'kv', title: 'Chat details', rows }, { type: 'chat', title: 'Conversation', lines }], transcript, help: false };
   await sendEmail({ ...base, to: u.email, name: K.first(u), lead: 'Thanks for chatting with Tafiki. Here is a copy of your conversation for your records. Reply to this email if you need anything else.' });
   await sendEmail({ ...base, to: supportEmail(), name: 'Tafiki Support', subject: `Chat transcript · ${chat.code} · ${who(u)}`, lead: `Transcript of live chat **${chat.code}** with **${who(u)}** (${roleLabel(u)}, ${u.email}).`, notify: false });
@@ -238,4 +271,4 @@ async function closeIdle() {
   return idle.length;
 }
 async function resendHandoff(chat) { const u = await getDb()('users').where({ id: chat.user_id }).first(); if (!u || chat.mode !== 'human') throw bad('This chat is not with the team.'); if (chat.wa_direct) throw bad('The member was given the Continue on WhatsApp button for this chat.'); const note = await getDb()('chat_messages').where({ chat_id: chat.id, sender: 'system' }).where('body', 'like', '%connected to the Tafiki team%').orderBy('created_at', 'desc').first(); await handoff(chat, u, note); return fresh(chat.id); }
-module.exports = { liveChat, waLink, resendHandoff, start, post, messages, close, closeIdle, agentReply, fromWhatsApp, openFor, shape, shapeM, who, roleLabel, confirmPhone, phoneAnswer, normPhone, pretty, settle, aiTurn };
+module.exports = { liveChat, waLink, waLinks, shareUrls, sharedFile, transcriptData, resendHandoff, start, post, messages, close, closeIdle, agentReply, fromWhatsApp, openFor, shape, shapeM, who, roleLabel, confirmPhone, phoneAnswer, normPhone, pretty, settle, aiTurn };

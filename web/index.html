@@ -6515,6 +6515,10 @@ if(!window.LIVE)render();
 .ls-st.ok{background:#EEF7E6;color:#2B5A12}.ls-st.go{background:#EAF7EE;color:#1E6B35}.ls-st.warn{background:#FFF4E5;color:#8A5300}
 .ls-acts{display:flex;gap:8px;margin-top:14px}
 @media(max-width:900px){.ls-g{grid-template-columns:1fr}}
+
+.lq-gos{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.lq-gos .lq-gobtn{justify-content:center}
+.lq-gobtn.alt{background:#fff;color:#1E7A3A;border:1.5px solid #9BD3AE;box-shadow:none}.lq-gobtn.alt svg{color:#1E7A3A}
 </style>
 <script>
 /* ============================== LIVE CHAT ==============================
@@ -6531,7 +6535,7 @@ IC.wa='<path d="M3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 8 19.4l-4.5 1.1Z"/><path d="M9 8
 ACT_GROUP.lcReply='members';ACT_GROUP.lcClose='members';ACT_GROUP.lcResend='members';['lcOpen','lcTab','lcBack','tcToggle','tcTopic','tcSend','tcAsk','tcNo','tcEnd','tcNew','tcHintX','tcKeep','tcWaYes','tcWaOther','tcWaGo'].forEach(a=>RO_OK.add(a));
 const MARK='img/foodcore-mark.png',TOPICS=['Payments','My units','Deliveries','My account','Something else'];
 const T={open:false,chat:null,msgs:[],topic:null,busy:false,unread:0,err:'',confirm:false,ended:null,poll:null,bg:null,hint:false,typing:false,ai:{name:'Ewaife',on:true},phone:null,waOther:false,waGo:null};
-const waGoOf=c=>isLive()?T.waGo:(c&&c.waDirect&&c.status==='open'?demoLink(c):null);
+const waGoOf=c=>isLive()?T.waGo:(c&&c.waDirect&&c.status==='open'?{image:demoLink(c,'image'),pdf:demoLink(c,'pdf')}:null);
 const AIN=()=>T.ai&&T.ai.name||'Ewaife',aiOn=()=>!isLive()||!!(T.ai&&T.ai.on);
 const isLive=()=>!!window.LIVE;
 const meU=()=>{try{return (typeof me==='function'&&me())||(window.LV&&LV.me)||null;}catch(e){return null;}};
@@ -6571,10 +6575,9 @@ function demoEwaife(c){const s=dGet(),x=s.chats.find(y=>y.id===c.id);if(!x||x.st
  dPut(s);if(T.chat&&T.chat.id===x.id){T.chat={...x};T.msgs=x.messages.slice();T.typing=false;if(!T.open)T.unread++;paint(true);}}
 const LCK='tafiki-livechat-demo',lcGet=()=>{try{return Object.assign({agentNumber:'+1 (470) 583-7872',mode:'auto'},JSON.parse(localStorage.getItem(LCK))||{});}catch(e){return {agentNumber:'+1 (470) 583-7872',mode:'auto'};}};
 const demoRoute=()=>lcGet().mode==='relay'?'relay':'direct'; /* the demo has no Business API, so Automatic means Continue on WhatsApp */
-function demoLink(x){const lc=lcGet(),n=String(lc.agentNumber||'').replace(/\D/g,'');const lines=x.messages.filter(m=>m.from!=='system').map(m=>`${m.from==='user'?'Me':m.from==='ai'?'Ewaife':'Tafiki'}: ${m.body.replace(/\s+/g,' ').slice(0,300)}`);
- const head=`Hi Tafiki, this is ${x.name} (${x.email}). I’m continuing live chat ${x.code} from tafiki.com.\n\nChat so far:\n`;let body=lines.join('\n');if(body.length>1400-head.length)body='…\n'+body.slice(body.length-(1400-head.length));return `https://wa.me/${n}?text=${encodeURIComponent(head+body)}`;}
+function demoLink(x,fmt){const lc=lcGet(),n=String(lc.agentNumber||'').replace(/\D/g,'');const text=`Hi Tafiki, this is ${x.name} (${x.email}).\nI’m continuing live chat ${x.code} from tafiki.com.\n\nMy chat so far (${fmt==='pdf'?'PDF':'image'}):\n(Demo: on the live site a private link to the chat ${fmt==='pdf'?'PDF':'image'} goes here.)`;return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;}
 function demoWa(x,phone){x.mode='human';x.waPhone=phone;
- if(demoRoute()==='direct'){x.waDirect=true;dMsg(x,'system','Tap “Continue on WhatsApp” to chat with the Tafiki team on WhatsApp. Your chat so far is already filled in, so just press send.');return;}
+ if(demoRoute()==='direct'){x.waDirect=true;dMsg(x,'system','Choose how to send your chat to the Tafiki team on WhatsApp: as an image or as a PDF. It keeps the same layout as this chat.');return;}
  dMsg(x,'system','You’re now connected to the Tafiki team. They can see this whole chat and will reply to you right here.');
  setTimeout(()=>{const s=dGet(),y=s.chats.find(z=>z.id===x.id);if(!y||y.status!=='open'||y._replyQ)return;dMsg(y,'agent',`Hi ${y.first||'there'}, Tafiki team here. I’ve read your chat with Ewaife and I’m on it.\n\n(Demo: on the live site, the team replies from WhatsApp and it appears here.)`);dPut(s);if(T.chat&&T.chat.id===y.id){T.chat={...y};T.msgs=y.messages.slice();if(!T.open)T.unread++;paint(true);}},3500);}
 function demoClose(c,by){const s=dGet(),x=s.chats.find(y=>y.id===c.id);if(!x||x.status!=='open')return x;x.status='closed';x.closedAt=new Date().toISOString();x.closedBy=by;
@@ -6638,7 +6641,7 @@ function paint(scroll){ensure();const root=el('lq-root'),show=onUserRoute();
  const list=T.ended&&!open?T.msgs:T.msgs;
  const typing=(T.typing||(T.chat&&T.chat.aiBusy))&&open&&mode==='ai'?`<div class="lq-row them ai"><span class="lq-mini ai">${ic('spark')}</span><div class="lq-b" style="padding:0"><span class="lq-typing"><i></i><i></i><i></i></span></div></div>`:'';
  const wait=waiting&&!go?`<div class="lq-wait">${ic('check')}Sent to the Tafiki team on WhatsApp. They’ll reply right here.</div>`:'';
- const gocard=go?`<div class="lq-go">${ic('wa')}<b>Continue with the Tafiki team on WhatsApp</b><p>Your chat so far is already filled in. Just press send in WhatsApp and the team will pick it up from there.</p><a class="lq-gobtn" href="${esc(go)}" target="_blank" rel="noopener">${ic('wa')}Continue on WhatsApp</a></div>`:'';
+ const gocard=go?`<div class="lq-go">${ic('wa')}<b>Continue with the Tafiki team on WhatsApp</b><p>How would you like to send this chat? It goes as a neat copy, laid out exactly like this chat. WhatsApp opens with a short message ready: just press send.</p><div class="lq-gos"><a class="lq-gobtn" href="${esc(go.image)}" target="_blank" rel="noopener">${ic('wa')}Send as image</a><a class="lq-gobtn alt" href="${esc(go.pdf)}" target="_blank" rel="noopener">${ic('file')}Send as PDF</a></div></div>`:'';
  const wacard=open&&mode==='confirm_phone'?`<div class="lq-wa">${ic('wa')}<div class="lq-wa-b"><b>Connect with the Tafiki team</b>${phone&&!T.waOther?`<p>Is <strong>${esc(phone)}</strong> your WhatsApp number? The team sees this whole chat there and replies to you here.</p><div class="lq-wa-acts"><button class="lq-btn" data-a="tcWaYes">Yes, that’s my WhatsApp</button><button class="lq-btn ghost" data-a="tcWaOther">Use another number</button></div>`:`<p>Type the number you use on WhatsApp. The team sees this whole chat there and replies to you here.</p><div class="lq-wa-in"><input id="lq-wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 123 4567" aria-label="WhatsApp number"><button class="lq-btn" data-a="tcWaGo">Connect me</button></div>`}</div></div>`:'';
  const ended=T.ended&&!open?`<div class="lq-ended"><div class="lq-ok">${ic('check')}</div><b>Chat ended</b><p>A transcript is on its way to <b style="display:inline;font-size:inherit">${esc(emailOf(u))}</b>. Thanks for chatting with us!</p><button class="lq-btn warm" data-a="tcNew">Start a new chat</button></div>`:'';
  const sheet=T.confirm?`<div class="lq-sheet" data-a="tcNo"><div data-a="tcKeep"><h4>End this chat?</h4><p>We’ll email a copy of this conversation to <b>${esc(emailOf(u))}</b> and to the Tafiki support team.</p><div class="acts"><button class="lq-btn ghost" data-a="tcNo">Keep chatting</button><button class="lq-btn" data-a="tcEnd">End chat</button></div></div></div>`:'';

@@ -5,6 +5,7 @@ const assert = require('node:assert');
 Object.assign(process.env, { ANTHROPIC_API_KEY: 'test-key', WHATSAPP_TOKEN: 't', WHATSAPP_PHONE_NUMBER_ID: '111', WHATSAPP_AGENT_NUMBER: '14705550100', WHATSAPP_APP_SECRET: 'shh' });
 const { setup, addAdmin, agent } = require('./helpers');
 let app, db, a, b, mart, sup, wa = [], calls = [], script = [], waFail = null;
+const body = (x) => (x.text ? x.text.body : x.image ? x.image.caption : x.document ? x.document.caption : '');
 const realFetch = global.fetch;
 // script: queue of functions (requestBody) => response body for the AI service
 global.fetch = async (url, opts) => {
@@ -61,11 +62,12 @@ test('when she cannot help she hands over: confirm WhatsApp, then the team gets 
   assert.equal(wa.length, 0, 'not sent before confirming');
   await a.post('/api/chat/messages').send({ body: 'Yes' });
   g = await a.get('/api/chat'); assert.equal(g.body.chat.mode, 'human'); assert.equal(g.body.chat.waPhone, '+234 803 111 2222');
-  assert.equal(wa.length, 1); const h = wa[0].text.body;
+  assert.equal(wa.length, 2); const h = body(wa[0]); assert.equal(wa[0].type, 'image');
   assert.match(h, /needs the team/); assert.match(h, /wa\.me\/2348031112222/); assert.match(h, /Why: Ada wants a refund decision/); assert.match(h, /Ewaife’s summary: Ada paid twice/);
-  assert.match(h, /Ada: How many units do I have\?/); assert.match(h, /Ewaife: Hi Ada! You have 2 units/);
+  const tr = await require('../src/lib/chat').transcriptData(await db('chats').where({ status: 'open', mode: 'human' }).first(), await db('users').where({ email: 'ada@example.com' }).first());
+  assert.ok(tr.lines.some((l) => l.side === 'me' && /How many units do I have\?/.test(l.text))); assert.ok(tr.lines.some((l) => /^Ewaife/.test(l.who) && /2 units/.test(l.text)));
   const n = calls.length; await a.post('/api/chat/messages').send({ body: 'Thanks, waiting' }); await settle();
-  assert.equal(calls.length, n, 'Ewaife stays quiet once the team has it'); assert.equal(wa.length, 2);
+  assert.equal(calls.length, n, 'Ewaife stays quiet once the team has it'); assert.equal(wa.length, 3);
   const t = await db('chats').where({ status: 'open' }).first(); assert.equal(t.handoff_reason, 'Ada wants a refund decision');
 });
 test('no phone on file: she asks for the WhatsApp number and a typed number is accepted', async () => {
@@ -74,7 +76,7 @@ test('no phone on file: she asks for the WhatsApp number and a typed number is a
   let g = await b.get('/api/chat'); assert.equal(g.body.chat.mode, 'confirm_phone'); assert.match(g.body.messages.pop().body, /type the phone number you use on WhatsApp/);
   assert.equal((await b.post(`/api/chat/${g.body.chat.id}/whatsapp`).send({ phone: '12' })).status, 400);
   const r = await b.post(`/api/chat/${g.body.chat.id}/whatsapp`).send({ phone: '+44 7700 900123' }); assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(r.body.chat.waPhone, '+447700900123'); assert.match(wa[wa.length - 1].text.body, /wa\.me\/447700900123/);
+  assert.equal(r.body.chat.waPhone, '+447700900123'); assert.match(body(wa[wa.length - 2]), /wa\.me\/447700900123/);
 });
 test('marts: mart tools only, and the word "investor" never reaches them', async () => {
   script.push(use('get_my_mart_account'), say('Hello! Your investors are paid from sales, and each investor sees reports.'));
@@ -102,7 +104,7 @@ test('if WhatsApp refuses the hand-over, the console sees why in plain words and
   assert.equal((await sup.post(`/api/admin/chats/${id}/resend`)).status, 502);
   waFail = null; const before = wa.length;
   const r = await sup.post(`/api/admin/chats/${id}/resend`); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.chat.waError, null);
-  assert.equal(wa.length, before + 1); assert.match(wa[wa.length - 1].text.body, /Cee: Help please/);
+  assert.equal(wa.length, before + 2); assert.match(body(wa[wa.length - 2]), /Cee Obi/);
   assert.match(require('../src/lib/whatsapp').explain({ code: 131047 }), /24-hour rule/);
 });
 test('Live Chat settings: the team number and "member continues on WhatsApp" mode give a ready-filled wa.me link', async () => {
@@ -114,9 +116,11 @@ test('Live Chat settings: the team number and "member continues on WhatsApp" mod
   await d.post('/api/chat/messages').send({ body: 'Change my bank please' }); await settle();
   const n = wa.length; await d.post('/api/chat/messages').send({ body: 'yes' });
   const g = await d.get('/api/chat'); assert.equal(g.body.chat.mode, 'human'); assert.equal(g.body.chat.waDirect, true); assert.equal(wa.length, n, 'nothing sent by the server');
-  assert.match(g.body.waContinue, /^https:\/\/wa\.me\/14705837872\?text=/); const txt = decodeURIComponent(g.body.waContinue.split('text=')[1]);
-  assert.match(txt, /continuing live chat C-\d{4}/); assert.match(txt, /Summary: Dee wants to change her bank/); assert.match(txt, /Me: Change my bank please/);
-  assert.match(g.body.messages.pop().body, /Continue on WhatsApp/);
+  assert.match(g.body.waContinue.image, /^https:\/\/wa\.me\/14705837872\?text=/); const txt = decodeURIComponent(g.body.waContinue.image.split('text=')[1]);
+  assert.match(txt, /continuing live chat C-\d{4}/); assert.match(txt, /Why: Needs a person/); assert.match(txt, /My chat so far \(image\):\n\S+\/api\/chat-share\/[\w-]+\.jpg$/);
+  assert.match(decodeURIComponent(g.body.waContinue.pdf.split('text=')[1]), /\(PDF\):\n\S+\.pdf$/);
+  const img = await require('supertest')(app).get(new URL(txt.split('\n').pop()).pathname); assert.equal(img.type, 'image/jpeg');
+  assert.match(g.body.messages.pop().body, /as an image or as a PDF/);
   s = await sup.put('/api/admin/livechat').send({ mode: 'auto' }); assert.equal(s.body.route, 'relay', 'with the Business API keys, automatic relays');
   assert.equal((await sup.get('/api/admin/livechat')).body.agentNumber, '+1 (470) 583-7872');
 });

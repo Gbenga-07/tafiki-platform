@@ -30,6 +30,12 @@ async function sendText(text, replyTo) {
     return call({ type: 'template', template: { name: tpl, language: { code: E('WHATSAPP_TEMPLATE_LANG') || 'en' }, components: [{ type: 'body', parameters: [{ type: 'text', text: text.replace(/\s*\n+\s*/g, ' · ').slice(0, 1000) }] }] } });
   }
 }
+// an image or a PDF by link (Meta fetches it), with a caption
+async function sendMedia(kind, link, caption, filename) {
+  if (!configured()) return null;
+  const m = kind === 'document' ? { link, caption: caption || undefined, filename: filename || undefined } : { link, caption: caption || undefined };
+  return call({ type: kind, [kind]: m });
+}
 function validSignature(raw, header) {
   const secret = E('WHATSAPP_APP_SECRET'); if (!secret || !header) return false;
   const want = 'sha256=' + crypto.createHmac('sha256', secret).update(raw).digest('hex');
@@ -71,4 +77,4 @@ async function account() {
   if (!r.ok) { const e = new Error((j.error && j.error.message) || 'WhatsApp check failed'); e.code = j.error && j.error.code; throw e; }
   return j;
 }
-module.exports = { setAgent, relayKeys, digits, configured, sendText, validSignature, incoming, agentNumber, explain, account };
+module.exports = { sendMedia, setAgent, relayKeys, digits, configured, sendText, validSignature, incoming, agentNumber, explain, account };

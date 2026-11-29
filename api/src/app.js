@@ -51,6 +51,7 @@ function createApp() {
   app.use('/api/admin', wrap(require('./routes/adminMoney')));
   app.use('/api/admin', wrap(require('./routes/adminMisc')));
   app.use('/api/admin', wrap(require('./routes/adminData')));
+  app.use('/api/chat-share', wrap(require('./routes/chatShare')));
   app.use('/api/chat', wrap(require('./routes/chat')));
   app.use('/api/admin', wrap(require('./routes/adminChat')));
   app.use((req, res) => res.status(404).json({ error: 'Not found.' }));

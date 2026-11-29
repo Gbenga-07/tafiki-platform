@@ -8,6 +8,7 @@ Object.assign(process.env, { WHATSAPP_TOKEN: 't', WHATSAPP_PHONE_NUMBER_ID: '111
 const { setup, addAdmin, agent } = require('./helpers');
 let app, db, a, m, sup, sent = [], n = 0;
 const m0 = () => m || agent(app);
+const body = (x) => (x.text ? x.text.body : x.image ? x.image.caption : x.document ? x.document.caption : '');
 const realFetch = global.fetch;
 global.fetch = async (url, opts) => {
   if (!String(url).includes('graph.facebook.com')) return realFetch(url, opts);
@@ -52,13 +53,17 @@ test('confirming the number hands the whole chat to the team’s WhatsApp with t
   assert.notEqual((await m0().post(`/api/chat/${id}/whatsapp`).send({ confirm: true })).status, 200, 'only the owner');
   const r = await a.post(`/api/chat/${id}/whatsapp`).send({ confirm: true }); assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.chat.mode, 'human'); assert.equal(r.body.chat.waPhone, '+234 803 111 2222');
-  assert.equal(sent.length, 1); const h = sent[0].text.body;
+  assert.equal(sent.length, 2, 'the chat as an image, then as a PDF'); const h = body(sent[0]);
+  assert.equal(sent[0].type, 'image'); assert.equal(sent[1].type, 'document'); assert.match(sent[1].document.filename, /^Tafiki-Chat-C-\d{4}\.pdf$/);
   assert.equal(sent[0].to, '14705550100'); assert.match(h, /Tafiki live chat C-\d{4} needs the team/); assert.match(h, /Ada Obi · Member · ada@example.com/);
-  assert.match(h, /wa\.me\/2348031112222/); assert.match(h, /Hello, when is my payout\?/); assert.match(h, /Topic: Payments/);
+  assert.match(h, /wa\.me\/2348031112222/); assert.match(h, /Topic: Payments/);
+  const st = require('supertest')(app); const img = await st.get(new URL(sent[0].image.link).pathname); assert.equal(img.status, 200); assert.equal(img.type, 'image/jpeg'); assert.equal(img.body[0], 0xFF); assert.equal(img.body[1], 0xD8);
+  const pdf = await st.get(new URL(sent[1].document.link).pathname).buffer(true).parse((res, cb) => { const d = []; res.on('data', (c) => d.push(c)); res.on('end', () => cb(null, Buffer.concat(d))); });
+  assert.equal(pdf.status, 200); assert.equal(pdf.body.slice(0, 4).toString(), '%PDF'); assert.equal((await st.get('/api/chat-share/nottherighttokenatallxx.jpg')).status, 404);
   assert.match(r.body.messages.pop().body, /connected to the Tafiki team/);
   assert.equal((await a.post(`/api/chat/${id}/whatsapp`).send({ confirm: true })).status, 400, 'only once');
   await a.post('/api/chat/messages').send({ body: 'Second message' });
-  assert.equal(sent.length, 2); assert.match(sent[1].text.body, /C-\d{4} · Ada Obi/); assert.doesNotMatch(sent[1].text.body, /ada@example.com/);
+  assert.equal(sent.length, 3); assert.match(body(sent[2]), /C-\d{4} · Ada Obi/); assert.doesNotMatch(body(sent[2]), /ada@example.com/);
 });
 test('the webhook verifies with Meta and refuses unsigned calls', async () => {
   const st = require('supertest')(app);
@@ -83,10 +88,10 @@ test('mart chats say FOODCORE Mart, and with two chats open a reply needs the co
   const r = await m.post('/api/chat/messages').send({ body: 'Delivery question' }); assert.equal(r.status, 201); await settle();
   await m.post('/api/chat/messages').send({ body: 'my number is 0812 345 6789' });
   assert.equal((await m.get('/api/chat')).body.chat.waPhone, '+234 812 345 6789');
-  const last = sent[sent.length - 1].text.body; assert.match(last, /FOODCORE Mart/); assert.doesNotMatch(last, /investor/i);
+  const last = body(sent[sent.length - 2]); assert.match(last, /FOODCORE Mart/); assert.doesNotMatch(last, /investor/i);
   const before = sent.length;
   await hook([reply('wamid.IN2', 'Which chat is this?')]);
-  assert.equal(await db('chat_messages').where({ body: 'Which chat is this?' }).first(), undefined); assert.equal(sent.length, before + 1); assert.match(sent[sent.length - 1].text.body, /did not reach a chat/);
+  assert.equal(await db('chat_messages').where({ body: 'Which chat is this?' }).first(), undefined); assert.equal(sent.length, before + 1); assert.match(body(sent[sent.length - 1]), /did not reach a chat/);
   await hook([reply('wamid.IN3', `${r.body.chat.code}: Your truck leaves at 2pm.`)]);
   const g = await m.get('/api/chat'); assert.equal(g.body.messages.find((x) => x.from === 'agent').body, 'Your truck leaves at 2pm.');
 });
@@ -106,7 +111,7 @@ test('the member ends the chat: transcript to the member and support; a late Wha
   const u = await mails('ada@example.com', 'Your Tafiki chat transcript%'); assert.equal(u.length, 1); assert.match(u[0].body_html, /payouts are on the 28th/);
   assert.equal((await mails('support@tafiki.com', `Chat transcript · ${c.code}%`)).length, 1);
   await hook([reply('wamid.IN5', `${c.code} one more thing`)]);
-  assert.match(sent[sent.length - 1].text.body, /already closed/);
+  assert.match(body(sent[sent.length - 1]), /already closed/);
   assert.equal((await m.post(`/api/chat/${c.id}/close`)).status, 404, 'others cannot touch it');
 });
 test('console inbox lists, replies and closes; idle chats close on their own', async () => {
