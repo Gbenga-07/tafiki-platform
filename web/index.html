@@ -6496,6 +6496,10 @@ if(!window.LIVE)render();
 .lc-tag2.ai{background:#E7F4DC;color:#2B5A12}.lc-tag2.ph{background:#FFF1DA;color:#94570A}.lc-tag2.hu{background:#EAF0FD;color:#2F5BD3}
 .lc-msgs .lq-name{display:block;text-align:right;margin:8px 6px 2px 0}
 .lc-msgs .tc-row.ai .lq-b,.lc-msgs .lq-row.them.ai .lq-b{background:#E9F3DF;color:#1D4108}
+
+.lc-tag2.er{background:#FCE8E1;color:#A63A16}
+.lc-waerr{display:flex;gap:12px;align-items:flex-start;margin:12px 16px 0;padding:12px 14px;border-radius:14px;background:#FFF4EF;border:1px solid #F6D2C2;color:#5B2A16}
+.lc-waerr>svg{width:20px;height:20px;flex:none;color:#C2410C;margin-top:1px}.lc-waerr b{display:block;font-size:13.5px}.lc-waerr span{display:block;font-size:13px;line-height:1.45;margin:3px 0 8px}
 </style>
 <script>
 /* ============================== LIVE CHAT ==============================
@@ -6509,7 +6513,7 @@ IC.dots='<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circl
 IC.x='<path d="M6 6l12 12M18 6 6 18"/>';
 IC.spark='<path d="M12 3.5c.4 3.9 2.6 6.1 6.5 6.5-3.9.4-6.1 2.6-6.5 6.5-.4-3.9-2.6-6.1-6.5-6.5 3.9-.4 6.1-2.6 6.5-6.5Z" fill="currentColor" stroke="none"/><path d="M18.5 15.5c.2 1.4.9 2.1 2.3 2.3-1.4.2-2.1.9-2.3 2.3-.2-1.4-.9-2.1-2.3-2.3 1.4-.2 2.1-.9 2.3-2.3Z" fill="currentColor" stroke="none"/>';
 IC.wa='<path d="M3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 8 19.4l-4.5 1.1Z"/><path d="M9 8.6c.2-.4.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1 1.4 1.8 2.4 2.4.2.1.4.1.5 0l.6-.6c.2-.2.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.2.6-.5.8-.6.4-1.4.5-2.1.3-2.4-.8-4.3-2.7-5.1-5.1-.2-.7-.1-1.5.3-2.1Z" fill="currentColor" stroke="none"/>';
-ACT_GROUP.lcReply='members';ACT_GROUP.lcClose='members';['lcOpen','lcTab','lcBack','tcToggle','tcTopic','tcSend','tcAsk','tcNo','tcEnd','tcNew','tcHintX','tcKeep','tcWaYes','tcWaOther','tcWaGo'].forEach(a=>RO_OK.add(a));
+ACT_GROUP.lcReply='members';ACT_GROUP.lcClose='members';ACT_GROUP.lcResend='members';['lcOpen','lcTab','lcBack','tcToggle','tcTopic','tcSend','tcAsk','tcNo','tcEnd','tcNew','tcHintX','tcKeep','tcWaYes','tcWaOther','tcWaGo'].forEach(a=>RO_OK.add(a));
 const MARK='img/foodcore-mark.png',TOPICS=['Payments','My units','Deliveries','My account','Something else'];
 const T={open:false,chat:null,msgs:[],topic:null,busy:false,unread:0,err:'',confirm:false,ended:null,poll:null,bg:null,hint:false,typing:false,ai:{name:'Ewaife',on:true},phone:null,waOther:false};
 const AIN=()=>T.ai&&T.ai.name||'Ewaife',aiOn=()=>!isLive()||!!(T.ai&&T.ai.on);
@@ -6662,10 +6666,11 @@ async function lcLoad(){
 function lcPaint(){const host=el('lc-host');if(!host)return render();const keep=el('lc-ta')?el('lc-ta').value:'';host.innerHTML=lcInner();const ta=el('lc-ta');if(ta)ta.value=keep;const m=el('lc-msgs');if(m)m.scrollTop=m.scrollHeight;}
 function lcInner(){
  const list=L.list,items=list==null?'<p class="ad-none" style="padding:16px">Loading…</p>':list.length?list.map(c=>{const u=c.user||{},w=c.waiting!=null?c.waiting:(c.last&&c.last.from==='user'&&c.status==='open');
-  return `<div class="lc-it ${L.sel===c.id?'on':''}" data-a="lcOpen" data-id="${c.id}"><span class="fx-av">${initials(u.name||'?')}</span><span class="t"><b><span class="fx-ell">${esc(u.name||'Member')}</span><small>${tm(c.lastAt)}</small></b><span class="s">${c.last?(c.last.from==='agent'?'You: ':'')+esc(c.last.body):'No messages yet'}</span><span class="tag ${u.role==='retailer'?'mart':''}">${u.role==='retailer'?'FOODCORE Mart':'Member'} · ${esc(c.code)}${c.topic?' · '+esc(c.topic):''}</span>${c.status==='open'?`<span class="lc-tag2 ${c.mode==='ai'?'ai':c.mode==='confirm_phone'?'ph':'hu'}">${c.mode==='ai'?'Ewaife answering':c.mode==='confirm_phone'?'Confirming WhatsApp':'With the team'}</span>`:''}</span>${w?'<i class="wt" title="Waiting for a reply"></i>':''}</div>`;}).join(''):`<div class="lc-empty"><div>${ic('chat')}<p>No ${L.tab==='open'?'open ':''}chats.</p></div></div>`;
+  return `<div class="lc-it ${L.sel===c.id?'on':''}" data-a="lcOpen" data-id="${c.id}"><span class="fx-av">${initials(u.name||'?')}</span><span class="t"><b><span class="fx-ell">${esc(u.name||'Member')}</span><small>${tm(c.lastAt)}</small></b><span class="s">${c.last?(c.last.from==='agent'?'You: ':'')+esc(c.last.body):'No messages yet'}</span><span class="tag ${u.role==='retailer'?'mart':''}">${u.role==='retailer'?'FOODCORE Mart':'Member'} · ${esc(c.code)}${c.topic?' · '+esc(c.topic):''}</span>${c.status==='open'?`<span class="lc-tag2 ${c.mode==='ai'?'ai':c.mode==='confirm_phone'?'ph':'hu'}">${c.mode==='ai'?'Ewaife answering':c.mode==='confirm_phone'?'Confirming WhatsApp':'With the team'}</span>${c.waError?'<span class="lc-tag2 er">WhatsApp not reached</span>':''}`:''}</span>${w?'<i class="wt" title="Waiting for a reply"></i>':''}</div>`;}).join(''):`<div class="lc-empty"><div>${ic('chat')}<p>No ${L.tab==='open'?'open ':''}chats.</p></div></div>`;
  const cv=L.conv,c=cv&&cv.chat,u=cv&&(cv.user||(c&&c.user))||{};
  const conv=!c?`<div class="lc-empty"><div>${ic('chat')}<p><b>Pick a chat</b><br>Messages from members and marts appear here${L.wa?' and on your WhatsApp':''}.</p></div></div>`:
   `<div class="lc-ch"><button class="fx-btn light" data-a="lcBack" style="padding:0 10px">${ic('back')}</button><span class="fx-av">${initials(u.name||'?')}</span><span class="t"><b>${esc(u.name||'Member')}</b><small>${esc(u.email||'')} · ${u.role==='retailer'?'FOODCORE Mart':'Member'} · ${esc(c.code)}${c.status==='closed'?' · Closed':''}${c.waPhone?` · WhatsApp <a class="ad-link" href="https://wa.me/${String(c.waPhone).replace(/\D/g,'')}" target="_blank" rel="noopener">${esc(c.waPhone)}</a>`:''}${c.status==='open'&&c.mode==='ai'?' · Ewaife is answering; a reply here takes over':''}</small></span>${c.status==='open'?`<button class="fx-btn light" data-a="lcClose" data-id="${c.id}">${ic('check')}End and email transcript</button>`:''}</div>
+  ${c.status==='open'&&c.waError?`<div class="lc-waerr">${ic('wa')}<div><b>This chat did not reach your WhatsApp</b><span>${esc(c.waError)}</span>${c.mode==='human'&&isLive()?`<button class="fx-btn sm" data-a="lcResend" data-id="${c.id}">Send to WhatsApp again</button>`:''}</div></div>`:''}
   <div class="lc-msgs" id="lc-msgs">${bubbles(cv.messages||[],'user')}</div>
   ${c.status==='open'?`<div class="lc-reply"><div class="lq-in"><textarea id="lc-ta" rows="2" placeholder="Type your reply…" maxlength="2000"></textarea><button class="lq-send" data-a="lcReply" data-id="${c.id}" aria-label="Send reply">${ic('send')}</button></div></div>`:''}`;
  const tabs=[['open','Open'],['closed','Closed'],['all','All']].map(([k,t])=>`<button class="${L.tab===k?'on':''}" data-a="lcTab" data-t="${k}">${t}</button>`).join('');
@@ -6678,6 +6683,7 @@ window.faChat=function(){if(!L.timer){L.timer=setInterval(()=>{if(route()!=='adm
 A.lcTab=d=>{L.tab=d.t;L.list=null;lcPaint();lcLoad();};
 A.lcOpen=d=>{L.sel=d.id;L.conv=null;lcLoad();};
 A.lcBack=()=>{L.sel=null;L.conv=null;lcPaint();};
+A.lcResend=async d=>{try{await API('/api/admin/chats/'+d.id+'/resend',{method:'POST'});toast('Sent to your WhatsApp.');}catch(e){toast(e.message);}lcLoad();};
 A.lcReply=async d=>{const ta=el('lc-ta'),v=ta&&ta.value.trim();if(!v||L.busy)return;L.busy=true;
  try{if(isLive())await API('/api/admin/chats/'+d.id+'/reply',{method:'POST',body:{body:v}});
   else{const s=dGet(),x=s.chats.find(c=>c.id===d.id);if(x&&x.status==='open'){const a=(typeof admMe==='function'&&admMe())||{};dMsg(x,'agent',v,'Tafiki Support');x._replyQ=1;x.mode='human';dPut(s);}}

@@ -71,6 +71,9 @@ const mask = (v) => (v ? v.slice(0, 8) + '…' : '(empty)');
   if (!e.WHATSAPP_TOKEN || !e.WHATSAPP_PHONE_NUMBER_ID || !e.WHATSAPP_AGENT_NUMBER) warn('WhatsApp keys are empty: live chat is answered from the console (Live chat page)');
   else {
     ok('WhatsApp relay to the agent number ending ' + String(e.WHATSAPP_AGENT_NUMBER).replace(/\D/g, '').slice(-4));
+    try { const w = require('../src/lib/whatsapp'); const acc = await w.account(); ok('WhatsApp account works: business number ' + (acc.display_phone_number || '?')); }
+    catch (err) { bad('WhatsApp: ' + require('../src/lib/whatsapp').explain(err)); }
+    console.log('    To send yourself a test message: npm run whatsapp:test');
     e.WHATSAPP_VERIFY_TOKEN ? ok('Webhook verify token set') : bad('WHATSAPP_VERIFY_TOKEN is empty: Meta cannot verify the webhook');
     e.WHATSAPP_APP_SECRET ? ok('App secret set: webhook calls are signature-checked') : warn('WHATSAPP_APP_SECRET is empty: webhook calls are not signature-checked');
     e.WHATSAPP_TEMPLATE ? ok('Template fallback: ' + e.WHATSAPP_TEMPLATE) : warn('No WHATSAPP_TEMPLATE: message the business number from your WhatsApp once a day so chats keep reaching you');

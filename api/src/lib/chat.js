@@ -23,7 +23,7 @@ const first = (u) => String(u.name || '').split(' ')[0] || 'there';
 const toDate = (d) => (d == null ? null : new Date(typeof d === 'string' && /^\d+$/.test(d) ? Number(d) : d));
 const iso = (d) => (d == null ? null : toDate(d).toISOString());
 const shape = (c) => c && { id: c.id, code: c.code, status: c.status, topic: c.topic, createdAt: iso(c.created_at), lastAt: iso(c.last_at), closedAt: iso(c.closed_at), closedBy: c.closed_by,
-  mode: c.mode || 'human', waPhone: c.wa_phone ? pretty(c.wa_phone) : null, aiBusy: !!(c.ai_busy_at && Date.now() - toDate(c.ai_busy_at).getTime() < 90000), handedAt: iso(c.handed_at) };
+  waError: c.wa_error || null, mode: c.mode || 'human', waPhone: c.wa_phone ? pretty(c.wa_phone) : null, aiBusy: !!(c.ai_busy_at && Date.now() - toDate(c.ai_busy_at).getTime() < 90000), handedAt: iso(c.handed_at) };
 const shapeM = (m) => ({ id: m.id, from: m.sender, body: m.body, at: iso(m.created_at), agent: m.sender === 'agent' ? m.agent_name || 'Tafiki Support' : m.sender === 'ai' ? m.agent_name || ew.NAME : null });
 
 // Phone numbers: Nigerian numbers written as 0803… become 234803…; numbers written with + keep their country code.
@@ -75,8 +75,8 @@ async function start(user, topic) {
 // once with the team, each new message goes to the team's WhatsApp
 async function relay(chat, user, m) {
   if (!wa.configured() || chat.mode !== 'human') return;
-  try { const id = await wa.sendText(`💬 ${chat.code} · ${who(user)}\n\n${m.body}`); if (id) await getDb()('chat_messages').where({ id: m.id }).update({ wa_id: id }); }
-  catch (e) { console.error('whatsapp relay', chat.code, e.message); }
+  try { const id = await wa.sendText(`💬 ${chat.code} · ${who(user)}\n\n${m.body}`); if (id) await getDb()('chat_messages').where({ id: m.id }).update({ wa_id: id }); await waOk(chat); }
+  catch (e) { await waFail(chat, e, 'relay'); }
 }
 async function post(user, body, topic) {
   const text = String(body || '').trim(); if (!text) throw bad('Type a message first.');
@@ -142,8 +142,11 @@ async function confirmPhone(chat, user, raw) {
   return fresh(chat.id);
 }
 // the whole record to the team's WhatsApp, with the person's WhatsApp number so they can be messaged directly
+// WhatsApp problems are kept on the chat so the console can show them, and logged for `pm2 logs`
+async function waFail(chat, e, what) { const why = wa.explain(e); console.error(`whatsapp ${what}`, chat.code, e.code || '', e.message); await getDb()('chats').where({ id: chat.id }).update({ wa_error: String(why).slice(0, 300) }).catch(() => {}); }
+async function waOk(chat) { if (chat.wa_error) await getDb()('chats').where({ id: chat.id }).update({ wa_error: null }).catch(() => {}); }
 async function handoff(chat, user, note) {
-  if (!wa.configured()) return;
+  if (!wa.configured()) { await getDb()('chats').where({ id: chat.id }).update({ wa_error: 'WhatsApp is not set up on the server (WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID and WHATSAPP_AGENT_NUMBER in api/.env), so this chat is waiting here in the console.' }); return; }
   const lines = (await getDb()('chat_messages').where({ chat_id: chat.id }).whereNot({ sender: 'system' }).orderBy('created_at').orderBy('id'))
     .map((m) => `[${toDate(m.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' })}] ${m.sender === 'user' ? first(user) : m.sender === 'ai' ? (m.agent_name || ew.NAME) : 'Tafiki'}: ${m.body.replace(/\s+/g, ' ').slice(0, 600)}`);
   const head = [`🙋 Tafiki live chat ${chat.code} needs the team`, `${who(user)} · ${roleLabel(user)} · ${user.email}`, `WhatsApp: ${pretty(chat.wa_phone)} · wa.me/${chat.wa_phone}`,
@@ -151,8 +154,8 @@ async function handoff(chat, user, note) {
   const foot = `\n\n↩️ Swipe-reply to this message (or to any of ${first(user)}’s messages) and your reply appears in ${first(user)}’s chat box. With more than one chat open, swipe-reply or start your reply with ${chat.code}. Send /close ${chat.code} to end the chat.`;
   let body = lines.join('\n'); const room = 3900 - head.length - foot.length - 30;
   if (body.length > room) body = '…(earlier messages are in the console)\n' + body.slice(body.length - room + 45).replace(/^[^\n]*\n/, '');
-  try { const id = await wa.sendText(`${head}\n\n— Chat so far —\n${body}${foot}`); if (id && note) await getDb()('chat_messages').where({ id: note.id }).update({ wa_id: id }); }
-  catch (e) { console.error('whatsapp handoff', chat.code, e.message); }
+  try { const id = await wa.sendText(`${head}\n\n— Chat so far —\n${body}${foot}`); if (id && note) await getDb()('chat_messages').where({ id: note.id }).update({ wa_id: id }); await waOk(chat); }
+  catch (e) { await waFail(chat, e, 'handoff'); }
 }
 // a reply from the console takes the chat over from Ewaife
 async function agentReply(chat, text, extra = {}) {
@@ -211,4 +214,5 @@ async function closeIdle() {
   for (const c of idle) { try { await close(c, 'timeout'); } catch (e) { console.error('chat idle close', c.code, e.message); } }
   return idle.length;
 }
-module.exports = { start, post, messages, close, closeIdle, agentReply, fromWhatsApp, openFor, shape, shapeM, who, roleLabel, confirmPhone, phoneAnswer, normPhone, pretty, settle, aiTurn };
+async function resendHandoff(chat) { const u = await getDb()('users').where({ id: chat.user_id }).first(); if (!u || chat.mode !== 'human') throw bad('This chat is not with the team.'); const note = await getDb()('chat_messages').where({ chat_id: chat.id, sender: 'system' }).where('body', 'like', '%connected to the Tafiki team%').orderBy('created_at', 'desc').first(); await handoff(chat, u, note); return fresh(chat.id); }
+module.exports = { resendHandoff, start, post, messages, close, closeIdle, agentReply, fromWhatsApp, openFor, shape, shapeM, who, roleLabel, confirmPhone, phoneAnswer, normPhone, pretty, settle, aiTurn };

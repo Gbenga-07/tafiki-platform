@@ -42,4 +42,29 @@ function incoming(ev) {
   }
   return out;
 }
-module.exports = { configured, sendText, validSignature, incoming, agentNumber };
+// Meta's error codes in plain words, so the console and `npm run whatsapp:test` can say what to fix.
+function explain(e) {
+  const c = Number(e && e.code), m = String((e && e.message) || '');
+  const why = {
+    131030: 'Your WhatsApp number is not on the allowed list. While the Meta app uses a test number, open Meta for Developers > WhatsApp > API Setup, and add your number under "To" (it sends you a code to confirm).',
+    131047: 'WhatsApp’s 24-hour rule: send any message (for example "hi") from your phone to the business number, then try again. To avoid this, set up an approved template in WHATSAPP_TEMPLATE.',
+    131026: 'WhatsApp could not deliver to your number. Check WHATSAPP_AGENT_NUMBER is the number your WhatsApp uses, with country code (for example 14705837872).',
+    190: 'The access token is invalid or has expired. Create a permanent System User token in Meta Business Settings and put it in WHATSAPP_TOKEN.',
+    100: 'Meta did not accept the request. Check WHATSAPP_PHONE_NUMBER_ID is the Phone number ID from WhatsApp > API Setup (not the phone number itself).',
+    10: 'The token does not have WhatsApp permission. Give the System User the whatsapp_business_messaging permission and create a new token.',
+    200: 'The token does not have WhatsApp permission. Give the System User the whatsapp_business_messaging permission and create a new token.',
+    131031: 'The WhatsApp Business account is locked or restricted. Check Meta Business Manager for alerts.',
+    132001: 'The template in WHATSAPP_TEMPLATE does not exist or is not approved yet.',
+    131056: 'Too many messages in a short time. Wait a minute and try again.',
+    133010: 'The business phone number is not registered with the Cloud API yet. Finish registering it in WhatsApp > API Setup.',
+  }[c];
+  return why || (m ? `WhatsApp said: ${m}${c ? ' (code ' + c + ')' : ''}` : 'WhatsApp did not accept the message.');
+}
+// Reads the business number's details: proves the token and Phone number ID work, without sending anything.
+async function account() {
+  const r = await fetch(`https://graph.facebook.com/${E('WHATSAPP_API_VERSION') || 'v21.0'}/${E('WHATSAPP_PHONE_NUMBER_ID')}?fields=display_phone_number,verified_name,quality_rating`, { headers: { Authorization: 'Bearer ' + E('WHATSAPP_TOKEN') } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error((j.error && j.error.message) || 'WhatsApp check failed'); e.code = j.error && j.error.code; throw e; }
+  return j;
+}
+module.exports = { configured, sendText, validSignature, incoming, agentNumber, explain, account };

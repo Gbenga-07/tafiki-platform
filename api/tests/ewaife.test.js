@@ -4,10 +4,11 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert');
 Object.assign(process.env, { ANTHROPIC_API_KEY: 'test-key', WHATSAPP_TOKEN: 't', WHATSAPP_PHONE_NUMBER_ID: '111', WHATSAPP_AGENT_NUMBER: '14705550100', WHATSAPP_APP_SECRET: 'shh' });
 const { setup, addAdmin, agent } = require('./helpers');
-let app, db, a, b, mart, sup, wa = [], calls = [], script = [];
+let app, db, a, b, mart, sup, wa = [], calls = [], script = [], waFail = null;
 const realFetch = global.fetch;
 // script: queue of functions (requestBody) => response body for the AI service
 global.fetch = async (url, opts) => {
+  if (String(url).includes('graph.facebook.com') && waFail) return { ok: false, json: async () => ({ error: waFail }) };
   if (String(url).includes('graph.facebook.com')) { wa.push(JSON.parse(opts.body)); return { ok: true, json: async () => ({ messages: [{ id: 'wamid.H' + wa.length }] }) }; }
   if (String(url).includes('api.anthropic.com')) {
     const body = JSON.parse(opts.body); calls.push(body); const f = script.shift();
@@ -89,6 +90,20 @@ test('if the AI service fails she apologises and moves to the WhatsApp step; a c
   const id = g.body.chat.id; assert.equal((await sup.post(`/api/admin/chats/${id}/reply`).send({ body: 'Hi, Tafiki team here' })).status, 201);
   g = await mart.get('/api/chat'); assert.equal(g.body.chat.mode, 'human');
   const l = await sup.get('/api/admin/chats?status=open'); assert.ok(l.body.chats.every((c) => c.mode));
+});
+test('if WhatsApp refuses the hand-over, the console sees why in plain words and can send it again', async () => {
+  const [c] = await signUp('investor', 'cee@example.com', { firstName: 'Cee', phone: '08037776666' });
+  script.push(use('hand_over_to_team', { reason: 'Needs a person', summary: '' }), say('Let me bring in the team.'));
+  await c.post('/api/chat/messages').send({ body: 'Help please' }); await settle();
+  waFail = { code: 131030, message: 'Recipient phone number not in allowed list' };
+  await c.post('/api/chat/messages').send({ body: 'yes' });
+  const id = (await c.get('/api/chat')).body.chat.id;
+  let x = (await sup.get('/api/admin/chats/' + id)).body.chat; assert.equal(x.mode, 'human'); assert.match(x.waError, /not on the allowed list/);
+  assert.equal((await sup.post(`/api/admin/chats/${id}/resend`)).status, 502);
+  waFail = null; const before = wa.length;
+  const r = await sup.post(`/api/admin/chats/${id}/resend`); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.chat.waError, null);
+  assert.equal(wa.length, before + 1); assert.match(wa[wa.length - 1].text.body, /Cee: Help please/);
+  assert.match(require('../src/lib/whatsapp').explain({ code: 131047 }), /24-hour rule/);
 });
 test('closing emails a transcript that names Ewaife', async () => {
   const id = (await a.get('/api/chat')).body.chat.id; await a.post(`/api/chat/${id}/close`);

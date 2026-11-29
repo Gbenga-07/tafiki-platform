@@ -28,4 +28,10 @@ r.post('/chats/:id/close', requirePerm('members'), async (req, res) => {
   const c = await get(req.params.id); await chat.close(c, 'console', actorOf(req));
   res.json({ chat: await withUser(await get(c.id)) });
 });
+r.post('/chats/:id/resend', requirePerm('members'), async (req, res) => {
+  const c = await get(req.params.id); if (c.status !== 'open') throw bad('This chat has ended.');
+  const after = await chat.resendHandoff(c);
+  if (after.wa_error) return res.status(502).json({ error: after.wa_error });
+  res.json({ chat: await withUser(after) });
+});
 module.exports = r;

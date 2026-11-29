@@ -10,6 +10,7 @@
     "test": "node --test tests/*.test.js",
     "test:mysql": "TEST_DB=mysql node --test --test-concurrency=1 tests/*.test.js",
     "check": "node scripts/check-setup.js",
+    "whatsapp:test": "node scripts/whatsapp-test.js",
     "sim:advance": "node scripts/simulate-time.js",
     "email-templates": "node scripts/email-templates.js"
   },
