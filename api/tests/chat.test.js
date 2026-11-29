@@ -3,9 +3,11 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
 const crypto = require('crypto');
+delete process.env.ANTHROPIC_API_KEY;
 Object.assign(process.env, { WHATSAPP_TOKEN: 't', WHATSAPP_PHONE_NUMBER_ID: '111', WHATSAPP_AGENT_NUMBER: '+1 (470) 555-0100', WHATSAPP_VERIFY_TOKEN: 'verify-me', WHATSAPP_APP_SECRET: 'shh', SUPPORT_EMAIL: 'support@tafiki.com' });
 const { setup, addAdmin, agent } = require('./helpers');
 let app, db, a, m, sup, sent = [], n = 0;
+const m0 = () => m || agent(app);
 const realFetch = global.fetch;
 global.fetch = async (url, opts) => {
   if (!String(url).includes('graph.facebook.com')) return realFetch(url, opts);
@@ -35,14 +37,28 @@ test('chat needs a signed-in user and starts empty', async () => {
   assert.equal((await agent(app).get('/api/chat')).status, 401);
   const r = await a.get('/api/chat'); assert.equal(r.status, 200); assert.equal(r.body.chat, null);
 });
-test('the first message opens a chat and reaches WhatsApp with who is asking', async () => {
+const settle = () => require('../src/lib/chat').settle();
+test('with Ewaife off, the first message asks to confirm the WhatsApp number; nothing goes to WhatsApp yet', async () => {
   const r = await a.post('/api/chat/messages').send({ body: 'Hello, when is my payout?', topic: 'Payments' });
-  assert.equal(r.status, 201); assert.match(r.body.chat.code, /^C-\d{4}$/);
-  assert.equal(sent.length, 1); assert.equal(sent[0].to, '14705550100');
-  assert.match(sent[0].text.body, /Tafiki live chat C-\d{4}/); assert.match(sent[0].text.body, /Ada Obi · Member/); assert.match(sent[0].text.body, /ada@example.com/); assert.match(sent[0].text.body, /Hello, when is my payout\?/);
+  assert.equal(r.status, 201); assert.match(r.body.chat.code, /^C-\d{4}$/); await settle();
+  const g = await a.get('/api/chat'); assert.equal(g.body.chat.mode, 'confirm_phone'); assert.equal(g.body.assistant.on, false);
+  const ask = g.body.messages.filter((x) => x.from === 'ai'); assert.equal(ask.length, 1); assert.match(ask[0].body, /is \+234 803 111 2222 your WhatsApp number/);
+  assert.equal(sent.length, 0, 'nothing sent to WhatsApp before the number is confirmed');
+  await a.post('/api/chat/messages').send({ body: 'hmm what?' }); // not yes, not a number: asked again
+  assert.match((await a.get('/api/chat')).body.messages.filter((x) => x.from === 'ai').pop().body, /tap “Yes”/);
+});
+test('confirming the number hands the whole chat to the team’s WhatsApp with the member’s WhatsApp link; later messages are relayed', async () => {
+  const id = (await a.get('/api/chat')).body.chat.id;
+  assert.notEqual((await m0().post(`/api/chat/${id}/whatsapp`).send({ confirm: true })).status, 200, 'only the owner');
+  const r = await a.post(`/api/chat/${id}/whatsapp`).send({ confirm: true }); assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.chat.mode, 'human'); assert.equal(r.body.chat.waPhone, '+234 803 111 2222');
+  assert.equal(sent.length, 1); const h = sent[0].text.body;
+  assert.equal(sent[0].to, '14705550100'); assert.match(h, /Tafiki live chat C-\d{4} needs the team/); assert.match(h, /Ada Obi · Member · ada@example.com/);
+  assert.match(h, /wa\.me\/2348031112222/); assert.match(h, /Hello, when is my payout\?/); assert.match(h, /Topic: Payments/);
+  assert.match(r.body.messages.pop().body, /connected to the Tafiki team/);
+  assert.equal((await a.post(`/api/chat/${id}/whatsapp`).send({ confirm: true })).status, 400, 'only once');
   await a.post('/api/chat/messages').send({ body: 'Second message' });
-  assert.equal(sent.length, 2); assert.doesNotMatch(sent[1].text.body, /ada@example.com/, 'later messages carry only the code and name');
-  const g = await a.get('/api/chat'); assert.equal(g.body.messages.filter((x) => x.from === 'user').length, 2); assert.equal(g.body.messages[0].from, 'system');
+  assert.equal(sent.length, 2); assert.match(sent[1].text.body, /C-\d{4} · Ada Obi/); assert.doesNotMatch(sent[1].text.body, /ada@example.com/);
 });
 test('the webhook verifies with Meta and refuses unsigned calls', async () => {
   const st = require('supertest')(app);
@@ -51,7 +67,7 @@ test('the webhook verifies with Meta and refuses unsigned calls', async () => {
   assert.equal((await st.post('/webhooks/whatsapp').set('Content-Type', 'application/json').send('{}')).status, 401);
 });
 test('a swipe-reply on WhatsApp lands in the right chat, once, without the chat code', async () => {
-  const first = await db('chat_messages').where({ sender: 'user' }).orderBy('created_at').first();
+  const first = await db('chat_messages').whereNotNull('wa_id').orderBy('created_at').first();
   assert.equal((await hook([reply('wamid.IN1', 'Hi Ada, payouts are on the 28th.', first.wa_id)])).status, 200);
   await hook([reply('wamid.IN1', 'Hi Ada, payouts are on the 28th.', first.wa_id)]); // delivered twice
   const g = await a.get('/api/chat'); const ag = g.body.messages.filter((x) => x.from === 'agent');
@@ -64,7 +80,9 @@ test('messages from other WhatsApp numbers are ignored', async () => {
 });
 test('mart chats say FOODCORE Mart, and with two chats open a reply needs the code or a swipe-reply', async () => {
   m = await signUp('retailer', 'mart@example.com', { shop: 'FOODCORE Obi Stores', area: 'Main road', phone: '08035553333' });
-  const r = await m.post('/api/chat/messages').send({ body: 'Delivery question' }); assert.equal(r.status, 201);
+  const r = await m.post('/api/chat/messages').send({ body: 'Delivery question' }); assert.equal(r.status, 201); await settle();
+  await m.post('/api/chat/messages').send({ body: 'my number is 0812 345 6789' });
+  assert.equal((await m.get('/api/chat')).body.chat.waPhone, '+234 812 345 6789');
   const last = sent[sent.length - 1].text.body; assert.match(last, /FOODCORE Mart/); assert.doesNotMatch(last, /investor/i);
   const before = sent.length;
   await hook([reply('wamid.IN2', 'Which chat is this?')]);

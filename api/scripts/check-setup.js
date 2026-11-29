@@ -62,6 +62,11 @@ const mask = (v) => (v ? v.slice(0, 8) + '…' : '(empty)');
   console.log('\nSecurity codes');
   ['0', 'false', 'off'].includes(String(e.OTP_REQUIRED || 'on').toLowerCase()) ? warn('OTP_REQUIRED is off: withdrawals and bank changes do not ask for a code') : ok('Withdrawals and bank changes need a 6-digit code sent by email');
 
+  console.log('\nEwaife (live-chat assistant)');
+  if (!e.ANTHROPIC_API_KEY) warn('ANTHROPIC_API_KEY is empty: Ewaife is off, so every chat goes straight to the WhatsApp step');
+  else if (['off', '0', 'false'].includes(String(e.EWAIFE || '').toLowerCase())) warn('EWAIFE=off: every chat goes straight to the WhatsApp step');
+  else ok('Ewaife answers live chats first (model ' + (e.EWAIFE_MODEL || e.ANTHROPIC_MODEL || 'claude-sonnet-5-5') + ')');
+
   console.log('\nLive chat (WhatsApp)');
   if (!e.WHATSAPP_TOKEN || !e.WHATSAPP_PHONE_NUMBER_ID || !e.WHATSAPP_AGENT_NUMBER) warn('WhatsApp keys are empty: live chat is answered from the console (Live chat page)');
   else {

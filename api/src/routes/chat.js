@@ -5,13 +5,14 @@ const { getDb } = require('../db');
 const { requireUser } = require('../lib/auth');
 const { HttpError } = require('../lib/util');
 const chat = require('../lib/chat');
+const ew = require('../lib/ewaife');
 const r = express.Router();
 r.use(requireUser);
 const mine = async (req) => { const c = await getDb()('chats').where({ id: req.params.id, user_id: req.user.id }).first(); if (!c) throw new HttpError(404, 'Chat not found.'); return c; };
 // the open chat (if any) with its messages, or the most recent closed one so the member can see it ended
 r.get('/', async (req, res) => {
   const c = (await chat.openFor(req.user.id)) || null;
-  res.json({ chat: chat.shape(c), messages: c ? await chat.messages(c.id) : [], online: true });
+  res.json({ chat: chat.shape(c), messages: c ? await chat.messages(c.id) : [], online: true, assistant: { name: ew.NAME, on: ew.enabled() }, phone: req.user.phone ? chat.pretty(chat.normPhone(req.user.phone) || '') : null });
 });
 r.post('/messages', async (req, res) => {
   const d = z.object({ body: z.string().max(2000), topic: z.string().max(80).optional() }).parse(req.body || {});
@@ -24,6 +25,16 @@ r.get('/:id/messages', async (req, res) => {
 r.post('/:id/close', async (req, res) => {
   const c = await mine(req);
   if (c.status === 'open') await chat.close(c, 'member');
+  res.json({ chat: chat.shape(await getDb()('chats').where({ id: c.id }).first()), messages: await chat.messages(c.id) });
+});
+// confirm the WhatsApp number before the chat goes to the Tafiki team: { confirm: true } for the registered phone, or { phone }
+r.post('/:id/whatsapp', async (req, res) => {
+  const d = z.object({ confirm: z.boolean().optional(), phone: z.string().max(30).optional() }).parse(req.body || {});
+  const c = await mine(req);
+  if (c.status !== 'open' || c.mode !== 'confirm_phone') throw new HttpError(400, 'This chat is not waiting for a WhatsApp number.');
+  const raw = d.phone && d.phone.trim() ? d.phone : d.confirm ? req.user.phone : null;
+  if (!raw || !chat.normPhone(raw)) throw new HttpError(400, 'Enter a valid WhatsApp number, for example 0803 123 4567.');
+  await chat.confirmPhone(c, req.user, raw);
   res.json({ chat: chat.shape(await getDb()('chats').where({ id: c.id }).first()), messages: await chat.messages(c.id) });
 });
 module.exports = r;

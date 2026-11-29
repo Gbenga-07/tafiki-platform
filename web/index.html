@@ -6475,6 +6475,27 @@ if(!window.LIVE)render();
 .lc-wa{display:flex;gap:10px;align-items:flex-start;background:#F4F9EE;border:1px solid #D9E7CB;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#3a4a31;line-height:1.45}
 .lc-wa.off{background:#FFF7EF;border-color:#F6D9BE}.lc-wa svg{width:20px;height:20px;flex:none;color:#25A244}
 @media(max-width:900px){.lc-wrap{grid-template-columns:1fr}.lc-wrap.sel .lc-list{display:none}.lc-wrap:not(.sel) .lc-conv{display:none}}
+
+/* Ewaife */
+.lq-av.ai{background:radial-gradient(120% 90% at 30% 10%,#8BC45A,#3E7A1E 55%,#1D4108);color:#fff}
+.lq-av.ai svg{width:24px;height:24px}
+.lq-tag{display:inline-block;font:700 10px/1 system-ui,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);padding:4px 7px;border-radius:999px;vertical-align:3px;margin-left:6px}
+.lq-row .lq-mini.ai{background:radial-gradient(120% 90% at 30% 10%,#8BC45A,#3E7A1E 55%,#1D4108);color:#fff}
+.lq-row .lq-mini.ai svg{width:15px;height:15px}
+.lq-name em{font-style:normal;font-weight:500;color:#9AA592;margin-left:4px}
+.lq-row.ai .lq-b{background:#fff;border:1px solid #E4EEDB}
+.lq-ewa{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:#fff;margin-bottom:10px;background:radial-gradient(120% 90% at 30% 10%,#8BC45A,#3E7A1E 55%,#1D4108);box-shadow:0 6px 16px rgba(29,65,8,.25)}
+.lq-ewa svg{width:24px;height:24px}
+.lq-wa{display:flex;gap:12px;background:#fff;border:1.5px solid #CFE6C1;border-radius:20px;padding:16px;margin:12px 0 4px;box-shadow:0 6px 18px rgba(29,65,8,.08);animation:lqPop .3s ease}
+.lq-wa>svg{width:26px;height:26px;flex:none;color:#25A244;margin-top:2px}
+.lq-wa-b{flex:1;min-width:0}.lq-wa-b b{display:block;color:#1D4108;font-size:15px}.lq-wa-b p{margin:4px 0 12px;font-size:13.5px;line-height:1.45;color:#4E5E45}.lq-wa-b strong{color:#1D4108;white-space:nowrap}
+.lq-wa-acts{display:flex;flex-wrap:wrap;gap:8px}.lq-wa-acts .lq-btn{padding:10px 14px;font-size:13.5px}
+.lq-wa-in{display:flex;gap:8px}.lq-wa-in input{flex:1;min-width:0;border:1.5px solid #DCE7D1;border-radius:999px;padding:10px 14px;font:15px system-ui,sans-serif;outline:none}
+.lq-wa-in input:focus{border-color:#6FA544;box-shadow:0 0 0 4px rgba(111,165,68,.15)}.lq-wa-in .lq-btn{padding:10px 16px;font-size:13.5px;white-space:nowrap}
+.lc-tag2{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:4px}
+.lc-tag2.ai{background:#E7F4DC;color:#2B5A12}.lc-tag2.ph{background:#FFF1DA;color:#94570A}.lc-tag2.hu{background:#EAF0FD;color:#2F5BD3}
+.lc-msgs .lq-name{display:block;text-align:right;margin:8px 6px 2px 0}
+.lc-msgs .tc-row.ai .lq-b,.lc-msgs .lq-row.them.ai .lq-b{background:#E9F3DF;color:#1D4108}
 </style>
 <script>
 /* ============================== LIVE CHAT ==============================
@@ -6486,10 +6507,12 @@ IC.chat='<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/><p
 IC.send='<path d="M5 12h13M12 5l7 7-7 7"/>';
 IC.dots='<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>';
 IC.x='<path d="M6 6l12 12M18 6 6 18"/>';
+IC.spark='<path d="M12 3.5c.4 3.9 2.6 6.1 6.5 6.5-3.9.4-6.1 2.6-6.5 6.5-.4-3.9-2.6-6.1-6.5-6.5 3.9-.4 6.1-2.6 6.5-6.5Z" fill="currentColor" stroke="none"/><path d="M18.5 15.5c.2 1.4.9 2.1 2.3 2.3-1.4.2-2.1.9-2.3 2.3-.2-1.4-.9-2.1-2.3-2.3 1.4-.2 2.1-.9 2.3-2.3Z" fill="currentColor" stroke="none"/>';
 IC.wa='<path d="M3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 8 19.4l-4.5 1.1Z"/><path d="M9 8.6c.2-.4.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1 1.4 1.8 2.4 2.4.2.1.4.1.5 0l.6-.6c.2-.2.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.2.6-.5.8-.6.4-1.4.5-2.1.3-2.4-.8-4.3-2.7-5.1-5.1-.2-.7-.1-1.5.3-2.1Z" fill="currentColor" stroke="none"/>';
-ACT_GROUP.lcReply='members';ACT_GROUP.lcClose='members';['lcOpen','lcTab','lcBack','tcToggle','tcTopic','tcSend','tcAsk','tcNo','tcEnd','tcNew','tcHintX','tcKeep'].forEach(a=>RO_OK.add(a));
+ACT_GROUP.lcReply='members';ACT_GROUP.lcClose='members';['lcOpen','lcTab','lcBack','tcToggle','tcTopic','tcSend','tcAsk','tcNo','tcEnd','tcNew','tcHintX','tcKeep','tcWaYes','tcWaOther','tcWaGo'].forEach(a=>RO_OK.add(a));
 const MARK='img/foodcore-mark.png',TOPICS=['Payments','My units','Deliveries','My account','Something else'];
-const T={open:false,chat:null,msgs:[],topic:null,busy:false,unread:0,err:'',confirm:false,ended:null,poll:null,bg:null,hint:false,typing:false};
+const T={open:false,chat:null,msgs:[],topic:null,busy:false,unread:0,err:'',confirm:false,ended:null,poll:null,bg:null,hint:false,typing:false,ai:{name:'Ewaife',on:true},phone:null,waOther:false};
+const AIN=()=>T.ai&&T.ai.name||'Ewaife',aiOn=()=>!isLive()||!!(T.ai&&T.ai.on);
 const isLive=()=>!!window.LIVE;
 const meU=()=>{try{return (typeof me==='function'&&me())||(window.LV&&LV.me)||null;}catch(e){return null;}};
 const onUserRoute=()=>{const r=route();if(!(r.startsWith('me')||r.startsWith('shop')))return false;if(isLive())return !!(window.LV&&LV.me);return !!meU();};
@@ -6502,39 +6525,59 @@ const DK='tafiki-chat-demo';
 const dGet=()=>{try{return JSON.parse(localStorage.getItem(DK))||{seq:1000,chats:[]};}catch(e){return {seq:1000,chats:[]};}};
 const dPut=s=>{try{localStorage.setItem(DK,JSON.stringify(s));}catch(e){}};
 const nid=()=>Math.random().toString(36).slice(2,10);
-const dMsg=(c,from,body,agent)=>{const at=new Date().toISOString(),m={id:nid(),from,body,at,agent:from==='agent'?(agent||'Tafiki Support'):null};c.messages.push(m);if(from!=='system')c.lastAt=at;return m;};
+const dMsg=(c,from,body,agent)=>{const at=new Date().toISOString(),m={id:nid(),from,body,at,agent:from==='agent'?(agent||'Tafiki Support'):from==='ai'?(agent||'Ewaife'):null};c.messages.push(m);if(from!=='system')c.lastAt=at;return m;};
 const dOpenFor=(s,uid)=>s.chats.find(c=>c.userId===uid&&c.status==='open');
-const DEMO_REPLY={Payments:'Thanks for reaching out about payments. Bank transfers are confirmed within 24 hours of reaching the escrow account, and card payments show straight away. Could you share your payment reference so I can check it for you?',
- 'My units':'Happy to help with your units. You can see every unit, its package and its status under Units. Which package is your question about?',
- Deliveries:'Thanks! Deliveries are tracked under Orders, and each stage is emailed to you. Share the order number and I will check where it is right now.',
- 'My account':'Of course. Tell me what you would like to change on your account and I will guide you through it.'};
-function demoReply(c){const s=dGet(),x=s.chats.find(y=>y.id===c.id);if(!x||x.status!=='open')return;
- const n=x.messages.filter(m=>m.from==='agent').length,u=meU();
- dMsg(x,'agent',n?'Got it, thank you. I am checking this now and will update you here in a moment.':(DEMO_REPLY[x.topic]||`Hi ${x.first||'there'}, thanks for messaging Tafiki. How can I help you today?`)+'\n\n(This is the demo. On the live site, a real person replies from WhatsApp.)');
- dPut(s);if(T.chat&&T.chat.id===x.id){T.msgs=x.messages.slice();T.typing=false;if(!T.open)T.unread++;paint(true);}}
+/* demo Ewaife: answers from this browser's sample data; on the live site the real Ewaife reads the member's records */
+const demoPhone=u=>u&&u.phone&&/\d{7}/.test(u.phone)?u.phone:null;
+function demoBrain(x,u,text){const t=text.toLowerCase(),f=first(u),mart=u.role==='retailer',nm=N;
+ if(/\b(human|agent|person|someone|staff|team|customer care|speak|call me|refund|complain|complaint|fraud|wrong)\b/.test(t))return {handover:'Wants the Tafiki team'};
+ if(/^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t))return {text:`Hello ${f}! 😊 What can I help you with today?`};
+ if(!mart&&/(unit|stake|how many|my mart|certificate)/.test(t)){const hs=S.holdings.filter(h=>h.userId===u.id&&h.status!=='cancelled');if(!hs.length)return {text:`You don’t have any units yet, ${f}. Tap Invest to see the marts that are open.`};
+  return {text:`You have ${hs.reduce((a,h)=>a+h.slots,0)} units across ${hs.length} stake${hs.length>1?'s':''}:\n`+hs.slice(0,5).map(h=>`• ${h.ref}: ${h.slots} unit${h.slots>1?'s':''} in ${store(h.storeId).name}`).join('\n')+`\nYou can see each one, with its certificate, under My stakes.`};}
+ if(!mart&&/(payout|return|profit|interest|when.*paid|earn)/.test(t)){const p=S.tx.filter(x=>x.userId===u.id&&x.type==='payout');return {text:`Payouts come every ${S.st.cycleDays} days into your Tafiki wallet, from what your mart sells. The target is 8.33% a quarter on your units, but it isn’t guaranteed.${p.length?` Your last payout was ${nm(p[p.length-1].amount)} on ${fd(p[p.length-1].date)}.`:''}`};}
+ if(!mart&&/(wallet|balance|withdraw)/.test(t))return {text:`Your wallet has ${nm(balance(u.id))} available, ${f}. To withdraw, go to Wallet, tap Withdraw, and enter the code we email you. It goes to your bank on file.`};
+ if(/(fee|membership)/.test(t))return {text:`The cooperative membership fee is ${nm(S.st.memberFee||50000)} a year. It’s added once to your first stake each membership year, it isn’t refundable, and it doesn’t earn returns.`};
+ if(/(open|available|buy|invest|new mart)/.test(t)&&!mart){const fs=S.stores.filter(x=>x.stage!=='trading'&&!x.suspended);return {text:fs.length?`These marts are open for units now:\n`+fs.slice(0,4).map(x=>`• ${x.name}: ${freeSlots(x)} of 40 units left`).join('\n')+`\nTap Invest to choose one.`:'No marts are open for units right now. New ones are announced by email.'};}
+ if(/(order|deliver|stock|truck|arriv)/.test(t)){const ds=S.deliveries.filter(d=>mart?d.toType==='shop'&&d.toId===u.id:false).slice(-1)[0];return {text:ds?`Your latest order #${ds.code} is ${['waiting for pick-up','picked up','in transit','delivered'][ds.status]}. When it arrives, count the bags and tap All received in Orders.`:`Each stage of a delivery is shown under Orders and emailed to you. Tell me the order number and I’ll check it.`};}
+ if(mart&&/(remit|pay tafiki|owe|due)/.test(t))return {text:`You pay Tafiki only after the goods sell. After the day-28 audit, pay the audited sales into the Tafiki Collections Account and report it under Remittance${typeof dueFx==='function'?`. Right now ${nm(dueFx(u))} is due`:''}.`};
+ const n=(x.unknown||0)+1;x.unknown=n;
+ return n>=2?{handover:'Ewaife could not answer this question'}:{text:`I want to be sure I get this right, ${f}. Could you tell me a bit more about what you need?`};}
+function demoEwaife(c){const s=dGet(),x=s.chats.find(y=>y.id===c.id);if(!x||x.status!=='open'||x.mode!=='ai')return;const u=meU();
+ const last=[...x.messages].reverse().find(m=>m.from==='user');const r=demoBrain(x,u,last?last.body:'');
+ const firstReply=!x.messages.some(m=>m.from==='ai');
+ if(r.text)dMsg(x,'ai',r.text+(firstReply?'\n\n(Demo: on the live site I read your real records.)':''));
+ if(r.handover){dMsg(x,'ai',`I’ll bring in the Tafiki team to help with this.`);x.mode='confirm_phone';const p=demoPhone(u);
+  dMsg(x,'ai',p?`To connect you with the Tafiki team, please confirm: is ${p} your WhatsApp number? The team will see this whole chat on WhatsApp and reply to you here.`:'To connect you with the Tafiki team, please type the phone number you use on WhatsApp (for example 0803 123 4567).');}
+ dPut(s);if(T.chat&&T.chat.id===x.id){T.chat={...x};T.msgs=x.messages.slice();T.typing=false;if(!T.open)T.unread++;paint(true);}}
+function demoWa(x,phone){x.mode='human';x.waPhone=phone;dMsg(x,'system',`You’re now connected to the Tafiki team. They can see this whole chat and will reply here, and may also message you on WhatsApp at ${phone}.`);
+ setTimeout(()=>{const s=dGet(),y=s.chats.find(z=>z.id===x.id);if(!y||y.status!=='open'||y._replyQ)return;dMsg(y,'agent',`Hi ${y.first||'there'}, Tafiki team here. I’ve read your chat with Ewaife and I’m on it.\n\n(Demo: on the live site, this reply comes from WhatsApp or the console.)`);dPut(s);if(T.chat&&T.chat.id===y.id){T.chat={...y};T.msgs=y.messages.slice();if(!T.open)T.unread++;paint(true);}},3500);}
 function demoClose(c,by){const s=dGet(),x=s.chats.find(y=>y.id===c.id);if(!x||x.status!=='open')return x;x.status='closed';x.closedAt=new Date().toISOString();x.closedBy=by;
  dMsg(x,'system',(by==='member'?'You ended the chat.':'Tafiki Support ended the chat.')+' A transcript has been emailed to you.');dPut(s);return x;}
 /* ---------- data ---------- */
 async function load(){
- if(isLive()){const r=await API('/api/chat');T.chat=r.chat;T.msgs=r.messages||[];return;}
+ if(isLive()){const r=await API('/api/chat');T.chat=r.chat;T.msgs=r.messages||[];if(r.assistant)T.ai=r.assistant;T.phone=r.phone||null;T.typing=!!(r.chat&&r.chat.aiBusy);return;}
  const u=meU(),x=u&&dOpenFor(dGet(),u.id);T.chat=x?{...x}:null;T.msgs=x?x.messages.slice():[];}
 async function refresh(){if(!T.chat)return;
  if(isLive()){const last=T.msgs[T.msgs.length-1],q=last?'?after='+encodeURIComponent(last.at):'';const r=await API(`/api/chat/${T.chat.id}/messages${q}`);
   const fresh=(r.messages||[]).filter(m=>!T.msgs.some(o=>o.id===m.id));T.chat=r.chat;
-  if(fresh.length){T.msgs=T.msgs.concat(fresh);const agentN=fresh.filter(m=>m.from==='agent').length;if(agentN){T.typing=false;if(!T.open){T.unread+=agentN;hintNew();}}}
+  const wasTyping=T.typing;T.typing=!!(T.chat&&T.chat.aiBusy);
+  if(fresh.length){T.msgs=T.msgs.concat(fresh);const agentN=fresh.filter(m=>m.from==='agent'||m.from==='ai').length;if(agentN&&!T.open){T.unread+=agentN;hintNew();}}
   if(T.chat.status==='closed'&&!T.ended){T.ended=T.chat;}
-  return fresh.length||T.chat.status==='closed';}
+  return fresh.length||T.chat.status==='closed'||wasTyping!==T.typing;}
  const x=dGet().chats.find(c=>c.id===T.chat.id);if(!x)return;const ch=x.messages.length!==T.msgs.length||x.status!==T.chat.status;T.chat={...x};T.msgs=x.messages.slice();if(x.status==='closed'&&!T.ended)T.ended=T.chat;return ch;}
-async function send(text){const u=meU();if(!text||T.busy)return;T.busy=true;T.err='';
+async function send(text){const u=meU();if(!text||T.busy)return;T.waOther=false;T.busy=true;T.err='';
  const tmp={id:'tmp'+nid(),from:'user',body:text,at:new Date().toISOString(),pending:1};T.msgs.push(tmp);T.ended=null;paint(true);
  try{
   if(isLive()){const r=await API('/api/chat/messages',{method:'POST',body:{body:text,...(T.topic&&!T.chat?{topic:T.topic}:{})}});
    const fresh=!T.chat||T.chat.id!==r.chat.id;T.chat=r.chat;T.msgs=T.msgs.filter(m=>m!==tmp);
-   if(fresh){const g=await API('/api/chat');T.msgs=g.messages||[r.message];}else if(!T.msgs.some(m=>m.id===r.message.id))T.msgs.push(r.message);}
+   if(fresh){const g=await API('/api/chat');T.msgs=g.messages||[r.message];if(g.assistant)T.ai=g.assistant;T.phone=g.phone||null;T.chat=g.chat||T.chat;}else if(!T.msgs.some(m=>m.id===r.message.id))T.msgs.push(r.message);
+   T.typing=T.chat&&(T.chat.mode==='ai'||!!T.chat.aiBusy);if(T.chat&&T.chat.mode==='confirm_phone'){try{const q=await API(`/api/chat/${T.chat.id}/messages`);T.msgs=q.messages;T.chat=q.chat;}catch(e){}}}
   else{const s=dGet();let x=dOpenFor(s,u.id);if(!x){x={id:nid(),code:'C-'+(++s.seq),userId:u.id,name:u.role==='retailer'?(u.shop||u.name):u.name,role:u.role,email:u.email,first:first(u),status:'open',topic:T.topic,createdAt:new Date().toISOString(),lastAt:null,messages:[]};
-    s.chats.unshift(x);dMsg(x,'system',`Chat ${x.code} started. A member of the Tafiki team will reply here, usually within a few minutes during working hours.`);}
-   dMsg(x,'user',text);dPut(s);T.chat={...x};T.msgs=x.messages.slice();
-   const agentLast=[...x.messages].reverse().find(m=>m.from!=='system');if(!x._replyQ){T.typing=true;setTimeout(()=>demoReply(x),2200+Math.random()*1200);}}
+    x.mode='ai';s.chats.unshift(x);dMsg(x,'system',`Chat ${x.code} started. Ewaife, Tafiki’s assistant, answers first and brings in the Tafiki team if needed.`);}
+   dMsg(x,'user',text);
+   if(x.mode==='confirm_phone'){const p=demoPhone(u),yes=/^(y|yes|yeah|yep|correct|ok|sure|it is)\b/i.test(text),d=text.replace(/[^\d+]/g,'');if(yes&&p)demoWa(x,p);else if(d.replace(/\D/g,'').length>=10)demoWa(x,text.trim());else dMsg(x,'ai',p?`Please tap “Yes” if ${p} is your WhatsApp number, or type the number you use on WhatsApp.`:'Please type the phone number you use on WhatsApp, for example 0803 123 4567.');}
+   dPut(s);T.chat={...x};T.msgs=x.messages.slice();
+   if(x.mode==='ai'){T.typing=true;setTimeout(()=>demoEwaife(x),1300+Math.random()*900);}}
  }catch(e){T.msgs=T.msgs.filter(m=>m!==tmp);T.err=e.message||'Message not sent. Try again.';const ta=document.getElementById('lq-ta');if(ta&&!ta.value)ta.value=text;}
  T.busy=false;paint(true);startPoll();}
 async function endChat(){if(!T.chat)return;T.confirm=false;T.busy=true;paint();
@@ -6543,7 +6586,7 @@ async function endChat(){if(!T.chat)return;T.confirm=false;T.busy=true;paint();
  T.busy=false;paint(true);}
 /* ---------- polling: every 3 s while open, every 20 s in the background while a chat is open ---------- */
 function startPoll(){stopPoll();if(!T.chat||T.chat.status!=='open')return;
- T.poll=setInterval(async()=>{if(document.hidden)return;try{const ch=await refresh();if(ch)paint(true);if(T.chat&&T.chat.status!=='open')stopPoll();}catch(e){}},T.open?3000:20000);}
+ T.poll=setInterval(async()=>{if(document.hidden)return;try{const ch=await refresh();if(ch)paint(true);if(T.chat&&T.chat.status!=='open')stopPoll();}catch(e){}},T.open?((T.typing||(T.chat&&T.chat.aiBusy))?1500:3000):20000);}
 function stopPoll(){if(T.poll)clearInterval(T.poll);T.poll=null;}
 /* ---------- rendering ---------- */
 function el(id){return document.getElementById(id);}
@@ -6552,9 +6595,9 @@ function bubbles(list,mine){let out='',lastDay='',prev=null;
  for(const m of list){const d=dy(m.at);if(d&&d!==lastDay){out+=`<div class="lq-day"><span>${d}</span></div>`;lastDay=d;prev=null;}
   if(m.from==='system'){out+=`<div class="lq-sys">${esc(m.body)}</div>`;prev=null;continue;}
   const side=m.from===mine?'me':'them',same=prev&&prev.from===m.from;
-  if(side==='them'&&!same&&m.from==='agent')out+=`<div class="lq-name">${esc(m.agent||'Tafiki Support')}</div>`;
+  if(side==='them'&&!same&&(m.from==='agent'||m.from==='ai'))out+=`<div class="lq-name">${m.from==='ai'?`${esc(m.agent||'Ewaife')} <em>Tafiki assistant</em>`:esc(m.agent||'Tafiki Support')}</div>`;
   if(side==='them'&&!same&&m.from==='user'&&mine!=='user')out+='';
-  out+=`<div class="lq-row ${side}">${side==='them'&&mine==='user'?`<span class="lq-mini ${same?'blank':''}"><img src="${MARK}" alt=""></span>`:''}<div class="lq-b">${esc(m.body)}<span class="lq-t">${tm(m.at)}${side==='me'&&mine==='user'?(m.pending?' · Sending…':' ✓'):''}</span></div></div>`;prev=m;}
+  out+=`<div class="lq-row ${side} ${m.from==='ai'?'ai':''}">${side==='them'&&mine==='user'?(m.from==='ai'?`<span class="lq-mini ai ${same?'blank':''}">${ic('spark')}</span>`:`<span class="lq-mini ${same?'blank':''}"><img src="${MARK}" alt=""></span>`):''}<div class="lq-b">${esc(m.body)}<span class="lq-t">${tm(m.at)}${side==='me'&&mine==='user'?(m.pending?' · Sending…':' ✓'):''}</span></div></div>`;prev=m;}
  return out;}
 function paint(scroll){ensure();const root=el('lq-root'),show=onUserRoute();
  if(!show){root.innerHTML='';document.body.classList.remove('lq-lock');return;}
@@ -6562,19 +6605,21 @@ function paint(scroll){ensure();const root=el('lq-root'),show=onUserRoute();
  const fab=`<button class="lq-fab ${T.open?'open':''}" data-a="tcToggle" aria-label="Chat with Tafiki Support${T.unread?', '+T.unread+' new':''}">${T.unread?'':'<span class="lq-ring"></span>'}${ic('chat')}${T.unread?`<span class="lq-badge">${T.unread}</span>`:''}</button>`;
  const hint=!T.open&&T.hint?`<div class="lq-hint">${T.unread?'New reply from Tafiki Support':'Questions? Chat with us'}<button data-a="tcHintX" aria-label="Dismiss">×</button></div>`:'';
  if(!T.open){root.innerHTML=fab+hint;document.body.classList.remove('lq-lock');return;}
- const open=T.chat&&T.chat.status==='open',hasUser=T.msgs.some(m=>m.from==='user'),waiting=open&&hasUser&&!T.msgs.slice(T.msgs.findLastIndex?T.msgs.findLastIndex(m=>m.from==='user'):0).some(m=>m.from==='agent');
- const welcome=!hasUser&&!T.ended?`<div class="lq-welcome"><h3>Hi ${esc(first(u))} 👋</h3><p>We’re here to help with your ${u&&u.role==='retailer'?'mart, stock and deliveries':'units, payments and account'}. Pick a topic or just type below.</p>
+ const open=T.chat&&T.chat.status==='open',mode=open?(T.chat.mode||'human'):(aiOn()?'ai':'human'),hasUser=T.msgs.some(m=>m.from==='user'),waiting=open&&mode==='human'&&hasUser&&!T.msgs.slice(T.msgs.findLastIndex?T.msgs.findLastIndex(m=>m.from==='user'):0).some(m=>m.from==='agent');
+ const ewa=mode!=='human'&&aiOn(),phone=T.phone||(!isLive()?demoPhone(u):null);
+ const welcome=!hasUser&&!T.ended?`<div class="lq-welcome">${ewa?`<span class="lq-ewa">${ic('spark')}</span>`:''}<h3>Hi ${esc(first(u))} 👋${ewa?` I’m ${esc(AIN())}`:''}</h3><p>${ewa?`Tafiki’s assistant. Ask me anything about your ${u&&u.role==='retailer'?'mart, stock, deliveries and remittances':'units, payments, payouts and account'}. I answer straight away, and I’ll bring in the Tafiki team if I can’t help.`:`We’re here to help with your ${u&&u.role==='retailer'?'mart, stock and deliveries':'units, payments and account'}. Pick a topic or just type below.`}</p>
   <div class="lq-chips">${TOPICS.filter(t=>!(u&&u.role==='retailer'&&t==='My units')).map(t=>`<button data-a="tcTopic" data-t="${t}" class="${T.topic===t?'on':''}">${t}</button>`).join('')}</div></div>`:'';
  const list=T.ended&&!open?T.msgs:T.msgs;
- const typing=T.typing&&open?`<div class="lq-row them"><span class="lq-mini"><img src="${MARK}" alt=""></span><div class="lq-b" style="padding:0"><span class="lq-typing"><i></i><i></i><i></i></span></div></div>`:'';
- const wait=waiting&&!T.typing?`<div class="lq-wait">${ic('check')}Sent to the Tafiki team. We’ll reply right here.</div>`:'';
+ const typing=(T.typing||(T.chat&&T.chat.aiBusy))&&open&&mode==='ai'?`<div class="lq-row them ai"><span class="lq-mini ai">${ic('spark')}</span><div class="lq-b" style="padding:0"><span class="lq-typing"><i></i><i></i><i></i></span></div></div>`:'';
+ const wait=waiting?`<div class="lq-wait">${ic('check')}Sent to the Tafiki team on WhatsApp. They’ll reply right here.</div>`:'';
+ const wacard=open&&mode==='confirm_phone'?`<div class="lq-wa">${ic('wa')}<div class="lq-wa-b"><b>Connect with the Tafiki team</b>${phone&&!T.waOther?`<p>Is <strong>${esc(phone)}</strong> your WhatsApp number? The team sees this whole chat there and replies to you here.</p><div class="lq-wa-acts"><button class="lq-btn" data-a="tcWaYes">Yes, that’s my WhatsApp</button><button class="lq-btn ghost" data-a="tcWaOther">Use another number</button></div>`:`<p>Type the number you use on WhatsApp. The team sees this whole chat there and replies to you here.</p><div class="lq-wa-in"><input id="lq-wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 123 4567" aria-label="WhatsApp number"><button class="lq-btn" data-a="tcWaGo">Connect me</button></div>`}</div></div>`:'';
  const ended=T.ended&&!open?`<div class="lq-ended"><div class="lq-ok">${ic('check')}</div><b>Chat ended</b><p>A transcript is on its way to <b style="display:inline;font-size:inherit">${esc(emailOf(u))}</b>. Thanks for chatting with us!</p><button class="lq-btn warm" data-a="tcNew">Start a new chat</button></div>`:'';
  const sheet=T.confirm?`<div class="lq-sheet" data-a="tcNo"><div data-a="tcKeep"><h4>End this chat?</h4><p>We’ll email a copy of this conversation to <b>${esc(emailOf(u))}</b> and to the Tafiki support team.</p><div class="acts"><button class="lq-btn ghost" data-a="tcNo">Keep chatting</button><button class="lq-btn" data-a="tcEnd">End chat</button></div></div></div>`:'';
  root.innerHTML=fab+`<section class="lq-panel" role="dialog" aria-label="Chat with Tafiki Support">
-  <div class="lq-head"><div class="lq-top"><span class="lq-av"><img src="${MARK}" alt=""><i></i></span><span class="lq-who"><b>Tafiki Support</b><small>${open&&T.chat?esc(T.chat.code)+' · ':''}Usually replies in a few minutes</small></span><button class="lq-ib" data-a="tcToggle" aria-label="Minimise chat">${ic('x')}</button></div>
+  <div class="lq-head"><div class="lq-top"><span class="lq-av ${ewa?'ai':''}">${ewa?ic('spark'):`<img src="${MARK}" alt="">`}<i></i></span><span class="lq-who"><b>${ewa?esc(AIN())+' <em class="lq-tag">Assistant</em>':'Tafiki Support'}</b><small>${open&&T.chat?esc(T.chat.code)+' · ':''}${mode==='ai'&&ewa?'Tafiki’s assistant · answers instantly':mode==='confirm_phone'?'Connecting you to the Tafiki team':'The Tafiki team · replies here'}</small></span><button class="lq-ib" data-a="tcToggle" aria-label="Minimise chat">${ic('x')}</button></div>
   ${open&&hasUser?`<button class="lq-end" data-a="tcAsk">${ic('check')}End chat and email transcript</button>`:''}</div>
-  <div class="lq-body" id="lq-body">${welcome}${bubbles(list,'user')}${typing}${wait}${ended}${T.err?`<p class="lq-err">${esc(T.err)}</p>`:''}</div>
-  ${T.ended&&!open?'':`<div class="lq-foot"><div class="lq-in"><textarea id="lq-ta" rows="1" placeholder="Type your message…" maxlength="2000" aria-label="Message"></textarea><button class="lq-send" id="lq-send" data-a="tcSend" aria-label="Send" disabled>${ic('send')}</button></div><div class="lq-note">Replies arrive here. When the chat ends, we email you a transcript.</div></div>`}
+  <div class="lq-body" id="lq-body">${welcome}${bubbles(list,'user')}${typing}${wait}${wacard}${ended}${T.err?`<p class="lq-err">${esc(T.err)}</p>`:''}</div>
+  ${T.ended&&!open?'':`<div class="lq-foot"><div class="lq-in"><textarea id="lq-ta" rows="1" placeholder="${mode==='confirm_phone'?'Or type your WhatsApp number…':ewa?'Ask Ewaife anything…':'Type your message…'}" maxlength="2000" aria-label="Message"></textarea><button class="lq-send" id="lq-send" data-a="tcSend" aria-label="Send" disabled>${ic('send')}</button></div><div class="lq-note">${ewa?'Ewaife is an AI assistant and can make mistakes. When the chat ends, we email you a transcript.':'Replies arrive here. When the chat ends, we email you a transcript.'}</div></div>`}
   ${sheet}</section>`;
  document.body.classList.toggle('lq-lock',innerWidth<=900);
  const ta=el('lq-ta');if(ta){ta.value=keep;grow(ta);if(hadFocus||scroll===true&&innerWidth>900)ta.focus();}
@@ -6586,6 +6631,12 @@ document.addEventListener('keydown',e=>{if(e.target.id==='lq-ta'&&e.key==='Enter
 A.tcToggle=async()=>{T.open=!T.open;T.hint=false;if(T.open){T.unread=0;T.err='';paint();try{await load();}catch(e){T.err=e.message;}paint(true);}else{T.confirm=false;paint();}startPoll();};
 A.tcTopic=d=>{T.topic=T.topic===d.t?null:d.t;paint();const ta=el('lq-ta');if(ta&&T.topic&&!ta.value){ta.value=({Payments:'Hi, I have a question about a payment.','My units':'Hi, I have a question about my units.',Deliveries:'Hi, I have a question about a delivery.','My account':'Hi, I need help with my account.'}[T.topic]||'');grow(ta);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}};
 A.tcSend=()=>{const ta=el('lq-ta');if(!ta)return;const v=ta.value.trim();if(!v)return;ta.value='';grow(ta);send(v);};
+async function confirmWa(body){if(!T.chat||T.busy)return;T.busy=true;T.err='';paint();
+ try{if(isLive()){const r=await API(`/api/chat/${T.chat.id}/whatsapp`,{method:'POST',body});T.chat=r.chat;T.msgs=r.messages;}
+  else{const s=dGet(),x=s.chats.find(y=>y.id===T.chat.id);if(x&&x.mode==='confirm_phone'){demoWa(x,body.phone||demoPhone(meU()));dPut(s);T.chat={...x};T.msgs=x.messages.slice();}}
+  T.waOther=false;}catch(e){T.err=e.message;}T.busy=false;paint(true);startPoll();}
+A.tcWaYes=()=>confirmWa({confirm:true});A.tcWaOther=()=>{T.waOther=true;paint(true);setTimeout(()=>{const i=el('lq-wa');if(i)i.focus();},50);};
+A.tcWaGo=()=>{const v=((el('lq-wa')||{}).value||'').trim();if(v.replace(/\D/g,'').length<10){T.err='Enter your WhatsApp number, for example 0803 123 4567.';return paint(true);}confirmWa({phone:v});};
 A.tcKeep=()=>{};A.tcAsk=()=>{T.confirm=true;paint();};A.tcNo=()=>{T.confirm=false;paint();};A.tcEnd=()=>endChat();
 A.tcNew=()=>{T.chat=null;T.msgs=[];T.ended=null;T.topic=null;T.err='';paint(true);};
 A.tcHintX=()=>{T.hint=false;try{sessionStorage.setItem('lq-hint','1');}catch(e){}paint();};
@@ -6603,7 +6654,7 @@ window.TC=T;
 /* ============ Console: Live Chat inbox ============ */
 const L={tab:'open',sel:null,list:null,conv:null,wa:null,timer:null,busy:false};
 function lcDemo(){const s=dGet();return s.chats.map(c=>({id:c.id,code:c.code,status:c.status,topic:c.topic,createdAt:c.createdAt,lastAt:c.lastAt||c.createdAt,closedAt:c.closedAt,closedBy:c.closedBy,
- user:{name:c.name,email:c.email,role:c.role},last:[...c.messages].reverse().find(m=>m.from!=='system')||null,waiting:(()=>{const l=[...c.messages].reverse().find(m=>m.from!=='system');return c.status==='open'&&l&&l.from==='user';})(),messages:c.messages}));}
+ mode:c.mode||'human',waPhone:c.waPhone||null,user:{name:c.name,email:c.email,role:c.role},last:[...c.messages].reverse().find(m=>m.from!=='system')||null,waiting:(()=>{const l=[...c.messages].reverse().find(m=>m.from!=='system');return c.status==='open'&&l&&l.from==='user';})(),messages:c.messages}));}
 async function lcLoad(){
  if(isLive()){try{const r=await API('/api/admin/chats?status='+L.tab);L.list=r.chats;L.wa=r.whatsapp;if(L.sel){const c=await API('/api/admin/chats/'+L.sel);L.conv=c;}}catch(e){L.err=e.message;}}
  else{L.list=lcDemo().filter(c=>L.tab==='all'||c.status===L.tab);L.wa=false;if(L.sel){const c=lcDemo().find(x=>x.id===L.sel);L.conv=c?{chat:c,messages:c.messages,user:c.user}:null;}}
@@ -6611,10 +6662,10 @@ async function lcLoad(){
 function lcPaint(){const host=el('lc-host');if(!host)return render();const keep=el('lc-ta')?el('lc-ta').value:'';host.innerHTML=lcInner();const ta=el('lc-ta');if(ta)ta.value=keep;const m=el('lc-msgs');if(m)m.scrollTop=m.scrollHeight;}
 function lcInner(){
  const list=L.list,items=list==null?'<p class="ad-none" style="padding:16px">Loading…</p>':list.length?list.map(c=>{const u=c.user||{},w=c.waiting!=null?c.waiting:(c.last&&c.last.from==='user'&&c.status==='open');
-  return `<div class="lc-it ${L.sel===c.id?'on':''}" data-a="lcOpen" data-id="${c.id}"><span class="fx-av">${initials(u.name||'?')}</span><span class="t"><b><span class="fx-ell">${esc(u.name||'Member')}</span><small>${tm(c.lastAt)}</small></b><span class="s">${c.last?(c.last.from==='agent'?'You: ':'')+esc(c.last.body):'No messages yet'}</span><span class="tag ${u.role==='retailer'?'mart':''}">${u.role==='retailer'?'FOODCORE Mart':'Member'} · ${esc(c.code)}${c.topic?' · '+esc(c.topic):''}</span></span>${w?'<i class="wt" title="Waiting for a reply"></i>':''}</div>`;}).join(''):`<div class="lc-empty"><div>${ic('chat')}<p>No ${L.tab==='open'?'open ':''}chats.</p></div></div>`;
+  return `<div class="lc-it ${L.sel===c.id?'on':''}" data-a="lcOpen" data-id="${c.id}"><span class="fx-av">${initials(u.name||'?')}</span><span class="t"><b><span class="fx-ell">${esc(u.name||'Member')}</span><small>${tm(c.lastAt)}</small></b><span class="s">${c.last?(c.last.from==='agent'?'You: ':'')+esc(c.last.body):'No messages yet'}</span><span class="tag ${u.role==='retailer'?'mart':''}">${u.role==='retailer'?'FOODCORE Mart':'Member'} · ${esc(c.code)}${c.topic?' · '+esc(c.topic):''}</span>${c.status==='open'?`<span class="lc-tag2 ${c.mode==='ai'?'ai':c.mode==='confirm_phone'?'ph':'hu'}">${c.mode==='ai'?'Ewaife answering':c.mode==='confirm_phone'?'Confirming WhatsApp':'With the team'}</span>`:''}</span>${w?'<i class="wt" title="Waiting for a reply"></i>':''}</div>`;}).join(''):`<div class="lc-empty"><div>${ic('chat')}<p>No ${L.tab==='open'?'open ':''}chats.</p></div></div>`;
  const cv=L.conv,c=cv&&cv.chat,u=cv&&(cv.user||(c&&c.user))||{};
  const conv=!c?`<div class="lc-empty"><div>${ic('chat')}<p><b>Pick a chat</b><br>Messages from members and marts appear here${L.wa?' and on your WhatsApp':''}.</p></div></div>`:
-  `<div class="lc-ch"><button class="fx-btn light" data-a="lcBack" style="padding:0 10px">${ic('back')}</button><span class="fx-av">${initials(u.name||'?')}</span><span class="t"><b>${esc(u.name||'Member')}</b><small>${esc(u.email||'')} · ${u.role==='retailer'?'FOODCORE Mart':'Member'} · ${esc(c.code)}${c.status==='closed'?' · Closed':''}</small></span>${c.status==='open'?`<button class="fx-btn light" data-a="lcClose" data-id="${c.id}">${ic('check')}End and email transcript</button>`:''}</div>
+  `<div class="lc-ch"><button class="fx-btn light" data-a="lcBack" style="padding:0 10px">${ic('back')}</button><span class="fx-av">${initials(u.name||'?')}</span><span class="t"><b>${esc(u.name||'Member')}</b><small>${esc(u.email||'')} · ${u.role==='retailer'?'FOODCORE Mart':'Member'} · ${esc(c.code)}${c.status==='closed'?' · Closed':''}${c.waPhone?` · WhatsApp <a class="ad-link" href="https://wa.me/${String(c.waPhone).replace(/\D/g,'')}" target="_blank" rel="noopener">${esc(c.waPhone)}</a>`:''}${c.status==='open'&&c.mode==='ai'?' · Ewaife is answering; a reply here takes over':''}</small></span>${c.status==='open'?`<button class="fx-btn light" data-a="lcClose" data-id="${c.id}">${ic('check')}End and email transcript</button>`:''}</div>
   <div class="lc-msgs" id="lc-msgs">${bubbles(cv.messages||[],'user')}</div>
   ${c.status==='open'?`<div class="lc-reply"><div class="lq-in"><textarea id="lc-ta" rows="2" placeholder="Type your reply…" maxlength="2000"></textarea><button class="lq-send" data-a="lcReply" data-id="${c.id}" aria-label="Send reply">${ic('send')}</button></div></div>`:''}`;
  const tabs=[['open','Open'],['closed','Closed'],['all','All']].map(([k,t])=>`<button class="${L.tab===k?'on':''}" data-a="lcTab" data-t="${k}">${t}</button>`).join('');
@@ -6629,7 +6680,7 @@ A.lcOpen=d=>{L.sel=d.id;L.conv=null;lcLoad();};
 A.lcBack=()=>{L.sel=null;L.conv=null;lcPaint();};
 A.lcReply=async d=>{const ta=el('lc-ta'),v=ta&&ta.value.trim();if(!v||L.busy)return;L.busy=true;
  try{if(isLive())await API('/api/admin/chats/'+d.id+'/reply',{method:'POST',body:{body:v}});
-  else{const s=dGet(),x=s.chats.find(c=>c.id===d.id);if(x&&x.status==='open'){const a=(typeof admMe==='function'&&admMe())||{};dMsg(x,'agent',v,'Tafiki Support');x._replyQ=1;dPut(s);}}
+  else{const s=dGet(),x=s.chats.find(c=>c.id===d.id);if(x&&x.status==='open'){const a=(typeof admMe==='function'&&admMe())||{};dMsg(x,'agent',v,'Tafiki Support');x._replyQ=1;x.mode='human';dPut(s);}}
   ta.value='';}catch(e){toast(e.message);}L.busy=false;lcLoad();};
 A.lcClose=async d=>{if(!confirm('End this chat? A transcript will be emailed to the member and to support.'))return;
  try{if(isLive())await API('/api/admin/chats/'+d.id+'/close',{method:'POST'});else demoClose({id:d.id},'console');toast('Chat ended. Transcript emailed.');}catch(e){toast(e.message);}lcLoad();};
