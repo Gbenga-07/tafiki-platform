@@ -14,6 +14,7 @@ function createApp() {
   app.use(helmet());
   app.use(cors({ origin: (o, cb) => cb(null, !o || config.corsOrigins.includes(o) || !config.isProd), credentials: true }));
   app.use('/webhooks', require('./routes/webhooks')); // raw body, before JSON parsing
+  app.use('/api/testing', express.json({ limit: '5mb' })); // tester screenshots
   app.use(express.json({ limit: '200kb' }));
   app.use(cookieParser());
   // Simple CSRF protection: browsers cannot send this header cross-site without passing CORS.
@@ -38,6 +39,9 @@ function createApp() {
   app.get('/api/health', (req, res) => res.json({ ok: true, service: 'tafiki-api', time: new Date().toISOString(), modes: modes() }));
   app.use('/api/auth', authLimit, wrap(require('./routes/auth')));
   app.use('/api/me', wrap(require('./routes/me')));
+  const testLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: config.isProd ? 300 : 5000, standardHeaders: true, legacyHeaders: false });
+  app.use('/api/testing', testLimit, wrap(require('./routes/testing')));
+  app.use('/api/admin/testers', wrap(require('./routes/adminTesters')));
   app.use('/api/admin/auth', authLimit, wrap(require('./routes/adminAuth')));
   app.use('/api/admin/admins', wrap(require('./routes/admins')));
   app.use('/api/admin/users', wrap(require('./routes/adminUsers')));

@@ -2673,9 +2673,10 @@ const legend=(mine)=>`<div class="legend">${mine?'<span><i class="mine"></i>Your
    Pages still move by #hash inside the app; the address bar is tidied straight after, and Back/Forward keep working. */
 const CLEAN=(()=>{const m=document.querySelector('meta[name="tafiki-api"]');return !!(m&&m.content);})();
 window.__R='';
-const cleanPath=r=>/^(admin|console)/.test(r)?'/console':/^shop/.test(r)?'/mart':r==='privacy'?'/privacy':'/';
+const cleanPath=r=>/^(admin|console)/.test(r)?'/console':/^shop/.test(r)?'/mart':r==='privacy'?'/privacy':r==='testing'?'/testing':'/';
 function cleanUrl(){if(!CLEAN)return;const h=location.hash.slice(1);if(h)window.__R=h;try{history.replaceState({r:window.__R||'home'},'',cleanPath(window.__R||'home'));}catch(e){}}
-if(CLEAN){const h=location.hash.slice(1),p=location.pathname.replace(/\/+$/,'');window.__R=h||(history.state&&history.state.r)||(p==='/console'||p==='/control'?'admin':p==='/mart'?'shop':p==='/privacy'?'privacy':'home');cleanUrl();
+window.__Q=location.search; /* kept for pages that read a link parameter, e.g. the tester link /testing?t=… */
+if(CLEAN){const h=location.hash.slice(1),p=location.pathname.replace(/\/+$/,'');window.__R=h||(p==='/testing'?'testing':'')||(history.state&&history.state.r)||(p==='/console'||p==='/control'?'admin':p==='/mart'?'shop':p==='/privacy'?'privacy':'home');cleanUrl();
  window.addEventListener('hashchange',cleanUrl);
  window.addEventListener('popstate',e=>{if(e.state&&e.state.r){window.__R=e.state.r;window.dispatchEvent(new HashChangeEvent('hashchange'));}});}
 const route=()=>(CLEAN?(location.hash.slice(1)||window.__R):location.hash.slice(1))||'home';
@@ -4701,15 +4702,16 @@ function adminShell(r){const u=me(),q=adQ();
   ['-','Packages'],['admin-stores','Investment Packages','layers',nz(q.fit+q.open+q.unas),['admin-pkg-']],['admin-package','Unit Package','box'],
   ['-','FOODCORE Marts'],['admin-shops','Marts','store','',['admin-store-']],['admin-audit','Audit and Reconciliation','shield',nz(q.aud+q.rec)],['admin-remittance','Remittance','cash',nz(q.rm)],
   ['-','Logistics'],['admin-orders','Deliveries','truck','',['admin-od-']],['admin-stock','Stock on Shelves','layers'],
-  ['-','System'],['admin-chat','Live Chat','chat'],['admin-emails','Email Correspondence','file'],['admin-config','Terms and Settings','settings']];
+  ['-','System'],['admin-chat','Live Chat','chat'],['admin-testers','Testers','users',0,['admin-tester-']],['admin-emails','Email Correspondence','file'],['admin-config','Terms and Settings','settings']];
  let c;
  if(r.startsWith('admin-od-')){const d=S.deliveries.find(x=>x.id===r.slice(9));c=d?fxOD(d,'admin','admin-orders'):fxEmpty('Order not found');}
  else if(r.startsWith('admin-inv-')){const x=user(r.slice(10));c=x?faInvestor(x):fxEmpty('Investor not found');}
  else if(r.startsWith('admin-payouts-')){const s=S.stores.find(x=>x.id===r.slice(14));c=s?faPayPkg(s):fxEmpty('Package not found');}
  else if(r.startsWith('admin-pkg-')){const s=S.stores.find(x=>x.id===r.slice(10));c=s?faPkg(s):fxEmpty('Package not found');}
  else if(r.startsWith('admin-store-')){const x=S.users.find(y=>y.id===r.slice(12)&&y.role==='retailer');c=x?faStore(x):fxEmpty('Mart not found');}
+ else if(r.startsWith('admin-tester-')){c=window.faTesters?faTesters():'';}
  else c=({'admin-orders':faDeliveries,'admin-investors':faInvestors,'admin-shops':faShops,'admin-transactions':faTx,'admin-remittance':faRemit,'admin-audit':faAuditV3,'admin-notifications':()=>fxNotifPage(u),
-  'admin-stores':faPackages,'admin-analytics':faAnalytics,'admin-slots':faSlots,'admin-stock':faStock,'admin-dispatch':()=>legacy(aDispatch()),'admin-payouts':faPayouts,'admin-requests':faRequests,'admin-emails':faEmails,'admin-package':aPackage,'admin-config':faConfig,'admin-chat':()=>window.faChat?faChat():'','admin-inactive':faInactive}[r]||(()=>faDash(q)))();
+  'admin-stores':faPackages,'admin-analytics':faAnalytics,'admin-slots':faSlots,'admin-stock':faStock,'admin-dispatch':()=>legacy(aDispatch()),'admin-payouts':faPayouts,'admin-requests':faRequests,'admin-emails':faEmails,'admin-package':aPackage,'admin-config':faConfig,'admin-chat':()=>window.faChat?faChat():'','admin-testers':()=>window.faTesters?faTesters():'','admin-inactive':faInactive}[r]||(()=>faDash(q)))();
  return fxShell(u,nav,r,`<div class="ai-topr">${aiToggle()}${fxBtn('New delivery','data-a="newRun"')}</div>`,c,'admin-config');}
 const pkgStage=s=>s.stage==='trading'?['ok','Trading']:confirmedSlots(s)>=S.st.slotsPerStore?['w','Ready To Approve']:['','Funding'];
 const adChip=([k,t])=>`<span class="ad-chip ${k}">${t}</span>`;
@@ -6904,6 +6906,279 @@ A.rejectPayGo=d=>{const pick=(document.querySelector('input[name="pr-r"]:checked
  const h=S.holdings.find(x=>x.id===d.id);document.getElementById('modal').innerHTML='';
  if(!live()&&h){demoRecs().unshift({id:'pr'+Date.now(),at:new Date().toISOString(),ref:h.ref,payRef:h.payRef||('TRF-'+h.ref.replace(/^\D+/,'')),userId:h.userId,storeId:h.storeId,units:h.slots,amount:h.slots*S.st.slotPrice+feeOf(h),outcome:'rejected',source:'console',reason,by:admName()});save();}
  const r=_rej({...d,reason});if(live()){Promise.resolve(r).finally(()=>{window.PREC=undefined;render();});}return r;};
+})();
+</script>
+
+<style id="tp-css">
+/* ============ Tester programme: tafiki.com/testing ============ */
+.tp{min-height:100vh;background:#F4F7EF;font-family:"Inter",system-ui,-apple-system,sans-serif;color:#1C2A14;padding-bottom:40px}
+.tp-hero{background:radial-gradient(90% 120% at 100% 0%,rgba(236,124,39,.32),rgba(236,124,39,0) 55%),linear-gradient(150deg,#3E7A1E,#1D4108 70%);color:#fff;padding:22px 20px 70px}
+.tp-in{max-width:760px;margin:0 auto}
+.tp-hero img{height:30px}
+.tp-hero h1{font:700 30px/1.15 "Poppins",system-ui,sans-serif;margin:26px 0 8px;color:#fff;letter-spacing:-.01em}
+.tp-hero p{margin:0;font-size:15.5px;line-height:1.5;color:rgba(255,255,255,.86);max-width:560px}
+.tp-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tp-chips span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)}
+.tp-chips span.warn{background:#FFF1DA;color:#8A5300;border-color:#FFE0B0}
+.tp-main{max-width:760px;margin:-46px auto 0;padding:0 14px;display:flex;flex-direction:column;gap:14px}
+.tp-card{background:#fff;border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(19,45,4,.05),0 10px 30px rgba(19,45,4,.07);border:1px solid #E8EEE1}
+.tp-card h2{font:700 19px/1.3 "Poppins",system-ui,sans-serif;margin:0 0 6px;color:#132D04}
+.tp-card>p{margin:0 0 14px;color:#5B6B52;font-size:14.5px;line-height:1.5}
+.tp-how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tp-how div{background:#F6F9F2;border-radius:16px;padding:14px}.tp-how b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1D4108;color:#fff;font-size:13px;margin-bottom:8px}
+.tp-how strong{display:block;font-size:14px;color:#132D04}.tp-how span{display:block;font-size:12.5px;color:#6B7A62;margin-top:3px;line-height:1.4}
+.tp-f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tp-f label{display:block;font-size:12.5px;font-weight:600;color:#4E5E45;margin-bottom:5px}
+.tp-f input,.tp-f select,.tp-ta,.tp-in2{width:100%;box-sizing:border-box;border:1.5px solid #DCE6D2;border-radius:12px;padding:11px 13px;font:15px "Inter",system-ui,sans-serif;background:#fff;color:#1C2A14;outline:none}
+.tp-f input:focus,.tp-f select:focus,.tp-ta:focus,.tp-in2:focus{border-color:#6FA544;box-shadow:0 0 0 4px rgba(111,165,68,.15)}
+.tp-f .full{grid-column:1/-1}
+.tp-ck{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#4E5E45;line-height:1.45;margin:14px 0}
+.tp-ck input{width:18px;height:18px;margin-top:2px;accent-color:#1D4108}
+.tp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:13px 22px;font:700 15px "Inter",system-ui,sans-serif;cursor:pointer;color:#fff;background:linear-gradient(160deg,#3E7A1E,#1D4108);box-shadow:0 6px 16px rgba(29,65,8,.22);text-decoration:none}
+.tp-btn.warm{background:linear-gradient(160deg,#F29144,#EC7C27);box-shadow:0 6px 16px rgba(236,124,39,.3)}
+.tp-btn.ghost{background:#EEF3E8;color:#2B5A12;box-shadow:none}.tp-btn.sm{padding:9px 15px;font-size:13.5px}
+.tp-btn svg{width:17px;height:17px}.tp-btn:disabled{opacity:.5;cursor:default}
+.tp-err{margin:10px 0 0;color:#B4401A;font-size:13.5px}.tp-ok{margin:10px 0 0;color:#2B5A12;font-size:13.5px}
+.tp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tp-me{display:flex;gap:16px;align-items:center}
+.tp-ring{--p:0;width:78px;height:78px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#3E7A1E calc(var(--p)*1%),#E7EFDF 0)}
+.tp-ring div{width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center}.tp-ring b{font:700 19px "Poppins",system-ui,sans-serif;color:#132D04;line-height:1}.tp-ring small{font-size:10.5px;color:#6B7A62}
+.tp-me h2{margin:0}.tp-me p{margin:4px 0 0;color:#5B6B52;font-size:14px;line-height:1.45}
+.tp-notes{background:#FFF8EC;border:1px solid #F6DFB8;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.5;color:#5A3D0E;white-space:pre-wrap}
+.tp-notes b{display:block;margin-bottom:4px;color:#8A5300}
+.tp-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tp-tabs button{border:0;background:#fff;border:1px solid #E1EAD6;color:#3a4a31;font:600 13px system-ui,sans-serif;padding:8px 13px;border-radius:999px;cursor:pointer}.tp-tabs button.on{background:#1D4108;border-color:#1D4108;color:#fff}
+.tp-task{background:#fff;border:1px solid #E8EEE1;border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(19,45,4,.04)}
+.tp-th{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;width:100%;border:0;background:none;text-align:left;font:inherit}
+.tp-n{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;font:700 14px "Poppins",system-ui,sans-serif;background:#F0F4EB;color:#3E5A2A}
+.tp-n.worked{background:#E3F2D6;color:#2B5A12}.tp-n.partly{background:#FFF1DA;color:#94570A}.tp-n.failed{background:#FCE5DC;color:#A63A16}.tp-n.skipped{background:#EEF1EA;color:#7A8770}
+.tp-n svg{width:17px;height:17px}
+.tp-tt{flex:1;min-width:0}.tp-tt b{display:block;font:600 15px/1.3 "Poppins",system-ui,sans-serif;color:#132D04}.tp-tt small{display:block;font-size:12.5px;color:#7A8770;margin-top:2px}
+.tp-pill{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap;background:#F0F4EB;color:#5B6B52}
+.tp-pill.worked{background:#E3F2D6;color:#2B5A12}.tp-pill.partly{background:#FFF1DA;color:#94570A}.tp-pill.failed{background:#FCE5DC;color:#A63A16}.tp-pill.skipped{background:#EEF1EA;color:#7A8770}
+.tp-tb{padding:2px 16px 18px;border-top:1px solid #F0F4EB}
+.tp-steps{margin:14px 0;padding:0;list-style:none;counter-reset:s}
+.tp-steps li{counter-increment:s;position:relative;padding:0 0 10px 34px;font-size:14.5px;line-height:1.5;color:#2E3D25}
+.tp-steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:#EEF4E7;color:#2B5A12;font:700 12px/24px system-ui;text-align:center}
+.tp-q{font:600 14.5px/1.4 "Poppins",system-ui,sans-serif;color:#132D04;margin:16px 0 10px}
+.tp-oc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tp-oc button{border:1.5px solid #E1EAD6;background:#fff;border-radius:14px;padding:10px 6px;font:600 13px system-ui,sans-serif;color:#3a4a31;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tp-oc button i{font-style:normal;font-size:19px;line-height:1}
+.tp-oc button.on.worked{border-color:#3E7A1E;background:#EEF7E6}.tp-oc button.on.partly{border-color:#E0A33E;background:#FFF6E6}.tp-oc button.on.failed{border-color:#D86B45;background:#FDEEE8}.tp-oc button.on.skipped{border-color:#9AA592;background:#F3F5F0}
+.tp-lb{font-size:12.5px;font-weight:600;color:#4E5E45;margin:14px 0 6px}
+.tp-ease{display:flex;gap:6px}.tp-ease button{flex:1;border:1.5px solid #E1EAD6;background:#fff;border-radius:12px;padding:9px 0;font:700 14px system-ui;color:#5B6B52;cursor:pointer}.tp-ease button.on{background:#1D4108;border-color:#1D4108;color:#fff}
+.tp-ease-l{display:flex;justify-content:space-between;font-size:11.5px;color:#8A9682;margin-top:4px}
+.tp-ta{min-height:86px;resize:vertical;line-height:1.45}
+.tp-shot{display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.tp-shot img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid #E1EAD6}
+.tp-file{display:inline-flex;align-items:center;gap:8px;border:1.5px dashed #BFD3A8;border-radius:12px;padding:10px 14px;font:600 13.5px system-ui;color:#2B5A12;cursor:pointer;background:#F8FBF4}
+.tp-file input{display:none}.tp-file svg{width:17px;height:17px}
+.tp-save{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.tp-saved{font-size:13px;color:#2B5A12;font-weight:600}
+.tp-nps{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}.tp-nps button{border:1.5px solid #E1EAD6;background:#fff;border-radius:9px;padding:8px 0;font:700 13px system-ui;color:#5B6B52;cursor:pointer}.tp-nps button.on{background:#EC7C27;border-color:#EC7C27;color:#fff}
+.tp-seg{display:flex;gap:8px}.tp-seg button{flex:1;border:1.5px solid #E1EAD6;background:#fff;border-radius:12px;padding:10px;font:600 13.5px system-ui;color:#3a4a31;cursor:pointer}.tp-seg button.on{background:#1D4108;border-color:#1D4108;color:#fff}
+.tp-stars{display:flex;gap:6px}.tp-stars button{border:0;background:none;font-size:30px;line-height:1;cursor:pointer;color:#D9E2CF;padding:0}.tp-stars button.on{color:#EC7C27}
+.tp-foot{text-align:center;font-size:12.5px;color:#7A8770;line-height:1.6;margin-top:6px}
+.tp-foot button{border:0;background:none;color:#2B5A12;font:600 12.5px system-ui;text-decoration:underline;cursor:pointer}
+.tp-meter{height:8px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:14px;max-width:340px}.tp-meter i{display:block;height:100%;background:#F7B07A}
+@media(max-width:640px){.tp-hero h1{font-size:25px}.tp-how{grid-template-columns:1fr}.tp-f{grid-template-columns:1fr}.tp-oc{grid-template-columns:repeat(2,1fr)}.tp-nps{grid-template-columns:repeat(6,1fr)}}
+</style>
+<script>
+/* ============================== TESTER PROGRAMME (tafiki.com/testing) ==============================
+   Testers join, work through 20 processes and give feedback on each, with an optional screenshot, then a short survey.
+   A tester only ever sees their own answers (private link); the Tafiki team sees everything under Console > Testers.
+   In the demo, testers and answers are kept in this browser. */
+(function(){
+const TASKS0=[{"key":"first","for":"all","title":"First look at tafiki.com","time":"3 min","ask":"Within 30 seconds, was it clear what Tafiki is and how it works?","steps":["Open tafiki.com on your phone.","Scroll the home page, then open How it works.","Don’t sign up yet: just look around and note your first impression."]},{"key":"signup","for":"member","title":"Create your member account","time":"4 min","ask":"Was the sign-up form clear and quick?","steps":["Tap Get started.","Create a member account with your real name, email and phone number.","Note anything that confused you or felt slow."]},{"key":"confirm","for":"member","title":"Confirm your email and sign in","time":"3 min","ask":"Did the confirmation email arrive quickly, and was signing in easy?","steps":["Open the confirmation email from Tafiki and confirm your address.","Sign out, then sign in again."]},{"key":"reset","for":"member","title":"Forgot password","time":"3 min","ask":"Could you reset your password without help?","steps":["Sign out and tap Forgot password.","Follow the email to set a new password.","Sign in with the new password."]},{"key":"identity","for":"member","title":"Identity check","time":"5 min","ask":"Did the identity check make sense and finish without trouble?","steps":["Start the identity check when your portal asks.","Tafiki is in test mode, so no real check is done: follow the steps on screen."]},{"key":"browse","for":"member","title":"Explore the open marts","time":"4 min","ask":"Could you understand each FOODCORE Mart and how many units are left?","steps":["Open Invest.","Look through the open FOODCORE Marts.","Open one and read its details."]},{"key":"terms","for":"all","title":"Terms, returns and risks","time":"5 min","ask":"Did you understand how returns work, the membership fee and the risks?","steps":["Read the Protection and risks page and the key points of the Terms.","Check you understand the 90-day cycle, the yearly membership fee and that returns are targets, not guarantees."]},{"key":"card","for":"member","title":"Buy a unit by card (test money)","time":"6 min","ask":"Was paying by card clear from start to finish?","steps":["Choose a mart and buy 1 unit, paying by card.","TEST MODE: never use your real card. Use only the test card details in the notes from the Tafiki team.","Finish checkout and wait for the receipt email."]},{"key":"transfer","for":"member","title":"Buy a unit by bank transfer (no real money)","time":"5 min","ask":"Were the bank transfer steps clear?","steps":["Buy 1 more unit and choose Bank transfer.","Read the transfer instructions carefully.","DO NOT send any real money. Just tap that you’ve sent it, to see what happens next."]},{"key":"certificate","for":"member","title":"Receipt and Certificate of Stake","time":"4 min","ask":"Could you find and open your receipt and certificate?","steps":["Open My stakes and tap your stake.","Find your Certificate of Stake and receipt in the portal and in your email, and open the PDFs."]},{"key":"tracking","for":"member","title":"Track your stake and its stock","time":"4 min","ask":"Could you follow what is happening with your stake and its deliveries?","steps":["On your stake, look at the progress and any stock orders.","Open an order and read each stage."]},{"key":"wallet","for":"member","title":"Wallet and payout history","time":"3 min","ask":"Was your wallet balance and history easy to understand?","steps":["Open Wallet.","Read your balance and history and open a few items."]},{"key":"withdraw","for":"member","title":"Request a withdrawal","time":"4 min","ask":"Did the withdrawal steps and the email code work smoothly?","steps":["In Wallet, tap Withdraw.","Follow the steps, including the code sent to your email (test mode: no money is paid)."]},{"key":"profile","for":"member","title":"Profile and phone number","time":"3 min","ask":"Could you find your details and change your phone number?","steps":["Open Profile and check your details.","Try changing your phone number and follow the steps."]},{"key":"ewaife","for":"all","title":"Ask Ewaife questions","time":"5 min","ask":"Did Ewaife answer correctly and helpfully?","steps":["Tap the green chat bubble.","Ask Ewaife at least three questions about your account or how Tafiki works.","Note any answer that was wrong or unhelpful."]},{"key":"handover","for":"all","title":"Ask for a person (WhatsApp hand-over)","time":"4 min","ask":"How did moving from Ewaife to the Tafiki team on WhatsApp feel?","steps":["In the chat, ask to speak to a person.","Confirm your WhatsApp number and send the chat as an image or PDF.","End the chat and check the transcript email."]},{"key":"notify","for":"all","title":"Notifications and emails","time":"3 min","ask":"Did notifications show the right information and open the right page?","steps":["Tap the bell at the top.","Open several notifications and check each opens the right page.","Look at the emails Tafiki sent you: are they clear?"]},{"key":"app","for":"all","title":"Install the app on your phone","time":"3 min","ask":"Did adding Tafiki to your home screen work, and does it feel like an app?","steps":["iPhone: open tafiki.com in Safari, tap Share, then Add to Home Screen.","Android: open tafiki.com in Chrome, tap the menu, then Install app.","Open Tafiki from your home screen and move around."]},{"key":"mart-orders","for":"mart","title":"Mart portal: orders and stock","time":"6 min","ask":"Could a mart manager follow orders and confirm deliveries easily?","steps":["Only if the Tafiki team gave you a test mart login: open tafiki.com/mart and sign in.","Open Orders, follow an order through its stages and tap All received.","Try ordering stock."]},{"key":"mart-remit","for":"mart","title":"Mart portal: remittance and audit","time":"5 min","ask":"Were remittance and the day-28 audit clear for a mart manager?","steps":["In the mart portal, open Remittance.","Read what is due and how to pay, and look at the audit section.","Report a test remittance (do not send real money)."]}];
+const TPK='tafiki-tester',TDK='tafiki-testing-demo';
+const TP={info:null,me:null,token:null,open:null,tab:'all',err:'',msg:'',busy:false,draft:{},ov:{},loaded:false};
+const live=()=>!!window.LIVE;
+const tget=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},tset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}};
+const dGetT=()=>{try{return JSON.parse(tget(TDK))||{testers:[],settings:{open:true,spots:0,notes:'Test card (demo): the checkout page shows the test card to use. Never use your real card.'}};}catch(e){return {testers:[],settings:{open:true,spots:0,notes:''}};}};
+const dPutT=s=>tset(TDK,JSON.stringify(s));
+async function tpApi(path,opts={}){
+ if(live()){const h={'Content-Type':'application/json','X-Tafiki-Client':'1'};if(TP.token)h['X-Tester-Token']=TP.token;
+  const r=await fetch(LIVE_API+'/api/testing'+path,{method:opts.method||'GET',headers:h,body:opts.body!==undefined?JSON.stringify(opts.body):undefined});
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||j.message||'Something went wrong. Please try again.');e.status=r.status;throw e;}return j;}
+ /* demo */
+ const s=dGetT(),me=()=>s.testers.find(t=>t.token===TP.token&&t.status==='active'),out=t=>({tester:{name:t.name,email:t.email,phone:t.phone,city:t.city,device:t.device,interest:t.interest,joinedAt:t.joinedAt},feedback:t.feedback.map(f=>({...f,hasShot:!!f.shot,shot:undefined})),overall:t.overall||null});
+ const m=opts.method||'GET';
+ if(path==='/info'){const n=s.testers.filter(t=>t.status==='active').length;return {open:s.settings.open,spots:s.settings.spots,taken:n,left:s.settings.spots?Math.max(0,s.settings.spots-n):null,tasks:TASKS0};}
+ if(path==='/join'){const b=opts.body;if(!b.consent)throw new Error('Please tick the box to agree.');if(s.testers.find(t=>t.email===b.email.toLowerCase()&&t.status==='active'))return {already:true,message:'You are already a tester. We have emailed you a new private link.'};
+  const tk='demo'+Math.random().toString(36).slice(2,14)+Math.random().toString(36).slice(2,14);const t={id:'t'+Date.now(),token:tk,status:'active',name:b.name,email:b.email.toLowerCase(),phone:b.phone,city:b.city,device:b.device,interest:b.interest,joinedAt:new Date().toISOString(),feedback:[]};s.testers.push(t);dPutT(s);return {token:tk,...out(t)};}
+ if(path==='/link')return {message:'If that email belongs to a tester, a new private link is on its way.'};
+ const t=me();if(!t){const e=new Error('Open your private tester link to continue.');e.status=401;throw e;}
+ if(path==='/me')return {...out(t),notes:s.settings.notes,tasks:TASKS0};
+ let mm;if(mm=/^\/me\/feedback\/([\w-]+)$/.exec(path)){const b=opts.body,f=t.feedback.find(x=>x.task===mm[1])||(t.feedback.push({task:mm[1]}),t.feedback[t.feedback.length-1]);Object.assign(f,{outcome:b.outcome,ease:b.ease||null,notes:b.notes||'',updatedAt:new Date().toISOString()});if(b.shot===null)f.shot=null;else if(b.shot)f.shot=b.shot;dPutT(s);return out(t);}
+ if(path==='/me/overall'){t.overall=opts.body;t.overallAt=new Date().toISOString();dPutT(s);return out(t);}
+ throw new Error('Not available in the demo.');}
+const shotUrl=task=>live()?`${LIVE_API}/api/testing/me/feedback/${task}/shot?t=${encodeURIComponent(TP.token)}&v=${Date.now()}`:((dGetT().testers.find(t=>t.token===TP.token)||{feedback:[]}).feedback.find(f=>f.task===task)||{}).shot;
+const OUT=[['worked','✅','Worked'],['partly','🤔','Partly'],['failed','❌','Didn’t work'],['skipped','⏭️','Skipped']];
+const tasksFor=()=>{const l=(TP.me&&TP.me.tasks)||(TP.info&&TP.info.tasks)||TASKS0;return l;};
+const fbOf=k=>(TP.me&&TP.me.feedback||[]).find(f=>f.task===k);
+async function tpLoad(){TP.loaded=true;
+ const q=new URLSearchParams(window.__Q||'');const qt=q.get('t');if(qt){TP.token=qt;tset(TPK,qt);window.__Q='';}else TP.token=TP.token||tget(TPK);
+ try{TP.info=await tpApi('/info');}catch(e){TP.info={open:true,spots:0,taken:0,left:null,tasks:TASKS0};}
+ if(TP.token){try{TP.me=await tpApi('/me');}catch(e){if(e.status===401){TP.err=e.message;TP.token=null;tset(TPK,null);}}}
+ tpPaint();}
+const esc2=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hero(){const i=TP.info||{},n=tasksFor().length;
+ return `<header class="tp-hero"><div class="tp-in"><img src="img/email-logo-light.png" alt="Tafiki"><h1>${TP.me?'Your Tafiki testing':'Help us test Tafiki'}</h1>
+ <p>${TP.me?`Work through the ${n} processes at your own pace. Your answers save as you go.`:`Try Tafiki before it launches and tell us honestly what works and what doesn’t. ${n} short processes, about 80 minutes in total, at your own pace.`}</p>
+ <div class="tp-chips"><span class="warn">⚠️ Test mode: never use real money or your real card</span><span>🔒 Only you and the Tafiki team see your answers</span></div>
+ ${!TP.me&&i.spots?`<div class="tp-meter"><i style="width:${Math.min(100,(i.taken/i.spots)*100)}%"></i></div><p style="font-size:13px;margin-top:6px">${i.left} of ${i.spots} tester places left</p>`:''}</div></header>`;}
+function joinView(){const i=TP.info||{},closed=i.open===false||(i.spots&&i.left===0);
+ return `<section class="tp-card"><h2>How it works</h2><p>No experience needed. We want real first impressions.</p><div class="tp-how">
+  <div><b>1</b><strong>Join</strong><span>Tell us who you are. We email you a private link to come back any time.</span></div>
+  <div><b>2</b><strong>Test ${tasksFor().length} processes</strong><span>Follow each one, then tell us if it worked, how easy it was, and add a screenshot if something looks wrong.</span></div>
+  <div><b>3</b><strong>Final thoughts</strong><span>A 2-minute survey about Tafiki as a whole.</span></div></div></section>
+ <section class="tp-card"><h2>${closed?'Tester sign-up is closed':'Join the testers'}</h2>${closed?'<p>Thank you for your interest. Sign-up is closed at the moment.</p>':`<p>It takes a minute. Use the email you will sign up to Tafiki with.</p>
+  <div class="tp-f"><div><label for="tp-name">Full name</label><input id="tp-name" autocomplete="name"></div><div><label for="tp-email">Email</label><input id="tp-email" type="email" autocomplete="email"></div>
+  <div><label for="tp-phone">Phone (WhatsApp)</label><input id="tp-phone" type="tel" autocomplete="tel" placeholder="0803 123 4567"></div><div><label for="tp-city">City</label><input id="tp-city" autocomplete="address-level2"></div>
+  <div><label for="tp-device">Phone you’ll test on</label><select id="tp-device"><option>iPhone</option><option>Android phone</option><option>Laptop or desktop</option><option>Tablet</option></select></div>
+  <div><label for="tp-int">I’m testing as</label><select id="tp-int"><option value="member">A member (buying units)</option><option value="mart">A FOODCORE Mart manager</option><option value="both">Both</option></select></div></div>
+  <label class="tp-ck"><input type="checkbox" id="tp-consent"><span>I agree that Tafiki may contact me about my feedback. My details and answers are seen only by the Tafiki team and are not shared.</span></label>
+  <button class="tp-btn warm" data-a="tpJoin" ${TP.busy?'disabled':''}>Join and start testing</button>`}
+  ${TP.err?`<p class="tp-err">${esc2(TP.err)}</p>`:''}${TP.msg?`<p class="tp-ok">${esc2(TP.msg)}</p>`:''}</section>
+ <section class="tp-card"><h2>Already a tester?</h2><p>Lost your private link? We’ll email you a new one.</p><div class="tp-row"><input class="tp-in2" id="tp-lost" type="email" placeholder="Your email" style="flex:1;min-width:200px"><button class="tp-btn ghost sm" data-a="tpLink">Email my link</button></div></section>`;}
+function taskCard(t,i){const f=fbOf(t.key),st=f&&f.outcome,open=TP.open===t.key,d=TP.draft[t.key]||{outcome:f&&f.outcome,ease:f&&f.ease,notes:f?f.notes:'',shot:undefined};
+ const pill=st?`<span class="tp-pill ${st}">${OUT.find(o=>o[0]===st)[2]}</span>`:'<span class="tp-pill">To do</span>';
+ const url=t.for==='mart'?'/mart':'/';
+ const shotSrc=d.shot===null?null:d.shot||(f&&f.hasShot?shotUrl(t.key):null);
+ return `<div class="tp-task" id="tp-${t.key}"><button class="tp-th" data-a="tpOpen" data-k="${t.key}" aria-expanded="${open}"><span class="tp-n ${st||''}">${st==='worked'?ic('check'):i+1}</span><span class="tp-tt"><b>${esc2(t.title)}</b><small>${esc2(t.time)}${t.for==='mart'?' · needs a test mart login':''}</small></span>${pill}</button>
+ ${open?`<div class="tp-tb"><ol class="tp-steps">${t.steps.map(s=>`<li>${esc2(s)}</li>`).join('')}</ol>
+  <a class="tp-btn ghost sm" href="${url}" target="_blank" rel="noopener">${ic('send')}Open ${t.for==='mart'?'the mart portal':'Tafiki'} in a new tab</a>
+  <p class="tp-q">${esc2(t.ask)}</p>
+  <div class="tp-oc">${OUT.map(([k,e,l])=>`<button class="${k} ${d.outcome===k?'on':''}" data-a="tpOut" data-k="${t.key}" data-v="${k}"><i>${e}</i>${l}</button>`).join('')}</div>
+  <div class="tp-lb">How easy was it?</div><div class="tp-ease">${[1,2,3,4,5].map(n=>`<button class="${d.ease===n?'on':''}" data-a="tpEase" data-k="${t.key}" data-v="${n}">${n}</button>`).join('')}</div><div class="tp-ease-l"><span>Very hard</span><span>Very easy</span></div>
+  <div class="tp-lb">What happened? What would you change?</div><textarea class="tp-ta" id="tp-notes-${t.key}" placeholder="Tell us anything: what confused you, what broke, what you liked.">${esc2(d.notes||'')}</textarea>
+  <div class="tp-shot">${shotSrc?`<img src="${esc2(shotSrc)}" alt="Your screenshot"><button class="tp-btn ghost sm" data-a="tpShotX" data-k="${t.key}">Remove</button>`:''}<label class="tp-file">${ic('file')}${shotSrc?'Replace screenshot':'Add a screenshot'}<input type="file" accept="image/*" data-shot="${t.key}"></label></div>
+  <div class="tp-save"><button class="tp-btn" data-a="tpSave" data-k="${t.key}" ${TP.busy?'disabled':''}>Save and next</button>${f&&f.updatedAt?`<span class="tp-saved">Saved ${new Date(f.updatedAt).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span>`:''}</div>
+  ${TP.err&&TP.errK===t.key?`<p class="tp-err">${esc2(TP.err)}</p>`:''}</div>`:''}</div>`;}
+function overallCard(){const o=Object.assign({},(TP.me&&TP.me.overall)||{},TP.ov),done=!!(TP.me&&TP.me.overall);
+ const ta=(k,l,ph)=>`<div class="tp-lb">${l}</div><textarea class="tp-ta" id="tp-ov-${k}" placeholder="${ph}">${esc2(o[k]||'')}</textarea>`;
+ return `<section class="tp-card" id="tp-overall"><h2>${done?'Your final thoughts':'Final thoughts'} ${done?'<span class="tp-pill worked" style="vertical-align:3px">Sent</span>':''}</h2><p>When you’ve tried the processes, tell us about Tafiki as a whole. You can change this later.</p>
+  <div class="tp-lb">Overall, how was Tafiki?</div><div class="tp-stars">${[1,2,3,4,5].map(n=>`<button class="${(o.rating||0)>=n?'on':''}" data-a="tpOv" data-f="rating" data-v="${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</div>
+  <div class="tp-lb">How likely are you to recommend Tafiki to a friend? (0 = not at all, 10 = definitely)</div><div class="tp-nps">${[...Array(11).keys()].map(n=>`<button class="${o.recommend===n?'on':''}" data-a="tpOv" data-f="recommend" data-v="${n}">${n}</button>`).join('')}</div>
+  <div class="tp-lb">Would you buy units in a FOODCORE Mart for real?</div><div class="tp-seg">${[['yes','Yes'],['maybe','Maybe'],['no','No']].map(([k,l])=>`<button class="${o.invest===k?'on':''}" data-a="tpOv" data-f="invest" data-v="${k}">${l}</button>`).join('')}</div>
+  ${ta('liked','What did you like most?','The thing that impressed you')}${ta('confusing','What was confusing?','Anything you had to read twice')}${ta('bugs','Anything broken?','Errors, things that didn’t load, wrong information')}${ta('ideas','What should we add or change?','Your ideas')}
+  <div class="tp-save"><button class="tp-btn warm" data-a="tpOvSave" ${TP.busy?'disabled':''}>${done?'Update my answers':'Send my final thoughts'}</button>${TP.ovMsg?`<span class="tp-saved">${esc2(TP.ovMsg)}</span>`:''}</div>${TP.err&&TP.errK==='overall'?`<p class="tp-err">${esc2(TP.err)}</p>`:''}</section>`;}
+function meView(){const m=TP.me,ts=tasksFor(),fb=m.feedback||[],done=ts.filter(t=>(fb.find(f=>f.task===t.key)||{}).outcome).length,pct=Math.round(done/ts.length*100);
+ const first=String(m.tester.name||'').split(' ')[0];
+ const list=ts.map((t,i)=>[t,i]).filter(([t])=>TP.tab==='all'||(TP.tab==='todo'?!(fbOf(t.key)||{}).outcome:TP.tab==='done'?!!(fbOf(t.key)||{}).outcome:t.for==='mart'));
+ return `<section class="tp-card"><div class="tp-me"><div class="tp-ring" style="--p:${pct}"><div><span><b>${done}</b><br><small>of ${ts.length}</small></span></div></div><div><h2>Hi ${esc2(first)} 👋</h2><p>${done===ts.length?'You’ve tested every process. Thank you! Please send your final thoughts below.':done?`Great progress. ${ts.length-done} process${ts.length-done===1?'':'es'} to go.`:'Start with the first process below. Your answers save as you go.'}</p></div></div></section>
+ ${m.notes?`<div class="tp-notes"><b>Notes from the Tafiki team</b>${esc2(m.notes)}</div>`:''}
+ <div class="tp-tabs">${[['all','All'],['todo','To do'],['done','Done'],['mart','Mart portal']].map(([k,l])=>`<button class="${TP.tab===k?'on':''}" data-a="tpTab" data-v="${k}">${l}</button>`).join('')}</div>
+ ${list.map(([t,i])=>taskCard(t,i)).join('')||'<p class="tp-foot">Nothing here.</p>'}
+ ${overallCard()}
+ <p class="tp-foot">🔒 Your answers are private: only you and the Tafiki team can see them.<br>Testing on a shared device? <button data-a="tpOut2">Sign out of this tester page</button></p>`;}
+function tpPaint(){const app=document.getElementById('app');if(!app||route()!=='testing')return;const y=window.scrollY;
+ const keep={};document.querySelectorAll('.tp textarea,.tp input:not([type=file]):not([type=checkbox]),.tp select').forEach(e=>{if(e.id)keep[e.id]=e.value;});const foc=document.activeElement&&document.activeElement.id;
+ app.innerHTML=`<div class="tp">${hero()}<main class="tp-main">${!TP.loaded||!TP.info?'<section class="tp-card"><p>Loading…</p></section>':TP.me?meView():joinView()}</main></div>`;
+ Object.entries(keep).forEach(([k,v])=>{const e=document.getElementById(k);if(e&&!/^tp-notes-|^tp-ov-/.test(k))e.value=v;});
+ if(foc){const e=document.getElementById(foc);if(e)e.focus();}window.scrollTo(0,y);}
+const notesNow=k=>{const e=document.getElementById('tp-notes-'+k);if(e){(TP.draft[k]=TP.draft[k]||{}).notes=e.value;}};
+const draftOf=k=>{const f=fbOf(k);return TP.draft[k]=TP.draft[k]||{outcome:f&&f.outcome,ease:f&&f.ease,notes:f?f.notes:''};};
+A.tpOpen=d=>{if(TP.open)notesNow(TP.open);TP.open=TP.open===d.k?null:d.k;TP.err='';tpPaint();if(TP.open){const e=document.getElementById('tp-'+d.k);if(e)e.scrollIntoView({block:'start',behavior:'smooth'});}};
+A.tpOut=d=>{notesNow(d.k);draftOf(d.k).outcome=d.v;tpPaint();};
+A.tpEase=d=>{notesNow(d.k);draftOf(d.k).ease=Number(d.v);tpPaint();};
+A.tpShotX=d=>{notesNow(d.k);draftOf(d.k).shot=null;tpPaint();};
+A.tpTab=d=>{if(TP.open)notesNow(TP.open);TP.tab=d.v;tpPaint();};
+A.tpSave=async d=>{notesNow(d.k);const x=draftOf(d.k);if(!x.outcome){TP.err='Choose how it went first: Worked, Partly, Didn’t work or Skipped.';TP.errK=d.k;return tpPaint();}
+ TP.busy=true;TP.err='';tpPaint();
+ try{const body={outcome:x.outcome,ease:x.ease||null,notes:x.notes||''};if(x.shot!==undefined)body.shot=x.shot;const r=await tpApi('/me/feedback/'+d.k,{method:'PUT',body});TP.me={...TP.me,...r};delete TP.draft[d.k];
+  const ts=tasksFor(),i=ts.findIndex(t=>t.key===d.k),next=ts.slice(i+1).find(t=>!(fbOf(t.key)||{}).outcome)||ts.find(t=>!(fbOf(t.key)||{}).outcome);TP.open=next?next.key:null;}
+ catch(e){TP.err=e.message;TP.errK=d.k;}TP.busy=false;tpPaint();
+ const e=document.getElementById(TP.open?'tp-'+TP.open:'tp-overall');if(e)e.scrollIntoView({block:'start',behavior:'smooth'});};
+const ovNow=()=>['liked','confusing','bugs','ideas'].forEach(k=>{const e=document.getElementById('tp-ov-'+k);if(e)TP.ov[k]=e.value;});
+A.tpOv=d=>{ovNow();TP.ov[d.f]=d.f==='invest'?d.v:Number(d.v);tpPaint();};
+A.tpOvSave=async()=>{ovNow();const o=Object.assign({},(TP.me&&TP.me.overall)||{},TP.ov);if(!o.rating||o.recommend==null){TP.err='Please give a star rating and choose how likely you are to recommend Tafiki.';TP.errK='overall';return tpPaint();}
+ TP.busy=true;TP.err='';tpPaint();try{const r=await tpApi('/me/overall',{method:'PUT',body:{rating:o.rating,recommend:o.recommend,invest:o.invest||undefined,liked:o.liked||'',confusing:o.confusing||'',bugs:o.bugs||'',ideas:o.ideas||''}});TP.me={...TP.me,...r};TP.ov={};TP.ovMsg='Thank you! Your final thoughts are saved.';}catch(e){TP.err=e.message;TP.errK='overall';}TP.busy=false;tpPaint();};
+A.tpJoin=async()=>{const v=id=>(document.getElementById(id)||{}).value||'';const body={name:v('tp-name').trim(),email:v('tp-email').trim(),phone:v('tp-phone').trim(),city:v('tp-city').trim(),device:v('tp-device'),interest:v('tp-int'),consent:!!(document.getElementById('tp-consent')||{}).checked};
+ if(body.name.length<2||!/^\S+@\S+\.\S+$/.test(body.email)||body.phone.replace(/\D/g,'').length<7){TP.err='Please enter your name, a valid email and your phone number.';return tpPaint();}
+ if(!body.consent){TP.err='Please tick the box to agree.';return tpPaint();}
+ TP.busy=true;TP.err='';TP.msg='';tpPaint();
+ try{const r=await tpApi('/join',{method:'POST',body});if(r.already){TP.msg=r.message;}else{TP.token=r.token;tset(TPK,r.token);TP.me=await tpApi('/me');TP.open=tasksFor()[0].key;window.scrollTo(0,0);}}catch(e){TP.err=e.message;}TP.busy=false;tpPaint();};
+A.tpLink=async()=>{const e=((document.getElementById('tp-lost')||{}).value||'').trim();if(!/^\S+@\S+\.\S+$/.test(e)){TP.err='Enter your email to get your link.';return tpPaint();}try{const r=await tpApi('/link',{method:'POST',body:{email:e}});TP.msg=r.message;TP.err='';}catch(x){TP.err=x.message;}tpPaint();};
+A.tpOut2=()=>{tset(TPK,null);TP.token=null;TP.me=null;TP.draft={};TP.open=null;TP.msg='You’ve signed out of the tester page on this device. Use the link in your email to come back.';tpPaint();window.scrollTo(0,0);};
+['tpOpen','tpOut','tpEase','tpShotX','tpTab','tpSave','tpOv','tpOvSave','tpJoin','tpLink','tpOut2'].forEach(a=>{try{RO_OK.add(a);}catch(e){}});
+/* screenshots: resized in the browser to a sharp, small JPEG before saving */
+document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.shot;if(!k||!e.target.files||!e.target.files[0])return;notesNow(k);const file=e.target.files[0];
+ const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const sc=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);draftOf(k).shot=c.toDataURL('image/jpeg',.82);tpPaint();};
+ img.onerror=()=>{TP.err='That file is not an image we can use. Try a PNG or JPEG screenshot.';TP.errK=k;tpPaint();};img.src=url;});
+/* the page has its own layout: no site header, no portal */
+{const _rTP=render;render=function(){if(route()==='testing'){document.title='Tafiki testers';if(!TP.loaded){tpPaint();tpLoad();}else tpPaint();return;}return _rTP();};}
+if(route()==='testing')setTimeout(()=>render(),0);
+})();
+</script>
+
+<style id="tt-css">
+.tt-sum{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.tt-sum div{background:#fff;border:1px solid #E7EEDF;border-radius:14px;padding:12px 14px}.tt-sum b{display:block;font:700 20px "Poppins",system-ui,sans-serif;color:#132D04}.tt-sum span{font-size:12px;color:#6B7A62}
+.tt-set{background:#fff;border:1px solid #E3EBD9;border-radius:18px;padding:16px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1.4fr;gap:16px}
+.tt-set h3{margin:0 0 4px;font:700 15px "Poppins",system-ui,sans-serif;color:#132D04}.tt-set p{margin:0 0 10px;font-size:13px;color:#6B7A62;line-height:1.45}
+.tt-link{display:flex;gap:8px;align-items:center;background:#F4F9EE;border:1px solid #D9E7CB;border-radius:12px;padding:8px 8px 8px 12px;font:600 14px system-ui;color:#1D4108}.tt-link span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt-sw{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:13.5px;color:#3a4a31}
+.tt-bar{height:7px;border-radius:999px;background:#EDF2E7;overflow:hidden;width:90px;display:inline-block;vertical-align:middle;margin-right:6px}.tt-bar i{display:block;height:100%;background:#3E7A1E}
+.tt-oc{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}.tt-oc.worked{background:#E3F2D6;color:#2B5A12}.tt-oc.partly{background:#FFF1DA;color:#94570A}.tt-oc.failed{background:#FCE5DC;color:#A63A16}.tt-oc.skipped,.tt-oc.none{background:#EEF1EA;color:#7A8770}
+.tt-fb{display:grid;grid-template-columns:34px 1fr auto;gap:12px;padding:14px 0;border-top:1px solid #F0F4EB;align-items:start}
+.tt-fb .n{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#F0F4EB;font:700 13px system-ui;color:#3E5A2A}
+.tt-fb b{display:block;color:#132D04;font-size:14.5px}.tt-fb p{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:#2E3D25;white-space:pre-wrap}.tt-fb small{color:#7A8770}
+.tt-fb img{width:120px;max-height:200px;object-fit:cover;border-radius:10px;border:1px solid #E1EAD6;cursor:zoom-in}
+.tt-ov{background:#FFF8EC;border:1px solid #F6DFB8;border-radius:14px;padding:14px 16px}.tt-ov dl{display:grid;grid-template-columns:200px 1fr;gap:8px 14px;margin:8px 0 0;font-size:13.5px}.tt-ov dt{color:#8A5300;font-weight:600}.tt-ov dd{margin:0;white-space:pre-wrap;color:#3a2a10}
+.tt-pr{display:grid;grid-template-columns:1fr 70px 70px 70px 70px 70px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #F0F4EB;font-size:13.5px}.tt-pr.h{font-size:11.5px;font-weight:700;color:#7A8770;text-transform:uppercase;letter-spacing:.05em;border-top:0}
+.tt-pr div{text-align:center}.tt-pr div:first-child{text-align:left}
+@media(max-width:1000px){.tt-sum{grid-template-columns:1fr 1fr}.tt-set{grid-template-columns:1fr}.tt-pr{grid-template-columns:1fr 50px 50px 50px}.tt-pr .x{display:none}.tt-ov dl{grid-template-columns:1fr}}
+</style>
+<script>
+/* ============ Console: Testers (tafiki.com/testing) ============ */
+(function(){
+const TT={d:null,err:'',view:'testers',shots:{}};
+const live=()=>!!window.LIVE;
+const OUTL={worked:'Worked',partly:'Partly',failed:'Didn’t work',skipped:'Skipped'};
+function demoData(){let s;try{s=JSON.parse(localStorage.getItem('tafiki-testing-demo'))||{testers:[],settings:{open:true,spots:0,notes:''}};}catch(e){s={testers:[],settings:{open:true,spots:0,notes:''}};}
+ const tasks=[{"key":"first","for":"all","title":"First look at tafiki.com","time":"3 min","ask":"Within 30 seconds, was it clear what Tafiki is and how it works?","steps":["Open tafiki.com on your phone.","Scroll the home page, then open How it works.","Don’t sign up yet: just look around and note your first impression."]},{"key":"signup","for":"member","title":"Create your member account","time":"4 min","ask":"Was the sign-up form clear and quick?","steps":["Tap Get started.","Create a member account with your real name, email and phone number.","Note anything that confused you or felt slow."]},{"key":"confirm","for":"member","title":"Confirm your email and sign in","time":"3 min","ask":"Did the confirmation email arrive quickly, and was signing in easy?","steps":["Open the confirmation email from Tafiki and confirm your address.","Sign out, then sign in again."]},{"key":"reset","for":"member","title":"Forgot password","time":"3 min","ask":"Could you reset your password without help?","steps":["Sign out and tap Forgot password.","Follow the email to set a new password.","Sign in with the new password."]},{"key":"identity","for":"member","title":"Identity check","time":"5 min","ask":"Did the identity check make sense and finish without trouble?","steps":["Start the identity check when your portal asks.","Tafiki is in test mode, so no real check is done: follow the steps on screen."]},{"key":"browse","for":"member","title":"Explore the open marts","time":"4 min","ask":"Could you understand each FOODCORE Mart and how many units are left?","steps":["Open Invest.","Look through the open FOODCORE Marts.","Open one and read its details."]},{"key":"terms","for":"all","title":"Terms, returns and risks","time":"5 min","ask":"Did you understand how returns work, the membership fee and the risks?","steps":["Read the Protection and risks page and the key points of the Terms.","Check you understand the 90-day cycle, the yearly membership fee and that returns are targets, not guarantees."]},{"key":"card","for":"member","title":"Buy a unit by card (test money)","time":"6 min","ask":"Was paying by card clear from start to finish?","steps":["Choose a mart and buy 1 unit, paying by card.","TEST MODE: never use your real card. Use only the test card details in the notes from the Tafiki team.","Finish checkout and wait for the receipt email."]},{"key":"transfer","for":"member","title":"Buy a unit by bank transfer (no real money)","time":"5 min","ask":"Were the bank transfer steps clear?","steps":["Buy 1 more unit and choose Bank transfer.","Read the transfer instructions carefully.","DO NOT send any real money. Just tap that you’ve sent it, to see what happens next."]},{"key":"certificate","for":"member","title":"Receipt and Certificate of Stake","time":"4 min","ask":"Could you find and open your receipt and certificate?","steps":["Open My stakes and tap your stake.","Find your Certificate of Stake and receipt in the portal and in your email, and open the PDFs."]},{"key":"tracking","for":"member","title":"Track your stake and its stock","time":"4 min","ask":"Could you follow what is happening with your stake and its deliveries?","steps":["On your stake, look at the progress and any stock orders.","Open an order and read each stage."]},{"key":"wallet","for":"member","title":"Wallet and payout history","time":"3 min","ask":"Was your wallet balance and history easy to understand?","steps":["Open Wallet.","Read your balance and history and open a few items."]},{"key":"withdraw","for":"member","title":"Request a withdrawal","time":"4 min","ask":"Did the withdrawal steps and the email code work smoothly?","steps":["In Wallet, tap Withdraw.","Follow the steps, including the code sent to your email (test mode: no money is paid)."]},{"key":"profile","for":"member","title":"Profile and phone number","time":"3 min","ask":"Could you find your details and change your phone number?","steps":["Open Profile and check your details.","Try changing your phone number and follow the steps."]},{"key":"ewaife","for":"all","title":"Ask Ewaife questions","time":"5 min","ask":"Did Ewaife answer correctly and helpfully?","steps":["Tap the green chat bubble.","Ask Ewaife at least three questions about your account or how Tafiki works.","Note any answer that was wrong or unhelpful."]},{"key":"handover","for":"all","title":"Ask for a person (WhatsApp hand-over)","time":"4 min","ask":"How did moving from Ewaife to the Tafiki team on WhatsApp feel?","steps":["In the chat, ask to speak to a person.","Confirm your WhatsApp number and send the chat as an image or PDF.","End the chat and check the transcript email."]},{"key":"notify","for":"all","title":"Notifications and emails","time":"3 min","ask":"Did notifications show the right information and open the right page?","steps":["Tap the bell at the top.","Open several notifications and check each opens the right page.","Look at the emails Tafiki sent you: are they clear?"]},{"key":"app","for":"all","title":"Install the app on your phone","time":"3 min","ask":"Did adding Tafiki to your home screen work, and does it feel like an app?","steps":["iPhone: open tafiki.com in Safari, tap Share, then Add to Home Screen.","Android: open tafiki.com in Chrome, tap the menu, then Install app.","Open Tafiki from your home screen and move around."]},{"key":"mart-orders","for":"mart","title":"Mart portal: orders and stock","time":"6 min","ask":"Could a mart manager follow orders and confirm deliveries easily?","steps":["Only if the Tafiki team gave you a test mart login: open tafiki.com/mart and sign in.","Open Orders, follow an order through its stages and tap All received.","Try ordering stock."]},{"key":"mart-remit","for":"mart","title":"Mart portal: remittance and audit","time":"5 min","ask":"Were remittance and the day-28 audit clear for a mart manager?","steps":["In the mart portal, open Remittance.","Read what is due and how to pay, and look at the audit section.","Report a test remittance (do not send real money)."]}];const act=s.testers.filter(t=>t.status==='active');
+ return {settings:s.settings,taken:act.length,left:s.settings.spots?Math.max(0,s.settings.spots-act.length):null,tasks,link:location.origin+'/testing',
+  testers:s.testers.map(t=>{const fb=t.feedback||[],e=fb.map(f=>f.ease).filter(Boolean);return {id:t.id,name:t.name,email:t.email,phone:t.phone,city:t.city,device:t.device,interest:t.interest,status:t.status,joinedAt:t.joinedAt,lastSeenAt:t.joinedAt,done:fb.filter(f=>f.outcome).length,of:tasks.length,issues:fb.filter(f=>f.outcome==='failed'||f.outcome==='partly').length,avgEase:e.length?Math.round(e.reduce((a,b)=>a+b,0)/e.length*10)/10:null,overall:t.overall||null,overallAt:t.overallAt||null,feedback:fb.map(f=>({task:f.task,outcome:f.outcome,ease:f.ease,notes:f.notes||'',hasShot:!!f.shot,shot:f.shot,updatedAt:f.updatedAt}))};})};}
+async function ttLoad(){try{TT.d=live()?await API('/api/admin/testers'):demoData();TT.err='';}catch(e){TT.err=e.message;TT.d=TT.d||{testers:[],tasks:[],settings:{}};}if(/^admin-testers?/.test(route()))render();}
+const when=x=>{const d=new Date(x);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});};
+async function shotSrc(t,f){const k=t.id+'/'+f.task;if(TT.shots[k]!==undefined)return TT.shots[k];if(!live()){TT.shots[k]=f.shot||null;return TT.shots[k];}
+ TT.shots[k]=null;try{const r=await fetch(LIVE_API+'/api/admin/testers/'+t.id+'/shot/'+f.task,{credentials:'include'});if(r.ok){TT.shots[k]=URL.createObjectURL(await r.blob());render();}}catch(e){}return null;}
+function list(){const d=TT.d,ts=d.testers,act=ts.filter(t=>t.status==='active'),n=d.tasks.length||20;
+ const fin=act.filter(t=>t.done>=n).length,iss=act.reduce((a,t)=>a+t.issues,0),eases=act.map(t=>t.avgEase).filter(Boolean),rec=act.map(t=>t.overall&&t.overall.recommend).filter(x=>x!=null);
+ const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:'–';
+ const s=d.settings||{};
+ return `<div class="tt-sum">${[[act.length,'Testers'],[fin,'Finished all '+n],[iss,'Problems reported'],[avg(eases),'Average ease (1–5)'],[avg(rec),'Would recommend (0–10)']].map(([b,l])=>`<div><b>${b}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="tt-set"><div><h3>Tester link</h3><p>Share this link with your testers. Each tester gets a private link by email and sees only their own answers.</p><div class="tt-link"><span>${esc(d.link||'https://tafiki.com/testing')}</span><button class="fx-btn light sm" data-a="ttCopy">Copy</button></div>
+  <label class="tt-sw"><input type="checkbox" id="tt-open" ${s.open!==false?'checked':''}> Sign-up open</label><label class="tt-sw">Limit testers to <input class="ad-in" id="tt-spots" type="number" min="0" value="${s.spots||0}" style="width:80px;height:36px"> (0 = no limit)</label></div>
+  <div><h3>Notes for testers</h3><p>Shown at the top of every tester’s page: for example the test card to use, or a test mart login.</p><textarea class="ad-in" id="tt-notes" rows="5" style="width:100%;height:auto;padding:10px 12px" placeholder="e.g. Test card: … Never use your real card.">${esc(s.notes||'')}</textarea><div style="margin-top:8px"><button class="fx-btn" data-a="ttSave">Save</button></div></div></div>
+ <div class="cr-seg" style="margin-bottom:12px;width:max-content">${[['testers','Testers'],['processes','By process']].map(([k,l])=>`<button class="${TT.view===k?'on':''}" data-a="ttView" data-v="${k}">${l}</button>`).join('')}</div>
+ ${TT.view==='processes'?byProcess():`<div class="ad-row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><span class="ad-note" style="margin:0">${ts.length} tester${ts.length===1?'':'s'}</span>${ts.length?`<button class="fx-btn light sm" data-a="ttCsv">${ic('file')}Download all feedback (CSV)</button>`:''}</div>`+
+ adTable(['Joined','Tester','Contact','Testing on','Progress','Problems','Ease','Recommend',''],ts.map(t=>`<tr class="${t.status!=='active'?'ad-muted':''}"><td class="l"><small>${when(t.joinedAt)}</small></td><td><a class="ad-link" href="#admin-tester-${t.id}">${esc(t.name)}</a><br><small>${{member:'Member',mart:'Mart manager',both:'Member and mart'}[t.interest]||''}${t.city?' · '+esc(t.city):''}${t.status!=='active'?' · Removed':''}</small></td><td><small>${esc(t.email)}<br>${esc(t.phone||'')}</small></td><td><small>${esc(t.device||'')}</small></td><td><span class="tt-bar"><i style="width:${Math.round(t.done/t.of*100)}%"></i></span><small>${t.done}/${t.of}</small></td><td>${t.issues?`<span class="tt-oc failed">${t.issues}</span>`:'0'}</td><td>${t.avgEase??'–'}</td><td>${t.overall?t.overall.recommend:'–'}</td><td><a class="fx-btn light sm" href="#admin-tester-${t.id}">Open</a></td></tr>`),'No testers yet. Share tafiki.com/testing to invite them.')}`;}
+function byProcess(){const d=TT.d,act=d.testers.filter(t=>t.status==='active');
+ return `<div class="fx-sec" style="padding:4px 16px 8px;background:#fff;border:1px solid #E3EBD9;border-radius:18px"><div class="tt-pr h"><div>Process</div><div>Worked</div><div>Partly</div><div>Didn’t</div><div class="x">Skipped</div><div class="x">Ease</div></div>`+
+  d.tasks.map((k,i)=>{const fb=act.map(t=>(t.feedback||[]).find(f=>f.task===k.key)).filter(f=>f&&f.outcome),c=o=>fb.filter(f=>f.outcome===o).length,e=fb.map(f=>f.ease).filter(Boolean),notes=act.map(t=>({t,f:(t.feedback||[]).find(f=>f.task===k.key)})).filter(x=>x.f&&x.f.notes);
+   return `<div class="tt-pr"><div><b style="font-size:14px;color:#132D04">${i+1}. ${esc(k.title)}</b>${notes.length?`<details style="margin-top:4px"><summary style="cursor:pointer;font-size:12.5px;color:#2B5A12">${notes.length} comment${notes.length>1?'s':''}</summary>${notes.map(x=>`<p style="margin:6px 0;font-size:13px;line-height:1.45"><b>${esc(x.t.name)}</b> <span class="tt-oc ${x.f.outcome}">${OUTL[x.f.outcome]||''}</span><br>${esc(x.f.notes)}</p>`).join('')}</details>`:''}</div><div>${c('worked')}</div><div>${c('partly')}</div><div>${c('failed')?`<span class="tt-oc failed">${c('failed')}</span>`:0}</div><div class="x">${c('skipped')}</div><div class="x">${e.length?Math.round(e.reduce((a,b)=>a+b,0)/e.length*10)/10:'–'}</div></div>`;}).join('')+'</div>';}
+function one(t){const d=TT.d,o=t.overall;
+ return `<div class="ad-row" style="justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0;font:700 20px Poppins,system-ui">${esc(t.name)}</h2><p class="ad-note" style="margin:4px 0 0">${esc(t.email)} · ${esc(t.phone||'')}${t.city?' · '+esc(t.city):''} · ${esc(t.device||'')} · ${{member:'Testing as a member',mart:'Testing as a mart manager',both:'Testing as member and mart'}[t.interest]||''}<br>Joined ${when(t.joinedAt)} · last seen ${when(t.lastSeenAt)} · ${t.done} of ${t.of} done</p></div>
+  <div class="ad-row">${t.status==='active'?`<button class="fx-btn light sm" data-a="ttRemove" data-id="${t.id}">Remove tester</button>`:`<button class="fx-btn light sm" data-a="ttRestore" data-id="${t.id}">Restore and email a new link</button>`}</div></div>
+ ${o?`<div class="tt-ov" style="margin-top:14px"><b>Final thoughts</b> <small>${when(t.overallAt)}</small><dl><dt>Overall</dt><dd>${'★'.repeat(o.rating||0)}${'☆'.repeat(5-(o.rating||0))}</dd><dt>Would recommend</dt><dd>${o.recommend}/10</dd><dt>Would buy units for real</dt><dd>${{yes:'Yes',maybe:'Maybe',no:'No'}[o.invest]||'–'}</dd><dt>Liked most</dt><dd>${esc(o.liked||'–')}</dd><dt>Confusing</dt><dd>${esc(o.confusing||'–')}</dd><dt>Broken</dt><dd>${esc(o.bugs||'–')}</dd><dt>Ideas</dt><dd>${esc(o.ideas||'–')}</dd></dl></div>`:'<p class="ad-note">No final thoughts yet.</p>'}
+ <div style="margin-top:10px">${d.tasks.map((k,i)=>{const f=(t.feedback||[]).find(x=>x.task===k.key);const src=f&&f.hasShot?(!live()?f.shot:(TT.shots[t.id+'/'+k.key]||(shotSrc(t,f),null))):null;
+  return `<div class="tt-fb"><span class="n">${i+1}</span><div><b>${esc(k.title)}</b><small>${f&&f.outcome?`<span class="tt-oc ${f.outcome}">${OUTL[f.outcome]}</span>${f.ease?' · ease '+f.ease+'/5':''} · ${when(f.updatedAt)}`:'<span class="tt-oc none">Not tested yet</span>'}</small>${f&&f.notes?`<p>${esc(f.notes)}</p>`:''}</div><div>${src?`<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="Screenshot from ${esc(t.name)}"></a>`:f&&f.hasShot?'<small>Loading screenshot…</small>':''}</div></div>`;}).join('')}</div>`;}
+window.faTesters=function(){if(!TT.d){setTimeout(ttLoad,0);return `<div class="fx-panel ad"><div class="u-top"><h1>Testers</h1></div><p class="ad-note">Loading…</p></div>`;}
+ const r=route();if(r.startsWith('admin-tester-')){const t=TT.d.testers.find(x=>x.id===r.slice(13));return `<div class="fx-panel ad"><div class="fx-sech">${fxBack('admin-testers','Testers')}</div>${t?one(t):fxEmpty('Tester not found')}</div>`;}
+ return `<div class="fx-panel ad"><div class="u-top" style="margin-bottom:6px"><h1>Testers</h1></div>${TT.err?`<p class="ad-note">${esc(TT.err)}</p>`:''}${list()}</div>`;};
+A.ttView=d=>{TT.view=d.v;render();};
+A.ttCopy=async()=>{try{await navigator.clipboard.writeText((TT.d&&TT.d.link)||'https://tafiki.com/testing');toast('Link copied.');}catch(e){toast('Copy failed: '+((TT.d&&TT.d.link)||'tafiki.com/testing'));}};
+A.ttSave=async()=>{const body={open:!!(el('tt-open')||{}).checked,spots:Math.max(0,parseInt((el('tt-spots')||{}).value,10)||0),notes:(el('tt-notes')||{}).value||''};
+ try{if(live())await API('/api/admin/testers/settings',{method:'PUT',body});else{const s=JSON.parse(localStorage.getItem('tafiki-testing-demo')||'{"testers":[]}');s.settings=body;localStorage.setItem('tafiki-testing-demo',JSON.stringify(s));}toast('Tester settings saved.');}catch(e){toast(e.message);}ttLoad();};
+A.ttRemove=async d=>{if(!confirm('Remove this tester? Their link stops working; their feedback is kept.'))return;try{if(live())await API('/api/admin/testers/'+d.id+'/remove',{method:'POST'});else{const s=JSON.parse(localStorage.getItem('tafiki-testing-demo'));s.testers.find(t=>t.id===d.id).status='removed';localStorage.setItem('tafiki-testing-demo',JSON.stringify(s));}toast('Tester removed.');}catch(e){toast(e.message);}ttLoad();};
+A.ttRestore=async d=>{try{if(live())await API('/api/admin/testers/'+d.id+'/restore',{method:'POST'});else{const s=JSON.parse(localStorage.getItem('tafiki-testing-demo'));s.testers.find(t=>t.id===d.id).status='active';localStorage.setItem('tafiki-testing-demo',JSON.stringify(s));}toast('Tester restored. A new link was emailed.');}catch(e){toast(e.message);}ttLoad();};
+A.ttCsv=()=>{const d=TT.d,q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[['Tester','Email','Phone','City','Device','Testing as','Process','Outcome','Ease (1-5)','Notes','Screenshot','Updated']];
+ d.testers.forEach(t=>{d.tasks.forEach((k,i)=>{const f=(t.feedback||[]).find(x=>x.task===k.key);rows.push([t.name,t.email,t.phone,t.city,t.device,t.interest,`${i+1}. ${k.title}`,f&&f.outcome?OUTL[f.outcome]:'Not tested',f&&f.ease||'',f&&f.notes||'',f&&f.hasShot?'Yes (see console)':'',f&&f.updatedAt||'']);});
+  if(t.overall)rows.push([t.name,t.email,t.phone,t.city,t.device,t.interest,'Final thoughts','Rating '+t.overall.rating+'/5, recommend '+t.overall.recommend+'/10',t.overall.invest||'',['Liked: '+(t.overall.liked||''),'Confusing: '+(t.overall.confusing||''),'Broken: '+(t.overall.bugs||''),'Ideas: '+(t.overall.ideas||'')].join(' | '),'',t.overallAt||'']);});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='tafiki-tester-feedback.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
+ACT_GROUP.ttSave='members';ACT_GROUP.ttRemove='members';ACT_GROUP.ttRestore='members';['ttView','ttCopy','ttCsv'].forEach(a=>RO_OK.add(a));
 })();
 </script>
 
