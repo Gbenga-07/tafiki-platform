@@ -6990,6 +6990,17 @@ A.rejectPayGo=d=>{const pick=(document.querySelector('input[name="pr-r"]:checked
 .tp-open .tp-th{border-bottom:1px solid #F0F4EB}.tp-open .tp-tb{border-top:0}
 .tp-bar{position:sticky;bottom:10px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1D4108;color:#fff;border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 10px 26px rgba(18,40,5,.3);font-size:14px}.tp-bar b{font-size:16px}
 .tp-sum{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-top:1px solid #F0F4EB}.tp-sum b{display:block;color:#132D04;font-size:14.5px;margin-bottom:4px}.tp-sum p{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:#2E3D25;white-space:pre-wrap}.tp-sum small{color:#7A8770;font-size:12.5px}
+.tp-hero{background:radial-gradient(120% 90% at 15% -10%,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),linear-gradient(165deg,#56982C 0%,#3A7A19 38%,#245510 72%,#163A06 100%);box-shadow:inset 0 -1px 0 rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.18)}
+.tp-hero h1{text-shadow:0 1px 0 rgba(10,30,2,.35),0 6px 18px rgba(10,30,2,.25)}
+.tp-btn,.tp-btn.warm{background:linear-gradient(180deg,#62A436 0%,#3E7A1E 50%,#2C6012 51%,#1D4108 100%);color:#fff;border:1px solid #173604;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -2px 0 rgba(0,0,0,.18),0 2px 0 #122C03,0 10px 22px rgba(29,65,8,.28);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.tp-btn:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 #122C03,0 4px 10px rgba(29,65,8,.25)}
+.tp-btn.ghost{background:linear-gradient(180deg,#F7FBF3,#E4EFDA);color:#1D4108;border:1px solid #CFE0BF;box-shadow:inset 0 1px 0 #fff,0 1px 0 #C3D6B0;text-shadow:none}
+.tp-bar{background:linear-gradient(180deg,#2C6012,#173A06);border:1px solid #0F2902;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 28px rgba(18,40,5,.32)}
+.tp-bar .tp-btn{background:linear-gradient(180deg,#FFFFFF,#DCEBCF);color:#173A06;border:1px solid #BFD6A9;box-shadow:inset 0 1px 0 #fff,0 2px 0 #0D2401;text-shadow:none}
+.tp-nps button.on{background:#2F6A14;border-color:#2F6A14}.tp-stars button.on{color:#3E7A1E;text-shadow:0 1px 0 #173A06}
+.tp-letter{border-left:4px solid #3E7A1E;background:linear-gradient(180deg,#FBFDF8,#fff)}.tp-letter p{margin:0 0 10px;font-size:15px;line-height:1.6;color:#2E3D25}.tp-letter a{color:#2B6A10;font-weight:700}
+.tp-lt{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#1D4108;font:700 16px "Poppins",system-ui,sans-serif}.tp-lt svg{width:18px;height:18px}
+.tp-sig{margin:14px 0 0!important}.tp-sig b{display:block;color:#132D04}
 @media(max-width:640px){.tp-hero h1{font-size:25px}.tp-how{grid-template-columns:1fr}.tp-f{grid-template-columns:1fr}.tp-oc{grid-template-columns:repeat(2,1fr)}.tp-nps{grid-template-columns:repeat(6,1fr)}}
 </style>
 <script>
@@ -7058,7 +7069,12 @@ function overallCard(){const o=TP.d.ov||{};const ta=(k,l,ph)=>`<div class="tp-lb
   ${ta('liked','What did you like most?','The thing that impressed you')}${ta('confusing','What was confusing?','Anything you had to read twice')}${ta('bugs','Anything broken?','Errors, pages that didn’t load, wrong information')}${ta('ideas','What should we add or change?','Your ideas')}</section>`;}
 function formView(){const i=TP.info||{},closed=!TP.token&&(i.open===false||(i.spots&&i.left===0)),n=tasks().length;
  if(closed)return `<section class="tp-card"><h2>Tester feedback is closed</h2><p>Thank you for your interest. The tester form isn’t taking new answers at the moment.</p></section>${linkCard()}`;
- return `<section class="tp-card"><h2>About you</h2><p>So we can follow up on your feedback. Use the email you sign up to Tafiki with.</p>
+ return `<section class="tp-card tp-letter"><div class="tp-lt">${ic('chat')}<b>A note from Tafiki</b></div>
+  <p>Thank you for choosing to help us perfect our portal before we go live. Your support is not taken for granted.</p>
+  <p>Please visit <a href="/" target="_blank" rel="noopener">www.tafiki.com</a> to get started, and keep this form open in another tab so you can fill in your feedback.</p>
+  <p>Thank you and kind regards.</p>
+  <p class="tp-sig"><b>Management</b>Tafiki Technology LLC</p></section>
+ <section class="tp-card"><h2>About you</h2><p>So we can follow up on your feedback. Use the email you sign up to Tafiki with.</p>
   <div class="tp-f">${fld('name','Full name','autocomplete="name"')}${fld('email','Email','type="email" autocomplete="email"')}${fld('phone','Phone (WhatsApp)','type="tel" autocomplete="tel" placeholder="0803 123 4567"')}${fld('city','City','autocomplete="address-level2"')}
   <div><label for="tpi-device">Phone you’re testing on</label><select id="tpi-device" data-tpi="device">${['iPhone','Android phone','Laptop or desktop','Tablet'].map(o=>`<option ${TP.d.info.device===o?'selected':''}>${o}</option>`).join('')}</select></div>
   <div><label for="tpi-interest">I’m testing as</label><select id="tpi-interest" data-tpi="interest">${[['member','A member (buying units)'],['mart','A FOODCORE Mart manager'],['both','Both']].map(([v,l])=>`<option value="${v}" ${TP.d.info.interest===v?'selected':''}>${l}</option>`).join('')}</select></div></div></section>
@@ -7136,6 +7152,7 @@ if(/^test(er|ing)$/.test(route()))setTimeout(()=>render(),0);
 <script>
 /* ============ Console: Testers (tafiki.com/tester) ============ */
 (function(){
+const el=id=>document.getElementById(id);
 const TT={d:null,err:'',view:'testers',shots:{}};
 const live=()=>!!window.LIVE;
 const OUTL={worked:'Worked',partly:'Partly',failed:'Didn’t work',skipped:'Skipped'};
