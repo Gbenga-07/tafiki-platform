@@ -26,12 +26,12 @@ test('a Super Admin can create an Admin 2; Admin 2 can work but cannot see or ch
 
   // cannot see Terms and Settings
   for (const u of ['/api/admin/settings/terms', '/api/admin/admins', '/api/admin/admins/roles', '/api/admin/admins/security', '/api/admin/admins/login-events', '/api/admin/livechat', '/api/admin/data/export', '/api/admin/data/backups']) {
-    assert.equal((await a2.get(u)).status, 403, u);
+    assert.equal((await a2.get(u)).status, 404, u);
   }
   // cannot change them either
-  assert.equal((await a2.put('/api/admin/settings/terms').send({})).status, 403);
-  assert.equal((await a2.post('/api/admin/admins').send({ name: 'Another One', email: 'x@tafiki.com', role: 'Super Admin' })).status, 403);
-  assert.equal((await a2.put('/api/admin/livechat').send({ agentNumber: '+14700000000', mode: 'auto' })).status, 403);
+  assert.equal((await a2.put('/api/admin/settings/terms').send({})).status, 404);
+  assert.equal((await a2.post('/api/admin/admins').send({ name: 'Another One', email: 'x@tafiki.com', role: 'Super Admin' })).status, 404);
+  assert.equal((await a2.put('/api/admin/livechat').send({ agentNumber: '+14700000000', mode: 'auto' })).status, 404);
 
   // the Super Admin still sees everything
   assert.equal((await sup.get('/api/admin/settings/terms')).status, 200);

@@ -44,7 +44,7 @@ function createApp() {
   // Admin 2 (testing access) cannot see or reach Terms and Settings.
   { const { hidesSettings, HIDDEN } = require('./lib/permissions');
     app.use('/api/admin', (req, res, next) => (req.admin && hidesSettings(req.admin.role) && HIDDEN.some((x) => x.test(req.path))
-      ? next(new HttpError(403, 'Terms and Settings are not part of Admin 2 access.')) : next())); }
+      ? next(new HttpError(404, 'Not found.')) : next())); }
   app.use('/api/admin/testers', wrap(require('./routes/adminTesters')));
   app.use('/api/admin/auth', authLimit, wrap(require('./routes/adminAuth')));
   app.use('/api/admin/admins', wrap(require('./routes/admins')));
