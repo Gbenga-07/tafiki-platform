@@ -16,7 +16,7 @@ const TASKS = [
   { key: 'reset', for: 'member', title: 'Forgot password', time: '3 min', ask: 'Could you reset your password without help?',
     steps: ['Sign out and tap Forgot password.', 'Follow the email to set a new password.', 'Sign in with the new password.'] },
   { key: 'identity', for: 'member', title: 'Identity check', time: '5 min', ask: 'Did the identity check make sense and finish without trouble?',
-    steps: ['Start the identity check when your portal asks.', 'Tafiki is in test mode, so no real check is done: follow the steps on screen.'] },
+    steps: ['Start the identity check when your portal asks.', 'Use the test numbers, never your real ones: NIN 00000000000 or BVN 00000000000.', 'Follow the steps on screen, including the selfie.'] },
   { key: 'browse', for: 'member', title: 'Explore the open marts', time: '4 min', ask: 'Could you understand each FOODCORE Mart and how many units are left?',
     steps: ['Open Invest.', 'Look through the open FOODCORE Marts.', 'Open one and read its details.'] },
   { key: 'terms', for: 'all', title: 'Terms, returns and risks', time: '5 min', ask: 'Did you understand how returns work, the membership fee and the risks?',
