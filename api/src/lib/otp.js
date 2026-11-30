@@ -20,7 +20,8 @@ async function send(user, purpose) {
   await require('./mailer').sendEmail({ to: user.email, name: K.first(user), category: 'security', ref: user.id, subject: `Your Tafiki code to ${PURPOSES[purpose]}`, title: 'Your security code',
     lead: `Your code to ${PURPOSES[purpose]} is ${value}. Enter it on Tafiki to continue.`,
     blocks: [{ type: 'code', title: 'Security code', code: value, sub: 'Expires in 10 minutes · use it once' }, { type: 'kv', title: 'Request', rows: [['Action', PURPOSES[purpose].replace(/^./, (c) => c.toUpperCase())], ['Account', user.email], ['Requested', K.when()]] },
-      { type: 'note', tone: 'bad', title: 'Not you?', text: 'If you did not ask for this, do not share the code with anyone, change your password and reply to this email straight away. Tafiki staff will never ask for it.' }], help: false });
+      { type: 'note', tone: 'bad', title: 'Not you?', text: 'If you did not ask for this, do not share the code with anyone, change your password and reply to this email straight away. Tafiki staff will never ask for it.' }],
+    next: ['Go back to the Tafiki page that asked for the code and enter it there.', 'The code works once and expires in 10 minutes. If it expires, ask for a new one on the same page.'], help: false });
   return { sentTo: masked(user.email), expiresInMinutes: 10 };
 }
 // Throws a clear 400 unless the code is right.

@@ -38,6 +38,8 @@ async function statusChanged(u, status, reason) {
   if (status === 'active') await sendEmail({ to: u.email, name: first(u), category: 'account', ref: u.id, subject: 'Your Tafiki account is active again', title: 'Your account is active again',
     lead: 'Good news. Your Tafiki account has been **reactivated** and you can sign in again.',
     blocks: [{ type: 'kv', title: 'Account', rows: [['Name', u.name], ['Membership number', u.coop_no || ''], ['Reactivated', K.when()]] }],
+    next: u.role === 'retailer' ? ['Sign in to your mart portal with your email and password.', 'Check your orders, sales and remittances, and catch up on anything due.', 'Forgotten your password? Use **Forgot password** on the sign-in page.']
+      : ['Sign in to Tafiki with your email and password.', 'Check your dashboard: your units and wallet are as you left them.', 'Forgotten your password? Use **Forgot password** on the sign-in page.'],
     cta: { label: 'Sign in to Tafiki', url: K.link('login') } });
 }
 // Closing is allowed only when nothing is still owed either way.
@@ -67,6 +69,7 @@ async function close(u, actor, reason, opts = {}) {
     lead: `Your Tafiki account was closed on **${day()}**${actor.type === 'admin' ? ' by Tafiki' : ' at your request'}. Thank you for being part of FOODCORE.`,
     receipt: { title: 'Closure statement', rows: [['Name', u.name], ['Membership number', u.coop_no || ''], ['Closed', K.when()], ['Units held', 'None'], ['Wallet balance', K.N(0)], ['Reason', reason || '']] },
     paragraphs: ['Your cooperative membership ends with your account. We keep your transaction records for as long as the law requires, then delete them.'],
-    blocks: [{ type: 'note', tone: 'warn', title: 'Not you?', text: 'If you did not ask for this, contact **support@tafiki.com** straight away.' }] });
+    blocks: [{ type: 'note', tone: 'warn', title: 'Not you?', text: 'If you did not ask for this, contact **support@tafiki.com** straight away.' }],
+    next: ['Nothing more is needed from you, and you can no longer sign in.', 'Keep this email: it is your closure statement.', 'If you would like to join again later, write to **support@tafiki.com**.'] });
 }
 module.exports = { welcome, activated, statusChanged, blockers, close };

@@ -215,7 +215,8 @@ async function decideRemittance(id, ok, actor, note) {
   else await sendEmail({ to: store.email, name: 'Mart Manager', category: 'remittance', ref: r.ref, subject: `Remittance ${r.ref} could not be confirmed`,
     title: 'We could not confirm your remittance', lead: `We could not find your remittance of **${K.N(r.amount)}** in the Tafiki Collections Account.`,
     blocks: [{ type: 'kv', title: 'Remittance', rows: [['Mart', store.shop], ['Remittance reference', r.ref], ['Bank reference', r.bank_reference || 'Not given'], ['Amount', K.N(r.amount)], ['Reported', K.when(r.created_at)], ['Finance note', note || '']] },
-      { type: 'note', tone: 'warn', title: 'Please send your proof of payment', text: 'Reply to this email with the bank receipt or transfer slip. Until it is confirmed, the amount still counts as remittance due.' }] });
+      { type: 'note', tone: 'warn', title: 'Please send your proof of payment', text: 'Reply to this email with the bank receipt or transfer slip. Until it is confirmed, the amount still counts as remittance due.' }],
+    next: ['Reply to this email with your bank receipt or transfer slip for **' + r.ref + '**.', 'Tafiki Finance checks it against the Collections Account.', 'You get an email as soon as the remittance is confirmed. Until then it shows as remittance due in your mart portal.'] });
   await activity.log(actor, ok ? 'remittance.confirmed' : 'remittance.rejected', { type: 'remittance', id }, { ref: r.ref, amount: r.amount });
   return db('remittances').where({ id }).first();
 }

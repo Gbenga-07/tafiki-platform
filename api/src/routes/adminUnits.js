@@ -132,7 +132,8 @@ r.post('/payments/:id/reject', requirePerm('payments'), async (req, res) => {
   await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'units', ref: h.ref, subject: `We could not confirm the payment for ${h.ref}`, title: 'We could not confirm your payment',
     lead: `We could not find your payment for **${h.ref}** in the escrow account, so the purchase has been cancelled.`,
     blocks: [{ type: 'kv', title: 'Payment', rows: [['Stake reference', h.ref], ['Units', K.units(h.units)], ['Amount', K.N(pay.amount)], ['Payment reference', pay.reference], ['Reason', reason], ['Checked', K.when()]] },
-      { type: 'note', tone: 'warn', title: 'Did you send the money?', text: 'Reply to this email with your **proof of transfer** (bank receipt or slip). We will check again and either confirm your units or refund you in full.' }] });
+      { type: 'note', tone: 'warn', title: 'Did you send the money?', text: 'Reply to this email with your **proof of transfer** (bank receipt or slip). We will check again and either confirm your units or refund you in full.' }],
+    next: ['If you made the transfer, reply to this email with your proof of transfer quoting **' + h.ref + '**.', 'We check again and email you once your units are confirmed or your money is refunded.', 'If you did not pay, nothing more is needed. You can buy units again from your Tafiki account while units are open.'] });
   await activity.log(me(req), 'payment.rejected', { type: 'payment', id: pay.id }, { reason });
   res.json({ ok: true });
 });

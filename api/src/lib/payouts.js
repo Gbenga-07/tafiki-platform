@@ -111,6 +111,7 @@ async function decideWithdrawal(id, ok, actor, { transferReference, reason } = {
     hero: { label: 'Sent to your bank', value: K.N(w.amount), sub: `${w.bank_name} ${K.mask(w.bank_account)} · transfer reference ${transferReference}`, tone: 'out' },
     blocks: [K.payoutSteps(2, { requested: K.short(w.created_at), processing: 'Done', paid: K.short() })],
     receipt: { title: 'Payment advice', amount: Number(w.amount), direction: 'out', rows: [['Paid to', `${w.bank_account_name || u.name}`], ['Bank', `${w.bank_name} ${K.mask(w.bank_account)}`], ['Withdrawal reference', w.ref], ['Bank transfer reference', transferReference], ['Requested', K.when(w.created_at)], ['Paid', K.when()], ['Wallet balance now', K.N(await walletBalance(u.id))]], total: ['Amount paid', K.N(w.amount)] },
+    next: ['Check your bank account: the transfer can take a few hours to show, depending on your bank.', 'Your wallet balance and full statement are under **Wallet** in your Tafiki account.', 'Log in to your Tafiki account to buy more units from the available FOODCORE Mart packages.'],
     help: `If the money has not arrived within 24 hours, reply quoting **${w.ref}** and the bank transfer reference above.` });
   else await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'wallet', ref: w.ref, subject: `Withdrawal ${w.ref} was not paid`,
     title: 'Your withdrawal could not be paid', lead: `We could not pay your withdrawal of **${K.N(w.amount)}**. **The full amount is back in your wallet.**`,

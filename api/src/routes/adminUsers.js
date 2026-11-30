@@ -62,7 +62,8 @@ r.patch('/:id', requirePerm('members'), async (req, res) => {
   for (const to of [...new Set([u.email, upd.email || u.email])]) await sendEmail({ to, name: u.name.split(' ')[0], category: 'account', subject: 'Your Tafiki account details were updated', ref: u.id, title: 'Your account details were updated',
     lead: 'Some details on your Tafiki account were updated by our team.',
     blocks: [{ type: 'kv', title: 'What changed', rows: [['Fields updated', fields], ['Updated', K.when()], ['Account', u.name + (u.coop_no ? ' · ' + u.coop_no : '')]] },
-      { type: 'note', tone: 'warn', title: 'Not expected?', text: 'If you did not ask for this change, contact **support@tafiki.com** straight away.' }] });
+      { type: 'note', tone: 'warn', title: 'Not expected?', text: 'If you did not ask for this change, contact **support@tafiki.com** straight away.' }],
+    next: ['Sign in to Tafiki and check that your details are correct.', 'If anything is wrong, reply to this email and we will fix it.'] });
   res.json({ user: present.userFull(await db('users').where({ id: u.id }).first()), changed });
 });
 r.post('/:id/reset-link', requirePerm('members'), async (req, res) => {
@@ -71,7 +72,8 @@ r.post('/:id/reset-link', requirePerm('members'), async (req, res) => {
   await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'security', subject: 'Reset your Tafiki password', ref: u.id, title: 'Reset your password',
     lead: 'A password reset was started for your account by Tafiki support. Use the button below within **30 minutes** to choose a new password.',
     cta: { label: 'Reset my password', url: `${config.appUrl}/#reset?token=${value}` },
-    blocks: [{ type: 'note', tone: 'warn', title: 'Not expected?', text: 'If you did not ask for this, contact **support@tafiki.com**. Your current password keeps working until it is changed.' }] });
+    blocks: [{ type: 'note', tone: 'warn', title: 'Not expected?', text: 'If you did not ask for this, contact **support@tafiki.com**. Your current password keeps working until it is changed.' }],
+    next: ['Tap **Reset my password** and choose a new password.', 'Sign in to Tafiki with your email and the new password.', 'The link works once and expires in 30 minutes. If it expires, ask Tafiki support for a new one or use **Forgot password**.'] });
   await activity.log(me(req), 'member.reset_link_sent', { type: 'user', id: u.id });
   res.json({ ok: true });
 });

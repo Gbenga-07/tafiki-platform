@@ -51,7 +51,7 @@ r.post('/register', async (req, res) => {
     password_hash: await pw.hash(d.password), bank_name: d.bank ? d.bank.name : null, bank_account: d.bank ? d.bank.account : null, bank_account_name: d.bank ? d.bank.accountName : null,
     coop_no: coopNo, coop_agreed_at: new Date(), terms_version: d.termsVersion || config.termsVersion });
   await activity.log({ type: 'user', id }, 'member.registered', { type: 'user', id }, { role: d.role, coopNo });
-  await sendConfirmLink({ id, email, name: d.firstName, coopNo }, true);
+  await sendConfirmLink({ id, email, name: d.firstName, coopNo, role: d.role }, true);
   try { await require('../lib/accounts').welcome(await db('users').where({ id }).first()); } catch (e) { console.error(e); }
   await startSession(res, req, 'user', id, config.memberSessionHours * 60);
   const u = await db('users').where({ id }).first();
@@ -65,7 +65,9 @@ async function sendConfirmLink(u, first) {
   await sendEmail({ to: u.email, name: u.name, category: 'account', subject: first ? 'Confirm your email for Tafiki' : 'Your new Tafiki confirmation link', ref: u.id, title: 'Confirm your email',
     lead: first ? 'Welcome to Tafiki. Tap the button below to confirm your email address. It also signs you straight in to your dashboard.' : 'Here is your new confirmation link. Tap it to confirm your email and sign in. Earlier links no longer work.',
     blocks: [{ type: 'link', title: 'Confirm your email', label: 'Confirm and sign in', url, sub: 'Works once · expires in 24 hours' }, u.coopNo ? { type: 'kv', title: 'Your membership', rows: [['FOODCORE membership number', u.coopNo]] } : null],
-    next: first ? ['Tap the button to confirm your email and open your dashboard.', 'Complete your identity check, then you can take part in member offers.'] : null,
+    next: u.role === 'retailer' ? ['Tap the button to confirm your email.', 'Tafiki then reviews and approves your mart, and emails you when a package is assigned to it.']
+      : first ? ['Tap the button to confirm your email and open your dashboard.', 'Complete your identity check (it takes about 5 minutes).', 'Then buy units from the available FOODCORE Mart packages.']
+      : ['Tap the button to confirm your email and sign in.', 'Complete your identity check if you have not yet, then buy units from the available FOODCORE Mart packages.'],
     help: first ? 'If you did not sign up for Tafiki, you can ignore this email.' : false });
 }
 r.post('/confirm-email', async (req, res) => {
@@ -84,7 +86,7 @@ r.post('/confirm-email', async (req, res) => {
 });
 r.post('/verify-email/resend', requireUser, async (req, res) => {
   if (req.user.email_verified) return res.json({ ok: true, alreadyConfirmed: true });
-  await sendConfirmLink({ id: req.user.id, email: req.user.email, name: req.user.name.split(' ')[0] }, false);
+  await sendConfirmLink({ id: req.user.id, email: req.user.email, name: req.user.name.split(' ')[0], role: req.user.role }, false);
   res.json({ ok: true });
 });
 
@@ -115,7 +117,8 @@ r.post('/password/forgot', async (req, res) => {
     await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'security', subject: 'Reset your Tafiki password', ref: u.id, title: 'Reset your password',
       lead: 'We received a request to reset your password. Use the button below within **30 minutes** to choose a new one.',
       cta: { label: 'Reset my password', url: `${config.appUrl}/#reset?token=${value}` },
-      blocks: [{ type: 'kv', title: 'Request', rows: [['Account', u.email], ['Requested', K.when()]] }, { type: 'note', tone: 'info', text: 'If you did not ask for this, you can ignore this email. Your password stays the same.' }], help: false });
+      blocks: [{ type: 'kv', title: 'Request', rows: [['Account', u.email], ['Requested', K.when()]] }, { type: 'note', tone: 'info', text: 'If you did not ask for this, you can ignore this email. Your password stays the same.' }],
+      next: ['Tap **Reset my password** and choose a new password.', 'Sign in to Tafiki with your email and the new password.', 'The link works once and expires in 30 minutes. If it expires, use **Forgot password** again.'], help: false });
   }
   res.json({ ok: true }); // same answer either way, so emails cannot be discovered
 });

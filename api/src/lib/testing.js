@@ -62,6 +62,7 @@ async function welcome(t, token, again) {
     blocks: [{ type: 'link', title: 'Your feedback', url: link(token), label: 'View or change my answers', sub: 'Only you and the Tafiki team can see your answers' },
       { type: 'note', text: 'Tafiki is in test mode while you test: never use your real card or send real money. Use only the test details on your tester page.' },
       { type: 'note', text: 'Keep this link private: anyone with it can see and change your answers. Lost it? Ask for a new one on tafiki.com/tester.' }],
+    next: ['Open **tafiki.com** in one tab and your tester link in another.', `Work through the ${TASKS.length} processes and add your feedback after each one.`, 'Press **Save my changes** on your tester page whenever you add or change answers.'],
     help: true, notify: false });
 }
 module.exports = { TASKS, ALL_KEYS, hash, newToken, settings, taken, link, welcome };
