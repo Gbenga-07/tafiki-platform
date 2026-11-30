@@ -17,6 +17,6 @@ const ROLES = {
 const can = (role, group) => (ROLES[role] || []).includes(group);
 // Roles that may not see Terms and Settings (terms, administrators, sign-in security, live chat set-up, platform data).
 const NO_SETTINGS = new Set(['Admin 2']);
-const HIDDEN = [/^\/settings\/terms/, /^\/admins(\/|$)/, /^\/livechat/, /^\/data\//];
+const HIDDEN = [/^\/settings\/terms/, /^\/admins(\/|$)/, /^\/livechat/, /^\/data\//, /^\/alerts/];
 const hidesSettings = (role) => NO_SETTINGS.has(role);
 module.exports = { GROUPS, ROLES, can, hidesSettings, HIDDEN };

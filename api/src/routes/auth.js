@@ -53,6 +53,7 @@ r.post('/register', async (req, res) => {
   await activity.log({ type: 'user', id }, 'member.registered', { type: 'user', id }, { role: d.role, coopNo });
   await sendConfirmLink({ id, email, name: d.firstName, coopNo, role: d.role }, true);
   try { await require('../lib/accounts').welcome(await db('users').where({ id }).first()); } catch (e) { console.error(e); }
+  await require('../lib/alerts').registered(await db('users').where({ id }).first());
   await startSession(res, req, 'user', id, config.memberSessionHours * 60);
   const u = await db('users').where({ id }).first();
   res.status(201).json({ user: present.user(u) });

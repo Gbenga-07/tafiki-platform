@@ -128,7 +128,7 @@ async function sendEmail(m) {
   if (receipt && !receipt.date) receipt.date = new Date();
   const who = await db('users').where({ email: String(to).toLowerCase() }).first('role', 'name', 'shop') || (await db('users').where({ email: to }).first('role', 'name', 'shop'));
   if (!m.fullName && who) m.fullName = who.role === 'retailer' ? who.shop || who.name : who.name;
-  const audience = who ? (who.role === 'retailer' ? 'mart' : 'member') : (await db('admins').where({ email: String(to).toLowerCase() }).first('id')) ? 'team' : null;
+  const audience = m.audience === 'team' ? 'team' : who ? (who.role === 'retailer' ? 'mart' : 'member') : (await db('admins').where({ email: String(to).toLowerCase() }).first('id')) ? 'team' : null;
   m.audience = audience;
   const spec = [];
   if (receipt) spec.push({ kind: 'receipt', data: { title: receipt.title, number: receipt.number, date: receipt.date, rows: receipt.rows, total: receipt.total, note: receipt.note, direction: receipt.direction }, to: { name: m.fullName || name, email: to }, issuer: m.team || TEAM_BY_CAT[category] || 'Tafiki Finance' });

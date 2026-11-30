@@ -46,6 +46,7 @@ function createApp() {
     app.use('/api/admin', (req, res, next) => (req.admin && hidesSettings(req.admin.role) && HIDDEN.some((x) => x.test(req.path))
       ? next(new HttpError(404, 'Not found.')) : next())); }
   app.use('/api/admin/testers', wrap(require('./routes/adminTesters')));
+  app.use('/api/admin/alerts', wrap(require('./routes/adminAlerts')));
   app.use('/api/admin/auth', authLimit, wrap(require('./routes/adminAuth')));
   app.use('/api/admin/admins', wrap(require('./routes/admins')));
   app.use('/api/admin/users', wrap(require('./routes/adminUsers')));

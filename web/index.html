@@ -7207,6 +7207,29 @@ A.ttCsv=()=>{const d=TT.d,q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';c
 ACT_GROUP.ttSave='members';ACT_GROUP.ttRemove='members';ACT_GROUP.ttRestore='members';['ttView','ttCopy','ttCsv'].forEach(a=>RO_OK.add(a));
 })();
 </script>
+<script>
+/* ============================== OWNER ALERTS (Console > Terms and Settings) ==============================
+   Who is emailed when someone registers and when someone buys units. Default gbenga@tafiki.com. */
+(function(){
+const el=id=>document.getElementById(id);
+const OA={v:null,loading:false};const DK='tafiki-alerts-demo';
+const live=()=>!!window.LIVE;
+const dGet=()=>{try{return JSON.parse(localStorage.getItem(DK))||{emails:'gbenga@tafiki.com',registrations:true,purchases:true};}catch(e){return {emails:'gbenga@tafiki.com',registrations:true,purchases:true};}};
+async function oaLoad(){if(OA.loading)return;OA.loading=true;try{OA.v=live()?await API('/api/admin/alerts'):dGet();}catch(e){OA.v={err:e.message};}OA.loading=false;if(route()==='admin-config')render();}
+function card(){if(window.noCtl&&noCtl())return '';if(!OA.v){oaLoad();return `<div class="ad-card"><div class="h"><div><b>Owner Alerts</b><small>Loading…</small></div></div></div>`;}
+ if(OA.v.err)return '';const v=OA.v,sup=admCan('oaSave');
+ return `<div class="ad-card"><div class="h"><div><b>Owner Alerts</b><small>An email when someone registers or buys units</small></div></div>
+  <div class="ad-fld"><label class="ad-lbl" for="oa-em">Send alerts to</label><input class="ad-in" id="oa-em" type="text" inputmode="email" value="${esc(v.emails||'')}" placeholder="gbenga@tafiki.com" ${sup?'':'disabled'}><small class="ad-sub">Up to 5 addresses, separated by commas</small></div>
+  <label class="adm-sw"><input type="checkbox" id="oa-reg" ${v.registrations?'checked':''} ${sup?'':'disabled'}><span><b>New registrations</b><small>Every new member or mart, with their contact details</small></span></label>
+  <label class="adm-sw"><input type="checkbox" id="oa-buy" ${v.purchases?'checked':''} ${sup?'':'disabled'}><span><b>Units bought</b><small>When a member’s payment for units is received</small></span></label>
+  <div class="f"><span></span><button class="fx-btn" data-a="oaSave" ${sup?'':'disabled'}>${ic('check')}Save</button></div></div>`;}
+A.oaSave=async()=>{const b={emails:(el('oa-em')||{}).value||'',registrations:!!(el('oa-reg')||{}).checked,purchases:!!(el('oa-buy')||{}).checked};
+ const list=b.emails.split(/[\s,;]+/).filter(Boolean);if(list.some(x=>!/^\S+@\S+\.\S+$/.test(x)))return toast('Check the email addresses: one of them is not valid.');if((b.registrations||b.purchases)&&!list.length)return toast('Add at least one email address, or turn both alerts off.');
+ try{if(live())OA.v=await API('/api/admin/alerts',{method:'PUT',body:b});else{b.emails=list.join(', ');localStorage.setItem(DK,JSON.stringify(b));OA.v=b;}toast('Owner alerts saved.');render();}catch(e){toast(e.message);}};
+try{ACT_GROUP.oaSave='settings';}catch(e){}
+const _fc=faConfig;faConfig=function(){const h=_fc(),m='<div class="ad-card"><div class="h"><div><b>Recent Sign-Ins</b>';return h.includes(m)?h.replace(m,card()+m):h;};
+})();
+</script>
 
 </body>
 </html>
