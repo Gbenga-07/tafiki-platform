@@ -260,6 +260,19 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .numgrid>div::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#62A436,#2C6012)}
 .numgrid b{font-size:24px!important;line-height:1.1;color:#1D4108!important}.numgrid span{font-size:13px!important;line-height:1.35}
 @media(max-width:560px){.grid.g2.numgrid{gap:10px!important}.numgrid>div{padding:13px 12px 12px 14px!important;border-radius:16px}.numgrid b{font-size:19px!important}.numgrid span{font-size:12px!important}}
+/* consignment points: one clean list card, compact rows */
+.csg-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0!important;padding:6px!important;border-radius:24px!important;
+ background:linear-gradient(180deg,#FFFFFF,#F8FAF4)!important;box-shadow:inset 0 1px 0 #fff,0 2px 0 rgba(0,0,0,.15),0 24px 50px rgba(0,0,0,.28)!important}
+.csg-grid .csg-card{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:16px!important;padding:14px 16px 14px 56px!important;min-height:0}
+.csg-grid .csg-card+.csg-card{border-top:1px solid #EEF1E8!important}
+@media(min-width:761px){.csg-grid .csg-card:nth-child(2){border-top:0!important}.csg-grid .csg-card:nth-child(odd){border-right:1px solid #EEF1E8!important}}
+.csg-grid .csg-card::before{left:16px!important;top:15px!important;width:28px!important;height:28px!important;border-radius:9px!important;font-size:13px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 10px rgba(29,65,8,.2)}
+.csg-grid .csg-card b{font-size:15.5px!important;margin:3px 0 3px!important;line-height:1.25}
+.csg-grid .csg-card p{font-size:13.5px!important;line-height:1.45!important;color:#5B6652!important}
+@media(max-width:760px){.csg-grid{grid-template-columns:1fr!important;border-radius:20px!important;padding:4px!important}
+ .csg-grid .csg-card{padding:12px 14px 12px 50px!important}.csg-grid .csg-card::before{left:14px!important;top:13px!important;width:26px!important;height:26px!important}
+ .csg-grid .csg-card b{font-size:15px!important}.csg-grid .csg-card p{font-size:13px!important}}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
