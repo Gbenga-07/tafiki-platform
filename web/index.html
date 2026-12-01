@@ -273,6 +273,20 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 @media(max-width:760px){.csg-grid{grid-template-columns:1fr!important;border-radius:20px!important;padding:4px!important}
  .csg-grid .csg-card{padding:12px 14px 12px 50px!important}.csg-grid .csg-card::before{left:14px!important;top:13px!important;width:26px!important;height:26px!important}
  .csg-grid .csg-card b{font-size:15px!important}.csg-grid .csg-card p{font-size:13px!important}}
+/* products: compact horizontal cards */
+.prod-grid.prod-grid .prod .stack{flex:1}.prod-grid.prod-grid .prod .stack>.row.between{width:100%;flex-wrap:nowrap;gap:8px}
+.prod-grid.prod-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+.prod-grid.prod-grid .prod{flex:none!important;flex-direction:row!important;align-items:center;min-width:0!important;border-radius:18px!important;overflow:hidden;
+ background:linear-gradient(180deg,#FFFFFF,#F7FAF3)!important;border:1px solid #E3ECD9;box-shadow:inset 0 1px 0 #fff,0 2px 0 #E1EBD5,0 10px 24px rgba(29,65,8,.07)}
+.prod-grid.prod-grid .prod .ph{flex:none;width:96px;align-self:stretch;padding:10px!important;background:radial-gradient(80% 80% at 50% 40%,#fff,#F0F4EA);display:grid;place-items:center}
+.prod-grid.prod-grid .prod img{width:76px!important;max-width:76px!important;height:auto}
+.prod-grid.prod-grid .prod .ph img.photo{width:76px!important;height:88px;object-fit:cover;border-radius:12px}
+.prod-grid.prod-grid .prod .stack{padding:12px 14px 12px 12px!important;gap:4px!important;min-width:0}
+.prod-grid.prod-grid .prod .stack b{font-size:15px!important}
+.prod-grid.prod-grid .prod .stack>span.small{font-size:12.5px;line-height:1.4}
+.prod-grid.prod-grid .prod .brand{font-size:10px;padding:2px 8px}
+@media(max-width:980px){.prod-grid.prod-grid{grid-template-columns:1fr 1fr!important}}
+@media(max-width:620px){.prod-grid.prod-grid{grid-template-columns:1fr!important;gap:10px!important}.prod-grid.prod-grid .prod .ph{width:84px}.prod-grid.prod-grid .prod img{width:66px!important;max-width:66px!important}.prod-grid.prod-grid .prod .ph img.photo{width:66px!important;height:78px}}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
