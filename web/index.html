@@ -253,12 +253,13 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .steps4.inv-steps h3{font-size:18px;margin:4px 0 6px}.steps4.inv-steps p{margin:0;font-size:14px;line-height:1.45}
 @media(max-width:900px){.steps4.inv-steps{grid-template-columns:1fr 1fr!important}}
 @media(max-width:560px){.steps4.inv-steps{gap:10px!important}.steps4.inv-steps>div{padding:13px 13px 12px!important;border-radius:16px}.steps4.inv-steps h3{font-size:16px}.steps4.inv-steps p{font-size:12.5px;line-height:1.4}.steps4.inv-steps .n{font-size:12.5px}}
-/* compact protection figures: one clean card, two by two */
-.grid.g2.numgrid{grid-template-columns:1fr 1fr!important;gap:0!important;border-radius:18px;box-shadow:0 1px 0 #fff inset,0 10px 26px rgba(29,65,8,.07)}
-.numgrid>div{padding:16px 16px 14px!important;gap:4px!important;border-right:1px solid #EAEFE4!important;border-bottom:1px solid #EAEFE4!important}
-.numgrid>div:nth-child(2n){border-right:0!important}.numgrid>div:nth-last-child(-n+2){border-bottom:0!important}
-.numgrid b{font-size:24px!important;line-height:1.1}.numgrid span{font-size:13px!important;line-height:1.35}
-@media(max-width:560px){.numgrid>div{padding:13px 12px 12px!important}.numgrid b{font-size:19px!important}.numgrid span{font-size:12px!important}}
+/* protection figures: four separate small cards */
+.grid.g2.numgrid{grid-template-columns:1fr 1fr!important;gap:12px!important;border:0!important;border-radius:0!important;overflow:visible!important;background:transparent!important;box-shadow:none!important}
+.numgrid>div{position:relative;padding:16px 16px 14px!important;gap:4px!important;border:1px solid #E3ECD9!important;border-radius:18px;
+ background:linear-gradient(180deg,#FFFFFF 0%,#F7FAF3 100%);box-shadow:inset 0 1px 0 #fff,0 2px 0 #E1EBD5,0 12px 26px rgba(29,65,8,.08);overflow:hidden}
+.numgrid>div::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#62A436,#2C6012)}
+.numgrid b{font-size:24px!important;line-height:1.1;color:#1D4108!important}.numgrid span{font-size:13px!important;line-height:1.35}
+@media(max-width:560px){.grid.g2.numgrid{gap:10px!important}.numgrid>div{padding:13px 12px 12px 14px!important;border-radius:16px}.numgrid b{font-size:19px!important}.numgrid span{font-size:12px!important}}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
