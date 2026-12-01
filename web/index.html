@@ -347,37 +347,6 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 @media(min-width:820px){.cx{padding:26px 28px 20px}.cx-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}.cx-dots{max-width:460px}.cx-hero b{font-size:46px}}
 @media(max-width:480px){.cx{padding:18px 16px 14px}.cx h3{font-size:19px}.cx-hero b{font-size:34px}.cx-row b{font-size:19px}}
 
-
-/* Calculator v3: tappable slot boxes, stepper, payout timeline */
-.cx-lbl{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:rgba(255,255,255,.62);margin-bottom:8px}.cx-lbl b{color:#fff;font-size:13px}
-.cx-dots.cx-dots{grid-template-columns:repeat(10,1fr);gap:6px;max-width:none;margin-bottom:14px;padding:10px;border-radius:16px;background:rgba(0,0,0,.22);box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.08)}
-.cx-dots button{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:6px;cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.25);transition:transform .15s,background .2s,box-shadow .2s}
-.cx-dots button em{position:absolute;inset:0;display:grid;place-items:center;font:700 9.5px/1 system-ui;font-style:normal;color:rgba(255,255,255,.3);opacity:0;transition:opacity .15s}
-.cx-dots button:hover{transform:translateY(-2px)}.cx-dots button:hover em,.cx-dots button[aria-pressed="true"] em{opacity:1}
-.cx-dots button.on{background:linear-gradient(180deg,#DDF7BF 0%,#A6DE76 45%,#6FB63F 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(40,90,15,.55),0 0 10px rgba(159,216,115,.45)}
-.cx-dots button.on em{color:#21430F}
-.cx-dots button[aria-pressed="true"]{outline:2px solid #fff;outline-offset:1px}
-.cx-dots button:focus-visible{outline:3px solid #F0BE73;outline-offset:1px}
-.cx-dots button.pop{animation:cxPop .32s cubic-bezier(.3,1.6,.5,1) both}
-@keyframes cxPop{0%{transform:scale(.6)}100%{transform:scale(1)}}
-.cx-step{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.cx-step button{width:44px;height:44px;flex:none;border-radius:14px;font:600 22px/1 system-ui;color:#fff;cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 10px rgba(0,0,0,.25)}
-.cx-step button:active{transform:translateY(1px)}.cx-step button:disabled{opacity:.35;cursor:default}
-.cx-step div{flex:1;height:44px;display:flex;align-items:baseline;justify-content:center;gap:6px;padding-top:9px;box-sizing:border-box;border-radius:14px;background:rgba(0,0,0,.2);box-shadow:inset 0 2px 4px rgba(0,0,0,.3)}
-.cx-step b{font:800 22px/1 "Poppins",system-ui,sans-serif;color:#fff}.cx-step span{font-size:13px;color:rgba(255,255,255,.62)}
-.cx-picks{margin-bottom:0}
-.cx-hero small{display:block;margin-top:6px;font-size:12px;color:rgba(255,255,255,.62)}
-.cx-tl{margin-top:10px;padding:12px;border-radius:16px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.08)}
-.cx-tlh{display:block;font:700 10.5px/1 system-ui;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:8px}
-.cx-q{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:relative}
-.cx-q div{padding:8px 6px;border-radius:12px;text-align:center;background:linear-gradient(180deg,rgba(200,239,162,.22),rgba(200,239,162,.08));border:1px solid rgba(200,239,162,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
-.cx-q span{display:block;font:700 10px/1 system-ui;color:#BFE59A;letter-spacing:.06em}.cx-q b{display:block;margin-top:5px;font-size:13.5px;color:#fff;white-space:nowrap}
-.cx-capb{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.22)}
-.cx-capb span{font-size:12px;color:rgba(255,255,255,.62)}.cx-capb b{font-size:13.5px;color:#fff}
-#calcOut{margin-top:14px}
-@media(min-width:820px){.cx-body{align-items:start}#calcOut{margin-top:0}}
-@media(max-width:480px){.cx-dots.cx-dots{gap:5px;padding:8px}.cx-lbl{font-size:11.5px}}
-@media(prefers-reduced-motion:reduce){.cx-dots button.pop{animation:none}}
 /* How it works page */
 .hw-hero{position:relative;overflow:hidden;padding:64px 0 72px;color:#fff;background:radial-gradient(900px 420px at 85% 10%,rgba(159,216,115,.28),transparent 60%),radial-gradient(700px 380px at 0% 100%,rgba(255,255,255,.06),transparent 60%),linear-gradient(160deg,#2F5D1A 0%,#1B3A0C 55%,#10260A 100%)}
 .hw-hero:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,239,162,.5),transparent)}
@@ -3061,15 +3030,12 @@ function pInvest(){
  ${S.stores.some(s=>s.stage==='funding'&&freeSlots(s)>0)?`<div class="grid g3">${S.stores.filter(s=>s.stage==='funding'&&freeSlots(s)>0).map(storeCard).join('')}</div>`:soldOut('Sold out for now','Every unit in our current marts is taken. New marts open for funding regularly.')}
  ${fundedSlides('funded-slides')}
  <div class="grid" style="gap:24px;margin-top:20px">
-  <div class="cx"><div class="cx-top"><span class="cx-eb">Return calculator</span><span class="cx-pill"><span id="calcCap">₦10M</span> invested</span></div>
+  <div class="cx"><div class="cx-top"><span class="cx-eb">Return calculator</span><span class="cx-pill"><b id="calcN">5</b> units · <span id="calcCap">₦10M</span></span></div>
    <h3>What your units could pay</h3>
-   <div class="cx-body"><div class="cx-ctl">
-   <div class="cx-lbl"><span>Tap a slot to pick your units</span><span><b id="calcN">5</b> of 40 slots</span></div>
-   <div class="cx-dots" id="calcDots" role="group" aria-label="Units in a mart, 1 to 40"></div>
-   <input id="calc" type="hidden" value="5">
-   <div class="cx-step"><button type="button" data-cstep="-1" aria-label="One unit less">−</button><div><b id="calcN2">5</b><span>units</span></div><button type="button" data-cstep="1" aria-label="One unit more">+</button></div>
-   <div class="cx-picks">${[1,5,10,20,40].map(v=>`<button type="button" data-cpick="${v}">${v===40?'All 40':v}</button>`).join('')}</div>
-   </div><div id="calcOut" aria-live="polite"></div></div>
+   <div class="cx-body"><div class="cx-ctl"><div class="cx-dots" id="calcDots" aria-hidden="true"></div>
+   <input id="calc" class="cx-range" type="range" min="1" max="40" value="5" data-in="calc" aria-label="Number of units, 1 to 40">
+   <div class="cx-picks">${[1,5,10,20,40].map(v=>`<button type="button" data-cpick="${v}">${v}</button>`).join('')}</div>
+   </div><div id="calcOut"></div></div>
    <p class="cx-note">Targets, not guaranteed. Payouts come from realised profit and are capped below 35% a year.</p></div>
  </div>
 </div></section>
@@ -3765,20 +3731,13 @@ document.addEventListener('change',e=>{const k=e.target.dataset.ch;if(!k)return;
  if(k==='slotf'){window.SLOTF=e.target.value;render();}else if(k==='stocks'){window.STOCKS=e.target.value;render();}else if(k==='pays'){window.PAYS=e.target.value;render();}
  else if(k==='driver'){const x=S.deliveries.find(y=>y.id===e.target.dataset.id);x.driver=e.target.value;commit();}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('clickable')){e.preventDefault();e.target.click();return;}if(e.key==='Escape'&&document.querySelector('.scrim'))closeModal();});
-function updCalc(){const el=document.getElementById('calc');if(!el)return;const n=Math.max(1,Math.min(40,+el.value||1)),q=perSlotQ(),P=S.st.slotPrice;el.value=n;
- const prev=+(el.dataset.prev||0);el.dataset.prev=n;
- document.getElementById('calcN').textContent=n;const n2=document.getElementById('calcN2');if(n2)n2.textContent=n;document.getElementById('calcCap').textContent=M(n*P);
- const d=document.getElementById('calcDots');if(d){if(!d.children.length)d.innerHTML=Array.from({length:40},(_,k)=>`<button type="button" data-cslot="${k+1}" aria-label="${k+1} unit${k?'s':''}"><em>${k+1}</em></button>`).join('');
-  [...d.children].forEach((b,k)=>{const on=k<n;b.classList.toggle('on',on);b.classList.toggle('pop',on&&k>=prev);b.setAttribute('aria-pressed',k===n-1);if(on&&k>=prev)b.style.animationDelay=Math.min(k-prev,20)*14+'ms';});}
+function updCalc(){const el=document.getElementById('calc');if(!el)return;const n=+el.value,q=perSlotQ();document.getElementById('calcN').textContent=n;document.getElementById('calcCap').textContent=M(n*S.st.slotPrice);
+ const pct=(n-1)/39*100;el.style.setProperty('--p',pct+'%');
+ const d=document.getElementById('calcDots');if(d)d.innerHTML=Array.from({length:40},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('');
  document.querySelectorAll('[data-cpick]').forEach(b=>b.classList.toggle('on',+b.dataset.cpick===n));
- document.querySelectorAll('[data-cstep]').forEach(b=>b.disabled=(+b.dataset.cstep<0&&n<=1)||(+b.dataset.cstep>0&&n>=40));
- const yr=n*q*4,pct=(q*4/P*100).toFixed(2).replace(/\.?0+$/,'');
- document.getElementById('calcOut').innerHTML=`<div class="cx-hero"><span>Every quarter</span><b class="num" data-cu="${n*q}">${M(n*q)}</b><small>${M(q)} per unit, paid every 90 days</small></div>
-  <div class="cx-tl"><span class="cx-tlh">Your payout schedule</span><div class="cx-q">${[1,2,3,4].map(i=>`<div><span>Q${i}</span><b class="num">${M(n*q)}</b></div>`).join('')}</div><div class="cx-capb"><span>End of year 1</span><b class="num">+ ${M(n*P)} capital back</b></div></div>
-  <div class="cx-row"><div><span>A year</span><b class="num">${M(yr)}</b><small>${pct}% target</small></div><div><span>Back after 1 year</span><b class="num">${M(n*P+yr)}</b><small>capital included</small></div></div>`;
- const hb=document.querySelector('#calcOut [data-cu]');if(hb&&prev&&prev!==n&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const from=prev*q,to=n*q,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/380),e=1-Math.pow(1-k,3);hb.textContent=M(from+(to-from)*e);if(k<1)requestAnimationFrame(f);else hb.textContent=M(to);};requestAnimationFrame(f);}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cpick],[data-cslot],[data-cstep]');if(!t)return;const el=document.getElementById('calc');if(!el)return;
- el.value=t.dataset.cpick||t.dataset.cslot||(+el.value+ +t.dataset.cstep);updCalc();});
+ document.getElementById('calcOut').innerHTML=`<div class="cx-hero"><span>Every quarter</span><b class="num">${M(n*q)}</b></div>
+  <div class="cx-row"><div><span>A year</span><b class="num">${M(n*q*4)}</b></div><div><span>Back after 1 year</span><b class="num">${M(n*S.st.slotPrice+n*q*4)}</b><small>capital included</small></div></div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cpick]');if(!b)return;const el=document.getElementById('calc');if(!el)return;el.value=b.dataset.cpick;updCalc();});
 function afterRender(r){wireSlides();if(r==='invest')updCalc();if(r==='admin-payouts')renderCalc();}
 
 /* ============================== FX PORTALS (Figma design, customised for Tafiki) ============================== */
