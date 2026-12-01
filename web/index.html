@@ -253,6 +253,12 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .steps4.inv-steps h3{font-size:18px;margin:4px 0 6px}.steps4.inv-steps p{margin:0;font-size:14px;line-height:1.45}
 @media(max-width:900px){.steps4.inv-steps{grid-template-columns:1fr 1fr!important}}
 @media(max-width:560px){.steps4.inv-steps{gap:10px!important}.steps4.inv-steps>div{padding:13px 13px 12px!important;border-radius:16px}.steps4.inv-steps h3{font-size:16px}.steps4.inv-steps p{font-size:12.5px;line-height:1.4}.steps4.inv-steps .n{font-size:12.5px}}
+/* compact protection figures: one clean card, two by two */
+.grid.g2.numgrid{grid-template-columns:1fr 1fr!important;gap:0!important;border-radius:18px;box-shadow:0 1px 0 #fff inset,0 10px 26px rgba(29,65,8,.07)}
+.numgrid>div{padding:16px 16px 14px!important;gap:4px!important;border-right:1px solid #EAEFE4!important;border-bottom:1px solid #EAEFE4!important}
+.numgrid>div:nth-child(2n){border-right:0!important}.numgrid>div:nth-last-child(-n+2){border-bottom:0!important}
+.numgrid b{font-size:24px!important;line-height:1.1}.numgrid span{font-size:13px!important;line-height:1.35}
+@media(max-width:560px){.numgrid>div{padding:13px 12px 12px!important}.numgrid b{font-size:19px!important}.numgrid span{font-size:12px!important}}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
