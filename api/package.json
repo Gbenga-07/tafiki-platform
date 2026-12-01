@@ -12,7 +12,8 @@
     "check": "node scripts/check-setup.js",
     "whatsapp:test": "node scripts/whatsapp-test.js",
     "sim:advance": "node scripts/simulate-time.js",
-    "email-templates": "node scripts/email-templates.js"
+    "email-templates": "node scripts/email-templates.js",
+    "backup": "node scripts/backup.js"
   },
   "license": "UNLICENSED",
   "dependencies": {
