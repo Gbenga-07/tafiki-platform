@@ -80,6 +80,20 @@ test('admin deletes an account: it moves to Inactive Accounts with all data kept
   assert.equal((await mails('dayo@example.com', 'Your Tafiki account is active again')).length, 1);
 });
 
+test('a closed or deleted account frees its email for a new registration; it cannot then be reactivated with that email', async () => {
+  const r1 = await agent(app).post('/api/auth/register').send({ role: 'investor', firstName: 'Kemi', lastName: 'Ade', email: 'kemi@example.com', phone: '08031117777', password: 'Secret123', agreeTerms: true });
+  const old = r1.body.user.id;
+  assert.equal((await agent(app).post('/api/auth/register').send({ role: 'investor', firstName: 'Kemi', lastName: 'Ade', email: 'kemi@example.com', phone: '08031117777', password: 'Secret123', agreeTerms: true })).status, 409, 'taken while open');
+  assert.equal((await sup.post('/api/admin/users/' + old + '/delete').send({ reason: 'Wants a fresh start' })).status, 200);
+  assert.equal((await sup.get('/api/admin/users/' + old)).body.user.email, 'kemi@example.com', 'the console still shows the old address');
+  assert.equal((await sup.get('/api/admin/users?q=kemi@')).body.users.filter((x) => x.id === old).length, 1, 'found by the old address');
+  const r2 = await agent(app).post('/api/auth/register').send({ role: 'investor', firstName: 'Kemi', lastName: 'Adeyemi', email: 'Kemi@example.com', phone: '08031117777', password: 'Secret456', agreeTerms: true });
+  assert.equal(r2.status, 201, JSON.stringify(r2.body)); assert.notEqual(r2.body.user.id, old);
+  assert.equal((await agent(app).post('/api/auth/login').send({ email: 'kemi@example.com', password: 'Secret456' })).status, 200, 'the new account signs in');
+  const re = await sup.post('/api/admin/users/' + old + '/status').send({ status: 'active' }); assert.equal(re.status, 409); assert.match(re.body.error, /newer account/);
+  assert.equal((await db('users').where({ id: old }).first()).status, 'closed');
+});
+
 test('an account that still holds units or money cannot be deleted', async () => {
   const id = (await db('users').where({ email: 'dayo@example.com' }).first()).id;
   await db('wallet_tx').insert({ id: 'wt-del-1', user_id: id, type: 'adjustment', amount: 5000, status: 'completed', memo: 'test' }); // test database only

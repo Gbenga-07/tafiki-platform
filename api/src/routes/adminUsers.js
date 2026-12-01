@@ -19,7 +19,7 @@ r.get('/', async (req, res) => {
   const { role, kyc, q } = req.query; const db = getDb();
   let x = db('users').orderBy('created_at', 'desc').limit(500);
   if (role) x = x.where({ role }); if (kyc) x = x.where({ kyc_status: kyc });
-  if (q) x = x.where((b) => b.where('name', 'like', `%${q}%`).orWhere('email', 'like', `%${q}%`).orWhere('shop', 'like', `%${q}%`));
+  if (q) x = x.where((b) => b.where('name', 'like', `%${q}%`).orWhere('email', 'like', `%${q}%`).orWhere('closed_email', 'like', `%${q}%`).orWhere('shop', 'like', `%${q}%`));
   res.json({ users: (await x).map(present.user) });
 });
 r.get('/:id', async (req, res) => {
@@ -97,7 +97,13 @@ r.post('/:id/status', requirePerm('members'), async (req, res) => {
   if (status === 'closed') { await require('../lib/accounts').close(u, me(req), reason, { byAdmin: true }); return res.json({ ok: true }); }
   if (u.status === status) return res.json({ ok: true });
   const reopened = u.status === 'closed';
-  await db('users').where({ id: u.id }).update({ status, ...(reopened ? { closed_at: null, closed_reason: null, closed_by: null, deleted: false } : {}), updated_at: new Date() }); if (status === 'suspended') await revokeAll('user', u.id);
+  if (reopened && u.closed_email) {
+    // the email may have been used for a new registration since this account was closed
+    const other = await db('users').where({ email: u.closed_email }).whereNot({ id: u.id }).first('name');
+    if (other) throw new HttpError(409, `${u.closed_email} now belongs to a newer account (${other.name}). This account cannot be reactivated with that email.`);
+    u.email = u.closed_email;
+  }
+  await db('users').where({ id: u.id }).update({ status, ...(reopened ? { closed_at: null, closed_reason: null, closed_by: null, deleted: false, ...(u.closed_email ? { email: u.closed_email, closed_email: null } : {}) } : {}), updated_at: new Date() }); if (status === 'suspended') await revokeAll('user', u.id);
   await activity.log(me(req), reopened ? 'member.reactivated' : 'member.' + status, { type: 'user', id: u.id }, { reason });
   await require('../lib/accounts').statusChanged(u, status, reason);
   res.json({ ok: true });

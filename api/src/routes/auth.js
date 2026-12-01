@@ -108,7 +108,8 @@ r.post('/login', async (req, res) => {
   const locked = await lockout.isLocked(key);
   if (locked) throw new HttpError(429, 'Too many failed attempts. Try again later.', { lockedUntil: locked });
   const db = getDb();
-  const u = await db('users').where({ email }).first();
+  // a closed account keeps its old address in closed_email, so its owner still hears that it is closed
+  const u = (await db('users').where({ email }).first()) || (email && await db('users').where({ closed_email: email, status: 'closed' }).orderBy('closed_at', 'desc').first());
   const ok = u && (await pw.verify(password, u.password_hash));
   if (!ok || u.status !== 'active') {
     await lockout.fail(key); await lockout.event('user', email || '(blank)', false, !ok ? 'Wrong email or password' : 'Account ' + u.status, req.ip);
