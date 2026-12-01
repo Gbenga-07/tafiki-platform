@@ -7,7 +7,7 @@ const mails = (to, like) => db('emails').where({ to_email: to }).where('subject'
 before(async () => {
   ({ app, db } = await setup());
   await addAdmin('Super Admin', 'ops@tafiki.com'); sup = agent(app); await sup.post('/api/admin/auth/login').send({ email: 'ops@tafiki.com', password: 'Passw0rd!' });
-  a = agent(app);
+  a = agent(app, { confirm: false });
   const r = await a.post('/api/auth/register').send({ role: 'investor', firstName: 'Bola', lastName: 'Ade', email: 'bola@example.com', phone: '08031112222', password: 'Secret123', agreeTerms: true, bank: { name: 'GTBank', account: '0123456789', accountName: 'Bola Ade' } });
   assert.equal(r.status, 201); uid = r.body.user.id;
 });
@@ -23,13 +23,25 @@ test('sign-up sends ONE email: welcome, account details, membership number and t
 test('the confirmation link confirms the email and signs the member in once; "account is active" is shown in the app, not emailed', async () => {
   const m = await mails('bola@example.com', 'Welcome to Tafiki: confirm your email'); assert.equal(m.length, 1);
   const t = m[0].body_text.match(/#confirm\?t=([\w-]+)/)[1]; assert.ok(t.length > 20); assert.doesNotMatch(m[0].body_text, /CONFIRMATION CODE/);
+  assert.equal((await a.get('/api/me')).status, 401, 'signing up does not sign in');
+  const blocked = await agent(app).post('/api/auth/login').send({ email: 'bola@example.com', password: 'Secret123' });
+  assert.equal(blocked.status, 403); assert.equal(blocked.body.code, 'email_unconfirmed');
+  const rs = await agent(app).post('/api/auth/verify-email/send').send({ email: 'bola@example.com' }); assert.equal(rs.status, 200);
+  const again = (await mails('bola@example.com', 'Your new Tafiki confirmation link')); assert.equal(again.length, 1, 'new link sent');
+  await agent(app).post('/api/auth/verify-email/send').send({ email: 'bola@example.com' });
+  assert.equal((await mails('bola@example.com', 'Your new Tafiki confirmation link')).length, 1, 'not twice within a minute');
+  assert.equal((await agent(app).post('/api/auth/verify-email/send').send({ email: 'nobody@example.com' })).status, 200);
   const fresh = agent(app); assert.equal((await fresh.get('/api/me')).status, 401);
-  const c = await fresh.post('/api/auth/confirm-email').send({ token: t }); assert.equal(c.status, 200, JSON.stringify(c.body)); assert.equal(c.body.user.emailVerified, true);
+  assert.equal((await fresh.post('/api/auth/confirm-email').send({ token: t })).status, 400, 'the first link stopped working when a new one was sent');
+  const t2 = (await mails('bola@example.com', 'Your new Tafiki confirmation link'))[0].body_text.match(/#confirm\?t=([\w-]+)/)[1];
+  const c = await fresh.post('/api/auth/confirm-email').send({ token: t2 }); assert.equal(c.status, 200, JSON.stringify(c.body)); assert.equal(c.body.user.emailVerified, true);
   assert.equal((await fresh.get('/api/me')).status, 200, 'signed in by the link');
-  assert.equal((await agent(app).post('/api/auth/confirm-email').send({ token: t })).status, 400, 'works once');
+  assert.equal((await agent(app).post('/api/auth/confirm-email').send({ token: t2 })).status, 400, 'works once');
+  assert.equal((await agent(app).post('/api/auth/login').send({ email: 'bola@example.com', password: 'Secret123' })).status, 200, 'password sign-in works once confirmed');
   assert.equal((await agent(app).post('/api/auth/confirm-email').send({ token: 'nope' })).status, 400);
   const act = await mails('bola@example.com', 'Your Tafiki account is active'); assert.equal(act.length, 1); assert.equal(act[0].status, 'in_app'); assert.ok(act[0].notify);
-  assert.equal((await a.post('/api/auth/verify-email/resend')).body.alreadyConfirmed, true);
+  assert.equal((await fresh.post('/api/auth/verify-email/resend')).body.alreadyConfirmed, true);
+  a = fresh; // signed in from here on
 });
 test('suspend and reactivate each send an email; a suspended member cannot sign in', async () => {
   assert.equal((await sup.post('/api/admin/users/' + uid + '/status').send({ status: 'suspended', reason: 'Checking a document' })).status, 200);

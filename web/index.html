@@ -3416,9 +3416,8 @@ const A={
    if(REG.path==='investor')S.users.push(Object.assign(base,{role:'investor'}));
    else S.users.push(Object.assign(base,{role:'retailer',shop:d.shop,area:d.route,route:d.route,limit:0,consigned:0,sold:0,remitted:0}));
    logA(base.name+' registered as '+(REG.path==='investor'?'an investor':'a FOODCORE Mart')+' · ID uploaded for review');
-   S.session={userId:id};const p=REG.path;REG={step:1,path:'investor',d:{}};save();
-   if(FLOW&&FLOW.pending){const sid=FLOW.pending;FLOW=null;go('me');setTimeout(()=>A.startInvest({id:sid}),50);}else go(p==='investor'?'me':'shop');
-   toast('Account created. We are checking your ID.');},
+   S.session=null;REG={step:1,path:'investor',d:{}};FLOW=null;save();go('home');
+   cwShow(base.email,base.name,id);},
  /* invest flow */
  startInvest:d=>{const u=me();if(u&&!u.coop&&u.role==='investor'){FLOW={pending:d.id};return A.coopAsk();}if(!u||u.role!=='investor'){FLOW={pending:d.id};toast('Create an account, or log in if you already have one, to buy units.');go('register');return;}
    const s=store(d.id);if(freeSlots(s)<1)return toast('This mart is fully funded.');FLOW={storeId:d.id,step:1,slots:Math.min(5,freeSlots(s)),ok:false,sig:''};investModal();},
@@ -6210,7 +6209,7 @@ pLogin=function(){return `<section class="band" style="background:var(--cream)">
  <div class="field"><label for="li-p">Password</label><input class="input" id="li-p" type="password" autocomplete="current-password"></div>
  <button class="btn dark" data-a="liLogin">Log in</button><button class="link small" style="align-self:center" data-a="liForgot">Forgot your password?</button>
  <p class="small muted" style="text-align:center">New here? <a href="#register" class="link">Create an account</a></p></div></div></section>`;};
-A.liLogin=act(async()=>{const r=await API('/api/auth/login',{method:'POST',body:{email:val('li-e'),password:val('li-p')}});LV.me=r.user;await liveLoad();location.hash=r.user.role==='retailer'?'#shop':'#me';return false;});
+A.liLogin=act(async()=>{let r;try{r=await API('/api/auth/login',{method:'POST',body:{email:val('li-e'),password:val('li-p')}});}catch(e){if(e.data&&e.data.code==='email_unconfirmed'){cwShow(e.data.email||val('li-e'));return false;}throw e;}LV.me=r.user;await liveLoad();location.hash=r.user.role==='retailer'?'#shop':'#me';return false;});
 A.liForgot=()=>openModal(`${mh('Reset your password','We will email you a secure link.')}<div class="modal-b"><div class="field"><label for="fp-e">Email</label><input class="input" id="fp-e" type="email" value="${esc(val('li-e'))}"></div></div><div class="modal-f"><button class="btn ghost" data-a="close">Cancel</button><button class="btn dark" data-a="liForgotGo">Send link</button></div>`);
 A.liForgotGo=act(async()=>{await API('/api/auth/password/forgot',{method:'POST',body:{email:val('fp-e')}});},'If that email has an account, a reset link is on its way.');
 const resetPage=()=>`<section class="band" style="background:var(--cream)"><div class="wrap" style="max-width:460px"><div class="card stack" style="padding:28px;gap:14px"><h2 style="font-size:26px">Choose a new password</h2><div class="field"><label for="rp-1">New password</label><input class="input" id="rp-1" type="password" autocomplete="new-password"></div><div class="field"><label for="rp-2">Confirm new password</label><input class="input" id="rp-2" type="password" autocomplete="new-password"></div><button class="btn dark" data-a="rpGo">Save password</button></div></div></section>`;
@@ -6226,8 +6225,8 @@ A.reg3=act(async()=>{LV.regging=true;const d=REG.d;if(!document.getElementById('
  const body={role:REG.path,firstName:d.first,lastName:d.last,email:d.email,phone:d.phone,password:pw,city:val('r-city')||undefined,dob:val('r-dob')||undefined,agreeTerms:true,termsVersion:typeof TERMS_V2!=='undefined'?TERMS_V2:undefined};
  if(REG.path==='retailer'){body.shop=/^FOODCORE\s/i.test(d.shop||'')?d.shop:'FOODCORE '+(d.shop||'');body.area=d.route||d.shop;}
  if(d.bank&&d.acct)body.bank={name:d.bank,account:d.acct,accountName:d.aname};
- const r=await API('/api/auth/register',{method:'POST',body});LV.me=r.user;REG={step:1,path:'investor',d:{}};await liveLoad();
- location.hash=r.user.role==='retailer'?'#shop':'#me';toast('Account created. Welcome to FOODCORE Cooperative Limited.');setTimeout(()=>liveKyc(true),600);return false;});
+ const r=await API('/api/auth/register',{method:'POST',body});REG={step:1,path:'investor',d:{}};LV.me=null;try{await API('/api/auth/logout',{method:'POST'});}catch(e){}
+ location.hash='#home';cwShow(r.email||(r.user&&r.user.email),r.user&&r.user.name);return false;});
 const _pRegL=pRegister;pRegister=function(){let h=_pRegL();if(REG.step!==4)return h;
  h=h.replace(/<div class="sm-badge">(?:(?!<div class="sm-badge">)[\s\S])*?Most checks finish in under a minute\.<\/small><\/div><\/div>/,'');
  h=h.replace(/<div class="field"><label for="r-idt">[\s\S]*?<p class="sm-demo">[\s\S]*?<\/p>/,`<div class="sm-badge"><span>${ic('shield')}</span><div><b>Verified by Smile ID</b><small>After you create your account, Smile ID's secure screen opens to check your ID against the official government record and match it to a quick selfie. Most checks finish in under a minute.</small></div></div><div class="field"><label for="r-dob">Date of birth</label><input class="input" id="r-dob" type="date" value="${esc(REG.d.dob||'')}"></div>`);
@@ -6274,7 +6273,7 @@ A.wdGo=act(async()=>{const v=+val('wd');await API('/api/me/wallet/withdrawals',{
  A.emResend=act(async d=>{const r=await API('/api/admin/emails/'+d.id+'/resend',{method:'POST'});return r;},r=>r&&r.status==='sent'?'Email sent.':r&&r.status==='logged'?'Email is held: the server has no email provider set up yet (test mode).':'Sending failed again. Check the email provider settings.');
 /* email confirmation link: confirms the address and signs the member straight in */
 async function confirmEmail(){const t=(route().split('t=')[1]||'').split(/[&?]/)[0];if(!t){location.hash='#login';return;}
- try{const r=await API('/api/auth/confirm-email',{method:'POST',body:{token:t}});await refresh();location.hash=r.user&&r.user.role==='retailer'?'#shop':'#me';toast('Email confirmed. Welcome to Tafiki.');}
+ try{const r=await API('/api/auth/confirm-email',{method:'POST',body:{token:t}});cwHide();await refresh();location.hash=r.user&&r.user.role==='retailer'?'#shop':'#me';toast('Email confirmed. Welcome to Tafiki.');}
  catch(e){location.hash=LV.me?'#me':'#login';toast(e.message);}}
 A.emResendLink=act(async()=>{const r=await API('/api/auth/verify-email/resend',{method:'POST'});if(r.alreadyConfirmed)await refresh();return r;},r=>r&&r.alreadyConfirmed?'Your email is already confirmed.':'New link sent. Check your inbox.');
 async function payReturn(){const ref=(route().split('ref=')[1]||'').split(/[&?]/)[0];if(!ref)return;try{const r=await API('/api/holdings/payments/'+encodeURIComponent(decodeURIComponent(ref))+'/verify');await refresh();location.hash='#me-slots';toast(r.payment.status==='success'?'Payment received. Thank you.':r.payment.status==='failed'?'The payment did not go through. You can try again.':'We are confirming your payment.');}catch(e){toast(e.message);location.hash='#me';}}
@@ -7237,5 +7236,75 @@ const _fc=faConfig;faConfig=function(){const h=_fc(),m='<div class="ad-card"><di
 })();
 </script>
 
+
+<style id="cw-css">
+#cw{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:radial-gradient(120% 80% at 50% 0%,rgba(86,152,44,.55),rgba(14,36,4,.88) 70%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:cwIn .25s ease-out}
+@keyframes cwIn{from{opacity:0}to{opacity:1}}
+#cw .cw-card{width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;border-radius:28px;padding:30px 26px 24px;box-shadow:0 30px 80px rgba(8,24,2,.45),inset 0 1px 0 #fff;text-align:center;font-family:inherit;color:#1F2E17;animation:cwUp .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes cwUp{from{transform:translateY(16px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+#cw .cw-ic{width:76px;height:76px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#62A436,#2C6012);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 24px rgba(29,65,8,.35);color:#fff}
+#cw .cw-ic svg{width:34px;height:34px}
+#cw h2{font:700 23px/1.25 "Poppins",system-ui,sans-serif;color:#132D04;margin:0 0 8px}
+#cw .cw-lead{margin:0 0 18px;font-size:15px;line-height:1.55;color:#4A5A40}
+#cw .cw-em{display:inline-block;margin-top:6px;padding:6px 12px;border-radius:999px;background:#F1F7EA;border:1px solid #D9E8C9;color:#1D4108;font-weight:700;font-size:14.5px;word-break:break-all}
+#cw ol{list-style:none;margin:0 0 16px;padding:0;text-align:left;display:grid;gap:10px}
+#cw li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:#F7FAF3;border:1px solid #E6EEDC;font-size:14.5px;line-height:1.4}
+#cw li b{color:#132D04}
+#cw li span.n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1D4108;color:#fff;font-weight:700;font-size:13px}
+#cw .cw-note{margin:0 0 18px;font-size:13px;line-height:1.5;color:#6B7A61}
+#cw .cw-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border-radius:999px;font:700 15px system-ui,sans-serif;cursor:pointer;background:linear-gradient(180deg,#62A436 0%,#3E7A1E 50%,#2C6012 51%,#1D4108 100%);color:#fff;border:1px solid #173604;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 2px 0 #122C03,0 10px 22px rgba(29,65,8,.28)}
+#cw .cw-btn[disabled]{opacity:.6;cursor:default}#cw .cw-btn:focus-visible{outline:3px solid #9CCB6E;outline-offset:2px}#cw button:focus:not(:focus-visible){outline:none}
+#cw .cw-btn.demo{margin-top:10px;background:linear-gradient(180deg,#FFF6E8,#F9E3C2);color:#6B3F06;border-color:#EBC98F;box-shadow:inset 0 1px 0 #fff}
+#cw .cw-msg{margin:12px 0 0;font-size:13.5px;color:#2B6A10;min-height:1em}
+#cw .cw-alt{margin-top:16px;padding-top:14px;border-top:1px solid #EEF2E8;font-size:13.5px;color:#6B7A61}
+#cw .cw-alt button{background:none;border:0;color:#2B6A10;font-weight:700;cursor:pointer;padding:4px;font-size:13.5px;text-decoration:underline}
+body.cw-on{overflow:hidden}
+#cw .cw-lead,#cw .cw-note,#cw .cw-alt,#cw h2{text-align:center}
+@media(max-width:480px){#cw{padding:12px}#cw .cw-card{padding:22px 18px 16px;border-radius:24px}#cw .cw-ic{width:60px;height:60px;margin-bottom:12px}#cw .cw-ic svg{width:28px;height:28px}#cw h2{font-size:20px}#cw .cw-lead{margin-bottom:14px;font-size:14.5px}#cw li{padding:9px 12px;font-size:14px}#cw ol{gap:8px;margin-bottom:12px}#cw .cw-note{margin-bottom:14px}#cw .cw-btn{padding:12px 16px}#cw .cw-alt{margin-top:12px;padding-top:10px}}
+</style>
+<script>
+/* ============================== CONFIRM-YOUR-EMAIL SCREEN ==============================
+   After sign-up (or a sign-in with an unconfirmed email) the member is signed out and this screen covers everything:
+   nothing behind it responds until they tap the link in their email, which confirms the email and signs them in. */
+(function(){
+const K='tafiki-confirm-wait';
+const get=()=>{try{return JSON.parse(localStorage.getItem(K)||'null');}catch(e){return null;}};
+const put=v=>{try{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K);}catch(e){}};
+const esc3=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let st=null,msg='',busy=false;
+function lockOthers(on){[...document.body.children].forEach(n=>{if(n.id==='cw'||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;if(on){n.setAttribute('inert','');n.setAttribute('aria-hidden','true');}else{n.removeAttribute('inert');n.removeAttribute('aria-hidden');}});document.body.classList.toggle('cw-on',on);}
+function paint(){if(!st)return;let el=document.getElementById('cw');if(!el){el=document.createElement('div');el.id='cw';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','cw-t');document.body.appendChild(el);}
+ const first=String(st.name||'').split(' ')[0];
+ el.innerHTML=`<div class="cw-card"><div class="cw-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></div>
+  <h2 id="cw-t">${first?'Thank you, '+esc3(first)+'. ':''}Confirm your email</h2>
+  <p class="cw-lead">We’ve sent a link to<br><span class="cw-em">${esc3(st.email||'your email')}</span><br>Tap it to confirm your email and sign in.</p>
+  <ol><li><span class="n">1</span><span>Open the email <b>“Welcome to Tafiki: confirm your email”</b></span></li><li><span class="n">2</span><span>Tap <b>Confirm my email</b></span></li><li><span class="n">3</span><span>You’re signed in to your Tafiki account</span></li></ol>
+  <p class="cw-note">Can’t find it? Check your spam or promotions folder. The link works once and expires in 24 hours.</p>
+  <button class="cw-btn" type="button" id="cw-resend" ${busy?'disabled':''}>${busy?'Sending…':'Send me a new link'}</button>
+  ${!window.LIVE?'<button class="cw-btn demo" type="button" id="cw-demo">Demo only: tap the email link</button>':''}
+  <p class="cw-msg" aria-live="polite">${esc3(msg)}</p>
+  <div class="cw-alt">Already confirmed on another device? <button type="button" id="cw-in">Sign in</button></div></div>`;
+ lockOthers(true);setTimeout(()=>{const b=document.getElementById('cw-resend');if(b&&document.activeElement&&!el.contains(document.activeElement))b.focus();},30);}
+window.cwShow=(email,name,demoId)=>{st={email,name,demoId};msg='';put(st);try{if(document.activeElement)document.activeElement.blur();}catch(e){}paint();};
+window.cwHide=()=>{st=null;put(null);const el=document.getElementById('cw');if(el)el.remove();lockOthers(false);};
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('#cw button');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.id==='cw-resend'){if(busy)return;busy=true;paint();
+  try{if(window.LIVE){const r=await API('/api/auth/verify-email/send',{method:'POST',body:{email:st.email}});msg=r.message||'A new link is on its way.';}else msg='Demo: a new link would be emailed now.';}catch(x){msg=x.message;}
+  busy=false;paint();}
+ else if(t.id==='cw-demo'){const id=st.demoId||(S.users.find(u=>u.email===st.email)||{}).id;cwHide();if(id){S.session={userId:id};save();const u=user(id);go(u&&u.role==='retailer'?'shop':'me');toast('Email confirmed. Welcome to Tafiki.');}}
+ else if(t.id==='cw-in'){cwHide();location.hash='#login';}},true);
+// keys can't reach the page behind; Tab stays inside the card
+document.addEventListener('keydown',e=>{if(!st)return;const el=document.getElementById('cw');if(!el)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();return;}
+ if(e.key==='Tab'){const f=[...el.querySelectorAll('button')];if(!f.length)return;const i=f.indexOf(document.activeElement);e.preventDefault();(f[(i+(e.shiftKey?-1:1)+f.length)%f.length]||f[0]).focus();}},true);
+// other tabs: confirming in one tab lifts the screen everywhere
+window.addEventListener('storage',e=>{if(e.key!==K)return;if(!e.newValue&&st){cwHide();setTimeout(()=>location.reload(),50);}});
+// after a reload: still waiting? show it again (unless the link is being opened, or someone is signed in)
+setTimeout(async()=>{const w=get();if(!w)return;if(/^confirm/.test((location.hash||'').slice(1)))return;
+ const signed=window.LIVE?!!(window.LV&&LV.me):!!(window.S&&S.session);if(signed){put(null);return;}st=w;paint();},window.LIVE?1500:300);
+// a page redraw must not unlock it
+const mo=new MutationObserver(()=>{if(st&&!document.getElementById('cw'))paint();else if(st)lockOthers(true);});
+document.addEventListener('DOMContentLoaded',()=>mo.observe(document.body,{childList:true}));if(document.body)mo.observe(document.body,{childList:true});
+})();
+</script>
 </body>
 </html>

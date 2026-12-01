@@ -25,6 +25,23 @@ async function setup(opts = {}) {
   return { app, db: k };
 }
 async function addAdmin(role, email, password = 'Passw0rd!') { await getDb()('admins').insert({ id: uuid(), name: role + ' Person', email, role, password_hash: await pw.hash(password) }); return { email, password }; }
-function agent(app) { const a = request.agent(app); const wrapM = (m) => (url) => a[m](url).set('X-Tafiki-Client', '1'); return { get: (u) => a.get(u), post: wrapM('post'), patch: wrapM('patch'), put: wrapM('put'), delete: wrapM('delete'), raw: a }; }
+// Signing up no longer signs the member in: they tap the link in the welcome email. The test agent does the same,
+// so a registered agent is signed in as before. agent(app, { confirm: false }) leaves the link untouched.
+function agent(app, opts = {}) {
+  const a = request.agent(app); const wrapM = (m) => (url) => a[m](url).set('X-Tafiki-Client', '1');
+  const post = (url) => {
+    if (url !== '/api/auth/register' || opts.confirm === false) return wrapM('post')(url);
+    return { send: async (body) => {
+      const r = await wrapM('post')(url).send(body);
+      if (r.status === 201) {
+        const m = await getDb()('emails').where({ to_email: r.body.user.email }).where('body_text', 'like', '%#confirm?t=%').orderBy('created_at', 'desc').first();
+        const t = m && (m.body_text.match(/#confirm\?t=([A-Za-z0-9_-]+)/) || [])[1];
+        if (t) await wrapM('post')('/api/auth/confirm-email').send({ token: t });
+      }
+      return r;
+    } };
+  };
+  return { get: (u) => a.get(u), post, patch: wrapM('patch'), put: wrapM('put'), delete: wrapM('delete'), raw: a };
+}
 const lastEmail = async (to) => getDb()('emails').where({ to_email: to }).orderBy('created_at', 'desc').first();
 module.exports = { setup, addAdmin, agent, lastEmail };

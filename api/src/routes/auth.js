@@ -55,9 +55,9 @@ r.post('/register', async (req, res) => {
   const confirmUrl = await confirmLink(id);
   try { await require('../lib/accounts').welcome(await db('users').where({ id }).first(), confirmUrl); } catch (e) { console.error(e); }
   await require('../lib/alerts').registered(await db('users').where({ id }).first());
-  await startSession(res, req, 'user', id, config.memberSessionHours * 60);
+  // no session yet: the member signs in by tapping the link in the welcome email (see /confirm-email)
   const u = await db('users').where({ id }).first();
-  res.status(201).json({ user: present.user(u) });
+  res.status(201).json({ user: present.user(u), confirmEmail: true, email: u.email });
 });
 
 // Email confirmation by link: one tap confirms the address and signs the member in (the link works once, for 24 hours).
@@ -92,6 +92,16 @@ r.post('/verify-email/resend', requireUser, async (req, res) => {
   res.json({ ok: true });
 });
 
+// a new confirmation link for someone who is not signed in (the answer is the same whether or not the email has an account)
+r.post('/verify-email/send', async (req, res) => {
+  const email = lower(req.body && req.body.email); const db = getDb();
+  const u = email && await db('users').where({ email }).first();
+  if (u && u.status === 'active' && !u.email_verified) {
+    const recent = await db('emails').where({ to_email: u.email, subject: 'Your new Tafiki confirmation link' }).where('created_at', '>', new Date(Date.now() - 60000)).first('id');
+    if (!recent) await sendConfirmLink({ id: u.id, email: u.email, name: u.name.split(' ')[0], role: u.role }, false);
+  }
+  res.json({ ok: true, message: 'If that email is waiting to be confirmed, a new link is on its way. Check your inbox and spam folder.' });
+});
 r.post('/login', async (req, res) => {
   const email = lower(req.body && req.body.email), password = req.body && req.body.password;
   const key = 'user:' + email;
@@ -103,6 +113,11 @@ r.post('/login', async (req, res) => {
   if (!ok || u.status !== 'active') {
     await lockout.fail(key); await lockout.event('user', email || '(blank)', false, !ok ? 'Wrong email or password' : 'Account ' + u.status, req.ip);
     throw new HttpError(401, u && ok ? (u.status === 'closed' ? 'This account is closed. Contact support@tafiki.com to reopen it.' : 'This account is suspended. Contact support@tafiki.com.') : 'The email or password is not correct.');
+  }
+  if (!u.email_verified) {
+    // a temporary password sent by Tafiki to this address proves the member has the email
+    if (u.must_change) await db('users').where({ id: u.id }).update({ email_verified: true });
+    else { await lockout.event('user', email, false, 'Email not confirmed', req.ip); throw new HttpError(403, 'Please confirm your email first. Tap the link we sent you to sign in.', { code: 'email_unconfirmed', email: u.email }); }
   }
   await lockout.clear(key); await lockout.event('user', email, true, 'Password', req.ip);
   await startSession(res, req, 'user', u.id, config.memberSessionHours * 60);
@@ -130,7 +145,7 @@ r.post('/password/reset', async (req, res) => {
   const row = await codes.byToken('password_reset', token);
   if (!row || row.subject_type !== 'user') throw bad('This reset link has expired. Request a new one.');
   await codes.consume(row.id);
-  await getDb()('users').where({ id: row.subject_id }).update({ password_hash: await pw.hash(password), must_change: false, updated_at: new Date() });
+  await getDb()('users').where({ id: row.subject_id }).update({ password_hash: await pw.hash(password), must_change: false, email_verified: true, updated_at: new Date() });
   await revokeAll('user', row.subject_id);
   await activity.log({ type: 'user', id: row.subject_id }, 'member.password_reset', { type: 'user', id: row.subject_id });
   res.json({ ok: true });
