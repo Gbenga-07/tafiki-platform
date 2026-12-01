@@ -388,11 +388,12 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .store-card.store-card:not(.mini-card) .fcn{gap:6px}
 .store-card.store-card:not(.mini-card) .loc-l{font-size:11px!important;margin-top:1px}.store-card.store-card:not(.mini-card) .btn.sm{padding:5px 12px}
 .store-card.store-card:not(.mini-card) .chip{font-size:9.5px!important;padding:3px 8px!important;gap:4px}
-.store-card.store-card:not(.mini-card) .slots{grid-template-columns:repeat(10,1fr);width:64%;gap:3px}
+.store-card.store-card:not(.mini-card) .slots{grid-template-columns:repeat(10,1fr);width:100%;gap:3px}
+.store-card .sc-f{flex-wrap:nowrap;gap:10px;align-items:center}.store-card .sc-m{min-width:0;display:flex;flex-direction:column;gap:1px;font-size:11.5px}.store-card .sc-m span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.store-card .sc-m small{font-size:10.5px}.store-card .sc-f .btn{flex:none}
 .store-card.store-card:not(.mini-card) .slots i{border-radius:3px}
 .store-card.store-card:not(.mini-card) .small{font-size:11px!important}
 .store-card.store-card:not(.mini-card) .row.between.small{margin-bottom:4px!important}
-.store-card.store-card:not(.mini-card) .bar{height:5px}
+.store-card.store-card:not(.mini-card) .bar{height:4px}
 .store-card.store-card:not(.mini-card) .btn.sm{padding:6px 12px;font-size:11px}
 
 /* Funded mart mini cards: 10 a row, fill the width, sleek */
@@ -3172,8 +3173,8 @@ const fcName=s=>`<span class="fcn fcn2">${FPIN}<span class="fcn-t nopin">FOODCOR
 function storeCard(s){const t=taken(s),f=freeSlots(s),open=s.stage==='funding'&&f>0;return `<div class="card store-card ${open?'clickable':''}" ${open?`data-a="startInvest" data-id="${s.id}" role="button" tabindex="0" aria-label="Buy units in ${esc(s.name)}"`:''}>
  <div class="top"><div><h3>${fcName(s)}</h3><p class="muted small loc-l">${esc(s.area)}, ${esc(s.city)}</p></div>${stageChip(s)}</div>
  ${slotGrid(s,route().startsWith('me')&&S.session&&S.session.userId)}
- <div><div class="row between small" style="margin-bottom:6px"><span><b class="num">${t}</b> of 40 units taken</span><span class="muted">${s.stage==='trading'?'Opened '+fd(s.opened):'Opens '+esc(s.target)}</span></div><div class="bar"><i style="width:${t/40*100}%"></i></div></div>
- <div class="row between"><span class="small muted">${s.stage==='trading'?'Fully funded · trading':f+' units open'}</span>${open?`<span class="btn dark sm">Buy units</span>`:`<a class="btn ghost sm" href="#store-${s.id}">View mart</a>`}</div></div>`;}
+ <div class="bar"><i style="width:${t/40*100}%"></i></div>
+ <div class="row between sc-f"><div class="sc-m"><span><b class="num">${t}</b>/40 units taken · ${s.stage==='trading'?'trading':f+' open'}</span><small class="muted">${s.stage==='trading'?'Opened '+fd(s.opened):'Opens '+esc(s.target)}</small></div>${open?`<span class="btn dark sm">Buy units</span>`:`<a class="btn ghost sm" href="#store-${s.id}">View mart</a>`}</div></div>`;}
 function miniCard(s){const t=taken(s);return `<div class="card store-card mini-card">
  <div class="top"><div style="min-width:0"><h3>${fcName(s)}</h3><p class="muted loc-l">${esc(s.area)}, ${esc(s.city)}</p></div>${stageChip(s)}</div>
  ${slotGrid(s,route().startsWith('me')&&S.session&&S.session.userId)}
