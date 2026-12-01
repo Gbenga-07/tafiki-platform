@@ -242,6 +242,11 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .af-r time{font:500 12px "Inter",system-ui,sans-serif;color:#9AA592}
 .af-row.unread .af-t b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#EC7C27;margin-left:8px;vertical-align:2px}
 @media(max-width:900px){.af-row{gap:12px;padding-right:2px}.af-s{white-space:normal}.af-t b{font-size:14px}}
+.steps4.s4c{gap:12px;border-top:0;grid-template-columns:repeat(4,1fr)}
+.steps4.s4c>div{padding:18px 18px 16px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 0 #fff inset,0 8px 22px rgba(29,65,8,.06)}
+.steps4.s4c h3{font-size:19px;margin:6px 0 6px}.steps4.s4c p{margin:0;font-size:14.5px;line-height:1.5}
+@media(max-width:900px){.steps4.s4c{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.steps4.s4c{gap:10px}.steps4.s4c>div{padding:14px 14px 12px;border-radius:16px}.steps4.s4c h3{font-size:17px}.steps4.s4c p{font-size:13px;line-height:1.45}.steps4.s4c .n{font-size:13px}}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2840,7 +2845,7 @@ function pHome(){
 `;
 }
 function investorSteps(){return `<div class="steps4 inv-steps">${[['01','Choose','Choose a mart and how many units you want, from 1 to 40.'],['02','Sign and pay','Sign the unit agreement on screen, then pay online with Flutterwave (card, bank transfer or USSD) or by bank transfer to escrow. Your units are confirmed as soon as the payment clears.'],['03','Mart opens','When all 40 units fill, FOODCORE fits out the mart and your capital stocks the shelves.'],['04','Get paid','Every 90 days you get a payout to your Tafiki wallet and a sales report. Withdraw to your bank any time.']].map(([n,t,d])=>`<div><span class="n">${n}</span><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}</div>`;}
-function fourSteps(){return `<div class="steps4">${[['01','Source','Food Hybrid and FOODCORE staples come from partner processors at producer prices.'],['02','Move','Tafiki carries stock from the distribution centre to the shelf on fixed route days, and logs every handover.'],['03','Sell','FOODCORE Marts at busy residential and commercial junctions sell to households and FOODCORE franchise shops.'],['04','Pay out','Unit holders earn from stock sales every 90 days, secured on the stock.']].map(([n,t,d])=>`<div><span class="n">${n}</span><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}</div>`;}
+function fourSteps(){return `<div class="steps4 s4c">${[['01','Source','Food Hybrid and FOODCORE staples come from partner processors at producer prices.'],['02','Move','Tafiki carries stock from the distribution centre to the shelf on fixed route days, and logs every handover.'],['03','Sell','FOODCORE Marts at busy residential and commercial junctions sell to households and FOODCORE franchise shops.'],['04','Pay out','Unit holders earn from stock sales every 90 days, secured on the stock.']].map(([n,t,d])=>`<div><span class="n">${n}</span><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}</div>`;}
 function packages(cta){const q=perSlotQ();return `<div class="grid g5 pkgrid">${PACKS.map(([t,n],i)=>`<div class="pk2 t${i}">
  <span class="pk-tag">${t}</span>
  <div class="pk-n"><b class="num">${n}</b><span>${n===1?'unit':'units'}<br>${M(n*S.st.slotPrice)}</span></div>
