@@ -107,7 +107,11 @@ async function startCheckout(user, h, method) {
       hero: { label: 'Amount to transfer', value: K.N(total), sub: fee ? `${K.N(h.amount)} for units + ${K.N(fee)} yearly membership fee` : `${K.units(h.units)} × ${K.N(h.amount / h.units)}` },
       blocks: [{ type: 'kv', title: 'Escrow account', rows: [['Bank', escrow.bank], ['Account name', escrow.accountName], ['Account number', escrow.accountNumber], ['Amount', K.N(total)], ['Narration / reference', reference]] },
         { type: 'kv', title: 'Your purchase', rows: [['Stake reference', h.ref], ['FOODCORE Mart', pkg ? pkg.name : ''], ['Units', K.units(h.units)], ['Held until', K.when(until)]] },
-        { type: 'note', tone: 'warn', title: 'Pay only into this escrow account', text: 'Tafiki never asks you to pay into a personal account. Use the reference exactly so we can match your transfer.' }],
+        { type: 'note', tone: 'warn', title: 'Pay only into this escrow account', text: 'Tafiki never asks you to pay into a personal account. Use the reference exactly so we can match your transfer.' },
+        // the identity result is part of this email too: no separate "we are reviewing" email
+        user.kyc_status === 'verified' ? null : await (async () => { const c = await db('kyc_checks').where({ user_id: user.id }).orderBy('created_at', 'desc').first('status');
+          const st = c && c.status === 'review' ? ['Being reviewed by our team', 'Your units are confirmed as soon as the review passes. We email you the result.'] : c && c.status === 'pending' ? ['Submitted, waiting for the result', 'Your units are confirmed as soon as it passes. We email you the result.'] : ['Not done yet', 'Complete it from your dashboard (about 5 minutes). Your units are confirmed once it passes.'];
+          return { type: 'kv', title: 'Your identity check', rows: [['Status', st[0]], ['What it means', st[1]]] }; })()],
       next: ['Transfer the exact amount and use the reference as the narration.', `Tap **I've sent the transfer** on your dashboard within ${hours} hours, or the units are released.`, 'Finance matches it in the escrow account, usually within one working day, and you get a numbered receipt with a PDF copy.'],
       cta: { label: 'Open my stake', url: K.link('me-slots') } });
     return { method: 'transfer', reference, amount: total, breakdown, escrow, holdUntil: until, holdHours: hours, note: 'Use the reference as the transfer narration, then tap "I have sent the transfer".' };

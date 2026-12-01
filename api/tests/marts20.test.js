@@ -221,7 +221,7 @@ test('10. every page the console and members use answers for all 20 marts, and t
 test('11. every money movement sent an email receipt with a unique number and the right amount', async () => {
   const pays = await db('payments').where({ status: 'success' });
   const rc = await db('emails').where({ category: 'receipts', direction: 'in' }).whereNotNull('receipt_no');
-  const payRc = rc.filter((e) => /payment received/i.test(e.subject));
+  const payRc = rc.filter((e) => /payment received|^Receipt and Certificate/i.test(e.subject));
   assert.equal(payRc.length, pays.length, 'one payment receipt per successful payment');
   assert.equal(payRc.reduce((a, e) => a + Number(e.amount), 0), pays.reduce((a, p) => a + Number(p.amount), 0), 'receipt amounts add up');
   const payoutTx = await db('wallet_tx').where({ type: 'payout' });

@@ -45,7 +45,7 @@ r.patch('/:id', requirePerm('members'), async (req, res) => {
   if (!changed.length) return res.json({ user: present.userFull(u), changed: [] });
   await db('users').where({ id: u.id }).update({ ...upd, updated_at: new Date() });
   await activity.log(me(req), 'member.edited_by_admin', { type: 'user', id: u.id }, { fields: changed });
-  if (changed.includes('kyc_status') && upd.kyc_status === 'verified') await require('../lib/units').onKycVerified(u.id, me(req));
+  const certs = changed.includes('kyc_status') && upd.kyc_status === 'verified' ? await require('../lib/units').onKycVerified(u.id, me(req), { quiet: true }) : [];
   if (upd.email && require('../lib/marts').isPlaceholderEmail(u.email) && !require('../lib/marts').isPlaceholderEmail(upd.email)) {
     await sendEmail({ to: upd.email, name: (upd.name || u.name).split(' ')[0], category: 'account', subject: `You now manage ${upd.shop || u.shop} on Tafiki`, ref: u.id, title: `You now manage ${upd.shop || u.shop}`,
       lead: `Tafiki has set you up as the manager of **${upd.shop || u.shop}**. Welcome aboard.`,
@@ -55,7 +55,7 @@ r.patch('/:id', requirePerm('members'), async (req, res) => {
     return res.json({ user: present.userFull(await db('users').where({ id: u.id }).first()), changed });
   }
   const verifiedNow = changed.includes('kyc_status') && upd.kyc_status === 'verified';
-  if (verifiedNow) await require('../lib/kyc').sendVerified({ ...u, ...upd }, 'Tafiki team');
+  if (verifiedNow) await require('../lib/kyc').sendVerified({ ...u, ...upd }, 'Tafiki team', certs);
   const rest = verifiedNow ? changed.filter((k) => k !== 'kyc_status') : changed;
   if (!rest.length) return res.json({ user: present.userFull(await db('users').where({ id: u.id }).first()), changed });
   const fields = rest.map((k) => LABELS[k]).join(', ');

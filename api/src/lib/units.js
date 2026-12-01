@@ -25,13 +25,16 @@ async function unitsConfirmed(packageId, trx) {
 const fmtN = (n) => '₦' + Number(n).toLocaleString('en-NG');
 const verifyCode = (ref, certNo, name) => { const h = crypto.createHmac('sha256', config.jwtSecret).update(`${ref}|${certNo}|${name}`).digest('hex').toUpperCase().slice(0, 8); return h.slice(0, 4) + '-' + h.slice(4); };
 
-async function issueCertificate(h, user, trx) {
-  const cur = await (trx || getDb())('holdings').where({ id: h.id }).first();
-  if (cur.cert_no) return cur.cert_no;
-  const n = await counters.next('cert:' + new Date().getFullYear(), 1);
-  const certNo = `FC-C-${new Date().getFullYear()}-${String(n).padStart(4, '0')}`;
-  const won = await (trx || getDb())('holdings').where({ id: h.id }).whereNull('cert_no').update({ cert_no: certNo, issued_at: now() });
-  if (!won) return (await getDb()('holdings').where({ id: h.id }).first()).cert_no; // another request issued it
+// The certificate PDF data, and the parts of the email that describe it (also used when it rides along with a receipt or the identity result)
+async function certificateData(h, user, certNo) {
+  return await (async () => { const db = getDb(); const t = await getTerms(); const p = await db('packages').where({ id: h.package_id }).first() || {}; const pay = await db('payments').where({ holding_id: h.id, status: 'success' }).orderBy('created_at', 'desc').first(); const up = await require('./terms').getUnitPackage();
+      return { certNo, holder: user.name, ref: h.ref, units: h.units, unitPrice: t.unitPrice, packageName: p.name || 'FOODCORE', area: p.area, city: p.city, state: p.state, targetPct: t.targetPerCycle, cycleDays: t.cycleDays, minHoldMonths: t.minHoldMonths, paidBy: pay ? (pay.provider === 'transfer' ? 'Bank transfer' : pay.provider === 'flutterwave' ? 'Flutterwave' : 'Card via Paystack') : '', payRef: pay ? pay.reference : '', issuedAt: new Date(), signedName: h.signed_name, signedAt: h.signed_at, verifyCode: verifyCode(h.ref, certNo, user.name), confirmedInMart: await unitsConfirmed(h.package_id), totalUnits: p.units_total || 40, pack: (up && up.items) || [] }; })();
+}
+async function certificateBlock(h, user, certNo) {
+  const pkg = await getDb()('packages').where({ id: h.package_id }).first() || {};
+  return { type: 'kv', title: 'Certificate of Stake', rows: [['Certificate number', certNo], ['Issued to', user.name + (user.coop_no ? ' · ' + user.coop_no : '')], ['Stake reference', h.ref], ['FOODCORE Mart', pkg.name || ''], ['Units', `${K.units(h.units)} · ${K.N(h.units * (await getTerms()).unitPrice)} unit capital`], ['Issued on', K.day()], ['Verification code', verifyCode(h.ref, certNo, user.name)]] };
+}
+async function sendCertificate(h, user, certNo) {
   await sendEmail({ to: user.email, name: user.name.split(' ')[0], category: 'units', ref: h.ref, subject: `Your Certificate of Stake ${certNo}`,
     title: 'Your Certificate of Stake is issued', preheader: `${K.units(h.units)} confirmed in ${(await getDb()('packages').where({ id: h.package_id }).first() || {}).name || 'FOODCORE'}`,
     lead: `Congratulations. Your **${K.units(h.units)}** are confirmed and your Certificate of Stake **${certNo}** has been issued in your name.`,
@@ -40,13 +43,21 @@ async function issueCertificate(h, user, trx) {
       { type: 'note', tone: 'ok', text: 'Anyone can check this certificate is genuine with the verification code above. Keep it safe; it is your proof of ownership of these units.' }],
     next: h.status === 'active' ? ['Your units are already trading and earning.', 'Returns are paid into your Tafiki wallet at the end of each 90-day cycle.', 'Download the certificate any time from **My stakes** on your dashboard.'] : ['The package opens once every unit in it is paid and confirmed.', 'Stock then goes to the mart and your units start earning.', 'Download the certificate any time from **My stakes** on your dashboard.'],
     cta: { label: 'Download my certificate', url: K.link('me-slots') }, fullName: user.name,
-    certificate: await (async () => { const db = getDb(); const t = await getTerms(); const p = await db('packages').where({ id: h.package_id }).first() || {}; const pay = await db('payments').where({ holding_id: h.id, status: 'success' }).orderBy('created_at', 'desc').first(); const up = await require('./terms').getUnitPackage();
-      return { certNo, holder: user.name, ref: h.ref, units: h.units, unitPrice: t.unitPrice, packageName: p.name || 'FOODCORE', area: p.area, city: p.city, state: p.state, targetPct: t.targetPerCycle, cycleDays: t.cycleDays, minHoldMonths: t.minHoldMonths, paidBy: pay ? (pay.provider === 'transfer' ? 'Bank transfer' : pay.provider === 'flutterwave' ? 'Flutterwave' : 'Card via Paystack') : '', payRef: pay ? pay.reference : '', issuedAt: new Date(), signedName: h.signed_name, signedAt: h.signed_at, verifyCode: verifyCode(h.ref, certNo, user.name), confirmedInMart: await unitsConfirmed(h.package_id), totalUnits: p.units_total || 40, pack: (up && up.items) || [] }; })() });
+    certificate: await certificateData(h, user, certNo) });
+}
+async function issueCertificate(h, user, trx, opts = {}) {
+  const cur = await (trx || getDb())('holdings').where({ id: h.id }).first();
+  if (cur.cert_no) return cur.cert_no;
+  const n = await counters.next('cert:' + new Date().getFullYear(), 1);
+  const certNo = `FC-C-${new Date().getFullYear()}-${String(n).padStart(4, '0')}`;
+  const won = await (trx || getDb())('holdings').where({ id: h.id }).whereNull('cert_no').update({ cert_no: certNo, issued_at: now() });
+  if (!won) return (await getDb()('holdings').where({ id: h.id }).first()).cert_no; // another request issued it
+  if (!opts.quiet) await sendCertificate(h, user, certNo);
   return certNo;
 }
 
 // Moves a paid holding forward. Payment must be verified; the member's identity must be verified to issue units.
-async function settle(holdingId, actor) {
+async function settle(holdingId, actor, opts = {}) {
   const db = getDb();
   const h = await db('holdings').where({ id: holdingId }).first();
   if (!h || !['unpaid', 'confirming'].includes(h.status)) return h;
@@ -60,7 +71,7 @@ async function settle(holdingId, actor) {
   const status = p.stage === 'trading' ? 'active' : 'reserved';
   const won = await db('holdings').where({ id: h.id }).whereIn('status', ['unpaid', 'confirming']).update({ status, reserved_until: null, active_since: status === 'active' ? now() : null });
   if (!won) return db('holdings').where({ id: h.id }).first(); // already settled by a parallel request
-  await issueCertificate({ ...h, status }, u);
+  await issueCertificate({ ...h, status }, u, null, { quiet: opts.quiet });
   await activity.log(actor, 'units.confirmed', { type: 'holding', id: h.id }, { ref: h.ref, units: h.units, status });
   await markFullIfReady(p.id);
   return db('holdings').where({ id: h.id }).first();
@@ -100,21 +111,28 @@ async function markPaymentSuccess(payment, { channel, raw, by, mustWin } = {}) {
   h = await db('holdings').where({ id: payment.holding_id }).first();
   const u = await db('users').where({ id: h.user_id }).first();
   const pkg = await db('packages').where({ id: h.package_id }).first(); const fee = Number(payment.fee_amount) || 0;
-  await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'receipts', ref: h.ref, subject: `Receipt: payment received for ${h.ref}`,
-    title: `Payment received for ${h.ref}`, preheader: `${fmtN(payment.amount)} received for ${K.units(h.units)} in ${pkg ? pkg.name : 'FOODCORE'}`,
+  // verified members: the units are confirmed now, so the receipt and the Certificate of Stake go out as ONE email
+  const after = u.kyc_status === 'verified' ? await settle(h.id, actor, { quiet: true }) : null;
+  const certNo = after && after.cert_no && !h.cert_no ? after.cert_no : null;
+  await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'receipts', ref: h.ref, subject: certNo ? `Receipt and Certificate of Stake for ${h.ref}` : `Receipt: payment received for ${h.ref}`,
+    title: certNo ? `Payment received: Certificate of Stake ${certNo}` : `Payment received for ${h.ref}`, preheader: `${fmtN(payment.amount)} received for ${K.units(h.units)} in ${pkg ? pkg.name : 'FOODCORE'}`,
     lead: fee ? `Thank you. We have received your payment of **${fmtN(payment.amount)}**: ${fmtN(stakePart)} for **${K.units(h.units)}** in **${pkg ? pkg.name : 'FOODCORE'}** and ${fmtN(fee)} for your yearly cooperative membership.` : `Thank you. We have received your payment of **${fmtN(payment.amount)}** for **${K.units(h.units)}** in **${pkg ? pkg.name : 'FOODCORE'}**.`,
     hero: { label: 'Amount received', value: fmtN(payment.amount), sub: `${payment.provider === 'transfer' ? 'Bank transfer to escrow' : payment.provider === 'flutterwave' ? 'Paid through Flutterwave' : 'Paid through Paystack'}${payment.channel ? ' · ' + String(payment.channel).replace(/_/g, ' ') : ''} · ${payment.reference}`, tone: 'in' },
     blocks: [K.stakeSteps(u.kyc_status === 'verified' ? 2 : 1, { bought: K.short(h.created_at), paid: K.short(), confirmed: u.kyc_status === 'verified' ? 'Certificate next' : 'After ID check', trading: pkg ? `${await unitsConfirmed(pkg.id)} of ${pkg.units_total} units paid` : undefined })],
     receipt: { title: 'Payment receipt', amount: Number(payment.amount), direction: 'in', rows: [['Paid by', `${u.name}${u.coop_no ? ' · ' + u.coop_no : ''}`], ['FOODCORE Mart', pkg ? pkg.name : ''], ['Stake reference', h.ref], ['Units', `${h.units} × ${fmtN(stakePart / h.units)}`], ['Units subtotal', fmtN(stakePart)], fee ? ['Yearly membership fee', fmtN(fee) + (u.membership_until ? ' · valid until ' + K.day(u.membership_until) : '')] : null, ['Method', payment.provider === 'transfer' ? 'Bank transfer to escrow' : payment.provider === 'flutterwave' ? 'Online via Flutterwave' : 'Card / bank via Paystack'], ['Payment reference', payment.reference]].filter(Boolean), total: ['Total paid', fmtN(payment.amount)], note: fee ? 'Unit capital is held in escrow until the mart opens. The membership fee is not unit capital: it is non-refundable and earns no returns.' : 'Unit capital is held in escrow until the mart opens.' },
-    next: [u.kyc_status === 'verified' ? 'Your units are confirmed now. Your **Certificate of Stake** follows in a separate email.' : 'Complete your **identity check** from your dashboard. Your units are confirmed as soon as it passes.', 'When every unit in the package is paid, it opens and stock goes to the mart.', 'From then on, returns are paid into your Tafiki wallet at the end of each 90-day cycle.'],
-    cta: { label: 'View my stake', url: K.link('me-slots') } });
+    next: [certNo ? 'Your units are confirmed and your **Certificate of Stake** is attached to this email. Keep it safe: it is your proof of ownership.' : u.kyc_status === 'verified' ? 'Your units are confirmed now.' : 'Complete your **identity check** from your dashboard. Your units are confirmed as soon as it passes.', 'When every unit in the package is paid, it opens and stock goes to the mart.', 'From then on, returns are paid into your Tafiki wallet at the end of each 90-day cycle.'],
+    ...(certNo ? { fullName: u.name, certificate: await certificateData(after, u, certNo), extraBlocks: [await certificateBlock(after, u, certNo)] } : {}),
+    cta: certNo ? { label: 'Download my certificate', url: K.link('me-slots') } : { label: 'View my stake', url: K.link('me-slots') } });
   await require('./alerts').purchased(u, h, pkg, payment);
-  return settle(h.id, by ? { type: 'admin', id: by } : { type: 'system' });
+  return after || settle(h.id, actor);
 }
 
-async function onKycVerified(userId, actor) {
+// quiet: no separate certificate emails; returns the stakes confirmed now, so the "verified" email can carry their certificates
+async function onKycVerified(userId, actor, opts = {}) {
   const hs = await getDb()('holdings').where({ user_id: userId, status: 'confirming', payment_verified: true });
-  for (const h of hs) await settle(h.id, actor);
+  const done = [];
+  for (const h of hs) { const x = await settle(h.id, actor, opts); if (x && x.cert_no && !h.cert_no) done.push(x); }
+  return done;
 }
 
 async function expireReservations() {
@@ -246,4 +264,4 @@ function gatewayReason(pay, v) {
   const who = pay.provider === 'paystack' ? 'Paystack' : 'Flutterwave';
   return `${who} reported the payment as failed${said ? ': ' + String(said).slice(0, 140) : ''}`;
 }
-module.exports = { markFullIfReady, HELD, CONFIRMED, unitsTaken, unitsConfirmed, settle, markPaymentSuccess, onKycVerified, expireReservations, releaseUnconfirmed, waitingSince, releaseAfterHours, openPackage, verifyCode, issueCertificate, closePayments, gatewayReason };
+module.exports = { certificateData, certificateBlock, markFullIfReady, HELD, CONFIRMED, unitsTaken, unitsConfirmed, settle, markPaymentSuccess, onKycVerified, expireReservations, releaseUnconfirmed, waitingSince, releaseAfterHours, openPackage, verifyCode, issueCertificate, closePayments, gatewayReason };

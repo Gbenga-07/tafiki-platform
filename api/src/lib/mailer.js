@@ -122,6 +122,7 @@ async function nextReceiptNo(db) { const y = new Date().getFullYear(); const n =
 //      receipt:{ title, rows, total, note, amount, direction }, next:[], cta:{label,url}, help, team, preheader }
 async function sendEmail(m) {
   const { to, name, category, subject, ref, receipt } = m; m.paragraphs = m.paragraphs || [];
+  if (m.extraBlocks) m.blocks = [...(m.blocks || []), ...m.extraBlocks.filter(Boolean)]; // blocks added after the main ones (e.g. a certificate riding along)
   const db = getDb();
   const id = uuid();
   if (receipt && !receipt.number) receipt.number = await nextReceiptNo(db);
@@ -132,7 +133,7 @@ async function sendEmail(m) {
   m.audience = audience;
   const spec = [];
   if (receipt) spec.push({ kind: 'receipt', data: { title: receipt.title, number: receipt.number, date: receipt.date, rows: receipt.rows, total: receipt.total, note: receipt.note, direction: receipt.direction }, to: { name: m.fullName || name, email: to }, issuer: m.team || TEAM_BY_CAT[category] || 'Tafiki Finance' });
-  if (m.certificate) spec.push({ kind: 'certificate', data: m.certificate });
+  for (const c of [].concat(m.certificate || [], m.certificates || [])) spec.push({ kind: 'certificate', data: c });
   if (m.transcript) spec.push({ kind: 'transcript', data: m.transcript });
   if (spec.length) m.blocks = [...(m.blocks || []), { type: 'note', tone: 'info', title: 'Attached', text: attachNames(spec).join(', ') + ' (PDF). Keep it for your records.' }];
   const text = textVersion(m);

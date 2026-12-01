@@ -50,7 +50,9 @@ test('bank transfer: units held 24 hours with escrow details emailed; reported t
   const pay = (await fin.get('/api/admin/payments?status=pending_review')).body.payments.find((p) => p.ref === h.ref);
   assert.equal((await fin.post('/api/admin/payments/' + pay.id + '/confirm')).status, 200);
   assert.ok(['reserved', 'active'].includes((await db('holdings').where({ id: h.id }).first()).status));
-  const cert = await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'like', `Your Certificate of Stake%`).orderBy('created_at', 'desc').first(); assert.ok(cert && cert.attach);
+  const cert = await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'like', `Receipt and Certificate of Stake for ${h.ref}%`).first(); assert.ok(cert && cert.attach, 'one email: receipt and certificate');
+  assert.deepEqual(JSON.parse(cert.attach).map((x) => x.kind), ['receipt', 'certificate']);
+  assert.equal(await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'like', 'Your Certificate of Stake%').first(), undefined, 'no separate certificate email');
 });
 
 test('member opens Flutterwave, then pays by bank transfer: the console shows Bank transfer', async () => {

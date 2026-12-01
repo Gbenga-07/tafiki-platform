@@ -33,7 +33,7 @@ test('buying returns a Paystack checkout straight away with every channel; the h
   await agent(app).raw.post('/webhooks/paystack').set('Content-Type', 'application/json').set('x-paystack-signature', k.sig).send(k.body);
   await new Promise((x) => setTimeout(x, 300));
   assert.ok((await db('holdings').where({ id: h.id }).first()).payment_verified, 'paid');
-  assert.ok(await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'like', '%ayment received%').first(), 'receipt sent');
+  assert.ok(await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'like', 'Receipt%').first(), 'receipt sent');
 });
 
 test('manual transfers are refused; an abandoned checkout releases the units with a "not completed" email', async () => {
@@ -75,14 +75,13 @@ test('an unconfirmed payment can be released by the team only after 24 hours; a 
 
 test('every receipt and the Certificate of Stake go out with a PDF attached, downloadable from the console', async () => {
   const rc = await db('emails').where({ to_email: 'ada@example.com', category: 'receipts' }).first();
-  const ct = await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'like', 'Your Certificate of Stake%').first();
-  assert.ok(rc && rc.attach && ct && ct.attach, 'attachments recorded');
-  assert.equal(JSON.parse(rc.attach)[0].kind, 'receipt'); assert.equal(JSON.parse(ct.attach)[0].kind, 'certificate');
-  assert.match(rc.body_text, /Attached: Tafiki-Payment-Receipt-TFK-\d{4}-\d{6}\.pdf/);
-  const list = await sup.get('/api/admin/emails?limit=50'); const row = list.body.emails.find((e) => e.id === ct.id);
-  assert.match(row.attachments[0], /^Certificate-of-Stake-FC-C-\d{4}-\d{4}\.pdf$/); assert.ok(!('attach' in row));
-  for (const id of [rc.id, ct.id]) {
-    const f = await sup.get('/api/admin/emails/' + id + '/attachments/0').buffer(true).parse((res, cb) => { const b = []; res.on('data', (c) => b.push(c)); res.on('end', () => cb(null, Buffer.concat(b))); });
+  assert.ok(rc && rc.attach, 'attachments recorded'); assert.match(rc.subject, /^Receipt and Certificate of Stake for /);
+  assert.deepEqual(JSON.parse(rc.attach).map((x) => x.kind), ['receipt', 'certificate']);
+  assert.match(rc.body_text, /Attached: Tafiki-Payment-Receipt-TFK-\d{4}-\d{6}\.pdf, Certificate-of-Stake-FC-C-\d{4}-\d{4}\.pdf/);
+  const list = await sup.get('/api/admin/emails?limit=50'); const row = list.body.emails.find((e) => e.id === rc.id);
+  assert.match(row.attachments[1], /^Certificate-of-Stake-FC-C-\d{4}-\d{4}\.pdf$/); assert.ok(!('attach' in row));
+  for (const i of [0, 1]) {
+    const f = await sup.get('/api/admin/emails/' + rc.id + '/attachments/' + i).buffer(true).parse((res, cb) => { const b = []; res.on('data', (c) => b.push(c)); res.on('end', () => cb(null, Buffer.concat(b))); });
     assert.equal(f.status, 200); assert.equal(f.headers['content-type'], 'application/pdf'); assert.equal(f.body.slice(0, 4).toString(), '%PDF'); assert.ok(f.body.length > 5000);
   }
 });
