@@ -147,6 +147,7 @@ async function sendEmail(m) {
   await db('emails').insert({ notify, lead, id, to_email: to, to_name: name || null, category, subject: receipt ? `${subject} · ${receipt.number}` : subject, body_text: text, body_html: html, ref: ref || null, status: 'queued', created_at: new Date(),
     attach: spec.length ? JSON.stringify(spec) : null, receipt_no: receipt ? receipt.number : null, amount: receipt && receipt.amount != null ? receipt.amount : null, direction: receipt ? receipt.direction || null : null, audience });
   if (require('./marts').isPlaceholderEmail(to)) { await db('emails').where({ id }).update({ status: 'skipped', error: 'Mart manager email not set yet' }); return { id, status: 'skipped' }; }
+  if (m.inAppOnly) { await db('emails').where({ id }).update({ status: 'in_app' }); return { id, status: 'in_app' }; } // shown in the member's notifications only, not emailed
   const t = getTransport();
   if (!t) { await db('emails').where({ id }).update({ status: 'logged' }); return { id, status: 'logged' }; }
   try {

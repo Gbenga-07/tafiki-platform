@@ -51,8 +51,9 @@ r.post('/register', async (req, res) => {
     password_hash: await pw.hash(d.password), bank_name: d.bank ? d.bank.name : null, bank_account: d.bank ? d.bank.account : null, bank_account_name: d.bank ? d.bank.accountName : null,
     coop_no: coopNo, coop_agreed_at: new Date(), terms_version: d.termsVersion || config.termsVersion });
   await activity.log({ type: 'user', id }, 'member.registered', { type: 'user', id }, { role: d.role, coopNo });
-  await sendConfirmLink({ id, email, name: d.firstName, coopNo, role: d.role }, true);
-  try { await require('../lib/accounts').welcome(await db('users').where({ id }).first()); } catch (e) { console.error(e); }
+  // one email at sign-up: welcome, account details and the confirm-email button together
+  const confirmUrl = await confirmLink(id);
+  try { await require('../lib/accounts').welcome(await db('users').where({ id }).first(), confirmUrl); } catch (e) { console.error(e); }
   await require('../lib/alerts').registered(await db('users').where({ id }).first());
   await startSession(res, req, 'user', id, config.memberSessionHours * 60);
   const u = await db('users').where({ id }).first();
@@ -60,9 +61,9 @@ r.post('/register', async (req, res) => {
 });
 
 // Email confirmation by link: one tap confirms the address and signs the member in (the link works once, for 24 hours).
+async function confirmLink(id) { const { value } = await codes.issue('email_link', 'user', id, { minutes: 24 * 60, token: true }); return `${config.appUrl}/#confirm?t=${value}`; }
 async function sendConfirmLink(u, first) {
-  const { value } = await codes.issue('email_link', 'user', u.id, { minutes: 24 * 60, token: true });
-  const url = `${config.appUrl}/#confirm?t=${value}`;
+  const url = await confirmLink(u.id);
   await sendEmail({ to: u.email, name: u.name, category: 'account', subject: first ? 'Confirm your email for Tafiki' : 'Your new Tafiki confirmation link', ref: u.id, title: 'Confirm your email',
     lead: first ? 'Welcome to Tafiki. Tap the button below to confirm your email address. It also signs you straight in to your dashboard.' : 'Here is your new confirmation link. Tap it to confirm your email and sign in. Earlier links no longer work.',
     blocks: [{ type: 'link', title: 'Confirm your email', label: 'Confirm and sign in', url, sub: 'Works once · expires in 24 hours' }, u.coopNo ? { type: 'kv', title: 'Your membership', rows: [['FOODCORE membership number', u.coopNo]] } : null],

@@ -136,7 +136,7 @@ r.post('/:id/transfer-sent', async (req, res) => {
   await db('payments').where({ id: p.id }).update({ status: 'pending_review' });
   await db('holdings').where({ id: h.id }).update({ status: 'confirming', reserved_until: null, method: 'transfer' }); // a member may have opened Flutterwave first: record how they actually paid
   await activity.log({ type: 'user', id: req.user.id }, 'units.transfer_reported', { type: 'holding', id: h.id }, { reference: p.reference });
-  await sendEmail({ to: req.user.email, name: req.user.name.split(' ')[0], category: 'units', ref: h.ref, subject: `We are confirming your transfer for ${h.ref}`, title: 'We are confirming your transfer',
+  await sendEmail({ inAppOnly: true, to: req.user.email, name: req.user.name.split(' ')[0], category: 'units', ref: h.ref, subject: `We are confirming your transfer for ${h.ref}`, title: 'We are confirming your transfer',
     lead: `Thank you. We will match your transfer of **${K.N(p.amount)}** in the escrow account, usually within one working day.`,
     blocks: [{ type: 'kv', title: 'Transfer details', rows: [['Stake reference', h.ref], ['Units', K.units(h.units)], ['Amount', K.N(p.amount)], ['Includes membership fee', Number(p.fee_amount) ? K.N(p.fee_amount) + ' · non-refundable, earns no returns' : ''], ['Payment reference', p.reference], ['Reported', K.when()]] },
       K.stakeSteps(1, { bought: K.short(h.created_at), paid: 'Being matched' })],
