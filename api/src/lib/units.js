@@ -32,13 +32,13 @@ async function certificateData(h, user, certNo) {
 }
 async function certificateBlock(h, user, certNo) {
   const pkg = await getDb()('packages').where({ id: h.package_id }).first() || {};
-  return { type: 'kv', title: 'Certificate of Stake', rows: [['Certificate number', certNo], ['Issued to', user.name + (user.coop_no ? ' · ' + user.coop_no : '')], ['Stake reference', h.ref], ['FOODCORE Mart', pkg.name || ''], ['Units', `${K.units(h.units)} · ${K.N(h.units * (await getTerms()).unitPrice)} unit capital`], ['Issued on', K.day()], ['Verification code', verifyCode(h.ref, certNo, user.name)]] };
+  return { type: 'kv', title: 'Certificate of Stake', rows: [['Certificate number', certNo], ['Issued to', user.name + (user.coop_no ? ' · ' + user.coop_no : '')], ['Stake reference', h.ref], ['FOODCORE Mart', pkg.name || ''], ['Units', `${K.units(h.units)} · ${K.N(h.units * (await getTerms()).unitPrice)} unit capital`], ['Payment reference', ((await getDb()('payments').where({ holding_id: h.id }).whereIn('status', ['success', 'refund_due']).orderBy('created_at', 'desc').first()) || {}).reference || ''], ['Issued on', K.day()], ['Verification code', verifyCode(h.ref, certNo, user.name)]].filter((r) => r[1]) };
 }
 async function sendCertificate(h, user, certNo) {
   await sendEmail({ to: user.email, name: user.name.split(' ')[0], category: 'units', ref: h.ref, subject: `Your Certificate of Stake ${certNo}`,
     title: 'Your Certificate of Stake is issued', preheader: `${K.units(h.units)} confirmed in ${(await getDb()('packages').where({ id: h.package_id }).first() || {}).name || 'FOODCORE'}`,
     lead: `Congratulations. Your **${K.units(h.units)}** are confirmed and your Certificate of Stake **${certNo}** has been issued in your name.`,
-    blocks: [{ type: 'kv', title: 'Certificate details', rows: [['Certificate number', certNo], ['Issued to', user.name + (user.coop_no ? ' · ' + user.coop_no : '')], ['Stake reference', h.ref], ['FOODCORE Mart', (await getDb()('packages').where({ id: h.package_id }).first() || {}).name || ''], ['Units', `${K.units(h.units)} · ${K.N(h.units * (await getTerms()).unitPrice)} unit capital`], ['Issued on', K.day()], ['Verification code', verifyCode(h.ref, certNo, user.name)]] },
+    blocks: [{ type: 'kv', title: 'Certificate details', rows: [['Certificate number', certNo], ['Issued to', user.name + (user.coop_no ? ' · ' + user.coop_no : '')], ['Stake reference', h.ref], ['FOODCORE Mart', (await getDb()('packages').where({ id: h.package_id }).first() || {}).name || ''], ['Units', `${K.units(h.units)} · ${K.N(h.units * (await getTerms()).unitPrice)} unit capital`], ['Payment reference', ((await getDb()('payments').where({ holding_id: h.id }).whereIn('status', ['success', 'refund_due']).orderBy('created_at', 'desc').first()) || {}).reference || ''], ['Issued on', K.day()], ['Verification code', verifyCode(h.ref, certNo, user.name)]].filter((r) => r[1]) },
       K.stakeSteps(h.status === 'active' ? 3 : 2, { paid: h.paid_at ? K.short(h.paid_at) : undefined, confirmed: K.short(), trading: h.status === 'active' ? 'Earning now' : 'When the package is full' }),
       { type: 'note', tone: 'ok', text: 'Anyone can check this certificate is genuine with the verification code above. Keep it safe; it is your proof of ownership of these units.' }],
     next: h.status === 'active' ? ['Your units are already trading and earning.', 'Returns are paid into your Tafiki wallet at the end of each 90-day cycle.', 'Download the certificate any time from **My stakes** on your dashboard.'] : ['The package opens once every unit in it is paid and confirmed.', 'Stock then goes to the mart and your units start earning.', 'Download the certificate any time from **My stakes** on your dashboard.'],
@@ -57,6 +57,10 @@ async function issueCertificate(h, user, trx, opts = {}) {
 }
 
 // Moves a paid holding forward. Payment must be verified; the member's identity must be verified to issue units.
+async function waitsForFee(u) {
+  if (u.role !== 'investor' || membership.isActive(u)) return false;
+  return !!Number((await getTerms()).membershipFee);
+}
 async function settle(holdingId, actor, opts = {}) {
   const db = getDb();
   const h = await db('holdings').where({ id: holdingId }).first();
@@ -64,7 +68,8 @@ async function settle(holdingId, actor, opts = {}) {
   const u = await db('users').where({ id: h.user_id }).first();
   const p = await db('packages').where({ id: h.package_id }).first();
   if (!h.payment_verified) return h;
-  if (u.kyc_status !== 'verified') {
+  // units wait for the identity check, and for the yearly membership fee when it rides on another payment still being confirmed
+  if (u.kyc_status !== 'verified' || await waitsForFee(u)) {
     if (h.status !== 'confirming') await db('holdings').where({ id: h.id }).update({ status: 'confirming' });
     return db('holdings').where({ id: h.id }).first();
   }
@@ -114,17 +119,20 @@ async function markPaymentSuccess(payment, { channel, raw, by, mustWin } = {}) {
   // verified members: the units are confirmed now, so the receipt and the Certificate of Stake go out as ONE email
   const after = u.kyc_status === 'verified' ? await settle(h.id, actor, { quiet: true }) : null;
   const certNo = after && after.cert_no && !h.cert_no ? after.cert_no : null;
+  const feeWait = !certNo && u.kyc_status === 'verified' && await waitsForFee(await db('users').where({ id: u.id }).first());
   await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'receipts', ref: h.ref, subject: certNo ? `Receipt and Certificate of Stake for ${h.ref}` : `Receipt: payment received for ${h.ref}`,
     title: certNo ? `Payment received: Certificate of Stake ${certNo}` : `Payment received for ${h.ref}`, preheader: `${fmtN(payment.amount)} received for ${K.units(h.units)} in ${pkg ? pkg.name : 'FOODCORE'}`,
     lead: fee ? `Thank you. We have received your payment of **${fmtN(payment.amount)}**: ${fmtN(stakePart)} for **${K.units(h.units)}** in **${pkg ? pkg.name : 'FOODCORE'}** and ${fmtN(fee)} for your yearly cooperative membership.` : `Thank you. We have received your payment of **${fmtN(payment.amount)}** for **${K.units(h.units)}** in **${pkg ? pkg.name : 'FOODCORE'}**.`,
     hero: { label: 'Amount received', value: fmtN(payment.amount), sub: `${payment.provider === 'transfer' ? 'Bank transfer to escrow' : payment.provider === 'flutterwave' ? 'Paid through Flutterwave' : 'Paid through Paystack'}${payment.channel ? ' · ' + String(payment.channel).replace(/_/g, ' ') : ''} · ${payment.reference}`, tone: 'in' },
     blocks: [K.stakeSteps(u.kyc_status === 'verified' ? 2 : 1, { bought: K.short(h.created_at), paid: K.short(), confirmed: u.kyc_status === 'verified' ? 'Certificate next' : 'After ID check', trading: pkg ? `${await unitsConfirmed(pkg.id)} of ${pkg.units_total} units paid` : undefined })],
     receipt: { title: 'Payment receipt', amount: Number(payment.amount), direction: 'in', rows: [['Paid by', `${u.name}${u.coop_no ? ' · ' + u.coop_no : ''}`], ['FOODCORE Mart', pkg ? pkg.name : ''], ['Stake reference', h.ref], ['Units', `${h.units} × ${fmtN(stakePart / h.units)}`], ['Units subtotal', fmtN(stakePart)], fee ? ['Yearly membership fee', fmtN(fee) + (u.membership_until ? ' · valid until ' + K.day(u.membership_until) : '')] : null, ['Method', payment.provider === 'transfer' ? 'Bank transfer to escrow' : payment.provider === 'flutterwave' ? 'Online via Flutterwave' : 'Card / bank via Paystack'], ['Payment reference', payment.reference]].filter(Boolean), total: ['Total paid', fmtN(payment.amount)], note: fee ? 'Unit capital is held in escrow until the mart opens. The membership fee is not unit capital: it is non-refundable and earns no returns.' : 'Unit capital is held in escrow until the mart opens.' },
-    next: [certNo ? 'Your units are confirmed and your **Certificate of Stake** is attached to this email. Keep it safe: it is your proof of ownership.' : u.kyc_status === 'verified' ? 'Your units are confirmed now.' : 'Complete your **identity check** from your dashboard. Your units are confirmed as soon as it passes.', 'When every unit in the package is paid, it opens and stock goes to the mart.', 'From then on, returns are paid into your Tafiki wallet at the end of each 90-day cycle.'],
+    next: [certNo ? 'Your units are confirmed and your **Certificate of Stake** is attached to this email. Keep it safe: it is your proof of ownership.' : feeWait ? 'Your units are confirmed, with your Certificate of Stake, as soon as your other payment that includes the yearly membership fee is confirmed.' : u.kyc_status === 'verified' ? 'Your units are confirmed now.' : 'Complete your **identity check** from your dashboard. Your units are confirmed as soon as it passes.', 'When every unit in the package is paid, it opens and stock goes to the mart.', 'From then on, returns are paid into your Tafiki wallet at the end of each 90-day cycle.'],
     ...(certNo ? { fullName: u.name, certificate: await certificateData(after, u, certNo), extraBlocks: [await certificateBlock(after, u, certNo)] } : {}),
     cta: certNo ? { label: 'Download my certificate', url: K.link('me-slots') } : { label: 'View my stake', url: K.link('me-slots') } });
   await require('./alerts').purchased(u, h, pkg, payment);
-  return after || settle(h.id, actor);
+  const res = after || await settle(h.id, actor);
+  if (Number(payment.fee_amount) > 0) await onKycVerified(u.id, actor); // stakes that were waiting for this year's membership fee
+  return res;
 }
 
 // quiet: no separate certificate emails; returns the stakes confirmed now, so the "verified" email can carry their certificates

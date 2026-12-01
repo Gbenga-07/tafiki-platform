@@ -23,9 +23,9 @@ r.get('/', async (req, res) => {
   const db = getDb(); const hs = await db('holdings').where({ user_id: req.user.id }).orderBy('created_at', 'desc');
   const ps = await db('packages').whereIn('id', [...new Set(hs.map((h) => h.package_id))]);
   // membershipFee: the yearly fee carried by this stake's live or settled payment (0 for most stakes)
-  const pays = hs.length ? await db('payments').whereIn('holding_id', hs.map((h) => h.id)).whereIn('status', ['initialized', 'pending_review', 'success', 'refund_due']).orderBy('created_at', 'asc').select('holding_id', 'fee_amount', 'status') : [];
+  const pays = hs.length ? await db('payments').whereIn('holding_id', hs.map((h) => h.id)).whereIn('status', ['initialized', 'pending_review', 'success', 'refund_due']).orderBy('created_at', 'asc').select('holding_id', 'fee_amount', 'status', 'reference') : [];
   const feeOf = (id) => { const ps2 = pays.filter((y) => y.holding_id === id); const ok = ps2.filter((y) => ['success', 'refund_due', 'pending_review'].includes(y.status)); const y = (ok.length ? ok : ps2).pop(); return y ? Number(y.fee_amount) || 0 : 0; };
-  res.json({ holdings: hs.map((h) => ({ ...shapeH(h, ps.find((p) => p.id === h.package_id)), membershipFee: feeOf(h.id) })) });
+  res.json({ holdings: hs.map((h) => ({ ...shapeH(h, ps.find((p) => p.id === h.package_id)), membershipFee: feeOf(h.id), payRef: (pays.filter((y) => y.holding_id === h.id && y.status === 'success').pop() || {}).reference || null })) });
 });
 r.get('/:id', async (req, res) => {
   const db = getDb(); const h = await db('holdings').where({ id: req.params.id, user_id: req.user.id }).first(); if (!h) throw new HttpError(404, 'Not found.');

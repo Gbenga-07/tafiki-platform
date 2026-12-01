@@ -31,7 +31,8 @@ async function feeForPayment(u, holdingId, trx, terms) {
     .where('y.user_id', u.id).where('y.fee_amount', '>', 0).whereNot('y.holding_id', holdingId)
     .where((q) => q.where('y.status', 'pending_review').orWhere((q2) => q2.where('y.status', 'initialized').where('y.created_at', '>', recent)))
     .whereIn('h.status', ['unpaid', 'confirming']).select('h.ref').first();
-  if (other) throw new HttpError(409, `Your payment for ${other.ref} includes the yearly membership fee. Finish or cancel it before paying for another stake.`);
+  // another payment in progress already carries this year's fee: this one does not. Its units wait until that fee is paid (see units.settle).
+  if (other) return 0;
   return fee;
 }
 

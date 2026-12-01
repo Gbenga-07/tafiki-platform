@@ -81,17 +81,24 @@ test('a failed or abandoned first payment does not count; the retry carries the 
   assert.equal((await db('memberships').where({ user_id: m.id })).length, 1);
 });
 
-test('only one stake at a time can carry the fee; once the first is rejected, the next one carries it', async () => {
+test('a member can buy more while a purchase is being confirmed: only one carries the fee, and the other waits for it', async () => {
   const m = await member('two@example.com', 'Dayo Bello');
   const a = await reserve(m), b = await reserve(m);
   const pa = await m.a.post('/api/holdings/' + a.id + '/pay').send({ method: 'transfer' });
   assert.equal(pa.body.amount, UNIT + FEE); assert.equal(pa.body.breakdown.membershipFee, FEE);
   await m.a.post('/api/holdings/' + a.id + '/transfer-sent');
-  const pb = await payCard(m, b); assert.equal(pb.status, 409); assert.match(pb.body.error, /membership fee/);
+  const pb = await payCard(m, b); assert.equal(pb.status, 200); assert.equal(pb.body.breakdown.membershipFee, 0, 'the fee is already on the pending transfer');
+  await succeed(m, pb.body.reference);
+  assert.equal((await db('holdings').where({ id: b.id }).first()).status, 'confirming', 'paid, waiting for the membership fee');
   const pay = (await fin.get('/api/admin/payments?status=pending_review')).body.payments.find((x) => x.ref === a.ref);
   assert.equal(Number(pay.fee_amount), FEE); assert.equal(Number(pay.amount), UNIT + FEE);
   assert.equal((await fin.post('/api/admin/payments/' + pay.id + '/reject').send({ reason: 'Not received' })).status, 200);
-  const pb2 = await payCard(m, b); assert.equal(pb2.status, 200); assert.equal(pb2.body.breakdown.membershipFee, FEE);
+  assert.equal((await db('holdings').where({ id: b.id }).first()).status, 'confirming');
+  // the next stake carries the fee; once it is paid, the waiting stake is confirmed too
+  const c = await reserve(m); const pc = await payCard(m, c); assert.equal(pc.body.breakdown.membershipFee, FEE);
+  await succeed(m, pc.body.reference);
+  assert.ok(['reserved', 'active'].includes((await db('holdings').where({ id: b.id }).first()).status), 'waiting stake confirmed');
+  assert.ok((await db('holdings').where({ id: b.id }).first()).cert_no);
 });
 
 test('two checkouts at the same moment: exactly one carries the fee', async () => {
@@ -100,7 +107,7 @@ test('two checkouts at the same moment: exactly one carries the fee', async () =
   const rs = await Promise.all([payCard(m, a), payCard(m, b)]);
   const ok = rs.filter((r) => r.status === 200); const withFee = ok.filter((r) => r.body.breakdown.membershipFee === FEE);
   assert.equal(withFee.length, 1, rs.map((r) => r.status + ':' + JSON.stringify(r.body.breakdown || r.body.error)).join(' | '));
-  assert.ok(rs.every((r) => r.status === 200 || r.status === 409));
+  assert.ok(rs.every((r) => r.status === 200));
 });
 
 test('transfer confirmed by Finance records the fee; the fee is shown apart from capital', async () => {

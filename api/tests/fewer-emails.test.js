@@ -28,6 +28,8 @@ test('paid before the identity check: receipt now; the verified email carries th
   assert.equal(now.length, 1, 'one email: ' + now.map((m) => m.subject).join(' | '));
   const v = now[0]; assert.match(v.subject, /^Your Tafiki account is verified: Certificate of Stake attached/);
   assert.deepEqual(JSON.parse(v.attach).map((x) => x.kind), ['certificate']);
+  assert.equal(JSON.parse(v.attach)[0].data.payRef, pay.reference, 'payment reference on the certificate'); assert.match(v.body_text, new RegExp('Payment reference: ' + pay.reference));
+  assert.equal((await a.get('/api/holdings')).body.holdings.find((x) => x.id === one.id).payRef, pay.reference);
   assert.match(v.body_text, new RegExp(two.ref)); assert.match(v.body_text, /1234567890/);
   assert.ok(['reserved', 'active'].includes((await db('holdings').where({ id: one.id }).first()).status));
 });
