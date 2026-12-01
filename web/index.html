@@ -318,6 +318,34 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 @media(max-width:480px){.hero2 .figs>div{padding:0 10px}.hero2 .figs b{font-size:26px!important}.hero2 .figs span{font-size:12px}}
 .at-split h2{max-width:640px;margin-left:auto;margin-right:auto}
 .hero-sub{margin:-6px 0 0;font:700 clamp(20px,2.6vw,26px)/1.25 "Poppins",system-ui,sans-serif;color:#1D4108}.hero-sub em{display:inline-block;font-style:normal;color:#3E7A1E;background:linear-gradient(180deg,transparent 62%,#DCEFC9 62%);padding:0 4px}
+
+/* return calculator: dark glossy card */
+.cx{position:relative;overflow:hidden;isolation:isolate;padding:22px 22px 18px;border-radius:24px;color:#fff;
+ background:linear-gradient(155deg,#3E7A1E 0%,#245510 32%,#133206 68%,#081A01 100%);border:1px solid #071601;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.35),0 3px 0 #051100,0 24px 48px rgba(8,26,1,.35)}
+.cx::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 60% at 10% -10%,rgba(255,255,255,.2),transparent 60%),radial-gradient(60% 50% at 100% 100%,rgba(159,216,115,.12),transparent 70%)}
+.cx-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cx-eb{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#BFE59A}
+.cx-pill{font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);white-space:nowrap}.cx-pill b{font-size:14px}
+.cx h3{margin:10px 0 14px;font:700 22px/1.2 "Poppins",system-ui,sans-serif;color:#fff}
+.cx-dots{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin-bottom:14px}.cx-dots i{aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.12);transition:background .2s,transform .2s}
+.cx-dots i.on{background:linear-gradient(180deg,#C8EFA2,#7CC24A);box-shadow:0 0 8px rgba(159,216,115,.45)}
+.cx-range{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;outline:none;margin:2px 0 12px;
+ background:linear-gradient(90deg,#9FD873 0 var(--p,10%),rgba(255,255,255,.16) var(--p,10%) 100%)}
+.cx-range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 35% 30%,#fff,#E3F1D6);border:2px solid #9FD873;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.cx-range::-moz-range-thumb{width:24px;height:24px;border-radius:50%;cursor:pointer;background:#fff;border:2px solid #9FD873;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.cx-range:focus-visible::-webkit-slider-thumb{outline:3px solid #F0BE73}
+.cx-picks{display:flex;gap:6px;margin-bottom:16px}.cx-picks button{flex:1;padding:7px 0;border-radius:999px;font:700 13px system-ui;color:#DDF2C6;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);cursor:pointer}
+.cx-picks button.on{background:linear-gradient(180deg,#C8EFA2,#8FD15C);color:#0F2602;border-color:#C8EFA2;box-shadow:0 4px 12px rgba(143,209,92,.35)}
+.cx-hero{padding:16px 18px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.cx-hero span,.cx-row span{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#BFE59A}
+.cx-hero b{display:block;font-size:40px;line-height:1.05;margin-top:4px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.cx-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.cx-row>div{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.cx-row b{display:block;font-size:22px;margin-top:4px;color:#fff}.cx-row small{display:block;font-size:11.5px;color:rgba(255,255,255,.65);margin-top:2px}
+.cx-note{margin:14px 0 0;font-size:12px;line-height:1.45;color:rgba(255,255,255,.62)}
+@media(min-width:820px){.cx{padding:26px 28px 20px}.cx-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}.cx-dots{max-width:460px}.cx-hero b{font-size:46px}}
+@media(max-width:480px){.cx{padding:18px 16px 14px}.cx h3{font-size:19px}.cx-hero b{font-size:34px}.cx-row b{font-size:19px}}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2943,10 +2971,13 @@ function pInvest(){
  ${S.stores.some(s=>s.stage==='funding'&&freeSlots(s)>0)?`<div class="grid g3">${S.stores.filter(s=>s.stage==='funding'&&freeSlots(s)>0).map(storeCard).join('')}</div>`:soldOut('Sold out for now','Every unit in our current marts is taken. New marts open for funding regularly.')}
  ${fundedSlides('funded-slides')}
  <div class="grid" style="gap:24px;margin-top:20px">
-  <div class="card stack" style="padding:24px"><span class="eyebrow">Return calculator</span><h3 style="font-size:24px">What your units could pay</h3>
-   <div class="field"><label for="calc">Units: <b id="calcN">5</b> · <span id="calcCap">₦10M</span></label><input id="calc" type="range" min="1" max="40" value="5" data-in="calc" style="accent-color:var(--forest-3)"></div>
-   <div class="grid g3" id="calcOut"></div>
-   <p class="note">Targets, not guaranteed. Payouts come from realised profit and are capped below 35% a year.</p></div>
+  <div class="cx"><div class="cx-top"><span class="cx-eb">Return calculator</span><span class="cx-pill"><b id="calcN">5</b> units · <span id="calcCap">₦10M</span></span></div>
+   <h3>What your units could pay</h3>
+   <div class="cx-body"><div class="cx-ctl"><div class="cx-dots" id="calcDots" aria-hidden="true"></div>
+   <input id="calc" class="cx-range" type="range" min="1" max="40" value="5" data-in="calc" aria-label="Number of units, 1 to 40">
+   <div class="cx-picks">${[1,5,10,20,40].map(v=>`<button type="button" data-cpick="${v}">${v}</button>`).join('')}</div>
+   </div><div id="calcOut"></div></div>
+   <p class="cx-note">Targets, not guaranteed. Payouts come from realised profit and are capped below 35% a year.</p></div>
  </div>
 </div></section>
 <section class="band soft"><div class="wrap"><div class="sec-h center"><span class="eyebrow">Where the return comes from</span><h2>Stock that turns every month.</h2><p>Marts buy staples, sell them at a 20% mark-up and restock every month.</p></div>${returnEngine()}</div></section>`;
@@ -3626,7 +3657,12 @@ document.addEventListener('change',e=>{const k=e.target.dataset.ch;if(!k)return;
  else if(k==='driver'){const x=S.deliveries.find(y=>y.id===e.target.dataset.id);x.driver=e.target.value;commit();}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('clickable')){e.preventDefault();e.target.click();return;}if(e.key==='Escape'&&document.querySelector('.scrim'))closeModal();});
 function updCalc(){const el=document.getElementById('calc');if(!el)return;const n=+el.value,q=perSlotQ();document.getElementById('calcN').textContent=n;document.getElementById('calcCap').textContent=M(n*S.st.slotPrice);
- document.getElementById('calcOut').innerHTML=[[M(n*q),'a quarter'],[M(n*q*4),'a year'],[M(n*S.st.slotPrice+n*q*4),'back after 1 year, capital included']].map(([a,b])=>`<div class="kpi"><div class="v num" style="font-size:24px">${a}</div><div class="s">${b}</div></div>`).join('');}
+ const pct=(n-1)/39*100;el.style.setProperty('--p',pct+'%');
+ const d=document.getElementById('calcDots');if(d)d.innerHTML=Array.from({length:40},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('');
+ document.querySelectorAll('[data-cpick]').forEach(b=>b.classList.toggle('on',+b.dataset.cpick===n));
+ document.getElementById('calcOut').innerHTML=`<div class="cx-hero"><span>Every quarter</span><b class="num">${M(n*q)}</b></div>
+  <div class="cx-row"><div><span>A year</span><b class="num">${M(n*q*4)}</b></div><div><span>Back after 1 year</span><b class="num">${M(n*S.st.slotPrice+n*q*4)}</b><small>capital included</small></div></div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cpick]');if(!b)return;const el=document.getElementById('calc');if(!el)return;el.value=b.dataset.cpick;updCalc();});
 function afterRender(r){wireSlides();if(r==='invest')updCalc();if(r==='admin-payouts')renderCalc();}
 
 /* ============================== FX PORTALS (Figma design, customised for Tafiki) ============================== */
