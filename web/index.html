@@ -347,6 +347,25 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 @media(min-width:820px){.cx{padding:26px 28px 20px}.cx-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}.cx-dots{max-width:460px}.cx-hero b{font-size:46px}}
 @media(max-width:480px){.cx{padding:18px 16px 14px}.cx h3{font-size:19px}.cx-hero b{font-size:34px}.cx-row b{font-size:19px}}
 
+
+/* Calculator: smaller, cleaner */
+.cx.cx{padding:18px 18px 14px;border-radius:20px;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}
+.cx h3{font-size:18px;margin:6px 0 12px}
+.cx-pill{font-size:12px;padding:4px 10px}.cx-pill b{font-size:13px}
+.cx-dots.cx-dots{gap:3px;margin-bottom:10px;max-width:none}.cx-dots i{border-radius:2px}
+.cx-range{height:6px;margin:2px 0 10px}.cx-range::-webkit-slider-thumb{width:20px;height:20px}.cx-range::-moz-range-thumb{width:18px;height:18px}
+.cx-picks{gap:5px;margin-bottom:12px}.cx-picks button{padding:5px 0;font-size:12px}
+.cx-res{border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);overflow:hidden}
+.cx-res .cx-hero{padding:12px 14px 10px;border:0;border-radius:0;background:none;box-shadow:none}
+.cx-res .cx-hero b{font-size:30px;margin-top:2px}
+.cx-res .cx-hero span,.cx-res .cx-row span{font-size:10px}
+.cx-res .cx-row{gap:0;margin:0;border-top:1px solid rgba(255,255,255,.12)}
+.cx-res .cx-row>div{padding:9px 14px 10px;border:0;border-radius:0;background:none}
+.cx-res .cx-row>div+div{border-left:1px solid rgba(255,255,255,.12)}
+.cx-res .cx-row b{font-size:17px;margin-top:2px}.cx-res .cx-row small{font-size:11px;margin-top:0}
+.cx-note{margin-top:10px;font-size:11px}
+@media(min-width:820px){.cx.cx{padding:20px 22px 14px}.cx-body{gap:22px;align-items:center}.cx-res .cx-hero b{font-size:34px}}
+@media(max-width:480px){.cx.cx{padding:16px 14px 12px}.cx h3{font-size:17px}.cx-res .cx-hero b{font-size:28px}.cx-res .cx-row b{font-size:16px}}
 /* How it works page */
 .hw-hero{position:relative;overflow:hidden;padding:64px 0 72px;color:#fff;background:radial-gradient(900px 420px at 85% 10%,rgba(159,216,115,.28),transparent 60%),radial-gradient(700px 380px at 0% 100%,rgba(255,255,255,.06),transparent 60%),linear-gradient(160deg,#2F5D1A 0%,#1B3A0C 55%,#10260A 100%)}
 .hw-hero:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,239,162,.5),transparent)}
@@ -3735,8 +3754,8 @@ function updCalc(){const el=document.getElementById('calc');if(!el)return;const 
  const pct=(n-1)/39*100;el.style.setProperty('--p',pct+'%');
  const d=document.getElementById('calcDots');if(d)d.innerHTML=Array.from({length:40},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('');
  document.querySelectorAll('[data-cpick]').forEach(b=>b.classList.toggle('on',+b.dataset.cpick===n));
- document.getElementById('calcOut').innerHTML=`<div class="cx-hero"><span>Every quarter</span><b class="num">${M(n*q)}</b></div>
-  <div class="cx-row"><div><span>A year</span><b class="num">${M(n*q*4)}</b></div><div><span>Back after 1 year</span><b class="num">${M(n*S.st.slotPrice+n*q*4)}</b><small>capital included</small></div></div>`;}
+ document.getElementById('calcOut').innerHTML=`<div class="cx-res"><div class="cx-hero"><span>Every quarter</span><b class="num">${M(n*q)}</b></div>
+  <div class="cx-row"><div><span>A year</span><b class="num">${M(n*q*4)}</b></div><div><span>Back after 1 year</span><b class="num">${M(n*S.st.slotPrice+n*q*4)}</b><small>capital included</small></div></div></div>`;}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cpick]');if(!b)return;const el=document.getElementById('calc');if(!el)return;el.value=b.dataset.cpick;updCalc();});
 function afterRender(r){wireSlides();if(r==='invest')updCalc();if(r==='admin-payouts')renderCalc();}
 
