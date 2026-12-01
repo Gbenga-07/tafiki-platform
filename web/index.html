@@ -346,6 +346,65 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .cx-note{margin:14px 0 0;font-size:12px;line-height:1.45;color:rgba(255,255,255,.62)}
 @media(min-width:820px){.cx{padding:26px 28px 20px}.cx-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}.cx-dots{max-width:460px}.cx-hero b{font-size:46px}}
 @media(max-width:480px){.cx{padding:18px 16px 14px}.cx h3{font-size:19px}.cx-hero b{font-size:34px}.cx-row b{font-size:19px}}
+
+/* How it works page */
+.hw-hero{position:relative;overflow:hidden;padding:64px 0 72px;color:#fff;background:radial-gradient(900px 420px at 85% 10%,rgba(159,216,115,.28),transparent 60%),radial-gradient(700px 380px at 0% 100%,rgba(255,255,255,.06),transparent 60%),linear-gradient(160deg,#2F5D1A 0%,#1B3A0C 55%,#10260A 100%)}
+.hw-hero:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,239,162,.5),transparent)}
+.hw-hg{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+.hw-eb{display:inline-block;font:700 11.5px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#BFE59A;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(200,239,162,.25)}
+.hw-dash .hw-eb{align-self:flex-start}.hw-eb.dk{color:#2F5D1A;background:#EEF6E4;border-color:#D6EBC0}
+.hw-hero h1{font-size:clamp(36px,5.4vw,60px);line-height:1.04;margin:16px 0 14px;color:#fff;letter-spacing:-.02em}
+.hw-hero p{font-size:17.5px;line-height:1.6;color:rgba(255,255,255,.78);max-width:34em}
+.hw-chips{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:10px;margin-top:26px}
+.hw-chips div{padding:12px 16px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 24px rgba(0,0,0,.18)}
+.hw-chips b{display:block;font:800 20px/1.1 "Poppins",system-ui,sans-serif;color:#fff}.hw-chips span{font-size:12.5px;color:rgba(255,255,255,.65)}
+.hw-cta{margin-top:26px;gap:10px}.hw-gh{color:#fff!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.25)!important}
+.hw-art{position:relative;max-width:380px;justify-self:end;width:100%}
+.hw-frame{padding:10px;border-radius:30px;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);box-shadow:0 30px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35);transform:rotate(2deg)}
+.hw-frame img{display:block;width:100%;border-radius:22px}
+.hw-float{position:absolute;left:-26px;bottom:28px;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);box-shadow:0 18px 36px rgba(0,0,0,.25);color:#14280A}
+.hw-float i{width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#C8EFA2,#6FB63F);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 10px rgba(111,182,63,.45)}
+.hw-float b{display:block;font:800 18px/1 "Poppins",system-ui,sans-serif}.hw-float span{font-size:12px;color:#5A6B4E}
+.hw-sb{background:linear-gradient(180deg,#F4F8EE,#fff 40%)}
+.hw-steps{list-style:none;margin:0 0 40px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;position:relative;counter-reset:none}
+.hw-steps:before{content:"";position:absolute;left:12%;right:12%;top:31px;height:2px;background:linear-gradient(90deg,#9FD873,#2F5D1A);border-radius:2px;opacity:.55}
+.hw-steps li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hw-badge{position:relative;z-index:1;width:64px;height:64px;border-radius:20px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#4F8A2A,#1B3A0C);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 24px rgba(27,58,12,.35);border:3px solid #fff}
+.hw-badge svg{width:28px;height:28px}
+.hw-badge em{position:absolute;top:-8px;right:-10px;font:800 11px/1 system-ui;font-style:normal;padding:5px 7px;border-radius:999px;background:linear-gradient(180deg,#C8EFA2,#8FD15C);color:#14280A;box-shadow:0 4px 10px rgba(111,182,63,.4)}
+.hw-sc{margin-top:16px;flex:1;width:100%;padding:20px 18px;border-radius:20px;background:#fff;border:1px solid #E3EDD8;box-shadow:0 1px 0 #fff inset,0 14px 30px rgba(27,58,12,.08);transition:transform .2s,box-shadow .2s}
+.hw-sc:hover{transform:translateY(-3px);box-shadow:0 20px 40px rgba(27,58,12,.14)}
+.hw-tag{display:inline-block;font:700 11px/1 system-ui;letter-spacing:.04em;color:#2F5D1A;background:#EEF6E4;padding:6px 10px;border-radius:999px}
+.hw-sc h3{font-size:20px;margin:10px 0 6px}.hw-sc p{font-size:14.5px;line-height:1.55;color:#5A6B4E;margin:0}
+.hw-duo{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.hw-ret{position:relative;overflow:hidden;padding:26px;border-radius:26px;color:#fff;background:radial-gradient(500px 240px at 100% 0%,rgba(159,216,115,.3),transparent 60%),linear-gradient(160deg,#3B7020,#1B3A0C 60%,#10260A);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 24px 50px rgba(27,58,12,.3)}
+.hw-ret h3{color:#fff;font-size:26px;margin:14px 0 18px}
+.hw-bars{display:grid;grid-template-columns:repeat(4,1fr) 1.4fr;gap:8px;align-items:end;height:110px;margin-bottom:18px;padding:12px;border-radius:18px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.1)}
+.hw-bars div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:6px}
+.hw-bars i{display:block;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#C8EFA2,#7CC24A);box-shadow:0 0 14px rgba(159,216,115,.4);max-height:calc(100% - 20px)}
+.hw-bars .cap i{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.18));box-shadow:none}
+.hw-bars span{font:700 10.5px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6);text-align:center}
+.hw-kv{margin:0;display:grid;gap:6px}.hw-kv div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.hw-kv dt{color:rgba(255,255,255,.72);font-size:14px}.hw-kv dd{margin:0;font-weight:700;color:#fff;font-size:14.5px;text-align:right}
+.hw-kv .tot{background:linear-gradient(180deg,rgba(200,239,162,.25),rgba(200,239,162,.1));border-color:rgba(200,239,162,.35)}.hw-kv .tot dd{color:#DFF5C6;font-size:17px}
+.hw-note{margin:14px 0 0;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.6)}
+.hw-dash{display:flex;flex-direction:column;gap:14px;padding:26px;border-radius:26px;background:linear-gradient(180deg,#fff,#F7FBF2);border:1px solid #E3EDD8;box-shadow:inset 0 1px 0 #fff,0 24px 50px rgba(27,58,12,.1)}
+.hw-dash h3{font-size:26px;margin:0}.hw-dash>p{margin:0;color:#5A6B4E;line-height:1.6}
+.hw-mock{border-radius:18px;padding:12px;background:linear-gradient(160deg,#21430F,#10260A);box-shadow:0 14px 30px rgba(16,38,10,.25),inset 0 1px 0 rgba(255,255,255,.18)}
+.hw-mt{display:flex;gap:5px;margin-bottom:10px}.hw-mt i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}
+.hw-mg{display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;height:96px}
+.hw-shelf{display:flex;align-items:flex-end;gap:6px;padding:10px;border-radius:12px;background:rgba(255,255,255,.06)}.hw-shelf i{flex:1;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#C8EFA2,#6FB63F)}
+.hw-spark{width:100%;height:100%;padding:8px;border-radius:12px;background:rgba(255,255,255,.06);box-sizing:border-box}
+.hw-spark .ln{stroke:rgba(255,255,255,.35);stroke-width:1.2;stroke-dasharray:4 4;fill:none;vector-effect:non-scaling-stroke}.hw-spark .sp{stroke:#C8EFA2;stroke-width:2.4;fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.hw-feat{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.hw-feat li{font-size:12.5px;font-weight:600;color:#2F5D1A;padding:6px 10px 6px 24px;border-radius:999px;background:#EEF6E4;position:relative}
+.hw-feat li:before{content:"";position:absolute;left:10px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#6FB63F}
+.hw-dash .row{margin-top:auto}
+@media(max-width:900px){.hw-hg{grid-template-columns:1fr;gap:36px}.hw-art{justify-self:center;max-width:320px}.hw-steps{grid-template-columns:1fr 1fr}.hw-steps:before{display:none}.hw-duo{grid-template-columns:1fr}}
+@media(max-width:560px){.hw-hero{padding:40px 0 52px}.hw-chips{grid-template-columns:repeat(3,1fr)}.hw-chips div{padding:10px 10px}.hw-chips b{font-size:16px}.hw-chips span{font-size:11px}
+ .hw-art{max-width:260px}.hw-float{left:-8px;bottom:18px;padding:10px 12px}
+ .hw-steps{grid-template-columns:1fr;gap:14px}.hw-steps:before{display:block;left:31px;right:auto;top:20px;bottom:20px;width:2px;height:auto;background:linear-gradient(180deg,#9FD873,#2F5D1A)}
+ .hw-steps li{flex-direction:row;align-items:flex-start;text-align:left;gap:14px}.hw-badge{flex:none}.hw-sc{margin-top:0;padding:16px}
+ .hw-ret,.hw-dash{padding:20px;border-radius:22px}.hw-ret h3,.hw-dash h3{font-size:22px}.hw-kv dt{font-size:13px}.hw-kv dd{font-size:13.5px}}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3090,12 +3149,28 @@ function pStore(s){
 }
 function termsGrid(){const t=S.st;return `<div class="terms num">${[['Per unit',M(t.slotPrice)+' · 40 per mart'],['Target return',pct(t.qRate,2)+' every '+t.cycleDays+' days'],['Use of funds','100% saleable stock'],['Cover',pct(t.cover,0)+' stock and cash'],['Minimum hold',t.lockMonths+' months'],['Exit','90 days\' notice, cycle close'],['Annual cap','Below '+pct(t.capPct,0)],['Recourse','Limited to mart collateral']].map(([a,b])=>`<div><span>${a}</span>${b}</div>`).join('')}</div>`;}
 
-function pHow(){return `<section class="on-dark band tight"><div class="wrap phead"><div><span class="eyebrow">How it works</span><h1 style="font-size:clamp(34px,5vw,52px);margin-top:10px">Four steps to your first payout.</h1><p class="muted" style="margin-top:12px;max-width:36em;font-size:17px">Buy, sign and pay, then watch the stock you funded sell from a FOODCORE shelf. Payouts land every 90 days.</p></div><div class="ill"><img src="img/ill-juggle.jpg" alt="Illustration of a garri bag juggling rice, beans and palm oil outside a FOODCORE Mart"></div></div></section>
-<section class="band"><div class="wrap stack" style="gap:48px">
- <div class="steps4">${[['01','Choose','Choose a mart and how many units you want, from 1 to 40.'],['02','Sign and pay','Sign the unit subscription and security agreement on screen, then pay online with Flutterwave (card, bank transfer or USSD) or by bank transfer to escrow. The money is held in the trustee-controlled escrow account.'],['03','Mart opens','When all 40 units fill, FOODCORE fits out the mart and your capital stocks the shelves.'],['04','Get paid','Every 90 days you get a payout to your Tafiki wallet and a sales report, then withdraw to your bank.']].map(([n,t,d])=>`<div><span class="n">${n}</span><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}</div>
- <div class="grid g2" style="gap:24px">
-  <div class="card stack" style="padding:24px"><span class="eyebrow">Your return, per unit</span><h3 style="font-size:24px">₦2M, paid every 90 days</h3><dl class="kv num"><dt>Paid each quarter</dt><dd>₦166,667</dd><dt>Paid each year</dt><dd>₦666,667 · 33.33%</dd><dt>Term</dt><dd>1 year · 4 payouts</dd><dt>Capital back at term end</dt><dd>₦2,000,000</dd><dt>Total you receive</dt><dd>₦2,666,667</dd></dl><p class="note">Assumes the 8.33% quarterly target is met every quarter. Capital is returned on exit under the unit terms.</p></div>
-  <div class="card stack" style="padding:24px"><span class="eyebrow">Your dashboard</span><h3 style="font-size:24px">See the stock behind your money</h3><p class="muted">Your Tafiki dashboard shows your share of the mart's shelf in bags and litres, daily sales against the line that pays everyone, the cover ratio, every delivery that lands, and each payout.</p><div class="row"><a class="btn dark" href="#me">Open the investor demo</a></div></div>
+function pHow(){const ic={
+ c:'<path d="M4 7h16l-1.5 11a2 2 0 0 1-2 1.7H7.5a2 2 0 0 1-2-1.7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>',
+ s:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+ m:'<path d="M3 10l1.5-5h15L21 10"/><path d="M4 10v10h16V10"/><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-5h4v5"/>',
+ p:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M16 15h2"/>'};
+ const st=[['01','c','Choose','Choose a mart and how many units you want, from 1 to 40.','1 to 40 units'],['02','s','Sign and pay','Sign the unit subscription and security agreement on screen, then pay online with Flutterwave (card, bank transfer or USSD) or by bank transfer to escrow. The money is held in the trustee-controlled escrow account.','Held in escrow'],['03','m','Mart opens','When all 40 units fill, FOODCORE fits out the mart and your capital stocks the shelves.','40 of 40 filled'],['04','p','Get paid','Every 90 days you get a payout to your Tafiki wallet and a sales report, then withdraw to your bank.','Every 90 days']];
+ const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+ return `<section class="hw-hero"><div class="wrap hw-hg"><div><span class="hw-eb">How it works</span><h1>Four steps to your first payout.</h1><p>Buy, sign and pay, then watch the stock you funded sell from a FOODCORE shelf. Payouts land every 90 days.</p>
+ <div class="hw-chips"><div><b>₦2M</b><span>per unit</span></div><div><b>40</b><span>units per mart</span></div><div><b>90 days</b><span>between payouts</span></div></div>
+ <div class="row hw-cta"><a class="btn gold" href="#invest">See open marts</a><a class="btn hw-gh" href="#register">Get started</a></div></div>
+ <div class="hw-art"><div class="hw-frame"><img src="img/ill-juggle.jpg" alt="Illustration of a garri bag juggling rice, beans and palm oil outside a FOODCORE Mart"></div><div class="hw-float"><i></i><div><b>8.33%</b><span>quarterly target</span></div></div></div></div></section>
+<section class="band hw-sb"><div class="wrap">
+ <ol class="hw-steps">${st.map(([n,k,t,d,tag])=>`<li><div class="hw-badge">${svg(k)}<em>${n}</em></div><div class="hw-sc"><span class="hw-tag">${tag}</span><h3>${t}</h3><p>${d}</p></div></li>`).join('')}</ol>
+ <div class="hw-duo">
+  <div class="hw-ret"><span class="hw-eb">Your return, per unit</span><h3>₦2M, paid every 90 days</h3>
+   <div class="hw-bars" aria-hidden="true">${['Q1','Q2','Q3','Q4'].map(q=>`<div><i style="height:30%"></i><span>${q}</span></div>`).join('')}<div class="cap"><i style="height:100%"></i><span>Capital</span></div></div>
+   <dl class="hw-kv num"><div><dt>Paid each quarter</dt><dd>₦166,667</dd></div><div><dt>Paid each year</dt><dd>₦666,667 · 33.33%</dd></div><div><dt>Term</dt><dd>1 year · 4 payouts</dd></div><div><dt>Capital back at term end</dt><dd>₦2,000,000</dd></div><div class="tot"><dt>Total you receive</dt><dd>₦2,666,667</dd></div></dl>
+   <p class="hw-note">Assumes the 8.33% quarterly target is met every quarter. Capital is returned on exit under the unit terms.</p></div>
+  <div class="hw-dash"><span class="hw-eb dk">Your dashboard</span><h3>See the stock behind your money</h3><p>Your Tafiki dashboard shows your share of the mart's shelf in bags and litres, daily sales against the line that pays everyone, the cover ratio, every delivery that lands, and each payout.</p>
+   <div class="hw-mock" aria-hidden="true"><div class="hw-mt"><i></i><i></i><i></i></div><div class="hw-mg"><div class="hw-shelf">${[78,56,64,42].map(h=>`<i style="height:${h}%"></i>`).join('')}</div><svg class="hw-spark" viewBox="0 0 120 60" preserveAspectRatio="none"><path d="M0 34 H120" class="ln"/><path d="M0 44 L15 38 L30 40 L45 28 L60 31 L75 20 L90 24 L105 14 L120 16" class="sp"/></svg></div></div>
+   <ul class="hw-feat"><li>Shelf share</li><li>Daily sales</li><li>Cover ratio</li><li>Deliveries</li><li>Payouts</li></ul>
+   <div class="row"><a class="btn dark" href="#me">Open the investor demo</a></div></div>
  </div>
 </div></section>
 <section class="band on-cream"><div class="wrap"><div class="sec-h"><span class="eyebrow">The model</span><h2>Farm to shelf, with no middlemen.</h2></div>${fourSteps()}</div></section>`;}
