@@ -287,6 +287,36 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .prod-grid.prod-grid .prod .brand{font-size:10px;padding:2px 8px}
 @media(max-width:980px){.prod-grid.prod-grid{grid-template-columns:1fr 1fr!important}}
 @media(max-width:620px){.prod-grid.prod-grid{grid-template-columns:1fr!important;gap:10px!important}.prod-grid.prod-grid .prod .ph{width:84px}.prod-grid.prod-grid .prod img{width:66px!important;max-width:66px!important}.prod-grid.prod-grid .prod .ph img.photo{width:66px!important;height:78px}}
+
+/* ownership: FOODCORE owns the shop, you own a stake in the stock */
+.at-split{padding-bottom:28px!important}
+.at-grid{display:grid;grid-template-columns:1fr 44px 1fr;max-width:880px;margin:0 auto}
+.at-side{position:relative;overflow:hidden;isolation:isolate;padding:18px 20px;border-radius:20px;color:#fff}
+.at-side::before,.at-coop::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.03) 42%,rgba(255,255,255,0) 43%)}
+.at-us{background:linear-gradient(155deg,#3E7A1E 0%,#245510 35%,#133206 70%,#081A01 100%);border:1px solid #071601;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.35),0 3px 0 #051100,0 18px 36px rgba(8,26,1,.4)}
+.at-you{background:linear-gradient(155deg,#2B5A17 0%,#1A3F0A 40%,#0F2A04 75%,#061400 100%);border:1px solid #061300;box-shadow:inset 0 1px 0 rgba(191,229,154,.35),inset 0 -3px 0 rgba(0,0,0,.35),0 3px 0 #041000,0 18px 36px rgba(8,26,1,.4)}
+.at-hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.at-hd i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));color:#DDF2C6;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.3)}
+.at-hd svg{width:20px;height:20px}
+.at-hd span{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#BFE59A}
+.at-hd b{display:block;font:700 20px/1.1 "Poppins",system-ui,sans-serif;color:#fff}
+.at-side ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.at-side li{display:grid;grid-template-columns:18px 1fr;gap:8px;font-size:14px;line-height:1.35;color:rgba(255,255,255,.92)}
+.at-side li svg{width:16px;height:16px;color:#9FD873;margin-top:1px}
+.at-mid{display:grid;place-items:center}
+.at-mid span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 18px system-ui;background:linear-gradient(180deg,#3E7A1E,#133206);color:#DDF2C6;border:1px solid #071601;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 #051100,0 8px 16px rgba(8,26,1,.35)}
+.at-coop{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;gap:12px;max-width:880px;margin:14px auto 0;padding:10px 16px;border-radius:16px;color:#fff;
+ background:linear-gradient(155deg,#173A06 0%,#0E2602 60%,#071601 100%);border:1px solid #061300;box-shadow:inset 0 1px 0 rgba(231,154,60,.45),inset 0 -3px 0 rgba(0,0,0,.35),0 3px 0 #041000,0 14px 28px rgba(8,26,1,.3)}
+.at-coop-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(180deg,#E79A3C,#B8650F);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 10px rgba(150,80,10,.3)}.at-coop-ic svg{width:18px;height:18px}
+.at-coop-t{flex:1}.at-coop-t small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#E7B36A}.at-coop-t b{display:block;font:700 15px "Poppins",system-ui,sans-serif;color:#fff}
+.at-coop-go svg{width:18px;height:18px;color:#F0BE73;transform:rotate(90deg)}
+@media(max-width:760px){.at-grid{grid-template-columns:1fr}.at-mid{height:30px;margin:-6px 0;position:relative;z-index:1}.at-side{padding:16px}.at-hd b{font-size:18px}.at-side li{font-size:13.5px}}
+/* hero figures: three neat columns */
+.hero2 .figs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;margin-top:12px;padding-top:18px;border-top:1px solid #E3ECD9;max-width:560px}
+.hero2 .figs>div{padding:0 16px;border-left:1px solid #E3ECD9;min-width:0}.hero2 .figs>div:first-child{padding-left:0;border-left:0}
+.hero2 .figs b{font-size:clamp(28px,4vw,44px)!important;white-space:nowrap;line-height:1.05}.hero2 .figs span{display:block;margin-top:6px;font-size:13px;line-height:1.35}
+@media(max-width:480px){.hero2 .figs>div{padding:0 10px}.hero2 .figs b{font-size:26px!important}.hero2 .figs span{font-size:12px}}
+.at-split h2{max-width:640px;margin-left:auto;margin-right:auto}
 </style>
 <title>Tafiki Investor Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2818,7 +2848,7 @@ function pHome(){
  <div class="stack" style="gap:22px">
   <span class="eyebrow eb-fc">${fcW()} Mart Units · powered by Tafiki</span>
   <h1>Own the shelf.<br>Earn every quarter.</h1>
-  <p class="lead">Own a stake in a FOODCORE Mart. Your money buys the staples on its shelves and nothing else. Visit the mart whenever you like, and share in what it sells every 90 days.</p>
+  <p class="lead">Your money buys the staples on a FOODCORE Mart’s shelves and nothing else. Visit the mart whenever you like.</p>
   <div class="row"><a class="btn dark" href="#invest">See open marts</a><a class="btn ghost" href="#how">How it works</a></div>
   <div class="figs"><div><b>₦2M</b><span>per unit</span></div><div><b>40</b><span>units per mart</span></div><div><b>8.33%</b><span>target every 90 days</span></div></div>
  </div>
@@ -2827,6 +2857,17 @@ function pHome(){
  </div>
 </div></section>
 <section class="brandstrip"><div class="wrap trust2 trust1"><div class="brands2"><span class="small muted">Brands on every ${fcW()} shelf</span><div class="logos"><img src="img/logo-foodhybrid.jpg" alt="Food Hybrid"><span class="sep" aria-hidden="true"></span><img src="img/foodcore-logo.png" alt="FOODCORE" class="fc-lg"><span class="sep" aria-hidden="true"></span><img src="img/logo-greenoasis.jpg" alt="Green Oasis Foods"></div></div></div></section>
+<section class="band at-split"><div class="wrap">
+ <div class="sec-h center"><span class="eyebrow">Two owners, one mart</span><h2>FOODCORE owns the shop. You own a stake in the stock.</h2></div>
+ <div class="at-grid">
+  <div class="at-side at-us"><div class="at-hd"><i>${ic('store')}</i><div><span>FOODCORE owns</span><b>The shop</b></div></div>
+   <ul>${['Space, fittings and branding','Running the mart day to day'].map(t=>`<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul></div>
+  <div class="at-mid" aria-hidden="true"><span>+</span></div>
+  <div class="at-side at-you"><div class="at-hd"><i>${ic('layers')}</i><div><span>You own</span><b>The stock</b></div></div>
+   <ul>${['Units in the mart’s stock','A payout every 90 days','A Certificate of Stake in your name'].map(t=>`<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul></div>
+ </div>
+ <div class="at-coop" aria-hidden="true"><span class="at-coop-ic">${ic('users')}</span><span class="at-coop-t"><small>Both sides meet in</small><b>FOODCORE Cooperative Limited</b></span><span class="at-coop-go">${ic('chev')}</span></div>
+</div></section>
 <section class="band"><div class="wrap">
  <div class="sec-h center"><span class="eyebrow">How investing works</span><h2>Four steps to your first payout.</h2><p>Buy online, sign on screen, and get paid every 90 days.</p></div>
  ${investorSteps()}
@@ -5796,14 +5837,14 @@ A.tcView=()=>openModal(`${mh('Terms and Conditions','Version '+TERMS_V2)}<div cl
 
 /* MEMBERS ONLY */
 const MEM_TAG='A member-only, member-owned food mart.';
-function membersBand(){return `<section class="band mo-band"><div class="wrap"><div class="mo">
+function membersBand(){return `<section class="band mo-band" id="membership"><div class="wrap"><div class="mo">
  <div class="mo-l"><span class="eyebrow">Members only</span><h2>${MEM_TAG.replace(/-/g,'\u2011')}</h2>
  <p>The Tafiki portal, every FOODCORE offer and all partnerships are open only to members of <b>FOODCORE Cooperative Limited</b>. When you create an account on the website, you become a member of the cooperative and agree to its bye-laws. There is no separate application.</p>${mFee()?`<p class="mo-fee">${ic('shield')}<span><b>Yearly membership fee: ${N(mFee())}.</b> It is added once to your first stake, then once a year. It is non-refundable and earns no returns. Returns are paid on the units you buy.</span></p>`:''}
  <div class="row"><a class="btn dark" href="#register">Create an account</a></div></div>
  <ol class="mo-steps"><li><span>1</span><div><b>Create your account</b><small>Agreeing to the Terms and Conditions makes you a member of the cooperative, bound by its bye-laws.</small></div></li><li><span>2</span><div><b>Get verified</b><small>Confirm your identity and bank account. Your member number and certificate appear on your dashboard.</small></div></li><li><span>3</span><div><b>Take part in offers</b><small>Buy units, partner as a mart and access every member offer.${mFee()?` Your first stake includes the ${N(mFee())} yearly membership fee.`:''}</small></div></li></ol>
  </div><p class="mo-fine">Every account holder is a member of the cooperative. FOODCORE is a product of FOODCORE Cooperative Limited, registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment.</p></div></section>`;}
 const _pHomeM=pHome;pHome=function(){let h=_pHomeM();
- h=h.replace('<div class="figs">','<p class="mo-pill">'+ic('shield')+'<span><b>Open to cooperative members only.</b> Creating an account makes you a member of FOODCORE Cooperative Limited. <a href="#register">Create an account</a></span></p><div class="figs">');
+ /* members-only note lives in its own section just below and in the footer, so it is not repeated in the hero */
  const i=h.indexOf('<section class="band">');return i>0?h.slice(0,i)+membersBand()+h.slice(i):h+membersBand();};
 const _pRegM=pRegister;pRegister=function(){return _pRegM().replace('${prog}','').replace('<div class="card stack" style="padding:28px;gap:16px">','<div class="card stack" style="padding:28px;gap:16px"><div class="mo-reg">'+ic('shield')+'<div><b>'+MEM_TAG+'</b><span>By creating an account, you become a member of FOODCORE Cooperative Limited and agree to its bye-laws. Offers and partnerships are open only to members.'+(mFee()?' A yearly membership fee of '+N(mFee())+' is added to your first stake. It is non-refundable and earns no returns.':'')+'</span></div></div>');};
 const _footerM=footer;footer=function(){return _footerM().replace('<footer class="footer">','<footer class="footer"><div class="mo-foot"><div class="wrap">'+ic('shield')+'<span><b>Members only.</b> The Tafiki portal, offers and partnerships are open only to members of FOODCORE Cooperative Limited. Creating an account makes you a member and binds you to its bye-laws. <a href="#register">Create an account</a></span></div></div>');};
