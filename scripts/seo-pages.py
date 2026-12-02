@@ -212,7 +212,7 @@ def page(slug, title, desc, h1, lead, inner, ld):
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="{url}">
-<link rel="icon" href="/img/app/favicon-32.png" sizes="32x32">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/img/app/favicon-48.png"><link rel="icon" type="image/png" sizes="96x96" href="/img/app/favicon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/app/favicon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="/img/app/favicon-apple-180.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Tafiki">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{OG}"><meta property="og:locale" content="en_NG">
