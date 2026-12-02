@@ -1,0 +1,41 @@
+# tafiki.com: public pages are open to search engines and AI assistants.
+# Account areas are not for indexing.
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: Amazonbot
+User-agent: DuckAssistBot
+User-agent: cohere-ai
+User-agent: YouBot
+User-agent: CCBot
+Allow: /
+Disallow: /console
+Disallow: /control
+Disallow: /mart
+Disallow: /tester
+Disallow: /testing
+Disallow: /api/
+
+User-agent: *
+Allow: /
+Disallow: /console
+Disallow: /control
+Disallow: /mart
+Disallow: /tester
+Disallow: /testing
+Disallow: /api/
+
+Sitemap: https://tafiki.com/sitemap.xml
