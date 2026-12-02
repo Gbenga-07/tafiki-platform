@@ -166,17 +166,23 @@ a{color:#2F5D1A}header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px;padding-bottom:18px}
 header a.logo{font:800 26px/1 Poppins,system-ui,sans-serif;color:#1D4107;text-decoration:none}
 header nav a{margin-left:14px;font-size:14px;font-weight:600;text-decoration:none}
-.hero{margin:10px 0 24px;padding:28px;border-radius:24px;color:#fff;background:radial-gradient(130% 80% at 50% -20%,rgba(255,255,255,.18) 0,rgba(255,255,255,.18) 40%,rgba(255,255,255,0) 44%),linear-gradient(165deg,#3B7419,#1D4107);box-shadow:0 18px 40px -18px rgba(29,65,7,.6)}
-.hero h1{font:700 clamp(28px,5vw,42px)/1.1 Poppins,system-ui,sans-serif;margin:0 0 12px}.hero p{margin:0;color:#E3F1D6;font-size:17px}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 0;padding:0;list-style:none}
-.facts li{padding:12px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}.facts b{display:block;font-size:22px}.facts span{font-size:12.5px;color:#CFE3B8}
+.hero{position:relative;overflow:hidden;margin:8px 0 22px;padding:18px 18px 16px;border-radius:20px;color:#fff;border:1px solid #0E2405;
+ background:radial-gradient(120% 70% at 0% 0%,rgba(150,210,110,.25),transparent 55%),linear-gradient(160deg,#2F6418 0%,#1C4209 50%,#0F2A05 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.35),0 2px 0 #0B2004,0 16px 32px -14px rgba(15,42,5,.7)}
+.hero::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0));pointer-events:none}
+.hero>*{position:relative}
+.hero h1{font:700 clamp(21px,4.2vw,30px)/1.15 Poppins,system-ui,sans-serif;margin:0 0 8px;letter-spacing:-.01em}
+.hero p{margin:0;color:#D6EBC4;font-size:14px;line-height:1.55}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.facts li{padding:8px 10px;border-radius:11px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 10px rgba(0,0,0,.25)}
+.facts b{display:block;font-size:17px;line-height:1.2}.facts span{display:block;font-size:10.5px;line-height:1.3;color:#C2DFA8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h2{font:700 24px/1.25 Poppins,system-ui,sans-serif;color:#1D4107;margin:34px 0 10px}
 .cta{display:inline-block;margin:6px 10px 0 0;padding:12px 20px;border-radius:999px;background:#1D4107;color:#fff;text-decoration:none;font-weight:700}
 .cta.ghost{background:#fff;color:#1D4107;border:1px solid #D6E3C8}
 details{background:#fff;border:1px solid #E3ECD9;border-radius:14px;padding:14px 16px;margin:8px 0}summary{cursor:pointer;font-weight:700}
 .note{font-size:13px;color:#5A6B4E;border-top:1px solid #E3ECD9;margin-top:36px;padding-top:16px}
 footer{padding-bottom:40px;font-size:13px;color:#5A6B4E}footer nav a{margin-right:12px}
-@media(max-width:560px){.facts b{font-size:18px}.hero{padding:22px}header nav{display:none}}'''
+@media(max-width:560px){.facts b{font-size:15px}.facts span{font-size:9.5px}.hero{padding:16px 14px 14px}header nav{display:none}}'''
 
 def esc(t): return html.escape(t, quote=True)
 
@@ -219,7 +225,7 @@ def page(slug, title, desc, h1, lead, inner, ld):
 <header><a class="logo" href="/">tafiki</a><nav><a href="/#invest">Open marts</a><a href="/#how">How it works</a><a href="/faq/">FAQ</a></nav></header>
 <main>
 <section class="hero"><h1>{esc(h1)}</h1><p>{esc(lead)}</p>
-<ul class="facts"><li><b>₦2M</b><span>per unit</span></li><li><b>40</b><span>units per mart</span></li><li><b>8.33%</b><span>target every 90 days</span></li></ul></section>
+<ul class="facts"><li><b>₦2M</b><span>per unit</span></li><li><b>40</b><span>units per mart</span></li><li><b>8.33%</b><span>target / 90 days</span></li></ul></section>
 {inner}
 <p><a class="cta" href="/#invest">See open marts</a><a class="cta ghost" href="/#protection">How your money is protected</a></p>
 <p class="note">Last updated {TODAY}. {esc(DISCLAIMER)}</p>
