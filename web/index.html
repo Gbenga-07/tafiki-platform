@@ -384,7 +384,24 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 /* Mart cards 30% smaller */
 .store-card.store-card:not(.mini-card){padding:11px 13px 11px;gap:8px;border-radius:14px}
 .fs-open .fs-item,.fs-open .store-card{min-width:0}.fs-open .store-card .top{min-width:0}.fs-open .store-card .chip{flex:none}.fs-open .store-card .loc-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fs-open .store-card h3{min-width:0}.fs-open .store-card .top>div{min-width:0}.fs-open .store-card .fcn-t{white-space:normal}.fs-open .store-card h3{font-size:14.5px!important}.fs-open .sc-m span{white-space:normal}
-@media(max-width:620px){.fs-mini.fs-mini .fs-item{flex-basis:80%;min-width:0}}
+.fs-mini.fs-mini .fs-item{flex-basis:calc((100% - 54px)/4*.8);min-width:0}
+@media(max-width:1000px){.fs-mini.fs-mini .fs-item{flex-basis:calc((100% - 36px)/3*.8)}}
+@media(max-width:620px){.fs-mini.fs-mini .fs-item{flex-basis:64%}}
+.fs-mini .fs-item,.fs-mini .store-card{min-width:0}.fs-mini .store-card .fcn-t{overflow-wrap:normal}.fs-mini.fs-mini .store-card.store-card .top>div{min-width:0}
+.fs-mini.fs-mini .store-card.store-card h3,.fs-mini.fs-mini .store-card.store-card h3 .fcn-t{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.fs-mini.fs-mini .mini-card .mini-f>span,.fs-mini.fs-mini .store-card .sc-m span{white-space:normal;overflow:visible}
+@media(min-width:621px){.fs-mini .fs-track::before,.fs-mini .fs-track::after{content:"";margin:auto}}
+.fs-mini.fs-mini .store-card.store-card{padding:9px 10px 10px;gap:7px;border-radius:12px}
+.fs-mini.fs-mini .store-card.store-card h3{font-size:12.5px!important}
+.fs-mini.fs-mini .store-card.store-card .fc-pin{width:17px;height:21px}
+.fs-mini.fs-mini .store-card.store-card .fcn{gap:5px}
+.fs-mini.fs-mini .store-card.store-card .loc-l{font-size:9.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-mini.fs-mini .store-card.store-card .chip{font-size:8.5px!important;padding:2px 6px!important}
+.fs-mini.fs-mini .store-card.store-card .slots{gap:2.5px}
+.fs-mini.fs-mini .store-card.store-card .slots i{border-radius:2.5px}
+.fs-mini.fs-mini .store-card.store-card .mini-f,.fs-mini.fs-mini .store-card.store-card .sc-m{font-size:9.5px}
+.fs-mini.fs-mini .store-card.store-card .sc-m small{font-size:9px}
+.fs-mini.fs-mini .store-card.store-card .btn.sm{padding:4px 10px;font-size:9.5px}
 .store-card.store-card:not(.mini-card) h3{font-size:15.5px!important;line-height:1.2}
 .store-card.store-card:not(.mini-card) .fc-pin{width:21px;height:25px}
 .store-card.store-card:not(.mini-card) .fcn{gap:6px}
@@ -3176,7 +3193,7 @@ function storeCard(s){const t=taken(s),f=freeSlots(s),open=s.stage==='funding'&&
  <div class="top"><div><h3>${fcName(s)}</h3><p class="muted small loc-l">${esc(s.area)}, ${esc(s.city)}</p></div>${stageChip(s)}</div>
  ${slotGrid(s,route().startsWith('me')&&S.session&&S.session.userId)}
  <div class="bar"><i style="width:${t/40*100}%"></i></div>
- <div class="row between sc-f"><div class="sc-m"><span><b class="num">${t}</b>/40 units taken · ${s.stage==='trading'?'trading':f+' open'}</span><small class="muted">${s.stage==='trading'?'Opened '+fd(s.opened):'Opens '+esc(s.target)}</small></div>${open?`<span class="btn dark sm">Buy units</span>`:`<a class="btn ghost sm" href="#store-${s.id}">View mart</a>`}</div></div>`;}
+ <div class="row between sc-f"><div class="sc-m"><span><b class="num">${t}</b>/40 taken · ${s.stage==='trading'?'trading':f+' open'}</span><small class="muted">${s.stage==='trading'?'Opened '+fd(s.opened):'Opens '+esc(s.target)}</small></div>${open?`<span class="btn dark sm">Buy units</span>`:`<a class="btn ghost sm" href="#store-${s.id}">View mart</a>`}</div></div>`;}
 function miniCard(s){const t=taken(s);return `<div class="card store-card mini-card">
  <div class="top"><div style="min-width:0"><h3>${fcName(s)}</h3><p class="muted loc-l">${esc(s.area)}, ${esc(s.city)}</p></div>${stageChip(s)}</div>
  ${slotGrid(s,route().startsWith('me')&&S.session&&S.session.userId)}
