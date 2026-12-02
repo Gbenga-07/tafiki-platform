@@ -312,10 +312,10 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .at-coop-go svg{width:18px;height:18px;color:#F0BE73;transform:rotate(90deg)}
 @media(max-width:760px){.at-grid{grid-template-columns:1fr}.at-mid{height:30px;margin:-6px 0;position:relative;z-index:1}.at-side{padding:16px}.at-hd b{font-size:18px}.at-side li{font-size:13.5px}}
 /* hero figures: three neat columns */
-.hero2 .figs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;margin-top:12px;padding-top:18px;border-top:1px solid #E3ECD9;max-width:560px}
-.hero2 .figs>div{padding:0 16px;border-left:1px solid #E3ECD9;min-width:0}.hero2 .figs>div:first-child{padding-left:0;border-left:0}
-.hero2 .figs b{font-size:clamp(28px,4vw,44px)!important;white-space:nowrap;line-height:1.05}.hero2 .figs span{display:block;margin-top:6px;font-size:13px;line-height:1.35}
-@media(max-width:480px){.hero2 .figs>div{padding:0 10px}.hero2 .figs b{font-size:26px!important}.hero2 .figs span{font-size:12px}}
+:is(.hero2,.pkf) .figs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;margin-top:12px;padding-top:18px;border-top:1px solid #E3ECD9;max-width:560px}
+:is(.hero2,.pkf) .figs>div{padding:0 16px;border-left:1px solid #E3ECD9;min-width:0}:is(.hero2,.pkf) .figs>div:first-child{padding-left:0;border-left:0}
+:is(.hero2,.pkf) .figs b{font-size:clamp(28px,4vw,44px)!important;white-space:nowrap;line-height:1.05}:is(.hero2,.pkf) .figs span{display:block;margin-top:6px;font-size:13px;line-height:1.35}
+@media(max-width:480px){:is(.hero2,.pkf) .figs>div{padding:0 10px}:is(.hero2,.pkf) .figs b{font-size:26px!important}:is(.hero2,.pkf) .figs span{font-size:12px}}
 .at-split h2{max-width:640px;margin-left:auto;margin-right:auto}
 .hero-sub{margin:-6px 0 0;font:700 clamp(20px,2.6vw,26px)/1.25 "Poppins",system-ui,sans-serif;color:#1D4108}.hero-sub em{display:inline-block;font-style:normal;color:#3E7A1E;background:linear-gradient(180deg,transparent 62%,#DCEFC9 62%);padding:0 4px}
 
@@ -428,6 +428,7 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .mini-card.mini-card .bar{height:4px}
 .mini-card.mini-card .mini-f{font-size:11px}
 .mini-card.mini-card .btn.sm{padding:4px 12px;font-size:11px}
+.pkf .figs{margin:0 auto 34px!important;padding:0 0 20px!important;border-top:0!important;border-bottom:1px solid #E3ECD9;text-align:left}
 /* How it works page */
 .hw-hero{position:relative;overflow:hidden;padding:64px 0 72px;color:#fff;background:radial-gradient(900px 420px at 85% 10%,rgba(159,216,115,.28),transparent 60%),radial-gradient(700px 380px at 0% 100%,rgba(255,255,255,.06),transparent 60%),linear-gradient(160deg,#2F5D1A 0%,#1B3A0C 55%,#10260A 100%)}
 .hw-hero:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,239,162,.5),transparent)}
@@ -3020,7 +3021,6 @@ function pHome(){
   <p class="hero-sub">Own the shelf. <em>Earn every quarter.</em></p>
   <p class="lead">Your money buys the staples on a FOODCORE Mart’s shelves and nothing else. Visit the mart whenever you like.</p>
   <div class="row"><a class="btn dark" href="#invest">See open marts</a><a class="btn ghost" href="#how">How it works</a></div>
-  <div class="figs"><div><b>₦2M</b><span>per unit</span></div><div><b>40</b><span>units per mart</span></div><div><b>8.33%</b><span>target every 90 days</span></div></div>
  </div>
  <div class="hero-img"><img src="img/hero-truck.jpg" alt="A Tafiki delivery truck at a distribution centre loading bay">
   ${feat?`<a class="float-card" href="#store-${feat.id}"><span class="eyebrow">Filling now</span><b>${esc(feat.name)}</b><span class="small muted">${freeSlots(feat)} of 40 units open · opens ${esc(feat.target)}</span><div class="bar"><i style="width:${taken(feat)/40*100}%"></i></div></a>`:''}
@@ -3044,6 +3044,7 @@ function pHome(){
  <div class="row" style="justify-content:center;margin-top:28px"><a class="btn dark" href="#invest">See open marts</a><a class="btn ghost" href="#protection">How your money is protected</a></div>
 </div></section>
 <section class="band soft"><div class="wrap">
+ <div class="pkf"><div class="figs"><div><b>₦2M</b><span>per unit</span></div><div><b>40</b><span>units per mart</span></div><div><b>8.33%</b><span>target every 90 days</span></div></div></div>
  <div class="sec-h center"><span class="eyebrow">Investment packages</span><h2>Pick your slice of the shelf.</h2><p>Any number of units from 1 to 40. Figures assume the 8.33% target is met every quarter.</p></div>
  ${packages()}
 </div></section>
