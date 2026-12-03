@@ -27,6 +27,12 @@ test('every investor gets a personal referral link', async () => {
   assert.equal((await ada.get('/api/me/referrals')).body.code, code); // stays the same
 });
 
+test('a typed code can be checked before sign-up', async () => {
+  const ok = (await agent(app).get('/api/auth/referral?code=' + code.toLowerCase())).body; assert.equal(ok.valid, true); assert.equal(ok.by, 'Ada T.');
+  assert.equal((await agent(app).get('/api/auth/referral?code=TFNOPE99')).body.valid, false);
+  assert.equal((await agent(app).get('/api/auth/referral')).body.valid, false);
+});
+
 test('signing up through the link links the new member; unknown codes are ignored', async () => {
   bola = agent(app); const b = await reg(bola, 'Bola', 'bola@example.com', { ref: code.toLowerCase() }); assert.equal(b.status, 201); bolaId = b.body.user.id;
   assert.equal((await db('users').where({ id: bolaId }).first()).referred_by, (await db('users').where({ email: 'ada@example.com' }).first()).id);

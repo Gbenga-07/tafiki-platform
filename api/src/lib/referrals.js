@@ -112,4 +112,4 @@ async function lockedBalance(userId) {
   return Number(r.s) || 0;
 }
 
-module.exports = { BONUS_PCT, codeFor, attach, onPaid, releaseFor, summary, lockedBalance, linkFor, cleanCode };
+module.exports = { BONUS_PCT, codeFor, attach, onPaid, releaseFor, summary, lockedBalance, linkFor, cleanCode, shortName };

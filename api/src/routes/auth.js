@@ -39,6 +39,12 @@ async function nextCoopNo(db) {
   return prefix + String(n).padStart(4, '0');
 }
 
+// Check a referral code typed at sign-up. Returns only the referrer's first name and initial.
+r.get('/referral', async (req, res) => {
+  const R = require('../lib/referrals'); const c = R.cleanCode(req.query.code);
+  const u = c && await getDb()('users').where({ ref_code: c, role: 'investor' }).whereNot({ status: 'closed' }).first('name');
+  res.json(u ? { valid: true, code: c, by: R.shortName(u.name) } : { valid: false });
+});
 r.post('/register', async (req, res) => {
   const d = Register.parse(req.body);
   if (!pw.strongEnough(d.password)) throw bad('Use at least 8 characters with letters and a number.');

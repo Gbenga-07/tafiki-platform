@@ -458,6 +458,7 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 @media(min-width:900px){.footer .cols.cols{grid-template-columns:1.5fr 1fr 1fr 1fr}}
 
 /* Refer and earn */
+.rf-in{text-transform:uppercase;letter-spacing:.08em}.rf-in::placeholder{text-transform:none;letter-spacing:0}
 .rf-glass{background:radial-gradient(90% 120% at 0% 0%,#3C7A1C 0%,rgba(60,122,28,0) 60%),radial-gradient(80% 100% at 100% 100%,#0B1E02 0%,rgba(11,30,2,0) 60%),linear-gradient(135deg,#25520D,#173A06)}
 .rf-hero,.rf-promo,.rf-stats>div{position:relative;overflow:hidden;color:#fff;border:1px solid rgba(207,227,184,.32);
  background:radial-gradient(90% 120% at 0% 0%,#3C7A1C 0%,rgba(60,122,28,0) 60%),radial-gradient(80% 100% at 100% 100%,#0B1E02 0%,rgba(11,30,2,0) 60%),linear-gradient(135deg,#25520D,#173A06);
@@ -3392,6 +3393,7 @@ function pRegister(){
    <div class="grid g2"><div class="field"><label for="r-first">First name</label><input class="input" id="r-first" value="${esc(d.first||'')}" autocomplete="given-name"></div><div class="field"><label for="r-last">Last name</label><input class="input" id="r-last" value="${esc(d.last||'')}" autocomplete="family-name"></div></div>
    <div class="field"><label for="r-email">Email</label><input class="input" id="r-email" type="email" value="${esc(d.email||'')}" autocomplete="email"></div>
    <div class="field"><label for="r-phone">Phone</label><input class="input" id="r-phone" type="tel" value="${esc(d.phone||'')}" placeholder="+234" autocomplete="tel"></div>
+   <div class="field"><label for="r-ref">Referral code <span class="muted">(optional)</span></label><input class="input rf-in" id="r-ref" value="${esc(d.ref!==undefined?d.ref:refCode())}" placeholder="e.g. TF7K2QMX" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="note">If a Tafiki member invited you, enter their code. Leave it empty if not.</span></div>
    <button class="btn dark" data-a="reg1">Continue</button>`;
   else if(s===2)inner=`<span class="eyebrow">Step 2 of 4</span><h2 style="font-size:28px">What would you like to do?</h2>
    <button class="choice ${REG.path==='investor'?'on':''}" data-a="regPath" data-v="investor"><div><b>Invest in FOODCORE Marts</b><span class="muted small">Buy ₦2M units backed by mart stock and earn every 90 days.</span></div></button>
@@ -3774,8 +3776,11 @@ const A={
  close:()=>closeModal(),
  scrim:(d,el,e)=>{if(e.target===el)closeModal();},
  /* register */
- reg1:()=>{const v=id=>document.getElementById(id).value.trim();const d={first:v('r-first'),last:v('r-last'),email:v('r-email'),phone:v('r-phone')};
+ reg1:async()=>{const v=id=>document.getElementById(id).value.trim();const d={first:v('r-first'),last:v('r-last'),email:v('r-email'),phone:v('r-phone'),ref:v('r-ref').toUpperCase().replace(/[^A-Z0-9]/g,'')};
    if(!d.first||!d.last)return toast('Add your first and last name.');if(!/^\S+@\S+\.\S+$/.test(d.email))return toast('Enter a valid email, like name@example.com.');if(d.phone.replace(/\D/g,'').length<10)return toast('Enter a phone number with at least 10 digits.');
+   if(d.ref){let ok=/^TF[A-Z0-9]{6}$/.test(d.ref),by='';if(window.LIVE){try{const r=await API('/api/auth/referral?code='+encodeURIComponent(d.ref));ok=r.valid;by=r.by||'';}catch(e){return toast('We could not check the referral code. Try again.');}}
+    if(!ok)return toast('We could not find that referral code. Check it, or leave the box empty.');toast(by?'Referral code accepted. Invited by '+by+'.':'Referral code accepted.');}
+   try{d.ref?localStorage.setItem('tfk_ref',d.ref):localStorage.removeItem('tfk_ref');}catch(e){}
    Object.assign(REG.d,d);REG.step=2;render();},
  regPath:d=>{const sh=document.getElementById('r-shop');if(sh)REG.d.shop=sh.value;REG.path=d.v;render();},
  regBack:()=>{REG.step--;render();},
@@ -6661,7 +6666,7 @@ A.reg3=act(async()=>{LV.regging=true;const d=REG.d;if(!document.getElementById('
  const body={role:REG.path,firstName:d.first,lastName:d.last,email:d.email,phone:d.phone,password:pw,city:val('r-city')||undefined,dob:val('r-dob')||undefined,agreeTerms:true,termsVersion:typeof TERMS_V2!=='undefined'?TERMS_V2:undefined};
  if(REG.path==='retailer'){body.shop=/^FOODCORE\s/i.test(d.shop||'')?d.shop:'FOODCORE '+(d.shop||'');body.area=d.route||d.shop;}
  if(d.bank&&d.acct)body.bank={name:d.bank,account:d.acct,accountName:d.aname};
- if(REG.path==='investor'&&refCode())body.ref=refCode();
+ if(REG.path==='investor'&&(d.ref!==undefined?d.ref:refCode()))body.ref=d.ref!==undefined?d.ref:refCode();
  const r=await API('/api/auth/register',{method:'POST',body});try{localStorage.removeItem('tfk_ref');}catch(e){}REG={step:1,path:'investor',d:{}};LV.me=null;try{await API('/api/auth/logout',{method:'POST'});}catch(e){}
  location.hash='#home';cwShow(r.email||(r.user&&r.user.email),r.user&&r.user.name);return false;});
 const _pRegL=pRegister;pRegister=function(){let h=_pRegL();if(REG.step!==4)return h;
