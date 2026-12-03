@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tafiki-api" content="">
+<meta name="tafiki-console" content="/console">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/img/app/favicon-32.png">
+<title>FOODCORE Command Centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the FOODCORE Cooperative's own command centre app, money-desk precise
+   IDEA a separate glossy deep-green app that reads the same Tafiki backend as the admin console
+   PICTURE glossy tiles, sales vs remittance columns, collection rings, exposure bars, waterfalls, delivery calendar
+   COLOUR Tafiki forest #1D4107 glossy, lime figures, orange #EC7C27 accent, white workspace
+   TYPE Poppins figures and titles + Figtree text (as on tafiki.com)
+   LAYOUT glossy rail on the left at every width (icon rail on phones); title, controls, tiles, infographics, tables */
+:root{color-scheme:light;--ink:#16260C;--bg:#F3F7EE;--display:"Poppins","Figtree",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,select,input{font-family:var(--body)}
+:focus-visible{outline:3px solid #EC7C27;outline-offset:2px}
+.shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100%}
+.rail{position:sticky;top:0;height:100vh;overflow:auto;padding:20px 14px;display:flex;flex-direction:column;gap:16px;color:#fff;background:radial-gradient(140% 50% at 0% 0%,rgba(165,199,131,.3),transparent 60%),linear-gradient(170deg,#3B7419 0%,#1D4107 40%,#0B2203 100%);box-shadow:inset -1px 0 0 rgba(255,255,255,.1),6px 0 24px rgba(8,26,1,.22)}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 6px}
+.tile{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;flex:none;background:linear-gradient(180deg,#fff,#E4EFD8);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.12),0 6px 14px rgba(0,0,0,.35)}
+.tile img{width:34px;height:auto}
+.brand b{display:block;font:700 16px/1.15 var(--display)}
+.brand span{display:block;font-size:12.5px;color:#CFE3B8}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{position:relative;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:13px;color:#E5F0DA;text-decoration:none;font-weight:500;font-size:14.5px;min-height:44px}
+.nav a:hover{background:rgba(255,255,255,.08)}
+.nav svg{width:19px;height:19px;flex:none}
+.nav a.on{color:#0F2A04;font-weight:700;background:linear-gradient(180deg,#E3F7CF,#A5D877 60%,#86C455);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(0,0,0,.14),0 6px 14px rgba(0,0,0,.32)}
+.nav .short{display:none}
+.nav .bd{margin-left:auto;font:700 11px var(--body);background:#EC7C27;color:#fff;border-radius:99px;padding:1px 7px}
+.railfoot{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:#BFD6A8}
+.railfoot .box{padding:12px;border-radius:14px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.08)}
+.railfoot b{color:#fff;font-weight:600}
+.railfoot a,.railfoot button{color:#DDF2C6;font:600 13px var(--body);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 12px;text-decoration:none;text-align:left;cursor:pointer;min-height:40px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#9FE07A;box-shadow:0 0 0 3px rgba(159,224,122,.25)}
+.dot.demo{background:#F5B57A;box-shadow:0 0 0 3px rgba(245,181,122,.25)}
+.main{padding:24px clamp(14px,2.6vw,32px) 56px;overflow-x:clip}
+.main .fx-panel{background:none;border:0;box-shadow:none;padding:0}
+.foot{margin-top:22px;font-size:13px;color:#5C6A55}
+.login{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 60% at 0% 0%,rgba(165,199,131,.35),transparent 60%),linear-gradient(170deg,#3B7419 0%,#1D4107 45%,#0B2203 100%)}
+.lcard{width:min(420px,100%);border-radius:24px;padding:28px;background:linear-gradient(180deg,#fff,#F7FAF3);box-shadow:inset 0 1px 0 #fff,0 3px 0 #CFE0BE,0 30px 60px rgba(0,0,0,.35)}
+.lcard h1{font:700 26px/1.15 var(--display);margin:14px 0 4px}
+.lcard p{margin:0 0 18px;color:#5C6A55}
+.lcard label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+.lcard input{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid #CFDAC2;background:#fff}
+.lcard button{width:100%;margin-top:18px;min-height:48px;border:0;border-radius:999px;color:#fff;font:600 15px var(--body);background:linear-gradient(180deg,#4C8A2A,#1D4107);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(29,65,7,.35);cursor:pointer}
+.lcard .err{margin-top:12px;padding:10px 12px;border-radius:12px;background:#F8E0DB;color:#6E1F16;font-size:14px}
+.lcard .tile{margin:0}
+.loading{display:grid;place-items:center;min-height:60vh;color:#5C6A55;gap:12px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid #DCEBC8;border-top-color:#2B5A12;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:900px){
+ .shell{grid-template-columns:78px minmax(0,1fr)}
+ .rail{padding:14px 8px;gap:12px;align-items:center;overflow-x:hidden}
+ .brand{padding:0}.brand div{display:none}
+ .tile{width:46px;height:46px;border-radius:14px}.tile img{width:30px}
+ .nav{width:100%}
+ .nav a{flex-direction:column;gap:4px;padding:9px 4px;font-size:11.5px;text-align:center;line-height:1.15;min-height:58px;justify-content:center}
+ .nav .lab{display:none}.nav .short{display:block}
+ .nav .bd{position:absolute;top:4px;right:6px;margin:0}
+ .railfoot .box,.railfoot a .lab,.railfoot button .lab{display:none}
+ .railfoot a,.railfoot button{padding:8px 4px;text-align:center;font-size:11.5px}
+}
+@media(max-width:520px){.main{padding:16px 12px 48px}}
+
+
+/* FOODCORE Cooperative command centre, inside the Tafiki admin console. Glossy deep-green panels on the console's own colours. */
+.cc{display:flex;flex-direction:column;gap:14px;font-family:var(--body,"Figtree",system-ui,sans-serif);color:var(--ink,#16260C)}
+.cc *{box-sizing:border-box;min-width:0}
+.cc h2{font:700 clamp(22px,2.4vw,28px)/1.15 var(--display,"Poppins",sans-serif);margin:0;letter-spacing:-.015em}
+.cc h3{font:600 16.5px/1.2 var(--display,"Poppins",sans-serif);margin:0}
+.cc-sub{margin:4px 0 0;color:#5C6A55;font-size:14px;max-width:62ch}
+.cc-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cc-seg{display:flex;gap:3px;padding:4px;border-radius:14px;background:linear-gradient(180deg,#fff,#EEF4E6);border:1px solid #E3ECD9;box-shadow:inset 0 1px 0 #fff,0 2px 0 #E1EBD5;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.cc-seg::-webkit-scrollbar{display:none}
+.cc-seg button{flex:none;border:0;background:none;font-weight:600;font-size:13.5px;font-family:inherit;color:#5C6A55;padding:8px 13px;border-radius:10px;cursor:pointer;min-height:38px;white-space:nowrap}
+.cc-seg button.on{color:#fff;background:linear-gradient(180deg,#4C8A2A,#1D4107);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 8px rgba(29,65,7,.35)}
+.cc select{font-weight:500;font-size:14px;font-family:inherit;padding:9px 12px;border-radius:12px;border:1px solid #E3ECD9;background:linear-gradient(180deg,#fff,#EEF4E6);min-height:44px;color:inherit;max-width:100%}
+.cc-range{font-size:13px;color:#5C6A55;margin-left:auto;white-space:nowrap}
+.cc-g{display:grid;gap:14px}
+.cc-k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cc-two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.cc-half{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cc-gl{position:relative;overflow:hidden;isolation:isolate;border-radius:20px;padding:16px 18px;color:#fff;background:radial-gradient(120% 70% at 0% 0%,rgba(165,199,131,.32),transparent 55%),linear-gradient(160deg,#3B7419 0%,#1D4107 45%,#0B2203 100%);border:1px solid #0A1E02;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.35),0 3px 0 #061400,0 16px 30px rgba(8,26,1,.2)}
+.cc-gl::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.03) 44%,transparent 45%)}
+.cc-gl.am{background:radial-gradient(120% 70% at 0% 0%,rgba(255,214,160,.34),transparent 55%),linear-gradient(160deg,#D2701E 0%,#9A4A0C 50%,#5E2B05 100%);border-color:#4A2204;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.3),0 3px 0 #3A1A03,0 16px 30px rgba(90,40,5,.2)}
+.cc-gl .l{font-size:13px;color:#D3EBBE;font-weight:600}.cc-gl.am .l{color:#FFE3C4}
+.cc-gl .v{font:700 clamp(21px,2.2vw,28px)/1.1 var(--display,"Poppins",sans-serif);margin:6px 0 4px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.cc-gl .s{font-size:13px;color:rgba(255,255,255,.82);line-height:1.4}
+.cc-gl .tr{margin-top:10px;background:rgba(255,255,255,.14)}
+.cc-card{border-radius:20px;padding:18px;background:linear-gradient(180deg,#fff,#F9FBF6);border:1px solid #E6EDDE;box-shadow:inset 0 1px 0 #fff,0 2px 0 #E1EBD5,0 12px 26px rgba(29,65,8,.06)}
+.cc-ch{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.cc-ch p{margin:2px 0 0;color:#5C6A55;font-size:13px}
+.cc-lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#5C6A55}
+.cc-lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cc-tr{position:relative;height:14px;border-radius:99px;background:#EAF0E2;overflow:hidden;display:flex;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+.cc-tr i{display:block;height:100%}
+.cc-a{background:linear-gradient(180deg,#7DB548,#3E7A1E)}.cc-b{background:linear-gradient(180deg,#F5A35C,#D2701E)}.cc-c{background:linear-gradient(180deg,#E58B7F,#AE3629)}.cc-d{background:linear-gradient(180deg,#CFE6B5,#A5C783)}
+.cc-cols{display:flex;align-items:flex-end;gap:4px;height:220px;padding-top:18px;border-bottom:1px solid #DCE6D1;position:relative}
+.cc-col{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;position:relative;cursor:default}
+.cc-col i{display:block;width:44%;max-width:18px;border-radius:5px 5px 2px 2px}
+.cc-col .x{background:linear-gradient(180deg,#8CC15A,#1D4107);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.cc-col .y{background:linear-gradient(180deg,#F5B57A,#EC7C27)}
+.cc-col:hover{background:#F4F8EE;border-radius:6px}
+.cc-col .tt{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#0F2A04;color:#fff;font-size:12.5px;padding:7px 9px;border-radius:9px;white-space:nowrap;z-index:2;pointer-events:none}
+.cc-col:hover .tt{display:block}
+.cc-xl{display:flex;gap:4px;margin-top:6px;font-size:12px;color:#5C6A55}
+.cc-xl span{flex:1;text-align:center;white-space:nowrap;overflow:visible}
+.cc-rows{display:flex;flex-direction:column;gap:12px}
+.cc-row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}
+.cc-row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc-al{display:flex;flex-direction:column;gap:8px}
+.cc-al div{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;font-size:13.5px;line-height:1.4}
+.cc-al i{width:9px;height:9px;border-radius:50%;flex:none;margin-top:5px}
+.cc-al .bad{background:#F8E0DB}.cc-al .bad i{background:#AE3629}.cc-al .warn{background:#FCEEDC}.cc-al .warn i{background:#D98A0B}.cc-al .info{background:#E1EBF5}.cc-al .info i{background:#285B8C}.cc-al .ok{background:#E6F3DC}.cc-al .ok i{background:#2F7A23}
+.cc-tw{overflow-x:auto}
+.cc table{width:100%;border-collapse:collapse;font-size:14px}
+.cc th{text-align:left;font-size:12.5px;font-weight:600;color:#5C6A55;padding:0 9px 10px;border-bottom:1px solid #DCE6D1;white-space:nowrap;background:none}
+.cc td{padding:12px 9px;border-bottom:1px solid #EEF3E8;vertical-align:middle}
+.cc tbody tr:hover{background:#F6FAF1}.cc tbody tr:last-child td{border-bottom:0}
+.cc .r{text-align:right}.cc .n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc tfoot td{font-weight:700;border-top:1px solid #DCE6D1;border-bottom:0}
+.cc-who{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.cc-av{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff;font:700 12px var(--display,"Poppins",sans-serif);background-image:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 55%);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 3px 8px rgba(0,0,0,.15)}
+.cc-who b{display:block;font-weight:600}.cc-who small{display:block;font-size:12.5px;color:#5C6A55;max-width:15em;overflow:hidden;text-overflow:ellipsis}
+.cc-chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#EDF1E7;color:#5C6A55}
+.cc-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.cc-chip.ok{background:#E6F3DC;color:#2F7A23}.cc-chip.warn{background:#FCEEDC;color:#9A5A05}.cc-chip.bad{background:#F8E0DB;color:#AE3629}.cc-chip.info{background:#E1EBF5;color:#285B8C}
+.cc-neg{color:#AE3629;font-weight:600}
+.cc-mb{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.cc-b1{height:7px;border-radius:99px;background:#E8EFDF;overflow:hidden;width:64px;flex:none}.cc-b1 i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8CC15A,#3E7A1E)}.cc-b1.g i{background:linear-gradient(90deg,#F5B57A,#EC7C27)}
+.cc-rings{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.cc-rc{text-align:center;padding:12px 8px;border-radius:16px;background:#F6FAF1;border:1px solid #E6EDDE}
+.cc-rc b{display:block;font-weight:600;font-size:14px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc-rc small{display:block;font-size:12.5px;color:#5C6A55}
+.cc-wf{display:flex;flex-direction:column;gap:10px}
+.cc-wf .cc-tr{background:transparent;box-shadow:none;height:22px;border-radius:6px}.cc-wf .cc-tr i{border-radius:6px}
+.cc-cards{display:none}
+.cc-fc{padding:14px 0;border-bottom:1px solid #EEF3E8}.cc-fc:last-child{border-bottom:0}
+.cc-fc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.cc-fc .top b{font:600 16px var(--display,"Poppins",sans-serif)}.cc-fc .top small{display:block;font-size:12.5px;color:#5C6A55}
+.cc-pill{flex:none;font:700 13px var(--display,"Poppins",sans-serif);padding:5px 11px;border-radius:99px;color:#fff;background:linear-gradient(180deg,#4C8A2A,#1D4107);white-space:nowrap}.cc-pill.neg{background:linear-gradient(180deg,#D2701E,#9A4A0C)}
+.cc-fc .cc-tr{margin:10px 0 4px;height:10px}
+.cc-fc dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;margin:12px 0 0}.cc-fc dt{font-size:12px;color:#5C6A55}.cc-fc dd{margin:2px 0 0;font-weight:600;font-size:14.5px;white-space:nowrap}
+.cc-note{font-size:13px;color:#5C6A55;margin:12px 0 0}
+.cc-empty{padding:22px;text-align:center;color:#5C6A55;font-size:14px}
+@media(max-width:1180px){.cc-k4{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-two,.cc-half{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .cc-range{margin-left:0;width:100%}
+ .cc-st thead{display:none}.cc-st tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 14px;padding:14px 4px;border-bottom:1px solid #EEF3E8}
+ .cc-st td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;padding:0;text-align:left!important}
+ .cc-st td::before{content:attr(data-l);font-size:12px;color:#5C6A55;font-weight:600}.cc-st td:first-child{grid-column:1/-1}.cc-st td:first-child::before{display:none}
+ .cc-st td .cc-mb{justify-content:flex-start}.cc-st .cc-b1{display:none}.cc-st td{white-space:normal}.cc-st tfoot{display:none}
+ .cc-ftab{display:none}.cc-cards{display:block}
+ .cc-row{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}
+ .cc-cols{height:180px}
+}
+@media(max-width:520px){.cc-k4{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.cc-gl,.cc-card{padding:14px;border-radius:16px}.cc-gl .v{font-size:19px}}
+
+.cc-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px}
+.cc-tabs::-webkit-scrollbar{display:none}
+.cc-tabs button{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid #E3ECD9;background:linear-gradient(180deg,#fff,#EEF4E6);font-family:inherit;font-weight:600;font-size:14px;color:#2B5A12;padding:9px 15px;border-radius:999px;cursor:pointer;min-height:42px;white-space:nowrap;box-shadow:inset 0 1px 0 #fff,0 2px 0 #E1EBD5}
+.cc-tabs button.on{color:#0F2A04;background:linear-gradient(180deg,#E3F7CF,#A5D877 60%,#86C455);border-color:#86C455;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(0,0,0,.12),0 5px 12px rgba(29,65,7,.25)}
+.cc-tabs .bd{font-size:11px;font-weight:700;background:#EC7C27;color:#fff;border-radius:99px;padding:1px 7px}
+.cc-k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cc-spark{display:block;width:100%;height:34px;margin-top:8px}
+.cc-donut{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:center}
+.cc-donut svg{width:170px;height:170px}
+.cc-dl{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.cc-dl div{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}
+.cc-dl i{width:12px;height:12px;border-radius:4px}
+.cc-dl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.cc-dots i{width:10px;height:10px;border-radius:3px;background:linear-gradient(180deg,#8CC15A,#3E7A1E)}
+.cc-mk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#16260C;opacity:.5}
+.cc-cal{display:grid;gap:6px;font-size:12.5px}
+.cc-cal .c{display:grid;grid-template-columns:minmax(0,9em) repeat(14,minmax(0,1fr));gap:4px;align-items:center}
+.cc-cal .d{height:30px;border-radius:8px;background:#F1F6EB;display:grid;place-items:center}
+.cc-cal .d.today{box-shadow:inset 0 0 0 2px #EC7C27}
+.cc-cal .d .p{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 5px rgba(0,0,0,.25)}
+.cc-cal .d .q{width:14px;height:14px;border-radius:4px;border:2px dashed #EC7C27}
+.cc-cal .hd{background:none;height:auto;display:flex;flex-direction:column;align-items:center;font-weight:600}
+.cc-cal .hd small{font-size:11.5px;font-weight:500;color:#5C6A55}
+.cc-cal .hd.now{color:#EC7C27}
+.cc-cal .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-l7{display:none}
+.cc-heat td.h{text-align:right}
+.cc-oc h3{color:#fff;font-size:17px}
+.cc-oc .meta{font-size:13px;color:#CFE3B8;margin:2px 0 12px}
+.cc-oc dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:13.5px}
+.cc-oc dt{color:#CFE3B8}.cc-oc dd{margin:0;font-weight:700;text-align:right;white-space:nowrap}
+.cc-oc .cc-chip{background:rgba(255,255,255,.16);color:#fff}
+.cc-outs{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.cc-pv{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.cc-pv small{font-size:12px;color:#5C6A55;font-weight:500}
+@media(max-width:1180px){.cc-k3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.cc-gl div[style*="display:flex"]{flex-direction:column;align-items:flex-start!important;gap:6px!important}.cc-gl div[style*="display:flex"] svg{width:44px;height:44px}}
+@media(max-width:700px){
+ .cc-k3{grid-template-columns:1fr}
+ .cc-donut{grid-template-columns:1fr;justify-items:center}
+ .cc-cal .c{grid-template-columns:minmax(0,5.2em) repeat(7,minmax(0,1fr))}.cc-cal .x{display:none}
+ .cc-l14{display:none}.cc-l7{display:inline}
+}
+
+</style>
+</head>
+<body>
+<div id="app"><div class="loading"><span class="spin"></span>Loading the FOODCORE Command Centre…</div></div>
+<script>
+/* ===== FOODCORE Command Centre app: data layer =====
+   Live: <meta name="tafiki-api" content="https://api.tafiki.com"> points it at the Tafiki backend, the same one the
+   admin console uses. It signs in with a console admin account and reads the same records (read-only).
+   Demo: with no address set (as in this preview) it runs on demo records in exactly the backend's shape. */
+let API_BASE=((document.querySelector('meta[name="tafiki-api"]')||{}).content||'').replace(/\/$/,'');
+const CONSOLE_URL=((document.querySelector('meta[name="tafiki-console"]')||{}).content||'');
+let LIVE=!!API_BASE;
+window.CC_APP=true;
+let S={st:{markup:.2,slotPrice:2000000,slotsPerStore:40,qRate:1/12,cycleDays:90},users:[],stores:[],holdings:[],deliveries:[],remits:[],sreps:[],recs:{},payouts:[]};
+const APP={state:LIVE?'boot':'ready',admin:null,err:'',step:1,ticket:null,loadedAt:null,busy:false};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const SKUS=[
+ {id:'garri-w',brand:'FOODCORE',name:'Garri',cost:2200,price:2600,reorder:500,w:.13},{id:'yam',brand:'FOODCORE',name:'Yam flour',cost:6800,price:7800,reorder:200,w:.12},
+ {id:'beans-p',brand:'FOODCORE',name:'Peeled beans',cost:6400,price:7300,reorder:180,w:.09},{id:'rice',brand:'FOODCORE',name:'Parboiled rice',cost:2900,price:3300,reorder:600,w:.18},
+ {id:'riceflour',brand:'FOODCORE',name:'Rice flour',cost:5000,price:5800,reorder:100,w:.04},{id:'palm',brand:'FOODCORE',name:'Palm oil',cost:9800,price:11200,reorder:90,w:.10},
+ {id:'plantain',brand:'Green Oasis',name:'Plantain flour',cost:5200,price:6000,reorder:120,w:.06},{id:'beansflour',brand:'Green Oasis',name:'Beans flour',cost:4800,price:5600,reorder:100,w:.04},
+ {id:'garri-y',brand:'Food Hybrid',name:'Ijebu garri',cost:7000,price:8000,reorder:180,w:.07},{id:'egusi',brand:'Food Hybrid',name:'Ground egusi',cost:7500,price:8600,reorder:100,w:.07},
+ {id:'beans-h',brand:'Food Hybrid',name:'Honey beans (oloyin)',cost:14000,price:16000,reorder:90,w:.10}];
+const sku=id=>SKUS.find(s=>s.id===id);
+function dValue(d){if(d&&d._value!=null)return +d._value;return (d.lines||[]).reduce((a,l)=>{const k=sku(l.sku);return a+(k?l.qty*k.cost:0);},0);}
+function confirmedSlots(s){if(s&&s._confirmed!=null)return +s._confirmed;return S.holdings.filter(h=>h.storeId===s.id&&['reserved','active','redeem'].includes(h.status)).reduce((a,h)=>a+h.slots,0);}
+function cycOf(u){if(!u||!u._cycles||!u._cycles.length)return null;const c=u._cycles.reduce((a,b)=>b.k>a.k?b:a);return {k:c.k,start:c.start,auditAt:c.auditAt,restockAt:c.restockAt};}
+/* ---------- live: same endpoints and field mapping as the admin console ---------- */
+async function API(path,opts={}){const o={method:opts.method||'GET',credentials:'include',headers:{'Content-Type':'application/json','X-Tafiki-Client':'1'}};if(opts.body!==undefined)o.body=JSON.stringify(opts.body);
+ let r;try{r=await fetch(API_BASE+path,o);}catch(e){throw Object.assign(new Error('Cannot reach Tafiki right now. Check your connection and try again.'),{status:0});}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong. Please try again.'),{status:r.status});return j;}
+const toD=x=>{if(typeof x==='string'&&/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(x))x=x.replace(' ','T')+'Z';const d=new Date(x);return isNaN(d)?null:d;};
+const dayOf=x=>{const d=x&&toD(x);return d?d.toISOString().slice(0,10):null;},isoT=x=>{const d=x&&toD(x);return d?d.toISOString():null;};
+const mapUser=u=>({id:u.id,name:u.name,email:u.email,city:u.city||'',role:u.role,joined:dayOf(u.createdAt),shop:u.shop,area:u.area,status:u.status,consigned:0,sold:0,remitted:0,limit:0});
+const mapPkg=p=>({id:p.id,name:p.name,area:p.area,city:p.city,stage:p.stage==='full'?'funding':p.stage,target:p.targetOpen||p.target_open||'',opened:dayOf(p.openedAt||p.opened_at),shopId:p.storeUserId||p.store_user_id||null,_total:p.unitsTotal||p.units_total,_confirmed:p.unitsConfirmed,stock:{}});
+const mapDel=d=>({id:d.id,code:d.code,toType:'shop',toId:d.store&&d.store.id,kind:d.kind==='store_order'?undefined:d.kind,lines:(d.lines||[]).map(l=>({sku:l.sku,qty:l.qty})),status:d.stage,_value:d.value,log:(d.log&&d.log.length?d.log.map(x=>[x.stage,isoT(x.at)]):[[0,isoT(d.createdAt)]].concat(d.deliveredAt?[[3,isoT(d.deliveredAt)]]:[]))});
+const mapRem=r=>({id:r.id,ref:r.ref,userId:r.store_user_id,date:isoT(r.created_at),settledAt:isoT(r.confirmed_at),amount:Number(r.amount),status:r.status==='rejected'?'declined':r.status});
+async function loadLive(){APP.busy=true;render();const q=p=>API(p).catch(()=>null);
+ const [us,pk,hs,ds,st,rm,pr,tm]=await Promise.all(['/api/admin/users','/api/admin/packages','/api/admin/holdings','/api/admin/deliveries?full=1&limit=1000','/api/admin/stores','/api/admin/remittances','/api/admin/payouts','/api/admin/settings/terms'].map(q));
+ const n={st:Object.assign({},S.st),users:(us?us.users:[]).map(mapUser),stores:(pk?pk.packages:[]).filter(p=>!p.deleted).map(mapPkg),holdings:(hs?hs.holdings:[]).filter(h=>h.status!=='cancelled').map(h=>({id:h.id,storeId:h.package_id,slots:h.units,status:h.status})),deliveries:(ds?ds.deliveries:[]).map(mapDel),remits:(rm?rm.remittances:[]).map(mapRem),sreps:[],recs:{},payouts:(pr?pr.runs:[]).map(r=>({id:r.id,storeId:r.package_id,date:dayOf(r.created_at),pool:Number(r.investors_total)}))};
+ const t=tm&&tm.terms;if(t){if(t.markup!=null)n.st.markup=+t.markup>1?+t.markup/100:+t.markup;if(t.unitPrice||t.slotPrice)n.st.slotPrice=+(t.unitPrice||t.slotPrice);if(t.unitsPerMart||t.slotsPerStore)n.st.slotsPerStore=+(t.unitsPerMart||t.slotsPerStore);}
+ (st?st.stores:[]).forEach(x=>{const u=n.users.find(y=>y.id===x.id);if(u&&x.account){u.consigned=x.account.stockReceived;u.sold=x.account.auditedSales;u.remitted=x.account.remittanceConfirmed;u.limit=x.account.stockReceived;}});
+ const det=await Promise.all((st?st.stores:[]).map(x=>q('/api/admin/stores/'+x.id)));
+ det.filter(Boolean).forEach(d=>{const u=n.users.find(y=>y.id===d.store.id);if(!u)return;u._cycles=(d.cycles||[]).map(c=>({k:c.k,start:+new Date(c.start_at),auditAt:+new Date(c.audit_at),restockAt:+new Date(c.restock_at),audited:c.audited_value,auditedAt:c.audited_at,recAt:c.reconciled_at}));
+  u._cycles.forEach(c=>{if(c.auditedAt||c.recAt)n.recs[u.id+':'+c.k]={shopId:u.id,k:c.k,auditAt:isoT(c.auditedAt),recAt:isoT(c.recAt),sold:Number(c.audited||0)};});
+  (d.sales||[]).forEach(x=>n.sreps.push({id:'sr'+x.id,userId:u.id,amount:Number(x.amount),at:isoT(x.created_at),status:'submitted'}));});
+ S=n;APP.loadedAt=new Date();APP.busy=false;APP.state='ready';render();}
+async function boot(){if(!LIVE){S=demoState();APP.loadedAt=new Date();render();return;}
+ try{const r=await API('/api/admin/auth/me');APP.admin=r.admin||r;await loadLive();}catch(e){APP.state='login';render();}}
+async function signIn(e){e.preventDefault();APP.err='';const v=id=>(document.getElementById(id)||{}).value||'';
+ try{if(APP.step===1){const r=await API('/api/admin/auth/login',{method:'POST',body:{email:v('li-email'),password:v('li-pw')}});if(r.step==='code'){APP.step=2;APP.ticket=r.ticket;render();return;}APP.admin=r.admin;}
+  else{const r=await API('/api/admin/auth/verify',{method:'POST',body:{ticket:APP.ticket,code:v('li-code')}});APP.admin=r.admin;}
+  APP.step=1;APP.state='ready';await loadLive();}catch(x){APP.err=x.message;render();}}
+async function signOut(){try{await API('/api/admin/auth/logout',{method:'POST'});}catch(e){}APP.admin=null;APP.state='login';APP.step=1;render();}
+/* ---------- demo: records shaped exactly like the backend's ---------- */
+function demoState(){let sd=20261203;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const DAY=864e5,now=Date.now(),iso=t=>new Date(t).toISOString();
+ const st={markup:.2,slotPrice:2000000,slotsPerStore:40,qRate:1/12,cycleDays:90};
+ const M=[['bodija','FOODCORE Bodija','Bodija Market junction','Ibadan','2026-08-01',2.55],['ojoo','FOODCORE Ojoo','Ojoo bus terminal','Ibadan','2026-09-01',2.3],['dugbe','FOODCORE Dugbe','Dugbe market roundabout','Ibadan','2026-09-15',2.05],['ketu','FOODCORE Ketu','Ketu–Mile 12 junction','Lagos','2026-10-01',2.75]];
+ const users=[],stores=[],deliveries=[],remits=[],sreps=[],recs={},payouts=[];let tr=2030,rm=5200,dl=1;
+ M.forEach(([id,shop,area,city,open,rate],mi)=>{const u={id:'r-'+id,name:shop+' manager',role:'retailer',shop,area,city,joined:open,status:'active',_cycles:[]};users.push(u);
+  const s={id,name:shop,area,city,stage:'trading',opened:open,shopId:u.id,_total:40,_confirmed:40,stock:{},counted:null};stores.push(s);
+  const t0=Date.parse(open+'T08:00:00Z');const stakeLines=SKUS.map(k=>({sku:k.id,qty:Math.round(80e6*.75*k.w/k.cost)}));
+  deliveries.push({id:'d'+(dl++),code:'TR-'+(tr++),toType:'shop',toId:u.id,kind:'stake',lines:stakeLines,status:3,log:[[0,iso(t0-5*DAY)],[1,iso(t0-4*DAY)],[2,iso(t0-3*DAY)],[3,iso(t0-2*DAY)]]});
+  let sold=0;for(let k=1;;k++){const start=t0+(k-1)*30*DAY,auditAt=start+28*DAY,restockAt=start+30*DAY;if(start>now)break;u._cycles.push({k,start,auditAt,restockAt});
+   if(auditAt<=now){const v=Math.round(rate*1e6*28*(.9+rnd()*.2));recs[u.id+':'+k]={shopId:u.id,k,auditAt:iso(auditAt),recAt:iso(auditAt+DAY),sold:v};sold+=v;
+    const rl=SKUS.map(kk=>({sku:kk.id,qty:Math.round(v*kk.w*(.7+rnd()*.6)/kk.price)}));const rs=restockAt+DAY;const stage=rs<=now?3:rs-now<2*DAY?2:0;
+    deliveries.push({id:'d'+(dl++),code:'TR-'+(tr++),toType:'shop',toId:u.id,lines:rl,status:stage,log:[[0,iso(restockAt-DAY)]].concat(stage>=2?[[2,iso(restockAt)]]:[]).concat(stage===3?[[3,iso(rs)]]:[])});}
+   else{const subN=Math.floor((now-start)/(7*DAY));for(let w=1;w<=subN;w++)sreps.push({id:'sr'+id+w,userId:u.id,amount:Math.round(rate*1e6*7*(.9+rnd()*.2)),at:iso(start+w*7*DAY),status:'submitted'});}}
+  let paid=0;const short=id==='ketu'?.86:1;for(let t=t0+7*DAY;t<=now;t+=7*DAY){const due=Math.round(rate*1e6*7*(.95+rnd()*.1)*short);const late=now-t<3*DAY&&mi%2===0;remits.push({id:'rm'+rm,ref:'RM-'+(rm++),userId:u.id,date:iso(t),settledAt:late?null:iso(t+DAY),amount:due,status:late?'pending':'confirmed'});if(!late)paid+=due;}
+  for(let c=1;t0+c*90*DAY<=now;c++)payouts.push({id:'p'+id+c,storeId:id,date:new Date(t0+c*90*DAY).toISOString().slice(0,10),pool:Math.round(40*2000000/12)});
+  const rec=deliveries.filter(d=>d.toId===u.id&&d.status===3).reduce((a,d)=>a+dValue(d),0);u.consigned=rec;u.sold=sold;u.remitted=Math.min(paid,sold+rate*1e6*3);u.limit=rec;
+  const shelf=Math.max(0,rec-sold*(1-1/6));SKUS.forEach(k=>{s.stock[k.id]=Math.max(0,Math.round(shelf*k.w*(.35+rnd()*1.1)/k.cost));});s.counted=new Date(now-((mi*5+3)%20)*DAY).toISOString().slice(0,10);});
+ [['iwo','FOODCORE Iwo Road','Ibadan','Feb 2027',27],['agbowo','FOODCORE Agbowo','Ibadan','Q2 2027',22],['yaba','FOODCORE Yaba','Lagos Mainland','Q2 2027',6],['ikeja','FOODCORE Ikeja','Lagos','Q3 2027',7]].forEach(([id,name,city,target,n])=>stores.push({id,name,city,stage:'funding',target,shopId:null,_total:40,_confirmed:n,stock:{}}));
+ return {st,users,stores,holdings:[],deliveries,remits,sreps,recs,payouts};}
+/* ---------- app shell ---------- */
+const NAV=[['overview','Overview','M3 12h7V3H3zm11 9h7v-7h-7zM3 21h7v-7H3zm11-11h7V3h-7z','Overview'],['sales','Sales','M3 3v18h18M7 15l4-4 3 3 6-6','Sales'],['stock','Stock','M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8','Stock'],['resupply','Re-supply','M3 7h11v10H3zM14 10h4l3 3v4h-7M7 20a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4','Supply'],['remit','Remittances','M3 7h18v10H3zM12 15a3 3 0 100-6 3 3 0 000 6','Remit'],['fin','Financials','M4 20V10m6 10V4m6 16v-7m4 7H2','Money'],['marts','Marts','M3 9l1-5h16l1 5M4 9v11h16V9M9 20v-6h6v6','Marts']];
+window.CC_LEDE={overview:'Every FOODCORE Mart on one screen: sales, stock, re-supply, remittances and deficits.',sales:'Audited sales by mart, month and audit cycle, and sales awaiting audit.',stock:'What is on the shelves, what it is worth and what is below its reorder level.',resupply:'Restocks and opening stock from the Tafiki distribution centres, with dates.',remit:'Cash sent to the cooperative against sales and stock received.',fin:'The cooperative’s money, daily to lifetime.',marts:'Trading marts and marts still raising their units.'};
+const $=s=>document.querySelector(s);
+function render(){const app=$('#app');
+ if(APP.state==='boot'){app.innerHTML='<div class="loading"><span class="spin"></span>Connecting to Tafiki…</div>';return;}
+ if(APP.state==='login'){app.innerHTML=`<div class="login"><form class="lcard" id="li"><span class="tile"><img src="/img/foodcore-mark.png" alt="FOODCORE"></span><h1>FOODCORE Command Centre</h1><p>Sign in with your Tafiki admin console account. The command centre reads the same records, read-only.</p>${APP.step===1?`<label for="li-email">Email</label><input id="li-email" type="email" autocomplete="username" required><label for="li-pw">Password</label><input id="li-pw" type="password" autocomplete="current-password" required>`:`<label for="li-code">Verification code</label><input id="li-code" inputmode="numeric" autocomplete="one-time-code" required>`}<button type="submit">${APP.step===1?'Sign in':'Verify'}</button>${APP.err?`<div class="err">${APP.err.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</div>`:''}</form></div>`;$('#li').addEventListener('submit',signIn);return;}
+ if(!$('.shell'))app.innerHTML=`<div class="shell"><aside class="rail" aria-label="Main menu"><div class="brand"><span class="tile"><img src="/img/foodcore-mark.png" alt="FOODCORE"></span><div><b>FOODCORE Command Centre</b><span>FOODCORE Cooperative · powered by Tafiki</span></div></div><nav class="nav" id="nav"></nav><div class="railfoot" id="rf"></div></aside><main class="main"><div id="view"></div><p class="foot" id="foot"></p></main></div>`;
+ const owed=(typeof window.ccOwed==='function')?window.ccOwed():0;
+ $('#nav').innerHTML=NAV.map(([k,t,d,sh])=>`<a href="#${k}" class="${k===CCS.tab?'on':''}" title="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><span class="lab">${t}</span><span class="short">${sh}</span>${k==='remit'&&owed?`<span class="bd">${owed}</span>`:''}</a>`).join('');
+ $('#rf').innerHTML=`<div class="box"><span class="dot ${LIVE?'':'demo'}"></span><b>${LIVE?'Live from the Tafiki backend':'Demo records'}</b><br>${LIVE?'Same records as the Tafiki admin console'+(APP.loadedAt?' · updated '+APP.loadedAt.toTimeString().slice(0,5):''):'No backend address set, so this preview uses demo records in the backend’s format.'}</div>${LIVE?`<button type="button" id="rf-refresh">↻ <span class="lab">Refresh</span></button>`:''}${CONSOLE_URL?`<a href="${CONSOLE_URL}">↗ <span class="lab">Open the admin console</span></a>`:''}${LIVE?`<button type="button" id="rf-out">⏻ <span class="lab">Sign out</span></button>`:''}`;
+ const rr=$('#rf-refresh');if(rr)rr.onclick=()=>loadLive().catch(e=>{APP.busy=false;render();const f=document.getElementById('foot');if(f)f.textContent=e.message;});const ro=$('#rf-out');if(ro)ro.onclick=signOut;
+ $('#view').innerHTML=APP.busy?'<div class="loading"><span class="spin"></span>Loading the latest records…</div>':faCommand();
+ $('#foot').textContent=LIVE?'Read-only. Changes to marts, deliveries, remittances and payouts are made in the Tafiki admin console and appear here after a refresh.':'Demo records for this preview. Set the tafiki-api address to connect to the Tafiki backend.';
+ try{localStorage.setItem('fcc-app',JSON.stringify({per:CCS.per,gr:CCS.gr,out:CCS.out}));}catch(e){}}
+try{Object.assign(window.CCS=window.CCS||{tab:'overview',per:'month',out:'all',gr:'m'},JSON.parse(localStorage.getItem('fcc-app')||'{}'));}catch(e){window.CCS=window.CCS||{tab:'overview',per:'month',out:'all',gr:'m'};}
+{const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h))CCS.tab=h;}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h)){CCS.tab=h;render();window.scrollTo(0,0);}});
+setInterval(()=>{if(LIVE&&APP.state==='ready'&&!APP.busy&&document.visibilityState==='visible')loadLive().catch(()=>{});},5*60*1000);
+
+</script>
+<script>
+(function(){
+/* FOODCORE Cooperative command centre, inside the Tafiki admin console.
+   Reads only the console's own records (S): marts, audited sales (S.recs), submitted sales (S.sreps),
+   remittances, deliveries, packages (stock by product, units), payouts. Seven tabs. */
+const CCS=window.CCS||(window.CCS={tab:'overview',per:'month',out:'all',gr:'m'});
+if(!CCS.tab)CCS.tab='overview';
+const COLS=['#3E7A1E','#EC7C27','#3B82C4','#8CC15A','#9B4F96','#C9A227'];
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WD=['S','M','T','W','T','F','S'];
+const D=s=>{if(s==null||s==='')return null;if(typeof s==='number')return Math.floor(s/864e5);const x=String(s).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(x)?Math.floor(Date.parse(x+'T00:00:00Z')/864e5):null;};
+const TD=()=>D(today());
+const dsx=d=>{const x=new Date(d*864e5);return x.getUTCDate()+' '+MO[x.getUTCMonth()];};
+const dtx=d=>dsx(d)+' '+new Date(d*864e5).getUTCFullYear();
+const M=v=>{const a=Math.abs(v||0),s=v<0?'−':'';return a>=1e9?s+'₦'+(a/1e9).toFixed(2)+'B':a>=1e6?s+'₦'+(a/1e6).toFixed(2)+'M':a>=1e3?s+'₦'+Math.round(a/1e3)+'K':s+'₦'+Math.round(a);};
+const MF=v=>(v<0?'−':'')+'₦'+Math.round(Math.abs(v||0)).toLocaleString('en-NG');
+const PC=v=>((v||0)*100).toFixed(1)+'%';
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PER=[['day','Today',1],['week','Week',7],['month','Month',30],['quarter','Quarter',91],['year','Year',365],['life','Lifetime',0]];
+const GR=[['d','Daily'],['w','Weekly'],['m','Monthly'],['q','Quarterly'],['y','Yearly'],['l','Lifetime']];
+const TABS=[['overview','Overview'],['sales','Sales'],['stock','Stock'],['resupply','Re-supply'],['remit','Remittances'],['fin','Financials'],['marts','Marts']];
+const marts=()=>S.users.filter(u=>u.role==='retailer'&&u.status!=='closed');
+const nm=u=>u&&(u.shop||u.name)||'Mart';
+const sn=u=>nm(u).replace(/^FOODCORE\s*(Franchise\s*·\s*)?/i,'').trim()||nm(u);
+const col=u=>COLS[Math.max(0,marts().indexOf(u))%COLS.length];
+const ini=u=>sn(u).slice(0,2).toUpperCase();
+const sel=()=>CCS.out==='all'?marts():marts().filter(u=>u.id===CCS.out);
+const mg=()=>{const m=(S.st&&S.st.markup)||.2;return m/(1+m);};
+const own=d=>S.users.some(u=>u.id===d.toId)?d.toId:((S.stores.find(s=>s.id===d.toId)||{}).shopId||null);
+const recs=()=>Object.values(S.recs||{}).filter(x=>x&&x.auditAt);
+const lastAud=id=>{const a=recs().filter(x=>x.shopId===id).map(x=>D(x.auditAt)).filter(x=>x!=null);return a.length?Math.max(...a):null;};
+const delDay=d=>{const l=(d.log||[]).find(x=>x[0]===3);return l?D(l[1]):null;};
+const ordDay=d=>{const l=(d.log||[])[0];return l?D(l[1]):null;};
+const dv=d=>{try{return dValue(d)||0;}catch(e){return 0;}};
+const pkgs=u=>S.stores.filter(s=>s.shopId===u.id);
+const slots=s=>{try{return confirmedSlots(s);}catch(e){return 0;}};
+const skuOf=id=>{try{return sku(id);}catch(e){return null;}};
+const kn=k=>String(k.name||'').replace(/\s*\(.*?\)/,'');
+const U=id=>S.users.find(u=>u.id===id)||{};
+function first(){const ds=[];const ids=new Set(sel().map(u=>u.id));(S.remits||[]).forEach(x=>{const d=D(x.date);if(ids.has(x.userId)&&d!=null)ds.push(d);});(S.deliveries||[]).forEach(x=>{const d=ordDay(x);if(ids.has(own(x))&&d!=null)ds.push(d);});recs().forEach(x=>{const d=D(x.auditAt);if(ids.has(x.shopId)&&d!=null)ds.push(d-28);});return ds.length?Math.min(...ds):TD()-30;}
+function span(){const p=PER.find(x=>x[0]===CCS.per);return p[2]?[TD()-p[2]+1,TD()]:[first(),TD()];}
+function agg(us,a,b){const ids=new Set(us.map(u=>u.id));const r={s:0,sub:0,rem:0,pend:0,dv:0,dn:0,dvR:0,pay:0,nRem:0,nAud:0};
+ recs().forEach(x=>{const d=D(x.auditAt);if(ids.has(x.shopId)&&d!=null&&d>=a&&d<=b){r.s+=+x.sold||0;r.nAud++;}});
+ (S.sreps||[]).forEach(x=>{const d=D(x.at),la=lastAud(x.userId);if(ids.has(x.userId)&&d!=null&&d>=a&&d<=b&&(la==null||d>la))r.sub+=+x.amount||0;});
+ (S.remits||[]).forEach(x=>{const d=D(x.settledAt||x.date);if(!ids.has(x.userId)||d==null||d<a||d>b)return;if(x.status==='confirmed'){r.rem+=+x.amount||0;r.nRem++;}else if(x.status==='pending')r.pend+=+x.amount||0;});
+ (S.deliveries||[]).forEach(x=>{const d=delDay(x);if(ids.has(own(x))&&x.status===3&&d!=null&&d>=a&&d<=b){const v=dv(x);r.dv+=v;r.dn++;if(x.kind!=='stake')r.dvR+=v;}});
+ const pk=new Set(S.stores.filter(s=>ids.has(s.shopId)).map(s=>s.id));(S.payouts||[]).forEach(x=>{const d=D(x.date);if(pk.has(x.storeId)&&d!=null&&d>=a&&d<=b)r.pay+=+x.pool||0;});
+ r.c=r.s*(1-mg());r.g=r.s-r.c;r.def=r.s-r.rem;r.net=r.rem-r.pay;return r;}
+function pos(u){const iss=+u.consigned||0,sold=+u.sold||0,rem=+u.remitted||0;const ds=(S.deliveries||[]).filter(d=>own(d)===u.id);const done=ds.filter(d=>d.status===3).sort((a,b)=>(delDay(b)||0)-(delDay(a)||0));const open=ds.filter(d=>d.status<3);
+ let cyc=null;try{cyc=typeof cycOf==='function'?cycOf(u):null;}catch(e){}
+ const d60=agg([u],TD()-59,TD()).s/60;const pend=(S.remits||[]).filter(x=>x.userId===u.id&&x.status==='pending').reduce((a,x)=>a+(+x.amount||0),0);
+ const lastRem=(S.remits||[]).filter(x=>x.userId===u.id&&x.status==='confirmed').map(x=>D(x.settledAt||x.date)).filter(x=>x!=null).sort((a,b)=>b-a)[0];
+ const ps=pkgs(u),units=ps.reduce((a,s)=>a+slots(s),0),cap=ps.length*((S.st&&S.st.slotsPerStore)||40);
+ const stock={};let stockCost=0,counted=null,low=[];ps.forEach(s=>{Object.entries(s.stock||{}).forEach(([k,q])=>{stock[k]=(stock[k]||0)+(+q||0);const kk=skuOf(k);if(kk)stockCost+=(+q||0)*kk.cost;});const c=D(s.counted);if(c!=null&&(counted==null||c>counted))counted=c;});
+ try{SKUS.forEach(k=>{const q=stock[k.id]||0;if(ps.some(s=>s.stage==='trading')&&q<k.reorder*ps.filter(s=>s.stage==='trading').length)low.push(k);});}catch(e){}
+ const lastCycle=recs().filter(x=>x.shopId===u.id).sort((a,b)=>D(b.auditAt)-D(a.auditAt))[0];
+ return {u,iss,sold,rem,def:sold-rem,exp:iss-rem,shelf:Math.max(0,iss-sold),pend,last:done[0],open,cyc,avg:d60,lastRem,units,cap,ps,stock,stockCost,counted,low,lastCycle,defDays:d60?(sold-rem)/d60:0};}
+function status(p){if(p.def>0&&p.defDays>=7)return ['bad','Cash short'];if(p.pend>0)return ['info','To confirm'];if(p.def>0&&p.defDays>=2)return ['warn','Cash late'];if(p.low.length>2)return ['warn','Low stock'];if(p.open.length)return ['info','Delivery due'];if(!p.iss&&!p.sold)return ['','Not trading yet'];return ['ok','On track'];}
+const chip=([c,t])=>`<span class="cc-chip ${c}">${t}</span>`;
+const who=(u,sub)=>`<div class="cc-who"><span class="cc-av" style="background-color:${col(u)}">${E(ini(u))}</span><div><b>${E(nm(u))}</b><small>${E(sub!=null?sub:(u.area||u.city||''))}</small></div></div>`;
+const mbar=(v,mx,t,c='')=>`<div class="cc-mb"><span class="n">${t}</span><span class="cc-b1 ${c}"><i style="width:${Math.max(2,Math.min(100,mx?v/mx*100:0))}%"></i></span></div>`;
+function ring(f,sz,c,trk,mid,sub,ink){const r=sz/2-7,ci=2*Math.PI*r,v=Math.max(0,Math.min(1,f||0));return `<svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" role="img" aria-label="${mid}" style="flex:none"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${trk}" stroke-width="9"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${ci*v} ${ci}" transform="rotate(-90 ${sz/2} ${sz/2})"/><text x="50%" y="${sub?'47%':'54%'}" text-anchor="middle" font-family="Poppins,Figtree,sans-serif" font-weight="700" font-size="${sz/5.2}" fill="${ink}">${mid}</text>${sub?`<text x="50%" y="66%" text-anchor="middle" font-size="${sz/9}" fill="${ink}" opacity=".7">${sub}</text>`:''}</svg>`;}
+const wring=(f,mid)=>ring(f,52,'#C8EFA2','rgba(255,255,255,.15)',mid,'','#fff');
+function spark(vals){if(vals.length<2||!vals.some(v=>v))return '';const mx=Math.max(...vals),mn=Math.min(...vals);const pts=vals.map((v,i)=>[i/(vals.length-1)*100,32-(v-mn)/((mx-mn)||1)*28]);const line=pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ');return `<svg class="cc-spark" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,34 ${line} 100,34" fill="rgba(200,239,162,.22)"/><polyline points="${line}" fill="none" stroke="#C8EFA2" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;}
+function donut(parts){const tot=parts.reduce((a,p)=>a+p.v,0);if(!tot)return '<div class="cc-empty">Nothing recorded in this period yet.</div>';const r=62,c=2*Math.PI*r;let off=0;const segs=parts.filter(p=>p.v>0).map(p=>{const len=p.v/tot*c;const s=`<circle cx="85" cy="85" r="${r}" fill="none" stroke="${p.c}" stroke-width="26" stroke-dasharray="${Math.max(0,len-2)} ${c}" stroke-dashoffset="${-off}" transform="rotate(-90 85 85)"/>`;off+=len;return s;}).join('');return `<div class="cc-donut"><svg viewBox="0 0 170 170" role="img" aria-label="Share by mart">${segs}<text x="85" y="82" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="20" fill="#16260C">${M(tot)}</text><text x="85" y="102" text-anchor="middle" font-size="12" fill="#5C6A55">total</text></svg><div class="cc-dl">${parts.map(p=>`<div><i style="background:${p.c}"></i><span>${E(p.l)}</span><b class="n">${PC(p.v/tot)}</b></div>`).join('')}</div></div>`;}
+function buckets(a,b,g){if(g==='l')return [[a,b,'Lifetime']];const out=[];let s=a,n=0;while(s<=b&&n++<400){const x=new Date(s*864e5);let e,l;if(g==='d'){e=s;l=dsx(s);}else if(g==='w'){e=s+6;l='w/c '+dsx(s);}else if(g==='m'){e=Math.floor(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,1)/864e5)-1;l=MO[x.getUTCMonth()]+' '+x.getUTCFullYear();}else if(g==='q'){const q=Math.floor(x.getUTCMonth()/3);e=Math.floor(Date.UTC(x.getUTCFullYear(),q*3+3,1)/864e5)-1;l='Q'+(q+1)+' '+x.getUTCFullYear();}else{e=Math.floor(Date.UTC(x.getUTCFullYear()+1,0,1)/864e5)-1;l=String(x.getUTCFullYear());}out.push([s,Math.min(e,b),l]);s=e+1;}return out;}
+const autoG=(a,b)=>{const n=b-a+1;return n<=31?'d':n<=120?'w':n<=800?'m':'q';};
+function cols(bk,us){const rows=bk.map(([a,b,l])=>{const r=agg(us,a,b);return {l,s:r.s,rem:r.rem};});const mx=Math.max(1,...rows.map(r=>Math.max(r.s,r.rem)));
+ if(!rows.some(r=>r.s||r.rem))return `<div class="cc-empty">No audited sales or remittances in this period yet. Sales enter the books at each mart’s day-28 audit.</div>`;
+ const lw=Math.max(...rows.map(r=>r.l.length))*7.5+10,step=Math.max(1,Math.ceil(rows.length*lw/Math.max(280,(window.innerWidth<700?window.innerWidth-80:760))));
+ return `<div class="cc-cols">${rows.map(r=>`<div class="cc-col"><i class="x" style="height:${r.s/mx*100}%"></i><i class="y" style="height:${r.rem/mx*100}%"></i><span class="tt"><b>${r.l}</b><br>Sales ${MF(r.s)}<br>Remitted ${MF(r.rem)}</span></div>`).join('')}</div><div class="cc-xl">${rows.map((r,i)=>`<span>${i%step===0?r.l:''}</span>`).join('')}</div>`;}
+function wf(steps){const top=Math.max(1,...steps.map(s=>s.v));let run=0;return `<div class="cc-wf">${steps.map(s=>{let st;if(s.t){st=0;run=s.v;}else{run-=s.v;st=Math.max(0,run);}return `<div class="cc-row"><span class="t">${s.l}</span><div class="cc-tr"><i style="width:${st/top*100}%"></i><i class="${s.t?'cc-a':'cc-b'}" style="width:${s.v/top*100}%"></i></div><b>${s.t?'':'−'}${M(s.v)}</b></div>`;}).join('')}</div>`;}
+const lg=it=>`<div class="cc-lg">${it.map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</div>`;
+const card=(title,sub,body,right='')=>`<div class="cc-card"><div class="cc-ch"><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div>${right}</div>${body}</div>`;
+const gl=(l,v,s,cls='')=>`<div class="cc-gl ${cls}"><div class="l">${l}</div><div class="v">${v}</div>${s}</div>`;
+const tbl=(head,rows,foot='',stack=true)=>`<div class="cc-tw"><table class="${stack?'cc-st':''}"><thead><tr>${head.map(h=>`<th class="${h[1]||''}">${h[0]}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${head.length}" class="cc-empty">Nothing recorded yet.</td></tr>`}</tbody>${foot}</table></div>`;
+const bdg=n=>n?` <span class="bd">${n}</span>`:'';
+function head(){const [a,b]=span();const owed=marts().map(pos).filter(p=>p.def>0&&p.defDays>=2||p.pend>0).length;const fin=CCS.tab==='fin',mt=CCS.tab==='marts';
+ const app=!!window.CC_APP,tn=(TABS.find(x=>x[0]===CCS.tab)||TABS[0])[1];
+ return `<div><h2>${app?tn:'Command Centre'}</h2><p class="cc-sub">${app?(window.CC_LEDE||{})[CCS.tab]||'':'The FOODCORE Cooperative’s view of every mart: sales, stock, re-supply, remittances, deficits and financials, from the same records as this console.'}</p></div>
+ ${app?'':`<div class="cc-tabs" role="tablist" aria-label="Command centre sections">${TABS.map(([k,t])=>`<button role="tab" aria-selected="${k===CCS.tab}" data-cct="${k}" class="${k===CCS.tab?'on':''}">${t}${k==='remit'?bdg(owed):''}</button>`).join('')}</div>`}
+ ${fin||mt?'':`<div class="cc-bar"><div class="cc-seg" role="group" aria-label="Period">${PER.map(([k,t])=>`<button data-ccp="${k}" class="${k===CCS.per?'on':''}">${t}</button>`).join('')}</div><select data-cco aria-label="Mart"><option value="all">All FOODCORE Marts (${marts().length})</option>${marts().map(u=>`<option value="${E(u.id)}" ${u.id===CCS.out?'selected':''}>${E(nm(u))}</option>`).join('')}</select><span class="cc-range">${a===b?dtx(a):(new Date(a*864e5).getUTCFullYear()===new Date(b*864e5).getUTCFullYear()?dsx(a):dtx(a))+' – '+dtx(b)}</span></div>`}
+ ${fin?`<div class="cc-bar"><select data-cco aria-label="Mart"><option value="all">All FOODCORE Marts (${marts().length})</option>${marts().map(u=>`<option value="${E(u.id)}" ${u.id===CCS.out?'selected':''}>${E(nm(u))}</option>`).join('')}</select></div>`:''}`;}
+/* ---------- OVERVIEW ---------- */
+function tiles(us,a,b,ps){const n=b-a+1,r=agg(us,a,b),pr=CCS.per==='life'?null:agg(us,a-n,a-1);const def=ps.reduce((x,p)=>x+Math.max(0,p.def),0),exp=ps.reduce((x,p)=>x+Math.max(0,p.exp),0),shelf=ps.reduce((x,p)=>x+p.shelf,0),pend=ps.reduce((x,p)=>x+p.pend,0);const ch=pr&&pr.s?(r.s-pr.s)/pr.s:null;
+ const sb=buckets(Math.max(first(),TD()-364),TD(),'m').map(([x,y])=>agg(us,x,y).s);const big=ps.slice().sort((x,y)=>y.def-x.def)[0];
+ return `<div class="cc-g cc-k4">${gl('Sales audited',M(r.s),`<div class="s">${ch==null?'':`<b>${ch>=0?'▲':'▼'} ${Math.abs(ch*100).toFixed(1)}%</b> vs previous ${n} days · `}${M(r.g)} gross profit${r.sub?` · ${M(r.sub)} submitted, awaiting audit`:''}</div>${spark(sb)}`)}
+ ${gl('Remitted and confirmed',M(r.rem),`<div style="display:flex;align-items:center;gap:10px;margin-top:6px">${wring(r.s?r.rem/r.s:0,r.s?Math.round(Math.min(1,r.rem/r.s)*100)+'%':'—')}<div class="s">of period sales${pend?' · '+M(pend)+' waiting to confirm':''}</div></div>`)}
+ ${gl('Deficit · sales-based',M(def),`<div class="s">sold − remitted, all time${big&&big.def>0?' · largest '+E(sn(big.u))+' '+M(big.def):''}</div>`,'am')}
+ ${gl('Exposure · stock-based',M(exp),`<div class="cc-tr tr"><i class="cc-d" style="width:${exp?shelf/exp*100:0}%"></i><i class="cc-b" style="width:${exp?Math.min(def,Math.max(0,exp-shelf))/exp*100:0}%"></i></div><div class="s" style="margin-top:6px">${M(shelf)} on shelves · ${M(def)} owed</div>`)}</div>`;}
+function vOverview(us,a,b){const ps=us.map(pos),r=agg(us,a,b);const shelf=ps.reduce((x,p)=>x+p.shelf,0),avg=ps.reduce((x,p)=>x+p.avg,0),cover=avg?shelf/avg:0;
+ const al=[];ps.forEach(p=>{const st=status(p);if(st[0]==='bad'||(st[0]==='warn'&&st[1]!=='Low stock'))al.push([st[0],`<b>${E(nm(p.u))}</b>: ${st[1].toLowerCase()} · ${M(p.def)} sold and not yet remitted.`]);if(p.low.length)al.push(['warn',`<b>${E(nm(p.u))}</b>: ${p.low.length} product${p.low.length>1?'s':''} below reorder level (${p.low.slice(0,2).map(k=>E(k.name)).join(', ')}${p.low.length>2?'…':''}).`]);if(p.pend)al.push(['info',`<b>${E(nm(p.u))}</b> sent ${M(p.pend)} waiting to be confirmed in Remittance.`]);p.open.forEach(d=>al.push(['info',`<b>${E(d.code||'Delivery')}</b> to ${E(nm(p.u))} is ${['pending','picked up','in transit'][d.status]||'open'} · ${M(dv(d))}.`]));if(p.cyc&&p.cyc.auditAt){const da=Math.round((p.cyc.auditAt-Date.now())/864e5);if(da<=7)al.push([da<0?'warn':'info',`<b>${E(nm(p.u))}</b> day-28 audit ${da<0?'overdue by '+(-da)+' days':da===0?'due today':'due in '+da+' days'}.`]);}});
+ const per=ps.map(p=>({p,r:agg([p.u],a,b)})),mx=Math.max(1,...per.map(x=>Math.max(x.r.s,x.r.rem)));
+ return `${tiles(us,a,b,ps)}
+ <div class="cc-g cc-k4">
+ <div class="cc-card"><div class="cc-ch" style="margin:0"><div><p style="margin:0">Gross profit</p><h3 style="font-size:22px;margin-top:4px">${M(r.g)}</h3></div></div><div class="cc-tr" style="margin-top:10px"><i class="cc-a" style="width:${mg()*100}%"></i></div><p class="cc-note" style="margin-top:6px">${PC(mg())} margin from Terms and settings</p></div>
+ <div class="cc-card"><div class="cc-ch" style="margin:0"><div><p style="margin:0">Stock on shelves</p><h3 style="font-size:22px;margin-top:4px">${M(shelf)}</h3></div></div><div class="cc-tr" style="margin-top:10px;position:relative"><i class="${cover&&cover<20?'cc-b':'cc-a'}" style="width:${Math.min(100,cover/60*100)}%"></i><span class="cc-mk" style="left:46.6%"></span></div><p class="cc-note" style="margin-top:6px">${cover?cover.toFixed(0)+' days of cover at the recent sales rate':'no audited sales yet to measure cover'} · mark = one 28-day cycle</p></div>
+ <div class="cc-card"><div class="cc-ch" style="margin:0"><div><p style="margin:0">Re-supply delivered</p><h3 style="font-size:22px;margin-top:4px">${M(r.dv)}</h3></div></div><div class="cc-dots">${Array.from({length:Math.min(r.dn,40)},()=>'<i></i>').join('')}</div><p class="cc-note" style="margin-top:6px">${r.dn} deliveries in the period</p></div>
+ <div class="cc-card"><div class="cc-ch" style="margin:0"><div><p style="margin:0">Unit-holder payouts</p><h3 style="font-size:22px;margin-top:4px">${M(r.pay)}</h3></div></div><p class="cc-note" style="margin-top:10px">${(S.payouts||[]).filter(x=>{const d=D(x.date);return d!=null&&d>=a&&d<=b;}).length} payout runs in the period · target ${PC((S.st&&S.st.qRate)||1/12)} every ${(S.st&&S.st.cycleDays)||90} days</p></div></div>
+ <div class="cc-g cc-two">${card('Sales against remittances',`${dtx(a)} to ${dtx(b)} · hover a column for figures`,cols(buckets(a,b,CCS.per==='day'?'d':autoG(a,b)),us),lg([['cc-a','Sales audited'],['cc-b','Remitted']]))}
+ ${card('Needs attention',`${al.length} item${al.length===1?'':'s'}`,`<div class="cc-al">${al.length?al.slice(0,8).map(([c,t])=>`<div class="${c}"><i></i><span>${t}</span></div>`).join(''):'<div class="ok"><i></i><span>Every mart is remitting and stocked.</span></div>'}</div>`)}</div>
+ <div class="cc-g cc-half">${card('Sold and collected, by mart','this period',`<div class="cc-rows">${per.map(({p,r})=>`<div class="cc-row"><span class="t">${E(sn(p.u))}</span><div class="cc-tr"><i class="cc-a" style="width:${Math.min(r.rem,r.s||r.rem)/mx*100}%"></i><i class="cc-b" style="width:${Math.max(0,r.s-r.rem)/mx*100}%"></i></div><b>${r.s?PC(Math.min(1,r.rem/r.s)):'—'}</b></div>`).join('')}</div>`,lg([['cc-a','Remitted'],['cc-b','Owed']]))}
+ ${card('Share of sales',`${dtx(a)} to ${dtx(b)}`,donut(per.map(({p,r})=>({l:nm(p.u),v:r.s,c:col(p.u)}))))}</div>
+ ${martsTable(ps,a,b)}`;}
+function martsTable(ps,a,b){let T={s:0,rem:0,def:0,exp:0,sh:0};const rows=ps.map(p=>{const r=agg([p.u],a,b);T.s+=r.s;T.rem+=r.rem;T.def+=p.def;T.exp+=p.exp;T.sh+=p.shelf;return `<tr><td>${who(p.u)}</td><td class="r n">${M(r.s)}</td><td class="r n">${M(r.rem)}</td><td class="r n ${p.defDays>=2?'cc-neg':''}">${M(p.def)}</td><td class="r n">${M(p.exp)}</td><td class="r n">${M(p.shelf)}</td><td class="n" style="line-height:1.35">${nextTxt(p)}</td><td>${chip(status(p))}</td></tr>`;}).join('');
+ return card('Marts at a glance','sales and remitted for the period; deficit, exposure and stock as of today',tbl([['Mart'],['Sales','r'],['Remitted','r'],['Deficit (sales)','r'],['Exposure (stock)','r'],['On shelf','r'],['Re-supply'],['Status']],rows,`<tfoot><tr><td>All marts</td><td class="r n">${M(T.s)}</td><td class="r n">${M(T.rem)}</td><td class="r n">${M(T.def)}</td><td class="r n">${M(T.exp)}</td><td class="r n">${M(T.sh)}</td><td colspan="2"></td></tr></tfoot>`));}
+function nextTxt(p){const ra=p.cyc&&p.cyc.restockAt?Math.floor(p.cyc.restockAt/864e5):null;const nx=p.open[0]?'<span>'+E(p.open[0].code||'open')+' on the way</span>':ra!=null?(ra<TD()?`<span class="cc-neg">${dsx(ra)} due</span>`:dsx(ra)):'—';return `<small style="color:#5C6A55">Last</small> ${p.last&&delDay(p.last)!=null?dsx(delDay(p.last)):'—'}<br><small style="color:#5C6A55">Next</small> ${nx}`;}
+/* ---------- SALES ---------- */
+function vSales(us,a,b){const r=agg(us,a,b),n=b-a+1,ps=us.map(pos);const per=ps.map(p=>({p,r:agg([p.u],a,b)})).sort((x,y)=>y.r.s-x.r.s);
+ const cyc=recs().filter(x=>us.some(u=>u.id===x.shopId)).filter(x=>{const d=D(x.auditAt);return d!=null&&d>=a&&d<=b;}).sort((x,y)=>D(y.auditAt)-D(x.auditAt));
+ const subs=(S.sreps||[]).filter(x=>us.some(u=>u.id===x.userId)).filter(x=>{const d=D(x.at),la=lastAud(x.userId);return d!=null&&(la==null||d>la);});
+ const pq={};(S.deliveries||[]).filter(d=>d.kind!=='stake'&&d.status===3&&us.some(u=>u.id===own(d))).forEach(d=>{const x=delDay(d);if(x==null||x<a||x>b)return;(d.lines||[]).forEach(l=>{pq[l.sku]=(pq[l.sku]||0)+(+l.qty||0);});});
+ const prod=Object.entries(pq).map(([k,q])=>{const kk=skuOf(k);return kk?{k:kk,q,v:q*kk.price}:null;}).filter(Boolean).sort((x,y)=>y.v-x.v);const pm=prod[0]?prod[0].v:1;
+ const mb=buckets(Math.max(first(),TD()-364),TD(),'m').reverse().slice(0,8);const mmax={};us.forEach(u=>mmax[u.id]=Math.max(1,...mb.map(([x,y])=>agg([u],x,y).s)));
+ return `<div class="cc-g cc-k4">${gl('Sales audited',M(r.s),`<div class="s">${r.nAud} audit${r.nAud===1?'':'s'} in the period</div>`)}${gl('Average a day',M(r.s/n),`<div class="s">across ${us.length} mart${us.length>1?'s':''}</div>`)}${gl('Submitted, awaiting audit',M(r.sub),`<div class="s">sales sent in since each mart’s last audit</div>`,'am')}${gl('Gross profit',M(r.g),`<div style="display:flex;align-items:center;gap:10px;margin-top:6px">${wring(mg(),PC(mg()).replace('.7%','.7'))}<div class="s">margin on audited sales</div></div>`)}</div>
+ ${card('Sales by '+({d:'day',w:'week',m:'month',q:'quarter'})[autoG(a,b)],'bars are audited sales; the line of orange bars is what was remitted',cols(buckets(a,b,CCS.per==='day'?'d':autoG(a,b)),us),lg([['cc-a','Sales audited'],['cc-b','Remitted']]))}
+ <div class="cc-g cc-half">${card('Share by mart','audited sales in the period',donut(per.map(x=>({l:nm(x.p.u),v:x.r.s,c:col(x.p.u)}))))}
+ ${card('What sold, by product','restock orders replace what each mart sold, so they show the product mix',prod.length?`<div class="cc-rows">${prod.map(x=>`<div class="cc-row"><span class="t">${E(kn(x.k))}</span><div class="cc-tr"><i class="cc-a" style="width:${x.v/pm*100}%"></i></div><b class="cc-pv">${M(x.v)}<small>${x.q.toLocaleString()} units</small></b></div>`).join('')}</div>`:'<div class="cc-empty">No restock deliveries in this period yet.</div>')}</div>
+ ${card('Monthly sales heat map','darker = a stronger month for that mart',`<div class="cc-tw"><table class="cc-heat"><thead><tr><th>Month</th>${us.map(u=>`<th class="r">${E(sn(u))}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>${mb.map(([x,y,l])=>{let t=0;return `<tr><td class="n"><b>${l}</b></td>${us.map(u=>{const v=agg([u],x,y).s;t+=v;const al=v?Math.min(.85,v/mmax[u.id]*.8):0;return `<td class="r n h" style="background:rgba(62,122,30,${al.toFixed(2)});color:${al>.45?'#fff':'inherit'}">${v?M(v):'—'}</td>`;}).join('')}<td class="r n"><b>${M(t)}</b></td></tr>`;}).join('')}</tbody></table></div>`)}
+ <div class="cc-g cc-half">${card('Audit cycles','audited sales recorded in the period',tbl([['Mart'],['Cycle','r'],['Audited','r'],['Sales','r']],cyc.map(x=>`<tr><td>${who(U(x.shopId),'')}</td><td class="r n">${E(x.k)}</td><td class="r n">${dsx(D(x.auditAt))}</td><td class="r n"><b>${M(+x.sold||0)}</b></td></tr>`).join('')))}
+ ${card('Submitted, awaiting audit','sales sent in by marts since their last audit',tbl([['Mart'],['Sent','r'],['Amount','r']],subs.map(x=>`<tr><td>${who(U(x.userId),'')}</td><td class="r n">${dsx(D(x.at))}</td><td class="r n"><b>${M(+x.amount||0)}</b></td></tr>`).join('')))}</div>`;}
+/* ---------- STOCK ---------- */
+function vStock(us){const ps=us.map(pos);const shelf=ps.reduce((x,p)=>x+p.shelf,0),avg=ps.reduce((x,p)=>x+p.avg,0),low=ps.reduce((x,p)=>x+p.low.length,0),cost=ps.reduce((x,p)=>x+p.stockCost,0);
+ const lines=SKUS.map(k=>{let q=0,ro=0;ps.forEach(p=>{q+=p.stock[k.id]||0;ro+=k.reorder*p.ps.filter(s=>s.stage==='trading').length;});return {k,q,ro,v:q*k.cost,f:ro?q/ro:0};}).filter(l=>l.ro||l.q).sort((x,y)=>x.f-y.f);
+ const comp=lines.slice().sort((x,y)=>y.v-x.v),tv=comp.reduce((a,l)=>a+l.v,0),shades=['#1D4107','#3E7A1E','#5E9A33','#8CC15A','#B5D98E','#D5EBC0'],top=comp.slice(0,5),oth=comp.slice(5).reduce((a,l)=>a+l.v,0),parts=[...top.map((l,i)=>[kn(l.k),l.v,shades[i]]),...(oth?[['Other products',oth,shades[5]]]:[])];
+ const lastC=ps.map(p=>p.counted).filter(x=>x!=null);
+ return `<div class="cc-g cc-k4">${gl('Stock on shelves',M(shelf),`<div class="s">stock received less audited sales · ${M(cost)} counted at cost</div>`)}${gl('Days of cover',avg?(shelf/avg).toFixed(0)+' days':'—',`<div style="display:flex;align-items:center;gap:10px;margin-top:6px">${wring(avg?Math.min(1,shelf/avg/56):0,avg?Math.round(shelf/avg)+'d':'—')}<div class="s">at the last 60 days’ audited sales</div></div>`)}${gl('Lines below reorder level',String(low),`<div class="s">products across marts at or under their reorder point</div>`,'am')}${gl('Last stock count',lastC.length?dsx(Math.max(...lastC)):'—',`<div class="s">monthly count by the mart, checked at the audit</div>`)}</div>
+ <div class="cc-g cc-half">${card('Stock against reorder level, by product','100% = at the reorder point; lowest first',lines.length?`<div class="cc-rows">${lines.map(l=>`<div class="cc-row"><span class="t">${E(kn(l.k))}</span><div class="cc-tr" style="position:relative"><i class="${l.f<1?'cc-c':l.f<1.5?'cc-b':'cc-a'}" style="width:${Math.min(100,l.f/4*100)}%"></i><span class="cc-mk" style="left:25%"></span></div><b class="cc-pv">${l.q.toLocaleString()}<small>units · ${PC(l.f).replace('.0%','%')}</small></b></div>`).join('')}</div>`:'<div class="cc-empty">No counted stock on trading packages yet.</div>',lg([['cc-c','Below reorder'],['cc-b','Close'],['cc-a','Healthy']]))}
+ ${card('What the shelves hold','counted stock value at cost, by product',tv?`<div class="cc-tr" style="height:40px;border-radius:12px">${parts.map(([l,v,c])=>`<i style="width:${v/tv*100}%;background:${c};border-right:2px solid #fff"></i>`).join('')}</div><div class="cc-dl" style="margin-top:14px">${parts.map(([l,v,c])=>`<div><i style="background:${c}"></i><span>${E(l)}</span><b class="n">${M(v)}</b></div>`).join('')}</div>`:'<div class="cc-empty">No counted stock yet.</div>')}</div>
+ ${card('Stock by mart','received, sold and on the shelf, all time',tbl([['Mart'],['Received','r'],['Sold (audited)','r'],['On shelf','r'],['Counted at cost','r'],['Last count','r'],['Below reorder','r']],ps.map(p=>`<tr><td>${who(p.u)}</td><td class="r n">${M(p.iss)}</td><td class="r n">${M(p.sold)}</td><td class="r">${mbar(p.shelf,Math.max(1,...ps.map(x=>x.shelf)),M(p.shelf))}</td><td class="r n">${M(p.stockCost)}</td><td class="r n">${p.counted!=null?dsx(p.counted):'—'}</td><td class="r">${p.low.length?`<span class="cc-chip warn">${p.low.length}</span>`:'<span class="cc-chip ok">0</span>'}</td></tr>`).join('')))}`;}
+/* ---------- RE-SUPPLY ---------- */
+function vResupply(us,a,b){const ps=us.map(pos);const ids=new Set(us.map(u=>u.id));const L=(S.deliveries||[]).filter(d=>ids.has(own(d))).filter(d=>{const x=delDay(d)||ordDay(d);return d.status<3||(x!=null&&x>=a&&x<=b);}).sort((p,q)=>(ordDay(q)||0)-(ordDay(p)||0));const del=L.filter(d=>d.status===3),open=L.filter(d=>d.status<3);
+ const nextR=ps.map(p=>p.cyc&&p.cyc.restockAt?Math.floor(p.cyc.restockAt/864e5):null).filter(x=>x!=null&&x>=TD()).sort((x,y)=>x-y)[0];
+ const cd=[];for(let d=TD()-6;d<=TD()+7;d++)cd.push(d);const xc=d=>(d<TD()-3||d>TD()+3)?' x':'';const pc=s=>s===3?'linear-gradient(180deg,#8CC15A,#3E7A1E)':s===2?'linear-gradient(180deg,#7FB3E6,#285B8C)':'linear-gradient(180deg,#F5B57A,#EC7C27)';
+ const cal=`<div class="cc-cal"><div class="c"><span></span>${cd.map(d=>`<span class="d hd n${xc(d)}${d===TD()?' now':''}"><small>${WD[new Date(d*864e5).getUTCDay()]}</small>${new Date(d*864e5).getUTCDate()}</span>`).join('')}</div>${ps.map(p=>{const ra=p.cyc&&p.cyc.restockAt?Math.floor(p.cyc.restockAt/864e5):null;return `<div class="c"><span class="t">${E(sn(p.u))}</span>${cd.map(d=>{const x=(S.deliveries||[]).find(z=>own(z)===p.u.id&&(z.status===3?delDay(z):ordDay(z))===d);return `<span class="d${d===TD()?' today':''}${xc(d)}" title="${x?E((x.code||'')+' · '+M(dv(x))):ra===d?'Restock due':''}">${x?`<i class="p" style="background:${pc(x.status)}"></i>`:ra===d?'<i class="q"></i>':''}</span>`;}).join('')}</div>`;}).join('')}</div>`;
+ return `<div class="cc-g cc-k4">${gl('Delivered in period',String(del.length),`<div class="s">${M(del.reduce((x,d)=>x+dv(d),0))} of stock delivered</div>`)}${gl('Restocks delivered',M(del.filter(d=>d.kind!=='stake').reduce((x,d)=>x+dv(d),0)),`<div class="s">replacing what sold · opening stock is separate</div>`)}${gl('Open orders',String(open.length),`<div class="s">${M(open.reduce((x,d)=>x+dv(d),0))} pending, picked up or in transit</div>`)}${gl('Next restock due',nextR!=null?dsx(nextR):'—',`<div class="s">after the mart’s day-28 audit</div>`,'am')}</div>
+ ${card('Delivery calendar','<span class="cc-l14">last 7 days and next 7</span><span class="cc-l7">3 days either side</span>; today outlined',cal,`<div class="cc-lg"><span><i class="cc-a"></i>Delivered</span><span><i style="background:#285B8C"></i>In transit</span><span><i class="cc-b"></i>Ordered</span><span><i style="border:2px dashed #EC7C27;background:none"></i>Restock due</span></div>`)}
+ ${card('Re-order by mart','the next restock replaces the last audited cycle’s sales',tbl([['Mart'],['Last delivered'],['Next restock'],['Suggested restock','r'],['Products below reorder']],ps.map(p=>`<tr><td>${who(p.u)}</td><td class="n">${p.last&&delDay(p.last)!=null?dtx(delDay(p.last)):'—'}</td><td class="n">${nextTxt(p).split('<br>')[1].replace('<small style="color:#5C6A55">Next</small> ','')}</td><td class="r n"><b>${p.lastCycle?M((+p.lastCycle.sold||0)*(1-mg())):'—'}</b>${p.lastCycle?'<small style="display:block;color:#5C6A55">at cost, cycle '+E(p.lastCycle.k)+'</small>':''}</td><td>${p.low.length?p.low.map(k=>E(k.name)).join(', '):'<span class="cc-note" style="margin:0">none</span>'}</td></tr>`).join('')))}
+ ${card('Deliveries',`${L.length} in the period and still open${L.length>15?' · newest 15':''}`,tbl([['Delivery'],['Ordered'],['Delivered'],['Lines','r'],['Value','r'],['Status']],L.slice(0,15).map(d=>`<tr><td>${who(U(own(d)),(d.code||'')+(d.kind==='stake'?' · opening stock':' · restock'))}</td><td class="n">${ordDay(d)!=null?dsx(ordDay(d)):'—'}</td><td class="n">${delDay(d)!=null?dsx(delDay(d)):'—'}</td><td class="r n">${(d.lines||[]).length}</td><td class="r n"><b>${M(dv(d))}</b></td><td>${chip(d.status===3?['ok','Delivered']:d.status===2?['info','In transit']:['warn',['Pending','Picked up'][d.status]||'Open'])}</td></tr>`).join('')))}`;}
+/* ---------- REMITTANCES ---------- */
+function vRemit(us,a,b){const ps=us.map(pos),r=agg(us,a,b);const def=ps.reduce((x,p)=>x+Math.max(0,p.def),0),exp=ps.reduce((x,p)=>x+Math.max(0,p.exp),0),mx=Math.max(1,...ps.map(p=>p.exp));
+ const R=(S.remits||[]).filter(x=>us.some(u=>u.id===x.userId)).filter(x=>{const d=D(x.settledAt||x.date);return x.status==='pending'||(d!=null&&d>=a&&d<=b);}).sort((p,q)=>String(q.date).localeCompare(String(p.date)));
+ const age=p=>{if(p.def<=0)return ['ok','Clear'];const last=p.lastRem!=null?TD()-p.lastRem:999;return p.defDays>=7||last>35?['bad','Over 7 days']:p.defDays>=2?['bad','2–7 days']:['warn','Under 2 days'];};
+ return `<div class="cc-g cc-k4">${gl('Remitted in period',M(r.rem),`<div style="display:flex;align-items:center;gap:10px;margin-top:6px">${wring(r.s?r.rem/r.s:0,r.s?Math.round(Math.min(1,r.rem/r.s)*100)+'%':'—')}<div class="s">${r.nRem} confirmed remittance${r.nRem===1?'':'s'}</div></div>`)}${gl('Waiting to confirm',M(ps.reduce((x,p)=>x+p.pend,0)),`<div class="s">sent by marts, not yet matched to the escrow account</div>`)}${gl('Deficit · sales-based',M(def),`<div class="s">sold − remitted, all time</div>`,'am')}${gl('Exposure · stock-based',M(exp),`<div class="s">received − remitted − returned</div>`,'am')}</div>
+ ${card('Collection rate by mart','share of audited sales remitted, all time',`<div class="cc-rings">${ps.map(p=>`<div class="cc-rc">${ring(p.sold?p.rem/p.sold:0,84,col(p.u),'#E3EBD9',p.sold?Math.round(Math.min(1,p.rem/p.sold)*100)+'%':'—','collected','#16260C')}<b>${E(sn(p.u))}</b><small>${M(Math.max(0,p.def))} owed</small></div>`).join('')}</div>`)}
+ ${card('What makes up each mart’s exposure','stock received and not yet paid for: cash owed plus stock still on the shelf',`<div class="cc-rows">${ps.map(p=>`<div class="cc-row"><span class="t">${E(sn(p.u))}</span><div class="cc-tr"><i class="cc-b" style="width:${Math.max(0,p.def)/mx*100}%"></i><i class="cc-d" style="width:${p.shelf/mx*100}%"></i></div><b>${M(p.exp)}</b></div>`).join('')}</div>`,lg([['cc-b','Owed (sales-based)'],['cc-d','On the shelf']]))}
+ ${card('Deficit by mart, side by side','all time, as of '+dtx(TD()),tbl([['Mart'],['Sold','r'],['Remitted','r'],['Deficit (sales)','r'],['Stock received','r'],['Exposure (stock)','r'],['Last remitted'],['Aging']],ps.map(p=>`<tr><td>${who(p.u)}</td><td class="r n">${M(p.sold)}</td><td class="r n">${M(p.rem)}</td><td class="r n ${p.defDays>=2?'cc-neg':''}">${M(p.def)}</td><td class="r n">${M(p.iss)}</td><td class="r n"><b>${M(p.exp)}</b></td><td class="n">${p.lastRem!=null?dsx(p.lastRem):'—'}</td><td>${chip(age(p))}</td></tr>`).join('')))}
+ ${card('Remittance ledger',`${R.length} in the period or waiting${R.length>20?' · newest 20':''}`,tbl([['Mart'],['Date'],['Reference'],['Amount','r'],['Status']],R.slice(0,20).map(x=>`<tr><td>${who(U(x.userId),'')}</td><td class="n">${D(x.settledAt||x.date)!=null?dsx(D(x.settledAt||x.date)):'—'}</td><td class="n">${E(x.ref||'')}</td><td class="r n"><b>${MF(x.amount)}</b></td><td>${chip(x.status==='confirmed'?['ok','Confirmed']:x.status==='pending'?['info','To confirm']:['bad','Declined'])}</td></tr>`).join('')))}`;}
+/* ---------- FINANCIALS ---------- */
+function vFin(us){const f0=first(),fa=CCS.gr,lim={d:[TD()-29,TD()],w:[TD()-83,TD()],m:[f0,TD()],q:[f0,TD()],y:[f0,TD()],l:[f0,TD()]}[fa],x0=Math.max(f0,lim[0]),fb=buckets(x0,lim[1],fa).reverse(),W=agg(us,x0,lim[1]),L=agg(us,f0,TD()),gl2=GR.find(x=>x[0]===fa)[1].toLowerCase();
+ const frows=fb.map(([x,y,l])=>{const q=agg(us,x,y);return `<tr><td class="n"><b>${l}</b>${fa==='d'||fa==='l'?'':`<small style="display:block;color:#5C6A55">${dsx(x)} – ${dsx(y)}</small>`}</td><td class="r n">${M(q.s)}</td><td class="r n">${M(q.c)}</td><td class="r n">${M(q.g)}</td><td class="r n">${q.s?PC(q.g/q.s):'—'}</td><td class="r n">${M(q.rem)}</td><td class="r n ${q.def>0&&q.def>q.s*.05?'cc-neg':''}">${M(q.def)}</td><td class="r n">${M(q.dv)}</td><td class="r n">${M(q.pay)}</td><td class="r n ${q.net<0?'cc-neg':''}"><b>${M(q.net)}</b></td></tr>`;}).join('');
+ const fcards=fb.map(([x,y,l])=>{const q=agg(us,x,y),cr=q.s?Math.min(1,q.rem/q.s):0;return `<div class="cc-fc"><div class="top"><div><b>${l}</b>${fa==='d'||fa==='l'?'':`<small>${dsx(x)} – ${dsx(y)}</small>`}</div><span class="cc-pill ${q.net<0?'neg':''}">Net ${M(q.net)}</span></div><div class="cc-tr"><i class="cc-a" style="width:${cr*100}%"></i><i class="cc-b" style="width:${q.s?(1-cr)*100:0}%"></i></div><dl><div><dt>Sales</dt><dd>${M(q.s)}</dd></div><div><dt>Gross profit</dt><dd>${M(q.g)}</dd></div><div><dt>Margin</dt><dd>${q.s?PC(q.g/q.s):'—'}</dd></div><div><dt>Remitted</dt><dd>${M(q.rem)}</dd></div><div><dt>Re-supply</dt><dd>${M(q.dv)}</dd></div><div><dt>Payouts</dt><dd>${M(q.pay)}</dd></div></dl></div>`;}).join('');
+ return `<div class="cc-g cc-k4">${gl('Lifetime sales',M(L.s),`<div class="s">audited, since ${dtx(f0)}</div>`)}${gl('Lifetime gross profit',M(L.g),`<div class="s">${PC(mg())} margin</div>`)}${gl('Lifetime remitted',M(L.rem),`<div style="display:flex;align-items:center;gap:10px;margin-top:6px">${wring(L.s?L.rem/L.s:0,L.s?Math.round(Math.min(1,L.rem/L.s)*100)+'%':'—')}<div class="s">of audited sales</div></div>`)}${gl('Lifetime payouts',M(L.pay),`<div class="s">paid to unit holders</div>`,'am')}</div>
+ <div class="cc-card" style="padding-bottom:12px"><div class="cc-ch" style="margin:0"><div><h3>Statement period</h3><p>${dtx(x0)} to ${dtx(lim[1])}</p></div><div class="cc-seg" role="group" aria-label="Statement period">${GR.map(([k,t])=>`<button data-ccg="${k}" class="${k===fa?'on':''}">${t}</button>`).join('')}</div></div></div>
+ <div class="cc-g cc-half">${card('From sales to gross profit',`${dtx(x0)} to ${dtx(lim[1])}`,wf([{l:'Sales audited',v:W.s,t:1},{l:'Cost of goods',v:W.c},{l:'Gross profit',v:W.g,t:1}]))}${card('Where the cash went','net cash '+M(W.net),wf([{l:'Remitted',v:W.rem,t:1},{l:'Unit-holder payouts',v:W.pay},{l:W.net<0?'Shortfall':'Net kept',v:Math.abs(W.net),t:1}]))}</div>
+ ${fa==='l'?'':card('Sales against remittances, '+gl2,'hover a column for figures',cols(buckets(x0,lim[1],fa),us),lg([['cc-a','Sales audited'],['cc-b','Remitted']]))}
+ ${card('Financial statement, '+gl2,'newest first'+(fa==='d'?' · last 30 days':fa==='w'?' · last 12 weeks':''),`<div class="cc-tw cc-ftab"><table><thead><tr><th>Period</th><th class="r">Sales</th><th class="r">Cost of goods</th><th class="r">Gross profit</th><th class="r">Margin</th><th class="r">Remitted</th><th class="r">Deficit</th><th class="r">Re-supply</th><th class="r">Payouts</th><th class="r">Net cash</th></tr></thead><tbody>${frows}</tbody></table></div><div class="cc-cards">${fcards}</div><p class="cc-note">Sales are each mart’s audited sales, dated at its day-28 audit. Remitted counts confirmed remittances only. Re-supply is stock delivered, funded by unit capital and released after reconciliation, so net cash = remitted − unit-holder payouts. Mart running costs sit with FOODCORE Marts and are not in this ledger.</p>`)}`;}
+/* ---------- MARTS ---------- */
+function vMarts(){const ps=marts().map(pos);const pipe=S.stores.filter(s=>s.stage!=='trading');const per=(S.st&&S.st.slotsPerStore)||40,price=(S.st&&S.st.slotPrice)||2e6;
+ return `<div class="cc-g cc-outs">${ps.map(p=>{const st=status(p);return `<div class="cc-gl"><div class="cc-oc"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="display:flex;gap:10px;align-items:center"><span class="cc-av" style="background-color:${col(p.u)}">${E(ini(p.u))}</span><h3>${E(nm(p.u))}</h3></div>${chip(st)}</div><div class="meta">${E(p.u.area||p.u.city||'')}${p.u.joined?' · since '+dtx(D(p.u.joined)):''}</div><div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">${ring(p.sold?p.rem/p.sold:0,76,'#C8EFA2','rgba(255,255,255,.15)',p.sold?Math.round(Math.min(1,p.rem/p.sold)*100)+'%':'—','collected','#fff')}<div class="meta" style="margin:0">${p.cap?`${p.units} of ${p.cap} units funded<br>${M(p.units*price)} stock capital`:'No investment package linked'}</div></div><dl><dt>Sold, all time</dt><dd>${M(p.sold)}</dd><dt>Remitted</dt><dd>${M(p.rem)}</dd><dt>Deficit (sales)</dt><dd>${M(p.def)}</dd><dt>Exposure (stock)</dt><dd>${M(p.exp)}</dd><dt>On shelf</dt><dd>${M(p.shelf)}</dd><dt>Next restock</dt><dd>${p.cyc&&p.cyc.restockAt?dsx(Math.floor(p.cyc.restockAt/864e5)):'—'}</dd></dl></div></div>`;}).join('')}
+ ${pipe.map(s=>{const u=slots(s);return `<div class="cc-card"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${E(s.name)}</h3><span class="cc-chip warn">${s.stage==='funding'?'Funding':E(s.stage||'')}</span></div><p class="cc-note" style="margin:2px 0 12px">${E(s.city||'')}${s.target?' · opens '+E(s.target):''}</p><div style="display:flex;gap:14px;align-items:center">${ring(u/per,76,'#3E7A1E','#E3EBD9',u+'/'+per,'units','#16260C')}<p class="cc-note" style="margin:0">${M(u*price)} raised of ${M(per*price)}<br>${per-u} units still open</p></div></div>`;}).join('')}</div>`;}
+/* ---------- SHELL ---------- */
+window.ccOwed=()=>marts().map(pos).filter(p=>(p.def>0&&p.defDays>=2)||p.pend>0).length;
+window.faCommand=function(){
+ if(!marts().length)return `<div class="fx-panel cc"><h2>Command Centre</h2><div class="cc-empty">No FOODCORE Marts yet. They appear here once a mart account is created.</div></div>`;
+ if(CCS.out!=='all'&&!marts().some(u=>u.id===CCS.out))CCS.out='all';
+ const us=sel(),[a,b]=span();let body='';
+ try{body={overview:vOverview,sales:vSales,stock:vStock,resupply:vResupply,remit:vRemit,fin:vFin,marts:vMarts}[CCS.tab](us,a,b);}catch(e){body=`<div class="cc-empty">This section could not load: ${E(e.message)}</div>`;}
+ return `<div class="fx-panel cc">${head()}${body}</div>`;
+};
+function upd(){try{for(const t of document.querySelectorAll('.cc table.cc-st')){const hs=[...t.tHead.rows[0].cells].map(c=>c.textContent);for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>{if(!c.dataset.l)c.dataset.l=hs[i]||'';});}}catch(e){}}
+new MutationObserver(()=>{if(document.querySelector('.cc table.cc-st td:not([data-l])'))upd();}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ccp],[data-ccg],[data-cct]');if(!b||!b.closest('.cc'))return;e.preventDefault();if(b.dataset.ccp)CCS.per=b.dataset.ccp;if(b.dataset.ccg)CCS.gr=b.dataset.ccg;if(b.dataset.cct){CCS.tab=b.dataset.cct;}render();if(b.dataset.cct){const c=document.querySelector('.cc');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'});}});
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('select[data-cco]');if(!s)return;CCS.out=s.value;render();});
+try{if(typeof route==='function'&&route()==='admin-command')render();}catch(e){}
+})();
+
+</script>
+<script>
+/* At tafiki.com/command the app takes the backend address from the main site's own tafiki-api tag, so one setting
+   (in web/index.html) switches the website, the console and the command centre between demo and live together. */
+async function start(){
+ if(!API_BASE&&/^\/command(\/|$)/.test(location.pathname)){
+  try{const r=await fetch('/',{cache:'no-store',credentials:'same-origin'});const t=await r.text();
+   const m=t.match(/<meta[^>]+name=["']tafiki-api["'][^>]*content=["']([^"']*)["']/i)||t.match(/<meta[^>]+content=["']([^"']*)["'][^>]*name=["']tafiki-api["']/i);
+   if(m&&/^https:\/\//.test(m[1])){API_BASE=m[1].replace(/\/$/,'');LIVE=true;APP.state='boot';}
+  }catch(e){}
+ }
+ boot();
+}
+start();
+</script>
+</body>
+</html>

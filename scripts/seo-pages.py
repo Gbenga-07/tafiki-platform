@@ -265,7 +265,7 @@ open(os.path.join(WEB, 'faq', 'index.html'), 'w').write(page('faq', 'Investing i
 # robots.txt
 bots = ['GPTBot','OAI-SearchBot','ChatGPT-User','ClaudeBot','Claude-User','Claude-SearchBot','anthropic-ai','PerplexityBot','Perplexity-User',
         'Google-Extended','Googlebot','Bingbot','Applebot','Applebot-Extended','meta-externalagent','Amazonbot','DuckAssistBot','cohere-ai','YouBot','CCBot']
-priv = ['/console','/control','/mart','/tester','/testing','/api/']
+priv = ['/console','/control','/command','/mart','/tester','/testing','/api/']
 r = '# tafiki.com: public pages are open to search engines and AI assistants.\n# Account areas are not for indexing.\n\n'
 for b in bots: r += f'User-agent: {b}\n'
 r += 'Allow: /\n' + ''.join(f'Disallow: {x}\n' for x in priv) + '\nUser-agent: *\nAllow: /\n' + ''.join(f'Disallow: {x}\n' for x in priv)

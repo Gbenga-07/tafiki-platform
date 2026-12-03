@@ -24,6 +24,7 @@ User-agent: CCBot
 Allow: /
 Disallow: /console
 Disallow: /control
+Disallow: /command
 Disallow: /mart
 Disallow: /tester
 Disallow: /testing
@@ -33,6 +34,7 @@ User-agent: *
 Allow: /
 Disallow: /console
 Disallow: /control
+Disallow: /command
 Disallow: /mart
 Disallow: /tester
 Disallow: /testing
