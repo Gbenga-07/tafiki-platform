@@ -22,19 +22,23 @@ after(async () => { await db.destroy(); });
 
 test('every investor gets a personal referral link', async () => {
   const r = await ada.get('/api/me/referrals'); assert.equal(r.status, 200);
-  code = r.body.code; assert.match(code, /^TF[A-Z2-9]{6}$/); assert.match(r.body.link, new RegExp('/\\?ref=' + code + '$'));
+  code = r.body.code; assert.equal(code, 'test.a'); assert.match(r.body.link, /\/test\.a$/);
+  const b2 = agent(app); await reg(b2, 'Abi', 'abi@example.com'); assert.equal((await b2.get('/api/me/referrals')).body.code, 'test.a2'); // same surname and initial
+  const old = (await db('users').where({ email: 'ada@example.com' }).first()); assert.ok(old.ref_code === null || /^TF/.test(old.ref_code));
   assert.equal(r.body.bonusPct, 1.5); assert.equal(r.body.referrals.length, 0);
   assert.equal((await ada.get('/api/me/referrals')).body.code, code); // stays the same
 });
 
 test('a typed code can be checked before sign-up', async () => {
-  const ok = (await agent(app).get('/api/auth/referral?code=' + code.toLowerCase())).body; assert.equal(ok.valid, true); assert.equal(ok.by, 'Ada T.');
+  const ok = (await agent(app).get('/api/auth/referral?code=' + code.toUpperCase())).body; assert.equal(ok.valid, true); assert.equal(ok.by, 'Ada T.');
   assert.equal((await agent(app).get('/api/auth/referral?code=TFNOPE99')).body.valid, false);
   assert.equal((await agent(app).get('/api/auth/referral')).body.valid, false);
+  const legacy = await require('../src/lib/referrals').codeFor(await db('users').where({ email: 'ada@example.com' }).first()); // older ?ref=CODE links still work
+  assert.equal((await agent(app).get('/api/auth/referral?code=' + legacy)).body.valid, true);
 });
 
 test('signing up through the link links the new member; unknown codes are ignored', async () => {
-  bola = agent(app); const b = await reg(bola, 'Bola', 'bola@example.com', { ref: code.toLowerCase() }); assert.equal(b.status, 201); bolaId = b.body.user.id;
+  bola = agent(app); const b = await reg(bola, 'Bola', 'bola@example.com', { ref: code }); assert.equal(b.status, 201); bolaId = b.body.user.id;
   assert.equal((await db('users').where({ id: bolaId }).first()).referred_by, (await db('users').where({ email: 'ada@example.com' }).first()).id);
   const c = agent(app); const x = await reg(c, 'Chi', 'chi@example.com', { ref: 'TFNOPE99' }); assert.equal(x.status, 201);
   assert.equal((await db('users').where({ email: 'chi@example.com' }).first()).referred_by, null);

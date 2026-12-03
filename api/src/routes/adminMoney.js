@@ -20,7 +20,7 @@ r.get('/referrals', async (req, res) => {
   const db = getDb();
   let q = db('referrals as f').join('users as a', 'a.id', 'f.referrer_id').join('users as b', 'b.id', 'f.referred_id')
     .leftJoin('holdings as h', 'h.id', 'f.holding_id').leftJoin('packages as p', 'p.id', 'h.package_id')
-    .select('f.*', 'a.name as a_name', 'a.email as a_email', 'a.closed_email as a_cemail', 'a.coop_no as a_coop', 'a.ref_code as a_code',
+    .select('f.*', 'a.name as a_name', 'a.email as a_email', 'a.closed_email as a_cemail', 'a.coop_no as a_coop', 'a.ref_code as a_code', 'a.ref_slug as a_slug',
       'b.name as b_name', 'b.email as b_email', 'b.closed_email as b_cemail', 'b.coop_no as b_coop', 'b.kyc_status as b_kyc', 'h.ref as h_ref', 'h.units as h_units', 'p.name as p_name')
     .orderBy('f.created_at', 'desc').limit(5000);
   if (req.query.status) q = q.where('f.status', req.query.status);
@@ -28,7 +28,7 @@ r.get('/referrals', async (req, res) => {
   const rows = await q; const n = (v) => (v == null ? null : Number(v));
   const referrals = rows.map((x) => ({ id: x.id, status: x.status, joinedAt: x.created_at, creditedAt: x.credited_at, releasedAt: x.released_at, purchase: n(x.purchase), bonus: n(x.bonus),
     holdingRef: x.h_ref || null, units: n(x.h_units), packageName: x.p_name || null,
-    referrer: { id: x.referrer_id, name: x.a_name, email: x.a_cemail || x.a_email, coopNo: x.a_coop, code: x.a_code },
+    referrer: { id: x.referrer_id, name: x.a_name, email: x.a_cemail || x.a_email, coopNo: x.a_coop, code: x.a_slug || x.a_code },
     referred: { id: x.referred_id, name: x.b_name, email: x.b_cemail || x.b_email, coopNo: x.b_coop, kycStatus: x.b_kyc } }));
   const sum = (k, st) => referrals.filter((x) => !st || st.includes(x.status)).reduce((s, x) => s + (x[k] || 0), 0);
   res.json({ bonusPct: require('../lib/referrals').BONUS_PCT * 100, totals: { signups: referrals.length, bought: referrals.filter((x) => x.status !== 'joined').length,

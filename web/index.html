@@ -458,7 +458,7 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 @media(min-width:900px){.footer .cols.cols{grid-template-columns:1.5fr 1fr 1fr 1fr}}
 
 /* Refer and earn */
-.rf-in{text-transform:uppercase;letter-spacing:.08em}.rf-in::placeholder{text-transform:none;letter-spacing:0}
+.rf-in{letter-spacing:.02em}
 .rf-glass{background:radial-gradient(90% 120% at 0% 0%,#3C7A1C 0%,rgba(60,122,28,0) 60%),radial-gradient(80% 100% at 100% 100%,#0B1E02 0%,rgba(11,30,2,0) 60%),linear-gradient(135deg,#25520D,#173A06)}
 .rf-hero,.rf-promo,.rf-stats>div{position:relative;overflow:hidden;color:#fff;border:1px solid rgba(207,227,184,.32);
  background:radial-gradient(90% 120% at 0% 0%,#3C7A1C 0%,rgba(60,122,28,0) 60%),radial-gradient(80% 100% at 100% 100%,#0B1E02 0%,rgba(11,30,2,0) 60%),linear-gradient(135deg,#25520D,#173A06);
@@ -3384,7 +3384,10 @@ function pProtection(){
 let REG={step:1,path:'investor',d:{}};
 /* a referral link (tafiki.com/?ref=CODE) is remembered on this device until the visitor signs up */
 const refCode=()=>{try{return localStorage.getItem('tfk_ref')||'';}catch(e){return '';}};
-(()=>{try{const q=new URLSearchParams(location.search).get('ref');if(!q)return;localStorage.setItem('tfk_ref',q.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12));history.replaceState(null,'',location.pathname+(location.hash&&location.hash!=='#'?location.hash:'#register'));}catch(e){}})();
+const refNorm=v=>{v=String(v||'').trim().replace(/^\/+|\/+$/g,'');return v.includes('.')?v.toLowerCase().replace(/[^a-z0-9.-]/g,''):v.toUpperCase().replace(/[^A-Z0-9]/g,'');};
+const refOk=v=>/^[a-z][a-z-]*\.[a-z]\d*$/.test(v)||/^TF[A-Z0-9]{6}$/.test(v);
+(()=>{try{const m=location.pathname.match(/^\/([A-Za-z][A-Za-z-]*\.[A-Za-z]\d*)\/?$/),q=m?m[1]:new URLSearchParams(location.search).get('ref');if(!q)return;
+ localStorage.setItem('tfk_ref',refNorm(q).slice(0,60));history.replaceState(null,'',(m?'/':location.pathname)+(location.hash&&location.hash!=='#'?location.hash:'#register'));}catch(e){}})();
 function pRegister(){
   const s=REG.step,d=REG.d;
   const prog=`<div class="progress" style="padding:0">${[1,2,3,4].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
@@ -3393,7 +3396,7 @@ function pRegister(){
    <div class="grid g2"><div class="field"><label for="r-first">First name</label><input class="input" id="r-first" value="${esc(d.first||'')}" autocomplete="given-name"></div><div class="field"><label for="r-last">Last name</label><input class="input" id="r-last" value="${esc(d.last||'')}" autocomplete="family-name"></div></div>
    <div class="field"><label for="r-email">Email</label><input class="input" id="r-email" type="email" value="${esc(d.email||'')}" autocomplete="email"></div>
    <div class="field"><label for="r-phone">Phone</label><input class="input" id="r-phone" type="tel" value="${esc(d.phone||'')}" placeholder="+234" autocomplete="tel"></div>
-   <div class="field"><label for="r-ref">Referral code <span class="muted">(optional)</span></label><input class="input rf-in" id="r-ref" value="${esc(d.ref!==undefined?d.ref:refCode())}" placeholder="e.g. TF7K2QMX" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="note">If a Tafiki member invited you, enter their code. Leave it empty if not.</span></div>
+   <div class="field"><label for="r-ref">Referral code <span class="muted">(optional)</span></label><input class="input rf-in" id="r-ref" value="${esc(d.ref!==undefined?d.ref:refCode())}" placeholder="e.g. okafor.a" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false"><span class="note">If a Tafiki member invited you, enter their code (the end of their link, like okafor.a). Leave it empty if not.</span></div>
    <button class="btn dark" data-a="reg1">Continue</button>`;
   else if(s===2)inner=`<span class="eyebrow">Step 2 of 4</span><h2 style="font-size:28px">What would you like to do?</h2>
    <button class="choice ${REG.path==='investor'?'on':''}" data-a="regPath" data-v="investor"><div><b>Invest in FOODCORE Marts</b><span class="muted small">Buy ₦2M units backed by mart stock and earn every 90 days.</span></div></button>
@@ -3776,9 +3779,9 @@ const A={
  close:()=>closeModal(),
  scrim:(d,el,e)=>{if(e.target===el)closeModal();},
  /* register */
- reg1:async()=>{const v=id=>document.getElementById(id).value.trim();const d={first:v('r-first'),last:v('r-last'),email:v('r-email'),phone:v('r-phone'),ref:v('r-ref').toUpperCase().replace(/[^A-Z0-9]/g,'')};
+ reg1:async()=>{const v=id=>document.getElementById(id).value.trim();const d={first:v('r-first'),last:v('r-last'),email:v('r-email'),phone:v('r-phone'),ref:refNorm(v('r-ref'))};
    if(!d.first||!d.last)return toast('Add your first and last name.');if(!/^\S+@\S+\.\S+$/.test(d.email))return toast('Enter a valid email, like name@example.com.');if(d.phone.replace(/\D/g,'').length<10)return toast('Enter a phone number with at least 10 digits.');
-   if(d.ref){let ok=/^TF[A-Z0-9]{6}$/.test(d.ref),by='';if(window.LIVE){try{const r=await API('/api/auth/referral?code='+encodeURIComponent(d.ref));ok=r.valid;by=r.by||'';}catch(e){return toast('We could not check the referral code. Try again.');}}
+   if(d.ref){let ok=refOk(d.ref),by='';if(window.LIVE){try{const r=await API('/api/auth/referral?code='+encodeURIComponent(d.ref));ok=r.valid;by=r.by||'';}catch(e){return toast('We could not check the referral code. Try again.');}}
     if(!ok)return toast('We could not find that referral code. Check it, or leave the box empty.');toast(by?'Referral code accepted. Invited by '+by+'.':'Referral code accepted.');}
    try{d.ref?localStorage.setItem('tfk_ref',d.ref):localStorage.removeItem('tfk_ref');}catch(e){}
    Object.assign(REG.d,d);REG.step=2;render();},
@@ -4448,12 +4451,12 @@ function uiWallet(u){const proc=-S.tx.filter(t=>t.userId===u.id&&t.status==='pro
 /* ---------- Refer and earn: 1.5% of a referred member's first purchase, locked until its first payout ---------- */
 function refData(u){
  if(window.LIVE){if(window.REFD&&window.REFD._u===u.id)return window.REFD;if(!window.REF_L){window.REF_L=1;API('/api/me/referrals').then(r=>{window.REFD={...r,_u:u.id};}).catch(e=>{window.REFD={_u:u.id,error:e.message,referrals:[],totals:{},bonusPct:1.5};}).finally(()=>{window.REF_L=0;render();});}return null;}
- S.refs=S.refs||{};let d=S.refs[u.id];
- if(!d){const code='TF'+(String(u.id).replace(/[^A-Za-z0-9]/g,'').toUpperCase()+'K7Q4M2PX').replace(/[01IO]/g,'7').slice(0,6),D0=Date.parse(today());const dd=n=>iso(D0-n*864e5);
+ S.refs=S.refs||{};let d=S.refs[u.id];if(d&&/^TF/.test(d.code||'')){d=null;S.tx=S.tx.filter(t=>!['rft1','rft2','rft5'].includes(t.id));Object.keys(S.refs).forEach(k=>delete S.refs[k]);}
+ if(!d){const np=String(u.name||'').trim().split(/\s+/),sl=t=>String(t||'').toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,''),code=(sl(np.length>1?np[np.length-1]:np[0])||'member')+'.'+(sl(np[0])[0]||'x'),D0=Date.parse(today());const dd=n=>iso(D0-n*864e5);
   d=S.refs[u.id]={code,referrals:[{id:'rf3',name:'Femi O.',status:'joined',joinedAt:dd(4)},{id:'rf2',name:'Ngozi E.',status:'locked',joinedAt:dd(26),purchase:10000000,bonus:150000,creditedAt:dd(21)},{id:'rf1',name:'Tunde A.',status:'released',joinedAt:dd(160),purchase:4000000,bonus:60000,creditedAt:dd(150),releasedAt:dd(58)}]};
   S.tx.push({id:'rft2',userId:u.id,date:dd(21),type:'referral',amount:150000,memo:'Referral bonus · Ngozi E.',status:'locked'},{id:'rft1',userId:u.id,date:dd(150),type:'referral',amount:60000,memo:'Referral bonus · Tunde A.',status:'paid'});save();}
  const L=d.referrals,sum=k=>L.filter(r=>k.includes(r.status)).reduce((a,r)=>a+(r.bonus||0),0);
- return {code:d.code,link:location.origin+'/?ref='+d.code,bonusPct:1.5,referrals:L,totals:{invited:L.length,bought:L.filter(r=>r.status!=='joined').length,earned:sum(['locked','released']),locked:sum(['locked']),unlocked:sum(['released'])}};}
+ return {code:d.code,link:location.origin+'/'+d.code,bonusPct:1.5,referrals:L,totals:{invited:L.length,bought:L.filter(r=>r.status!=='joined').length,earned:sum(['locked','released']),locked:sum(['locked']),unlocked:sum(['released'])}};}
 function rfPromo(u){if(u.role!=='investor')return '';const lk=lockedOf(u.id);
  return `<button class="rf-promo" data-a="go" data-r="me-refer"><span class="rf-pi">${ic('gift')}</span><span class="rf-pt"><b>Invite friends, earn 1.5%</b><small>${lk>0?N(lk)+' bonus locked · ':''}A bonus on each friend's first purchase</small></span><span class="rf-pc">${ic('chev')}</span></button>`;}
 function uiRefer(u){const d=refData(u);if(!d)return `<div class="u-card">${fxEmpty('Loading your referrals…')}</div>`;
@@ -5292,7 +5295,7 @@ function faRemit(){const rs=S.users.filter(u=>u.role==='retailer'),all=(S.remits
 function adRefs(){
  if(window.LIVE){if(window.ADREF)return window.ADREF;if(!window.ADREF_L){window.ADREF_L=1;API('/api/admin/referrals').then(r=>{window.ADREF=r;}).catch(e=>{window.ADREF={error:e.message,referrals:[],totals:{},bonusPct:1.5};}).finally(()=>{window.ADREF_L=0;render();});}return null;}
  const inv=S.users.filter(x=>x.role==='investor'&&x.status!=='closed');if(inv[0])refData(inv[0]);
- if(inv[1]&&!(S.refs||{})[inv[1].id]){const D0=Date.parse(today()),dd=n=>iso(D0-n*864e5);S.refs[inv[1].id]={code:'TFB8KQ2M',referrals:[{id:'rf5',name:'Kola Bello',status:'locked',joinedAt:dd(40),purchase:6000000,bonus:90000,creditedAt:dd(33)}]};S.tx.push({id:'rft5',userId:inv[1].id,date:dd(33),type:'referral',amount:90000,memo:'Referral bonus · Kola B.',status:'locked'});save();}
+ if(inv[1]&&!(S.refs||{})[inv[1].id]){const D0=Date.parse(today()),dd=n=>iso(D0-n*864e5);S.refs[inv[1].id]={code:(n=>{const p=String(n).trim().split(/\s+/);return p[p.length-1].toLowerCase()+'.'+p[0][0].toLowerCase();})(inv[1].name),referrals:[{id:'rf5',name:'Kola Bello',status:'locked',joinedAt:dd(40),purchase:6000000,bonus:90000,creditedAt:dd(33)}]};S.tx.push({id:'rft5',userId:inv[1].id,date:dd(33),type:'referral',amount:90000,memo:'Referral bonus · Kola B.',status:'locked'});save();}
  const out=[];Object.entries(S.refs||{}).forEach(([uid,d])=>{const a=user(uid);if(!a)return;(d.referrals||[]).forEach(r=>out.push({id:r.id,status:r.status,joinedAt:r.joinedAt,creditedAt:r.creditedAt||null,releasedAt:r.releasedAt||null,purchase:r.purchase||null,bonus:r.bonus||null,holdingRef:r.purchase?'FC-'+(1100+Number(String(r.id).replace(/\D/g,''))):null,units:r.purchase?r.purchase/S.st.slotPrice:null,packageName:r.purchase?'FOODCORE Iwo Road':null,referrer:{id:a.id,name:a.name,email:a.email,code:d.code},referred:{id:null,name:r.name.replace(/ (\w)\.$/,' $1'),email:'—'}}));});
  out.sort((x,y)=>String(y.joinedAt).localeCompare(String(x.joinedAt)));
  const sum=(k,st)=>out.filter(x=>!st||st.includes(x.status)).reduce((a,x)=>a+(x[k]||0),0);

@@ -23,7 +23,7 @@ const Register = z.object({
   city: z.string().trim().max(80).optional(),
   shop: z.string().trim().max(120).optional(), area: z.string().trim().max(160).optional(),
   dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  ref: z.string().trim().max(40).optional(), // a referral code from someone's invite link
+  ref: z.string().trim().max(64).optional(), // a referral link name (okafor.a) or code from someone's invite
   bank: z.object({ name: z.string().trim().min(2).max(80), account: z.string().regex(/^\d{10}$/), accountName: z.string().trim().min(3).max(120) }).optional(),
   agreeTerms: z.literal(true, { errorMap: () => ({ message: 'You must agree to the Terms and Conditions, including cooperative membership.' }) }),
   termsVersion: z.string().max(40).optional(),
@@ -41,9 +41,8 @@ async function nextCoopNo(db) {
 
 // Check a referral code typed at sign-up. Returns only the referrer's first name and initial.
 r.get('/referral', async (req, res) => {
-  const R = require('../lib/referrals'); const c = R.cleanCode(req.query.code);
-  const u = c && await getDb()('users').where({ ref_code: c, role: 'investor' }).whereNot({ status: 'closed' }).first('name');
-  res.json(u ? { valid: true, code: c, by: R.shortName(u.name) } : { valid: false });
+  const R = require('../lib/referrals'); const u = await R.findReferrer(req.query.code);
+  res.json(u ? { valid: true, by: R.shortName(u.name) } : { valid: false });
 });
 r.post('/register', async (req, res) => {
   const d = Register.parse(req.body);

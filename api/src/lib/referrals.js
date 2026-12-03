@@ -13,7 +13,7 @@ const activity = require('./activity');
 const BONUS_PCT = 0.015;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I, so codes read cleanly
 const base = () => String(config.appUrl || 'https://tafiki.com').replace(/\/+$/, '');
-const linkFor = (code) => `${base()}/?ref=${code}`;
+const linkFor = (slug) => `${base()}/${slug}`;
 const cleanCode = (c) => String(c || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 const shortName = (name) => { const p = String(name || '').trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0] || 'Member'; };
 
@@ -32,11 +32,38 @@ async function codeFor(u) {
   throw new Error('Could not create a referral code.');
 }
 
+// The member's link name: surname.first-initial, lower case (okafor.a), with a number when it is already taken (okafor.a2).
+const slugPart = (s) => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-+|-+$/g, '');
+async function slugFor(u) {
+  const db = getDb();
+  if (u.ref_slug) return u.ref_slug;
+  const parts = String(u.name || '').trim().split(/\s+/);
+  const sur = slugPart(parts.length > 1 ? parts[parts.length - 1] : parts[0]) || 'member', ini = (slugPart(parts[0])[0] || 'x');
+  const stem = `${sur.slice(0, 40)}.${ini}`;
+  for (let i = 1; i < 500; i++) {
+    const slug = i === 1 ? stem : stem + i;
+    if (await db('users').where({ ref_slug: slug }).first('id')) continue;
+    try {
+      const n = await db('users').where({ id: u.id }).whereNull('ref_slug').update({ ref_slug: slug });
+      if (n) return slug;
+      return (await db('users').where({ id: u.id }).first('ref_slug')).ref_slug; // set by a parallel request
+    } catch (e) { /* taken in the meantime: try the next number */ }
+  }
+  throw new Error('Could not create a referral link.');
+}
+// The member a typed code or link name belongs to: okafor.a (link name) or TF7K2QMX (older code).
+async function findReferrer(raw) {
+  const v = String(raw || '').trim(); if (!v) return null;
+  const q = getDb()('users').where({ role: 'investor' }).whereNot({ status: 'closed' });
+  if (v.includes('.')) return q.where({ ref_slug: v.toLowerCase().replace(/^\/+|\/+$/g, '') }).first();
+  const c = cleanCode(v); return c ? q.where({ ref_code: c }).first() : null;
+}
+
 // At sign-up: link the new investor to the member whose code they arrived with. Unknown codes are ignored.
 async function attach(newUser, code) {
-  const c = cleanCode(code); if (!c || newUser.role !== 'investor') return null;
-  const db = getDb();
-  const ref = await db('users').where({ ref_code: c, role: 'investor' }).whereNot({ status: 'closed' }).first();
+  if (newUser.role !== 'investor') return null;
+  const db = getDb(); const c = String(code || '').trim();
+  const ref = await findReferrer(c);
   if (!ref || ref.id === newUser.id) return null;
   await db('users').where({ id: newUser.id }).update({ referred_by: ref.id });
   await db('referrals').insert({ id: uuid(), referrer_id: ref.id, referred_id: newUser.id, status: 'joined', created_at: now() });
@@ -96,7 +123,7 @@ async function releaseFor(holdingIds) {
 // What the member sees on their Refer and earn page.
 async function summary(u) {
   const db = getDb();
-  const code = await codeFor(u);
+  const code = await slugFor(u);
   const rows = await db('referrals as r').leftJoin('users as x', 'x.id', 'r.referred_id').where('r.referrer_id', u.id).orderBy('r.created_at', 'desc')
     .select('r.id', 'r.status', 'r.purchase', 'r.bonus', 'r.created_at', 'r.credited_at', 'r.released_at', 'x.name');
   const sum = (s) => rows.filter((r) => s.includes(r.status)).reduce((a, r) => a + Number(r.bonus || 0), 0);
@@ -112,4 +139,4 @@ async function lockedBalance(userId) {
   return Number(r.s) || 0;
 }
 
-module.exports = { BONUS_PCT, codeFor, attach, onPaid, releaseFor, summary, lockedBalance, linkFor, cleanCode, shortName };
+module.exports = { BONUS_PCT, codeFor, slugFor, findReferrer, attach, onPaid, releaseFor, summary, lockedBalance, linkFor, cleanCode, shortName };
