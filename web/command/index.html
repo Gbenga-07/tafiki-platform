@@ -193,7 +193,7 @@ button,select,input{font-family:var(--body)}
 .cc-cal .hd.now{color:#EC7C27}
 .cc-cal .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cc-l7{display:none}
-.cc-heat td.h{text-align:right}
+.cc-heat td.h{text-align:right}.cc-heat .sm{display:none}@media(max-width:520px){.cc-heat .lg,.cc-heat .tot{display:none}.cc-heat .sm{display:inline}.cc-heat{width:100%;table-layout:fixed}.cc-heat th,.cc-heat td{padding:9px 3px!important;font-size:12.5px!important;white-space:nowrap}.cc-heat th:first-child,.cc-heat td:first-child{width:44px}}
 .cc-oc h3{color:#fff;font-size:17px}
 .cc-oc .meta{font-size:13px;color:#CFE3B8;margin:2px 0 12px}
 .cc-oc dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:13.5px}
@@ -210,6 +210,7 @@ button,select,input{font-family:var(--body)}
  .cc-l14{display:none}.cc-l7{display:inline}
 }
 
+@media(min-width:701px) and (max-width:1279px){.cc-st thead{display:none}.cc-st tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;padding:14px 4px;border-bottom:1px solid #EEF3E8}.cc-st td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;padding:0;text-align:left!important;white-space:normal}.cc-st td::before{content:attr(data-l);font-size:12px;color:#5C6A55;font-weight:600}.cc-st td:first-child{grid-column:1/-1}.cc-st td:first-child::before{display:none}.cc-st td .cc-mb{justify-content:flex-start}.cc-st .cc-b1{display:none}.cc-st tfoot{display:none}.cc-ftab{display:none}.cc-cards{display:block}}
 </style>
 </head>
 <body>
@@ -423,7 +424,7 @@ function vSales(us,a,b){const r=agg(us,a,b),n=b-a+1,ps=us.map(pos);const per=ps.
  ${card('Sales by '+({d:'day',w:'week',m:'month',q:'quarter'})[autoG(a,b)],'bars are audited sales; the line of orange bars is what was remitted',cols(buckets(a,b,CCS.per==='day'?'d':autoG(a,b)),us),lg([['cc-a','Sales audited'],['cc-b','Remitted']]))}
  <div class="cc-g cc-half">${card('Share by mart','audited sales in the period',donut(per.map(x=>({l:nm(x.p.u),v:x.r.s,c:col(x.p.u)}))))}
  ${card('What sold, by product','restock orders replace what each mart sold, so they show the product mix',prod.length?`<div class="cc-rows">${prod.map(x=>`<div class="cc-row"><span class="t">${E(kn(x.k))}</span><div class="cc-tr"><i class="cc-a" style="width:${x.v/pm*100}%"></i></div><b class="cc-pv">${M(x.v)}<small>${x.q.toLocaleString()} units</small></b></div>`).join('')}</div>`:'<div class="cc-empty">No restock deliveries in this period yet.</div>')}</div>
- ${card('Monthly sales heat map','darker = a stronger month for that mart',`<div class="cc-tw"><table class="cc-heat"><thead><tr><th>Month</th>${us.map(u=>`<th class="r">${E(sn(u))}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>${mb.map(([x,y,l])=>{let t=0;return `<tr><td class="n"><b>${l}</b></td>${us.map(u=>{const v=agg([u],x,y).s;t+=v;const al=v?Math.min(.85,v/mmax[u.id]*.8):0;return `<td class="r n h" style="background:rgba(62,122,30,${al.toFixed(2)});color:${al>.45?'#fff':'inherit'}">${v?M(v):'—'}</td>`;}).join('')}<td class="r n"><b>${M(t)}</b></td></tr>`;}).join('')}</tbody></table></div>`)}
+ ${card('Monthly sales heat map','darker = a stronger month for that mart',`<div class="cc-tw"><table class="cc-heat"><thead><tr><th>Month</th>${us.map(u=>`<th class="r">${E(sn(u))}</th>`).join('')}<th class="r tot">Total</th></tr></thead><tbody>${mb.map(([x,y,l])=>{let t=0;return `<tr><td class="n"><b><span class="lg">${l}</span><span class="sm">${E(String(l).slice(0,3))}</span></b></td>${us.map(u=>{const v=agg([u],x,y).s;t+=v;const al=v?Math.min(.85,v/mmax[u.id]*.8):0;return `<td class="r n h" style="background:rgba(62,122,30,${al.toFixed(2)});color:${al>.45?'#fff':'inherit'}">${v?`<span class="lg">${M(v)}</span><span class="sm">${v>=1e6?(v/1e6).toFixed(1)+'M':Math.round(v/1e3)+'K'}</span>`:'—'}</td>`;}).join('')}<td class="r n tot"><b>${M(t)}</b></td></tr>`;}).join('')}</tbody></table></div>`)}
  <div class="cc-g cc-half">${card('Audit cycles','audited sales recorded in the period',tbl([['Mart'],['Cycle','r'],['Audited','r'],['Sales','r']],cyc.map(x=>`<tr><td>${who(U(x.shopId),'')}</td><td class="r n">${E(x.k)}</td><td class="r n">${dsx(D(x.auditAt))}</td><td class="r n"><b>${M(+x.sold||0)}</b></td></tr>`).join('')))}
  ${card('Submitted, awaiting audit','sales sent in by marts since their last audit',tbl([['Mart'],['Sent','r'],['Amount','r']],subs.map(x=>`<tr><td>${who(U(x.userId),'')}</td><td class="r n">${dsx(D(x.at))}</td><td class="r n"><b>${M(+x.amount||0)}</b></td></tr>`).join('')))}</div>`;}
 /* ---------- STOCK ---------- */
