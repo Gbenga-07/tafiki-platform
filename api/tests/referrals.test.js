@@ -58,3 +58,12 @@ test('the bonus unlocks at the first payout on that purchase, and only once', as
   const wd = await ada.post('/api/me/wallet/withdrawals').send({ amount: 1200000 }); assert.equal(wd.status, 201, JSON.stringify(wd.body));
   assert.equal(Number((await db('wallet_tx').where({ type: 'referral' }).count({ n: '*' }).first()).n), 1);
 });
+
+test('the console lists every referral with both members, the purchase and the bonus', async () => {
+  const view = agent(app); await addAdmin('Admin', 'view@tafiki.com'); await view.post('/api/admin/auth/login').send({ email: 'view@tafiki.com', password: 'Passw0rd!' });
+  const r = await view.get('/api/admin/referrals'); assert.equal(r.status, 200);
+  assert.equal(r.body.totals.signups, 1); assert.equal(r.body.totals.bought, 1); assert.equal(r.body.totals.bonuses, 1200000); assert.equal(r.body.totals.unlocked, 1200000);
+  const x = r.body.referrals[0]; assert.equal(x.referrer.email, 'ada@example.com'); assert.equal(x.referred.email, 'bola@example.com'); assert.equal(x.packageName, 'FOODCORE Ojoo'); assert.equal(x.units, 40); assert.match(x.holdingRef, /^FC-/);
+  assert.equal((await view.get('/api/admin/referrals?status=locked')).body.referrals.length, 0);
+  assert.equal((await agent(app).get('/api/admin/referrals')).status, 401);
+});
