@@ -6,7 +6,9 @@
 <meta name="tafiki-api" content="">
 <meta name="tafiki-console" content="/console">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="/img/app/favicon-32.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/app/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/app/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/app/favicon-apple-180.png">
 <title>FOODCORE Command Centre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -213,6 +215,7 @@ button,select,input{font-family:var(--body)}
 @media(min-width:701px) and (max-width:1279px){.cc-st thead{display:none}.cc-st tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;padding:14px 4px;border-bottom:1px solid #EEF3E8}.cc-st td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;padding:0;text-align:left!important;white-space:normal}.cc-st td::before{content:attr(data-l);font-size:12px;color:#5C6A55;font-weight:600}.cc-st td:first-child{grid-column:1/-1}.cc-st td:first-child::before{display:none}.cc-st td .cc-mb{justify-content:flex-start}.cc-st .cc-b1{display:none}.cc-st tfoot{display:none}.cc-ftab{display:none}.cc-cards{display:block}}
 @media(max-width:520px){.cc-rings{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.cc-rings .cc-rc{min-width:0!important;padding:12px 6px!important}}
 .cc-chip{align-self:flex-start}
+.tile{background:#1D4107!important;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.35)!important}.tile img{width:100%!important;height:100%!important;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -293,8 +296,8 @@ window.CC_LEDE={overview:'Every FOODCORE Mart on one screen: sales, stock, re-su
 const $=s=>document.querySelector(s);
 function render(){const app=$('#app');
  if(APP.state==='boot'){app.innerHTML='<div class="loading"><span class="spin"></span>Connecting to Tafiki…</div>';return;}
- if(APP.state==='login'){app.innerHTML=`<div class="login"><form class="lcard" id="li"><span class="tile"><img src="/img/foodcore-mark.png" alt="FOODCORE"></span><h1>FOODCORE Command Centre</h1><p>Sign in with your Tafiki admin console account. The command centre reads the same records, read-only.</p>${APP.step===1?`<label for="li-email">Email</label><input id="li-email" type="email" autocomplete="username" required><label for="li-pw">Password</label><input id="li-pw" type="password" autocomplete="current-password" required>`:`<label for="li-code">Verification code</label><input id="li-code" inputmode="numeric" autocomplete="one-time-code" required>`}<button type="submit">${APP.step===1?'Sign in':'Verify'}</button>${APP.err?`<div class="err">${APP.err.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</div>`:''}</form></div>`;$('#li').addEventListener('submit',signIn);return;}
- if(!$('.shell'))app.innerHTML=`<div class="shell"><aside class="rail" aria-label="Main menu"><div class="brand"><span class="tile"><img src="/img/foodcore-mark.png" alt="FOODCORE"></span><div><b>FOODCORE Command Centre</b><span>FOODCORE Cooperative · powered by Tafiki</span></div></div><nav class="nav" id="nav"></nav><div class="railfoot" id="rf"></div></aside><main class="main"><div id="view"></div><p class="foot" id="foot"></p></main></div>`;
+ if(APP.state==='login'){app.innerHTML=`<div class="login"><form class="lcard" id="li"><span class="tile"><img src="/img/app/icon-192.png" alt="Tafiki"></span><h1>FOODCORE Command Centre</h1><p>Sign in with your Tafiki admin console account. The command centre reads the same records, read-only.</p>${APP.step===1?`<label for="li-email">Email</label><input id="li-email" type="email" autocomplete="username" required><label for="li-pw">Password</label><input id="li-pw" type="password" autocomplete="current-password" required>`:`<label for="li-code">Verification code</label><input id="li-code" inputmode="numeric" autocomplete="one-time-code" required>`}<button type="submit">${APP.step===1?'Sign in':'Verify'}</button>${APP.err?`<div class="err">${APP.err.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</div>`:''}</form></div>`;$('#li').addEventListener('submit',signIn);return;}
+ if(!$('.shell'))app.innerHTML=`<div class="shell"><aside class="rail" aria-label="Main menu"><div class="brand"><span class="tile"><img src="/img/app/icon-192.png" alt="Tafiki"></span><div><b>FOODCORE Command Centre</b><span>FOODCORE Cooperative · powered by Tafiki</span></div></div><nav class="nav" id="nav"></nav><div class="railfoot" id="rf"></div></aside><main class="main"><div id="view"></div><p class="foot" id="foot"></p></main></div>`;
  const owed=(typeof window.ccOwed==='function')?window.ccOwed():0;
  $('#nav').innerHTML=NAV.map(([k,t,d,sh])=>`<a href="#${k}" class="${k===CCS.tab?'on':''}" title="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><span class="lab">${t}</span><span class="short">${sh}</span>${k==='remit'&&owed?`<span class="bd">${owed}</span>`:''}</a>`).join('');
  $('#rf').innerHTML=`<div class="box"><span class="dot ${LIVE?'':'demo'}"></span><b>${LIVE?'Live from the Tafiki backend':'Demo records'}</b><br>${LIVE?'Same records as the Tafiki admin console'+(APP.loadedAt?' · updated '+APP.loadedAt.toTimeString().slice(0,5):''):'No backend address set, so this preview uses demo records in the backend’s format.'}</div>${LIVE?`<button type="button" id="rf-refresh">↻ <span class="lab">Refresh</span></button>`:''}${CONSOLE_URL?`<a href="${CONSOLE_URL}">↗ <span class="lab">Open the admin console</span></a>`:''}${LIVE?`<button type="button" id="rf-out">⏻ <span class="lab">Sign out</span></button>`:''}`;
