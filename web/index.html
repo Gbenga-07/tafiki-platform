@@ -4456,7 +4456,7 @@ function refData(u){
   d=S.refs[u.id]={code,referrals:[{id:'rf3',name:'Femi O.',status:'joined',joinedAt:dd(4)},{id:'rf2',name:'Ngozi E.',status:'locked',joinedAt:dd(26),purchase:10000000,bonus:150000,creditedAt:dd(21)},{id:'rf1',name:'Tunde A.',status:'released',joinedAt:dd(160),purchase:4000000,bonus:60000,creditedAt:dd(150),releasedAt:dd(58)}]};
   S.tx.push({id:'rft2',userId:u.id,date:dd(21),type:'referral',amount:150000,memo:'Referral bonus · Ngozi E.',status:'locked'},{id:'rft1',userId:u.id,date:dd(150),type:'referral',amount:60000,memo:'Referral bonus · Tunde A.',status:'paid'});save();}
  const L=d.referrals,sum=k=>L.filter(r=>k.includes(r.status)).reduce((a,r)=>a+(r.bonus||0),0);
- return {code:d.code,link:location.origin+'/'+d.code,bonusPct:1.5,referrals:L,totals:{invited:L.length,bought:L.filter(r=>r.status!=='joined').length,earned:sum(['locked','released']),locked:sum(['locked']),unlocked:sum(['released'])}};}
+ return {code:d.code,link:'https://tafiki.com/'+d.code,bonusPct:1.5,referrals:L,totals:{invited:L.length,bought:L.filter(r=>r.status!=='joined').length,earned:sum(['locked','released']),locked:sum(['locked']),unlocked:sum(['released'])}};}
 function rfPromo(u){if(u.role!=='investor')return '';const lk=lockedOf(u.id);
  return `<button class="rf-promo" data-a="go" data-r="me-refer"><span class="rf-pi">${ic('gift')}</span><span class="rf-pt"><b>Invite friends, earn 1.5%</b><small>${lk>0?N(lk)+' bonus locked · ':''}A bonus on each friend's first purchase</small></span><span class="rf-pc">${ic('chev')}</span></button>`;}
 function uiRefer(u){const d=refData(u);if(!d)return `<div class="u-card">${fxEmpty('Loading your referrals…')}</div>`;
