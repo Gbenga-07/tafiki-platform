@@ -26,13 +26,13 @@ r.get('/referrals', async (req, res) => {
   if (req.query.status) q = q.where('f.status', req.query.status);
   if (req.query.referrerId) q = q.where('f.referrer_id', req.query.referrerId);
   const rows = await q; const n = (v) => (v == null ? null : Number(v));
-  const referrals = rows.map((x) => ({ id: x.id, status: x.status, joinedAt: x.created_at, creditedAt: x.credited_at, releasedAt: x.released_at, purchase: n(x.purchase), bonus: n(x.bonus),
+  const referrals = rows.map((x) => ({ id: x.id, status: x.status, joinedAt: x.created_at, creditedAt: x.credited_at, releasedAt: x.released_at, purchase: n(x.purchase), bonus: n(x.bonus), paidNow: n(x.paid_now) || 0,
     holdingRef: x.h_ref || null, units: n(x.h_units), packageName: x.p_name || null,
     referrer: { id: x.referrer_id, name: x.a_name, email: x.a_cemail || x.a_email, coopNo: x.a_coop, code: x.a_slug || x.a_code },
     referred: { id: x.referred_id, name: x.b_name, email: x.b_cemail || x.b_email, coopNo: x.b_coop, kycStatus: x.b_kyc } }));
   const sum = (k, st) => referrals.filter((x) => !st || st.includes(x.status)).reduce((s, x) => s + (x[k] || 0), 0);
   res.json({ bonusPct: require('../lib/referrals').BONUS_PCT * 100, totals: { signups: referrals.length, bought: referrals.filter((x) => x.status !== 'joined').length,
-    purchases: sum('purchase'), bonuses: sum('bonus', ['locked', 'released']), locked: sum('bonus', ['locked']), unlocked: sum('bonus', ['released']),
+    purchases: sum('purchase'), bonuses: sum('bonus', ['locked', 'released']), locked: sum('bonus', ['locked']) - sum('paidNow', ['locked']), unlocked: sum('bonus', ['locked', 'released']) - (sum('bonus', ['locked']) - sum('paidNow', ['locked'])),
     referrers: new Set(referrals.map((x) => x.referrer.id)).size }, referrals });
 });
 r.get('/wallet-tx', async (req, res) => { let q = getDb()('wallet_tx').orderBy('created_at', 'desc').limit(Math.min(5000, +(req.query.limit || 2000))); if (req.query.userId) q = q.where({ user_id: req.query.userId }); res.json({ transactions: await q }); });
