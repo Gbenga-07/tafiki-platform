@@ -1,0 +1,115 @@
+// Referrals. Each investor has a personal link (tafiki.com/?ref=CODE). A new investor who signs up through it is
+// linked to the referrer. When that person's FIRST unit purchase is paid, the referrer gets a bonus of 1.5% of the
+// unit capital paid (the yearly membership fee is never counted) into their wallet, LOCKED. The bonus unlocks when
+// the first quarterly payout on that purchase is made, and can then be withdrawn like any other wallet money.
+const crypto = require('crypto');
+const { getDb } = require('../db');
+const { uuid, now } = require('./util');
+const config = require('../config');
+const { sendEmail } = require('./mailer');
+const K = require('./emailkit');
+const activity = require('./activity');
+
+const BONUS_PCT = 0.015;
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I, so codes read cleanly
+const base = () => String(config.appUrl || 'https://tafiki.com').replace(/\/+$/, '');
+const linkFor = (code) => `${base()}/?ref=${code}`;
+const cleanCode = (c) => String(c || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+const shortName = (name) => { const p = String(name || '').trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0] || 'Member'; };
+
+// The member's code, created the first time it is needed.
+async function codeFor(u) {
+  const db = getDb();
+  if (u.ref_code) return u.ref_code;
+  for (let i = 0; i < 8; i++) {
+    const code = 'TF' + Array.from(crypto.randomBytes(6), (b) => ALPHABET[b % ALPHABET.length]).join('');
+    try {
+      const n = await db('users').where({ id: u.id }).whereNull('ref_code').update({ ref_code: code });
+      if (n) return code;
+      return (await db('users').where({ id: u.id }).first('ref_code')).ref_code; // set by a parallel request
+    } catch (e) { /* code taken: try another */ }
+  }
+  throw new Error('Could not create a referral code.');
+}
+
+// At sign-up: link the new investor to the member whose code they arrived with. Unknown codes are ignored.
+async function attach(newUser, code) {
+  const c = cleanCode(code); if (!c || newUser.role !== 'investor') return null;
+  const db = getDb();
+  const ref = await db('users').where({ ref_code: c, role: 'investor' }).whereNot({ status: 'closed' }).first();
+  if (!ref || ref.id === newUser.id) return null;
+  await db('users').where({ id: newUser.id }).update({ referred_by: ref.id });
+  await db('referrals').insert({ id: uuid(), referrer_id: ref.id, referred_id: newUser.id, status: 'joined', created_at: now() });
+  await activity.log({ type: 'user', id: newUser.id }, 'referral.joined', { type: 'user', id: ref.id }, { code: c });
+  return ref;
+}
+
+// When a payment is confirmed: if it is the referred member's first purchase, credit the referrer (locked).
+async function onPaid(buyer, holding, payment, stakePart) {
+  const db = getDb();
+  const r = await db('referrals').where({ referred_id: buyer.id, status: 'joined' }).first();
+  if (!r || !(stakePart > 0)) return null;
+  const bonus = Math.round(stakePart * BONUS_PCT);
+  const txId = uuid();
+  const won = await db.transaction(async (trx) => {
+    const n = await trx('referrals').where({ id: r.id, status: 'joined' }).update({ status: 'locked', holding_id: holding.id, payment_id: payment.id, purchase: stakePart, bonus, wallet_tx_id: txId, credited_at: now() });
+    if (!n) return false; // a parallel confirmation already credited it
+    await trx('wallet_tx').insert({ id: txId, user_id: r.referrer_id, type: 'referral', amount: bonus, status: 'locked', memo: `Referral bonus · ${shortName(buyer.name)}`, ref: holding.ref, holding_id: holding.id, created_at: now() });
+    return true;
+  });
+  if (!won) return null;
+  const ref = await db('users').where({ id: r.referrer_id }).first();
+  await activity.log({ type: 'system' }, 'referral.credited', { type: 'user', id: ref.id }, { referred: buyer.id, holding: holding.ref, bonus });
+  const pkg = await db('packages').where({ id: holding.package_id }).first();
+  await sendEmail({ to: ref.email, name: K.first(ref), category: 'wallet', ref: holding.ref, subject: `You earned a ${K.N(bonus)} referral bonus`,
+    title: 'You earned a referral bonus', preheader: `${shortName(buyer.name)} made their first purchase on Tafiki`,
+    lead: `**${shortName(buyer.name)}**, who joined Tafiki with your referral link, has paid for their first units. Your bonus is in your Tafiki wallet.`,
+    hero: { label: 'Referral bonus', value: K.N(bonus), sub: `1.5% of ${K.N(stakePart)} · locked until the first payout`, tone: 'in' },
+    blocks: [{ type: 'kv', title: 'Bonus details', rows: [['Referred member', shortName(buyer.name)], ['FOODCORE Mart', pkg ? pkg.name : ''], ['Their purchase', `${K.units(holding.units)} · ${K.N(stakePart)}`], ['Your bonus (1.5%)', K.N(bonus)], ['Status', 'Locked in your wallet'], ['Unlocks', 'When the first quarterly payout on this purchase is made']] }],
+    next: ['The bonus shows in your wallet as **locked**.', 'It unlocks when the first 90-day payout on this purchase is made, and you can then withdraw it to your bank.', 'Share your referral link from **Refer and earn** in your account to earn more.'],
+    cta: { label: 'See my referrals', url: K.link('me-refer') } });
+  return bonus;
+}
+
+// After a payout run: bonuses tied to purchases that have now had their first payout become withdrawable.
+async function releaseFor(holdingIds) {
+  const db = getDb(); if (!holdingIds.length) return 0;
+  const rs = await db('referrals').whereIn('holding_id', holdingIds).where({ status: 'locked' });
+  let n = 0;
+  for (const r of rs) {
+    const won = await db.transaction(async (trx) => {
+      const k = await trx('referrals').where({ id: r.id, status: 'locked' }).update({ status: 'released', released_at: now() });
+      if (!k) return false;
+      await trx('wallet_tx').where({ id: r.wallet_tx_id, status: 'locked' }).update({ status: 'completed' });
+      return true;
+    });
+    if (!won) continue; n++;
+    const ref = await db('users').where({ id: r.referrer_id }).first(); const buyer = await db('users').where({ id: r.referred_id }).first();
+    await activity.log({ type: 'system' }, 'referral.released', { type: 'user', id: r.referrer_id }, { bonus: Number(r.bonus) });
+    if (ref) await sendEmail({ to: ref.email, name: K.first(ref), category: 'wallet', ref: r.id, inAppOnly: true, subject: `Your ${K.N(r.bonus)} referral bonus is unlocked`,
+      title: 'Your referral bonus is unlocked', lead: `The first payout on **${shortName(buyer && buyer.name)}**'s purchase has been made, so your referral bonus of **${K.N(r.bonus)}** can now be withdrawn.`,
+      next: ['Withdraw it to your bank from your wallet whenever you are ready.'], cta: { label: 'Open my wallet', url: K.link('me-wallet') } });
+  }
+  return n;
+}
+
+// What the member sees on their Refer and earn page.
+async function summary(u) {
+  const db = getDb();
+  const code = await codeFor(u);
+  const rows = await db('referrals as r').leftJoin('users as x', 'x.id', 'r.referred_id').where('r.referrer_id', u.id).orderBy('r.created_at', 'desc')
+    .select('r.id', 'r.status', 'r.purchase', 'r.bonus', 'r.created_at', 'r.credited_at', 'r.released_at', 'x.name');
+  const sum = (s) => rows.filter((r) => s.includes(r.status)).reduce((a, r) => a + Number(r.bonus || 0), 0);
+  return {
+    code, link: linkFor(code), bonusPct: BONUS_PCT * 100,
+    totals: { invited: rows.length, bought: rows.filter((r) => r.status !== 'joined').length, earned: sum(['locked', 'released']), locked: sum(['locked']), unlocked: sum(['released']) },
+    referrals: rows.map((r) => ({ id: r.id, name: shortName(r.name), status: r.status, joinedAt: r.created_at, purchase: r.purchase == null ? null : Number(r.purchase), bonus: r.bonus == null ? null : Number(r.bonus), creditedAt: r.credited_at, releasedAt: r.released_at })),
+  };
+}
+
+async function lockedBalance(userId) {
+  const r = await getDb()('wallet_tx').where({ user_id: userId, status: 'locked' }).sum({ s: 'amount' }).first();
+  return Number(r.s) || 0;
+}
+
+module.exports = { BONUS_PCT, codeFor, attach, onPaid, releaseFor, summary, lockedBalance, linkFor, cleanCode };

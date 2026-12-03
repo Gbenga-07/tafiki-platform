@@ -456,6 +456,49 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .pkf .figs span{color:#CFE3B8!important;font-size:12px!important;margin-top:4px!important}
 @media(max-width:480px){.pkf .figs{gap:7px!important}.pkf .figs>div,.pkf .figs>div:first-child{padding:11px 10px!important;border-radius:13px}.pkf .figs b{font-size:21px!important}.pkf .figs span{font-size:10.5px!important}}
 @media(min-width:900px){.footer .cols.cols{grid-template-columns:1.5fr 1fr 1fr 1fr}}
+
+/* Refer and earn */
+.rf-glass{background:radial-gradient(90% 120% at 0% 0%,#3C7A1C 0%,rgba(60,122,28,0) 60%),radial-gradient(80% 100% at 100% 100%,#0B1E02 0%,rgba(11,30,2,0) 60%),linear-gradient(135deg,#25520D,#173A06)}
+.rf-hero,.rf-promo,.rf-stats>div{position:relative;overflow:hidden;color:#fff;border:1px solid rgba(207,227,184,.32);
+ background:radial-gradient(90% 120% at 0% 0%,#3C7A1C 0%,rgba(60,122,28,0) 60%),radial-gradient(80% 100% at 100% 100%,#0B1E02 0%,rgba(11,30,2,0) 60%),linear-gradient(135deg,#25520D,#173A06);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.25),0 14px 30px -12px rgba(19,45,4,.45)}
+.rf-hero::before,.rf-promo::before,.rf-stats>div::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%),linear-gradient(115deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.07) 50%,rgba(255,255,255,0) 60%);pointer-events:none}
+.rf-hero>*,.rf-promo>*,.rf-stats>div>*{position:relative}
+.rf-hero{border-radius:24px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;max-width:640px}
+.rf-top{display:flex;justify-content:space-between;align-items:center}.rf-top span{font:700 10.5px/1 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#BFE59A}.rf-top img{height:18px;opacity:.95}
+.rf-big{display:flex;align-items:center;gap:14px}.rf-big b{font:800 46px/1 "Poppins",system-ui,sans-serif;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,#CFEFB0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rf-big p{margin:0;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.78);max-width:22em}
+.rf-link{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 2px 5px rgba(0,0,0,.3)}
+.rf-lt{flex:1;min-width:0}.rf-lt small{display:block;font-size:10px;color:rgba(255,255,255,.55);letter-spacing:.04em}.rf-lt b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-cp{display:inline-flex;align-items:center;gap:6px;flex:none;height:38px;padding:0 14px;border-radius:11px;border:1px solid #C8EFA2;cursor:pointer;font:700 12.5px/1 system-ui;color:#0B2410;
+ background:linear-gradient(180deg,#E2F7CC,#9FD873 55%,#6FB63F);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 12px rgba(143,209,92,.35)}
+.rf-cp svg,.rf-btn svg{width:16px;height:16px}
+.rf-acts{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rf-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:999px;cursor:pointer;font:600 13px/1 system-ui;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 10px rgba(0,0,0,.2)}
+.rf-code{font-size:12px;color:rgba(255,255,255,.6)}.rf-code b{color:#fff;letter-spacing:.08em;margin-left:4px}
+.rf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px;max-width:640px}
+.rf-stats>div{border-radius:16px;padding:11px 12px}
+.rf-stats span{display:flex;align-items:center;gap:4px;font:700 9.5px/1.2 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#BFE59A}.rf-stats span svg{width:11px;height:11px}
+.rf-stats b{display:block;margin-top:6px;font-size:16px}.rf-stats small{display:block;margin-top:3px;font-size:10.5px;color:rgba(255,255,255,.6)}
+.rf-how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:640px}
+.rf-how>div{padding:12px;border-radius:16px;background:#fff;border:1px solid #E3EDD8;box-shadow:0 1px 0 #fff inset,0 8px 20px rgba(27,58,12,.06)}
+.rf-how i{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;font:800 12px/1 system-ui;font-style:normal;color:#fff;background:linear-gradient(160deg,#4F8A2A,#1B3A0C);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px rgba(27,58,12,.3);margin-bottom:8px}
+.rf-how b{display:block;font-size:13.5px;color:#1B3A0C}.rf-how span{display:block;margin-top:3px;font-size:12px;line-height:1.45;color:#5A6B4E}
+.rf-list{padding:4px 0!important;max-width:640px}
+.rf-row{display:flex;align-items:center;gap:12px;padding:12px 14px}.rf-row+.rf-row{border-top:1px solid #EEF3E8}
+.rf-av{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;font:800 13px/1 system-ui;font-style:normal;color:#fff;background:linear-gradient(160deg,#4F8A2A,#1B3A0C);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.rf-who{flex:1;min-width:0}.rf-who b{display:block;font-size:14px;color:#1E2A17}.rf-who small{display:block;font-size:11.5px;color:#6B7A60;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-amt{text-align:right;flex:none}.rf-amt b{display:block;font-size:14px;color:#1B3A0C}
+.rf-amt em{display:inline-flex;align-items:center;gap:3px;margin-top:3px;font:700 10px/1 system-ui;font-style:normal;padding:4px 8px;border-radius:999px}.rf-amt em svg{width:10px;height:10px}
+.rf-amt em.s0{color:#6B7A60;background:#F0F3EC}.rf-amt em.s1{color:#8A5A12;background:#FBF0DC}.rf-amt em.s2{color:#2F6418;background:#E6F3D8}
+.rf-fine{max-width:640px;margin:10px 0 0;font-size:11.5px;line-height:1.5;color:#6B7A60}
+.rf-promo{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;margin:14px 0 4px;padding:12px 14px;border-radius:18px;cursor:pointer;text-align:left;font:inherit}
+.rf-pi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:13px;color:#0B2410;background:linear-gradient(180deg,#E2F7CC,#9FD873 55%,#6FB63F);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 12px rgba(143,209,92,.35)}.rf-pi svg{width:20px;height:20px}
+.rf-pt{flex:1;min-width:0}.rf-pt b{display:block;font-size:14.5px;color:#fff}.rf-pt small{display:block;margin-top:2px;font-size:11.5px;color:rgba(255,255,255,.7)}
+.rf-pc{flex:none;color:#BFE59A}.rf-pc svg{width:18px;height:18px}
+.u-hero-side span svg{width:12px;height:12px;vertical-align:-1px;margin-right:3px}
+.rf-inv{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;color:#1B3A0C;background:linear-gradient(180deg,#F1F9E8,#E4F2D4);border:1px solid #CFE6B6;font-size:13px;line-height:1.45}.rf-inv svg{flex:none;width:20px;height:20px;color:#2F6418;margin-top:1px}
+@media(max-width:480px){.rf-big b{font-size:40px}.rf-big p{font-size:12.5px}.rf-stats b{font-size:13.5px}.rf-stats small{font-size:9.5px}.rf-how{grid-template-columns:1fr}.rf-how>div{display:grid;grid-template-columns:26px 1fr;column-gap:10px}.rf-how i{grid-row:span 2;margin:0}}
 /* How it works page */
 .hw-hero{position:relative;overflow:hidden;padding:64px 0 72px;color:#fff;background:radial-gradient(900px 420px at 85% 10%,rgba(159,216,115,.28),transparent 60%),radial-gradient(700px 380px at 0% 100%,rgba(255,255,255,.06),transparent 60%),linear-gradient(160deg,#2F5D1A 0%,#1B3A0C 55%,#10260A 100%)}
 .hw-hero:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,239,162,.5),transparent)}
@@ -2935,7 +2978,8 @@ const nextCycle=s=>{if(s.stage!=='trading')return null;const days=S.st.cycleDays
 const cycleNo=s=>S.payouts.filter(p=>p.storeId===s.id).length+1;
 const lowLines=s=>SKUS.filter(k=>s.stage==='trading'&&(s.stock[k.id]||0)<k.reorder);
 const myHoldings=uid=>S.holdings.filter(h=>h.userId===uid);
-const balance=uid=>S.tx.filter(t=>t.userId===uid).reduce((a,t)=>a+t.amount,0);
+const balance=uid=>S.tx.filter(t=>t.userId===uid&&t.status!=='locked').reduce((a,t)=>a+t.amount,0);
+const lockedOf=uid=>S.tx.filter(t=>t.userId===uid&&t.status==='locked').reduce((a,t)=>a+t.amount,0);
 const paidOut=uid=>S.tx.filter(t=>t.userId===uid&&t.type==='payout').reduce((a,t)=>a+t.amount,0);
 const lineValue=(l,price='cost')=>l.qty*(price==='ws'?ws(sku(l.sku)):sku(l.sku)[price]);
 let dValue=(d)=>d.lines.reduce((a,l)=>a+lineValue(l,d.toType==='shop'?'ws':'cost'),0);
@@ -3337,11 +3381,14 @@ function pProtection(){
 
 /* ----- register & login ----- */
 let REG={step:1,path:'investor',d:{}};
+/* a referral link (tafiki.com/?ref=CODE) is remembered on this device until the visitor signs up */
+const refCode=()=>{try{return localStorage.getItem('tfk_ref')||'';}catch(e){return '';}};
+(()=>{try{const q=new URLSearchParams(location.search).get('ref');if(!q)return;localStorage.setItem('tfk_ref',q.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12));history.replaceState(null,'',location.pathname+(location.hash&&location.hash!=='#'?location.hash:'#register'));}catch(e){}})();
 function pRegister(){
   const s=REG.step,d=REG.d;
   const prog=`<div class="progress" style="padding:0">${[1,2,3,4].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
   let inner;
-  if(s===1)inner=`<span class="eyebrow">Step 1 of 4</span><h2 style="font-size:28px">Create your account</h2>
+  if(s===1)inner=`<span class="eyebrow">Step 1 of 4</span><h2 style="font-size:28px">Create your account</h2>${refCode()?`<div class="rf-inv">${ic('gift')}<span><b>You were invited by a Tafiki member.</b> Your friend earns a thank-you bonus when you make your first purchase. It costs you nothing.</span></div>`:''}
    <div class="grid g2"><div class="field"><label for="r-first">First name</label><input class="input" id="r-first" value="${esc(d.first||'')}" autocomplete="given-name"></div><div class="field"><label for="r-last">Last name</label><input class="input" id="r-last" value="${esc(d.last||'')}" autocomplete="family-name"></div></div>
    <div class="field"><label for="r-email">Email</label><input class="input" id="r-email" type="email" value="${esc(d.email||'')}" autocomplete="email"></div>
    <div class="field"><label for="r-phone">Phone</label><input class="input" id="r-phone" type="tel" value="${esc(d.phone||'')}" placeholder="+234" autocomplete="tel"></div>
@@ -3895,6 +3942,7 @@ const IC={
  cash:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  cert:'<rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M7 9h10M7 12.5h6"/><circle cx="16.5" cy="17.5" r="2.5"/><path d="m15.3 19.6-.8 2.4 2-1 2 1-.8-2.4"/>'};
+Object.assign(IC,{gift:'<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5S10.5 4 8 4.5 7.5 8.5 12 8.5zM12 8.5s1.5-4.5 4-4 0.5 4-4 4z"/>',share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>',copy:'<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>',lock:'<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'});
 const ic=(k,c='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="${c}" aria-hidden="true">${IC[k]||''}</svg>`;
 const icb=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 
@@ -4017,7 +4065,7 @@ function fxNotifPage(u){const list=fxNotes(u),card=u.role==='investor'||u.role==
 let FXTX={};
 function fxTxList(u){const out=[],role=u.role;
  const st=(c,l)=>[c,l];
- const txItem=t=>{const who=user(t.userId),pay=t.type==='payout';return {id:t.id,ts:fxTs(t.date,t.id),dir:pay?'in':'out',title:pay?(role==='admin'?'Payout · '+who.name:'Payout received'):(role==='admin'?'Withdrawal · '+who.name:'Withdrawal'),sub:t.memo,amount:pay?t.amount:(t.req||-t.amount),
+ const txItem=t=>{const who=user(t.userId),pay=t.type==='payout';if(t.type==='referral'){const lk=t.status==='locked';return {id:t.id,ts:fxTs(t.date,t.id),dir:'in',title:role==='admin'?'Referral bonus · '+who.name:'Referral bonus',sub:t.memo,amount:t.amount,status:lk?st('pend','Locked until first payout'):st('ok','Unlocked'),rows:[['Transaction ID',String(t.id).toUpperCase()],['Type','Referral bonus · 1.5% of first purchase'],['From',String(t.memo||'').replace(/^Referral bonus · /,'Referred member: ')],['To',who.name+' · Tafiki wallet'],['Withdrawable',lk?'After the first payout on that purchase':'Yes']]};}return {id:t.id,ts:fxTs(t.date,t.id),dir:pay?'in':'out',title:pay?(role==='admin'?'Payout · '+who.name:'Payout received'):(role==='admin'?'Withdrawal · '+who.name:'Withdrawal'),sub:t.memo,amount:pay?t.amount:(t.req||-t.amount),
   status:pay?st('ok','Paid to wallet'):t.status==='processing'?st('pend','Processing'):t.status==='declined'?st('bad','Declined'):st('ok','Sent'),
   rows:[['Transaction ID',t.id.toUpperCase()],['Type',pay?'Quarterly payout':'Withdrawal to bank'],['From',pay?t.memo.split(' · ')[0]:'Tafiki wallet'],['To',pay?who.name+' · Tafiki wallet':(who.bank||t.memo.replace(/^To /,''))]],wd:role==='admin'&&!pay&&t.status==='processing'?t.id:null};};
  const remItem=x=>{const r=user(x.userId);return {id:x.id,ts:fxTs(x.date,x.ref),dir:role==='admin'?'in':'out',title:role==='admin'?'Remittance · '+r.shop.replace('FOODCORE Franchise · ','FOODCORE '):'Remittance',sub:x.ref,amount:x.amount,
@@ -4320,13 +4368,13 @@ const payBar=(h,light)=>{const n=hPaysUnit(h).length,t=termQ();return `<div clas
 /* ============================== INVESTOR ============================== */
 function investorShell(r){
  const u=me();
- if(['me-payouts','me-transactions'].includes(r))r='me-wallet';if(['me-holdings','me-docs','me-orders'].includes(r))r='me-slots';
+ if(['me-payouts','me-transactions'].includes(r))r='me-wallet';if(['me-holdings','me-docs','me-orders'].includes(r))r='me-slots';if(r!=='me-refer'&&window.REFD&&!window.REF_L)window.REFD=null;if(!window.LIVE&&u&&u.role==='investor')refData(u);
  const nav=[['me','Home','grid'],['me-slots','My stakes','shield',['me-slot-','me-od-']],['me-wallet','Wallet','wallet'],['me-invest','Invest','plus'],['me-profile','Profile','user']];
  const btn=fxBtn('Buy units','data-a="go" data-r="me-invest"');
  let t,c;
  if(r.startsWith('me-od-')){const d=S.deliveries.find(x=>x.id===r.slice(6));t=fxBack('me-slots','Order details');c=d?uOrder(d,'investor','me-slots'):uEmpty('Order not found');}
  else if(r.startsWith('me-slot-')){const h=S.holdings.find(x=>x.id===r.slice(8)&&x.userId===u.id);t=fxBack('me-slots','Stake details');c=h?uiSlot(h):uEmpty('Unit not found');}
- else [t,c]=({'me-slots':()=>['My stakes',uiSlots(u)],'me-wallet':()=>['Wallet',uiWallet(u)],'me-invest':()=>['Invest',`<div class="fx-legacy" style="display:flex;flex-direction:column;gap:24px">${iInvest(u)}</div>`],'me-profile':()=>['Profile',legacy(iProfile(u))],'me-notifications':()=>['Notifications',uNotif(u)]}[r]||(()=>['Hello, '+esc(u.name.split(' ')[0]),uiHome(u)]))();
+ else [t,c]=({'me-slots':()=>['My stakes',uiSlots(u)],'me-wallet':()=>['Wallet',uiWallet(u)],'me-invest':()=>['Invest',`<div class="fx-legacy" style="display:flex;flex-direction:column;gap:24px">${iInvest(u)}</div>`],'me-profile':()=>['Profile',rfPromo(u)+legacy(iProfile(u))],'me-refer':()=>['Refer and earn',uiRefer(u)],'me-notifications':()=>['Notifications',uNotif(u)]}[r]||(()=>['Hello, '+esc(u.name.split(' ')[0]),uiHome(u)]))();
  return uShell(u,nav,r,t,'',c,'me-profile');}
 function uiAlerts(u){const hs=myHoldings(u.id).filter(h=>['unpaid','confirming'].includes(h.status));
  return (u.kyc==='pending'?`<div class="u-alert"><span><b>Your ID is being checked.</b> We confirm payments once it is verified.</span></div>`:'')+
@@ -4367,6 +4415,7 @@ function uiHome(u){const hs=myHoldings(u.id).filter(h=>HELD.includes(h.status)),
   <div class="l2"><span><i></i>Next payout</span><b class="num">${nx?N(nextA):'—'}</b><small>${nx?(days===0?'Today':'In '+days+' day'+(days===1?'':'s'))+' · '+fd(nx.d):'After your mart opens'}</small></div>
   <div class="l3"><span><i></i>Still to come</span><b class="num">${N(later)}</b><small>${Math.max(0,tot-made-(nx?1:0))} more payout${tot-made-(nx?1:0)===1?'':'s'} after that</small></div></div></div>
  </div>`;})()}
+ ${rfPromo(u)}
  ${uSec('My stakes',myStoreGroups(hs).length>4?fxVA('me-slots'):'',hs.length?`<div class="u-grid">${myStoreGroups(hs).slice(0,4).map(uStoreCard).join('')}</div>`:uEmpty('No units yet','Pick a mart with open units to start earning.'))}
  ${uSec('Recent activity',fxVA('me-wallet'),`<div class="u-card u-list">${uTxRows(fxTxList(u),4)||fxEmpty('Nothing yet')}</div>`)}`;}
 function uiSlots(u){const hs=myHoldings(u.id).filter(h=>h.status!=='cancelled');return `${uiAlerts(u)}${hs.length?`<div class="u-grid">${myStoreGroups(hs).map(uStoreCard).join('')}</div>`:uEmpty('No units yet','Pick a mart with open units to start earning.')}`;}
@@ -4388,9 +4437,35 @@ function uiSlot(h){const s=store(h.storeId),u=me(),le=lockEnd(h),canRedeem=h.sta
  ${s.stage==='trading'?`<p class="u-note">1-year term${le?', ending '+fd(le):', starting when the mart opens'}. ${esc(s.name)} holds stock and cash worth ${pct(cover(s),0)} of unit capital, counted every month and insured in transit by Leadway Assurance.</p>`:`<p class="u-note">Your money stays in escrow until all ${S.st.slotsPerStore} units in ${esc(s.name)} are filled.</p>`}`;}
 function uiWallet(u){const proc=-S.tx.filter(t=>t.userId===u.id&&t.status==='processing').reduce((a,t)=>a+t.amount,0);
  return `<div class="u-hero t-dark"><div><span>Available to withdraw</span><b class="big num">${N(balance(u.id))}</b><small>${esc(u.bank||'Add a bank in your profile')}</small></div>
- <div class="u-hero-side"><div><span>Earned so far</span><b class="num">${N(paidOut(u.id))}</b></div><div><span>On the way</span><b class="num">${N(proc)}</b></div></div>
+ <div class="u-hero-side"><div><span>Earned so far</span><b class="num">${N(paidOut(u.id))}</b></div><div><span>On the way</span><b class="num">${N(proc)}</b></div>${lockedOf(u.id)>0?`<div><span>${ic('lock')}Bonus locked</span><b class="num">${N(lockedOf(u.id))}</b></div>`:''}</div>
  <div class="u-acts"><button class="fx-btn light" data-a="withdraw">${ic('out')}Withdraw</button><button class="fx-btn ghost" data-a="stmt">${ic('file')}Download statement</button></div></div>
  ${uSec('History','',`<div class="u-card u-list">${uTxRows(fxTxList(u))||fxEmpty('Nothing yet')}</div>`)}`;}
+/* ---------- Refer and earn: 1.5% of a referred member's first purchase, locked until its first payout ---------- */
+function refData(u){
+ if(window.LIVE){if(window.REFD&&window.REFD._u===u.id)return window.REFD;if(!window.REF_L){window.REF_L=1;API('/api/me/referrals').then(r=>{window.REFD={...r,_u:u.id};}).catch(e=>{window.REFD={_u:u.id,error:e.message,referrals:[],totals:{},bonusPct:1.5};}).finally(()=>{window.REF_L=0;render();});}return null;}
+ S.refs=S.refs||{};let d=S.refs[u.id];
+ if(!d){const code='TF'+(String(u.id).replace(/[^A-Za-z0-9]/g,'').toUpperCase()+'K7Q4M2PX').replace(/[01IO]/g,'7').slice(0,6),D0=Date.parse(today());const dd=n=>iso(D0-n*864e5);
+  d=S.refs[u.id]={code,referrals:[{id:'rf3',name:'Femi O.',status:'joined',joinedAt:dd(4)},{id:'rf2',name:'Ngozi E.',status:'locked',joinedAt:dd(26),purchase:10000000,bonus:150000,creditedAt:dd(21)},{id:'rf1',name:'Tunde A.',status:'released',joinedAt:dd(160),purchase:4000000,bonus:60000,creditedAt:dd(150),releasedAt:dd(58)}]};
+  S.tx.push({id:'rft2',userId:u.id,date:dd(21),type:'referral',amount:150000,memo:'Referral bonus · Ngozi E.',status:'locked'},{id:'rft1',userId:u.id,date:dd(150),type:'referral',amount:60000,memo:'Referral bonus · Tunde A.',status:'paid'});save();}
+ const L=d.referrals,sum=k=>L.filter(r=>k.includes(r.status)).reduce((a,r)=>a+(r.bonus||0),0);
+ return {code:d.code,link:location.origin+'/?ref='+d.code,bonusPct:1.5,referrals:L,totals:{invited:L.length,bought:L.filter(r=>r.status!=='joined').length,earned:sum(['locked','released']),locked:sum(['locked']),unlocked:sum(['released'])}};}
+function rfPromo(u){if(u.role!=='investor')return '';const lk=lockedOf(u.id);
+ return `<button class="rf-promo" data-a="go" data-r="me-refer"><span class="rf-pi">${ic('gift')}</span><span class="rf-pt"><b>Invite friends, earn 1.5%</b><small>${lk>0?N(lk)+' bonus locked · ':''}A bonus on each friend's first purchase</small></span><span class="rf-pc">${ic('chev')}</span></button>`;}
+function uiRefer(u){const d=refData(u);if(!d)return `<div class="u-card">${fxEmpty('Loading your referrals…')}</div>`;
+ const t=d.totals||{},L=d.referrals||[],pc=d.bonusPct||1.5;
+ const ST={joined:['s0','Signed up'],locked:['s1','Locked'],released:['s2','Unlocked']};
+ return `${d.error?`<div class="u-alert"><span>${esc(d.error)}</span></div>`:''}
+ <div class="rf-hero"><div class="rf-top"><span>Your referral bonus</span><img src="${LOGO_L}" alt="Tafiki"></div>
+  <div class="rf-big"><b>${pc}%</b><p>of each friend's first unit purchase, paid into your Tafiki wallet.</p></div>
+  <div class="rf-link"><div class="rf-lt"><small>Your referral link</small><b>${esc(String(d.link||'').replace(/^https?:\/\//,''))}</b></div><button class="rf-cp" data-a="refCopy" aria-label="Copy your referral link">${ic('copy')}<span>Copy</span></button></div>
+  <div class="rf-acts"><button class="rf-btn" data-a="refShare">${ic('share')}Share link</button><span class="rf-code">Code <b>${esc(d.code||'')}</b></span></div></div>
+ <div class="rf-stats"><div><span>Total earned</span><b class="num">${N(t.earned||0)}</b><small>${t.bought||0} of ${t.invited||0} friends bought</small></div><div><span>${ic('lock')}Locked</span><b class="num">${N(t.locked||0)}</b><small>Until first payout</small></div><div><span>Unlocked</span><b class="num">${N(t.unlocked||0)}</b><small>Ready to withdraw</small></div></div>
+ ${uSec('How it works','',`<div class="rf-how"><div><i>1</i><b>Share your link</b><span>Friends create their Tafiki account through it.</span></div><div><i>2</i><b>They buy units</b><span>When their first purchase is paid, ${pc}% of it lands in your wallet, locked.</span></div><div><i>3</i><b>First payout</b><span>When that purchase gets its first 90-day payout, your bonus unlocks.</span></div></div>`)}
+ ${uSec('Referral history','',L.length?`<div class="u-card rf-list">${L.map(r=>{const s=ST[r.status]||ST.joined;return `<div class="rf-row"><i class="rf-av">${esc(initials(r.name))}</i><div class="rf-who"><b>${esc(r.name)}</b><small>Joined ${fd(r.joinedAt)}</small><small>${r.purchase?'First purchase '+N(r.purchase):'No purchase yet'}</small></div><div class="rf-amt"><b class="num">${r.bonus?'+'+N(r.bonus):'—'}</b><em class="${s[0]}">${s[0]==='s1'?ic('lock'):''}${s[1]}</em></div></div>`;}).join('')}</div>`:uEmpty('No referrals yet','Share your link. Friends who sign up with it show here.'))}
+ <p class="rf-fine">The bonus is ${pc}% of the unit capital in a referred member's first paid purchase. The yearly membership fee is not counted. It stays locked in your wallet until the first quarterly payout on that purchase, then you can withdraw it.</p>`;}
+A.refLink=()=>{const u=me();const d=u&&refData(u);return d&&d.link;};
+A.refCopy=()=>{const l=A.refLink();if(!l)return;const ok=()=>toast('Referral link copied.');try{navigator.clipboard.writeText(l).then(ok,()=>toast(l));}catch(e){toast(l);}};
+A.refShare=()=>{const l=A.refLink();if(!l)return;if(navigator.share)navigator.share({title:'Join me on Tafiki',text:'Co-own a FOODCORE food mart and earn every quarter. Join with my link:',url:l}).catch(()=>{});else A.refCopy();};
 function uNotif(u){const list=fxNotes(u);return `<p class="u-note" style="text-align:left;margin:0">Important account updates are also emailed to ${esc(u.email||'your email')}.</p><div class="nc-list">${list.length?fxNoteCards(list):`<div class="u-card">${fxEmpty('No notifications yet')}</div>`}</div>`;}
 
 /* ============================== FRANCHISE SHOP ============================== */
@@ -6455,7 +6530,7 @@ const tsOf=x=>{const d=x&&toD(x);return d?+d:0}, regTs=(k,x)=>{const v=tsOf(x);i
 const mapUser=u=>(regTs(u.id,u.createdAt),{id:u.id,memberUntil:day(u.membershipUntil||u.membership_until)||null,name:u.name,email:u.email,phone:u.phone,city:u.city||'—',role:u.role,kyc:u.kycStatus,joined:day(u.createdAt)||today(),bank:u.bank?u.bank.name+' ••'+(u.bank.accountLast4||String(u.bank.account||'').slice(-4)):null,bankAcct:u.bank?{bank:u.bank.name,number:u.bank.account||'',name:u.bank.accountName}:null,acct:u.bank&&u.bank.account,aname:u.bank&&u.bank.accountName,coop:u.coop?{member:true,agreedAt:isoT(u.coop.agreedAt),terms:u.coop.termsVersion,no:u.coop.number}:null,shop:u.shop,area:u.area,route:'',limit:0,consigned:0,sold:0,remitted:0,status:u.status,closedAt:u.closedAt||null,closedReason:u.closedReason||null,closedBy:u.closedBy||null,deleted:!!u.deleted,mustChange:u.mustChangePassword,created:true});
 const mapHold=h=>(regTs(h.ref+'p',h.paid_at||h.paidAt),regTs(h.ref+'s',h.signed_at||h.signedAt),regTs(h.ref+'c',h.issued_at||(h.certificate&&h.certificate.issuedAt)),{id:h.id,ref:h.ref,userId:h.user_id||(LV.me&&LV.me.id),storeId:h.package_id||(h.package&&h.package.id)||h.package,slots:h.units,status:h.status,signedName:h.signed_name||h.signedName,signedAt:day(h.signed_at||h.signedAt),paidAt:day(h.paid_at||h.paidAt),issuedAt:day(h.issued_at||(h.certificate&&h.certificate.issuedAt)),certNo:h.cert_no||(h.certificate&&h.certificate.number)||null,activeSince:day(h.active_since||h.activeSince),method:h.method||'transfer',gatewayVerified:!!h.payment_verified&&h.method!=='transfer',listed:false,fee:+(h.membershipFee!=null?h.membershipFee:h.membership_fee)||0,payRef:h.pay_ref||h.payRef||null,_reservedUntil:h.reserved_until||h.reservedUntil});
 const mapDel=(d,toId)=>({id:d.id,code:d.code,toType:'shop',toId:toId||(d.store&&d.store.id),holdingId:d.holding_id||d.holdingId||null,kind:d.kind==='store_order'?undefined:d.kind,cycle:d.cycle!=null?d.cycle-1:undefined,lines:(d.lines||[]).map(l=>({sku:l.sku,qty:l.qty})),status:d.stage,driver:d.driver||'',auto:d.auto!==false,_value:d.value,bundle:d.bundle||null,stakes:d.stakes||null,issue:d.issue||null,confirmedBy:d.confirmedBy||null,log:(d.log&&d.log.length?d.log.map(x=>[x.stage,isoT(x.at)]):[[0,isoT(d.createdAt)]].concat(d.deliveredAt?[[3,isoT(d.deliveredAt)]]:[])),otp:''});
-const txStatus=(t)=>t.status==='processing'?'processing':t.status==='rejected'?'declined':t.type==='withdrawal'?'sent':'paid';
+const txStatus=(t)=>t.status==='locked'?'locked':t.status==='processing'?'processing':t.status==='rejected'?'declined':t.type==='withdrawal'?'sent':'paid';
 const mapTx=t=>(regTs(t.id,t.created_at),{id:t.id,userId:t.user_id,date:day(t.created_at),type:t.type==='adjustment'?'payout':t.type,amount:t.status==='rejected'?0:Number(t.amount),req:t.status==='rejected'?-Number(t.amount):undefined,memo:t.memo||'',status:txStatus(t),_wid:t.withdrawal_id});
 const mapRem=(r,storeId)=>({id:r.id,ref:r.ref,userId:r.store_user_id||storeId,date:isoT(r.created_at),settledAt:isoT(r.confirmed_at),amount:Number(r.amount),status:r.status==='rejected'?'declined':r.status});
 function applyCycles(u,cycles){u._cycles=(cycles||[]).map(c=>({k:c.k,start:+new Date(c.start_at),auditAt:+new Date(c.audit_at),restockAt:+new Date(c.restock_at),audited:c.audited_value,auditedAt:c.audited_at,recAt:c.reconciled_at,released:c.restock_released_at}));
@@ -6554,7 +6629,8 @@ A.reg3=act(async()=>{LV.regging=true;const d=REG.d;if(!document.getElementById('
  const body={role:REG.path,firstName:d.first,lastName:d.last,email:d.email,phone:d.phone,password:pw,city:val('r-city')||undefined,dob:val('r-dob')||undefined,agreeTerms:true,termsVersion:typeof TERMS_V2!=='undefined'?TERMS_V2:undefined};
  if(REG.path==='retailer'){body.shop=/^FOODCORE\s/i.test(d.shop||'')?d.shop:'FOODCORE '+(d.shop||'');body.area=d.route||d.shop;}
  if(d.bank&&d.acct)body.bank={name:d.bank,account:d.acct,accountName:d.aname};
- const r=await API('/api/auth/register',{method:'POST',body});REG={step:1,path:'investor',d:{}};LV.me=null;try{await API('/api/auth/logout',{method:'POST'});}catch(e){}
+ if(REG.path==='investor'&&refCode())body.ref=refCode();
+ const r=await API('/api/auth/register',{method:'POST',body});try{localStorage.removeItem('tfk_ref');}catch(e){}REG={step:1,path:'investor',d:{}};LV.me=null;try{await API('/api/auth/logout',{method:'POST'});}catch(e){}
  location.hash='#home';cwShow(r.email||(r.user&&r.user.email),r.user&&r.user.name);return false;});
 const _pRegL=pRegister;pRegister=function(){let h=_pRegL();if(REG.step!==4)return h;
  h=h.replace(/<div class="sm-badge">(?:(?!<div class="sm-badge">)[\s\S])*?Most checks finish in under a minute\.<\/small><\/div><\/div>/,'');

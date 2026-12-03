@@ -23,6 +23,7 @@ const Register = z.object({
   city: z.string().trim().max(80).optional(),
   shop: z.string().trim().max(120).optional(), area: z.string().trim().max(160).optional(),
   dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  ref: z.string().trim().max(40).optional(), // a referral code from someone's invite link
   bank: z.object({ name: z.string().trim().min(2).max(80), account: z.string().regex(/^\d{10}$/), accountName: z.string().trim().min(3).max(120) }).optional(),
   agreeTerms: z.literal(true, { errorMap: () => ({ message: 'You must agree to the Terms and Conditions, including cooperative membership.' }) }),
   termsVersion: z.string().max(40).optional(),
@@ -51,6 +52,7 @@ r.post('/register', async (req, res) => {
     password_hash: await pw.hash(d.password), bank_name: d.bank ? d.bank.name : null, bank_account: d.bank ? d.bank.account : null, bank_account_name: d.bank ? d.bank.accountName : null,
     coop_no: coopNo, coop_agreed_at: new Date(), terms_version: d.termsVersion || config.termsVersion });
   await activity.log({ type: 'user', id }, 'member.registered', { type: 'user', id }, { role: d.role, coopNo });
+  if (d.ref) { try { await require('../lib/referrals').attach(await db('users').where({ id }).first(), d.ref); } catch (e) { console.error(e); } }
   // one email at sign-up: welcome, account details and the confirm-email button together
   const confirmUrl = await confirmLink(id);
   try { await require('../lib/accounts').welcome(await db('users').where({ id }).first(), confirmUrl); } catch (e) { console.error(e); }

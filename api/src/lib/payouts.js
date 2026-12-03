@@ -54,6 +54,7 @@ async function run(packageId, profit, actor, note) {
     await trx('payout_runs').insert({ id, package_id: packageId, cycle_no: cycleNo, period_start: start, period_end: now(), profit: c.profit, tax: c.tax, units: c.units, per_unit: c.perUnit, investors_total: c.investorsTotal, reserve_used: c.reserveUsed, reserve_added: c.reserveAdded, company: c.company, operations: c.operations, capped: c.capped, note: note || null, created_by: actor.id });
     for (const h of c.holdings) if (h.amount > 0) await trx('wallet_tx').insert({ id: uuid(), user_id: h.userId, type: 'payout', amount: h.amount, status: 'completed', memo: `${p.name} · payout ${cycleNo}`, ref: h.ref, payout_run_id: id, holding_id: h.id, created_at: new Date() });
   });
+  try { await require('./referrals').releaseFor(c.holdings.map((h) => h.id)); } catch (e) { console.error(e); } // referral bonuses unlock at the first payout
   for (const h of c.holdings) { const u = await db('users').where({ id: h.userId }).first(); if (h.amount > 0) await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'payouts', ref: h.ref, subject: `Payout ${cycleNo} from ${p.name}: ${N(h.amount)}`,
     title: 'Your returns are in your wallet', preheader: `${K.N(h.amount)} from ${p.name}, cycle ${cycleNo}`,
     lead: `Your returns for **cycle ${cycleNo}** of **${p.name}** have been paid into your Tafiki wallet.`,
