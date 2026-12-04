@@ -222,6 +222,7 @@ async function openPackage(packageId, storeUserId, actor) {
   const storeId = store.id;
   const won = await db('packages').where({ id: p.id }).whereIn('stage', ['funding', 'full']).update({ stage: 'trading', store_user_id: storeId, opened_at: now() });
   if (!won) throw new HttpError(409, 'This package has just been opened.');
+  if (p.store_user_id && p.store_user_id !== storeId && await require('./marts').retirePlaceholder(db, p.store_user_id)) await activity.log(actor, 'mart.placeholder_retired', { type: 'user', id: p.store_user_id }, { package: p.name, replacedBy: storeId });
   const hs = await db('holdings').where({ package_id: p.id, status: 'reserved' });
   for (const h of hs) {
     await db('holdings').where({ id: h.id }).update({ status: 'active', active_since: now() });

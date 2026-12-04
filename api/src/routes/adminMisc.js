@@ -21,7 +21,11 @@ r.get('/emails', async (req, res) => {
   if (qy.q) { const w = '%' + String(qy.q).slice(0, 80) + '%'; q = q.where((b) => b.where('to_email', 'like', w).orWhere('to_name', 'like', w).orWhere('subject', 'like', w).orWhere('ref', 'like', w).orWhere('receipt_no', 'like', w)); }
   const summary = await db('emails').select('audience', 'category').count({ n: '*' }).sum({ amount: 'amount' }).groupBy('audience', 'category');
   const failed = await db('emails').where({ status: 'failed' }).count({ n: '*' }).first();
-  res.json({ emails: (await q).map((e) => { const sp = e.attach ? JSON.parse(e.attach) : []; delete e.attach; return { ...e, attachments: require('../lib/mailer').attachNames(sp) }; }), summary: summary.map((x) => ({ audience: x.audience || 'other', category: x.category, count: Number(x.n), amount: Number(x.amount) || 0 })), failed: Number(failed.n) });
+  // Totals over every email (the list itself is capped), so the console's figures match the whole record
+  const rc = await db('emails').whereNotNull('receipt_no').select('direction').count({ n: '*' }).sum({ amount: 'amount' }).groupBy('direction');
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const today = await db('emails').where('created_at', '>=', d0).count({ n: '*' }).first();
+  const totals = { receipts: rc.reduce((a, x) => a + Number(x.n), 0), received: Number((rc.find((x) => x.direction === 'in') || {}).amount || 0), paid: Number((rc.find((x) => x.direction === 'out') || {}).amount || 0), today: Number(today.n) };
+  res.json({ totals, emails: (await q).map((e) => { const sp = e.attach ? JSON.parse(e.attach) : []; delete e.attach; return { ...e, attachments: require('../lib/mailer').attachNames(sp) }; }), summary: summary.map((x) => ({ audience: x.audience || 'other', category: x.category, count: Number(x.n), amount: Number(x.amount) || 0 })), failed: Number(failed.n) });
 });
 // Send a failed or held email again.
 r.post('/emails/:id/resend', async (req, res) => {

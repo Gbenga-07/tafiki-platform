@@ -35,4 +35,14 @@ async function ensureMart(db, pkg) {
   const linked = await db('packages').where({ id: pkg.id }).first();
   return { store: await db('users').where({ id: linked.store_user_id || store.id }).first(), created };
 }
-module.exports = { ensureMart, findMart, martKey, martName, isPlaceholderEmail, PLACEHOLDER_DOMAIN };
+// When a package moves from a placeholder account to the mart manager's own account, the placeholder is retired
+// (soft-closed, no email: .invalid addresses never receive mail) so the mart is not listed twice. A placeholder that
+// still has a package, stock, cycles, sales or remittances is kept.
+async function retirePlaceholder(db, userId, byName) {
+  const u = userId && await db('users').where({ id: userId, role: 'retailer' }).first();
+  if (!u || u.status === 'closed' || !isPlaceholderEmail(u.email)) return false;
+  for (const t of ['packages', 'deliveries', 'store_cycles', 'sales_reports', 'remittances']) if (await db(t).where({ store_user_id: u.id }).first()) return false;
+  const n = await db('users').where({ id: u.id }).whereNot({ status: 'closed' }).update({ status: 'closed', closed_at: new Date(), closed_reason: 'Replaced by the mart manager\'s own account', closed_by: byName || 'Tafiki', deleted: true, updated_at: new Date() });
+  return !!n;
+}
+module.exports = { retirePlaceholder, ensureMart, findMart, martKey, martName, isPlaceholderEmail, PLACEHOLDER_DOMAIN };

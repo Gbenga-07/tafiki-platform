@@ -117,7 +117,7 @@ button,select,input{font-family:var(--body)}
 .cc-col .tt{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#0F2A04;color:#fff;font-size:12.5px;padding:7px 9px;border-radius:9px;white-space:nowrap;z-index:2;pointer-events:none}
 .cc-col:hover .tt{display:block}
 .cc-xl{display:flex;gap:4px;margin-top:6px;font-size:12px;color:#5C6A55}
-.cc-xl span{flex:1;text-align:center;white-space:nowrap;overflow:visible}
+.cc-xl span{flex:1 1 0;min-width:0;display:flex;justify-content:center;white-space:nowrap;overflow:visible}
 .cc-rows{display:flex;flex-direction:column;gap:12px}
 .cc-row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}
 .cc-row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -213,6 +213,9 @@ button,select,input{font-family:var(--body)}
 }
 
 @media(min-width:701px) and (max-width:1279px){.cc-st thead{display:none}.cc-st tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;padding:14px 4px;border-bottom:1px solid #EEF3E8}.cc-st td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;padding:0;text-align:left!important;white-space:normal}.cc-st td::before{content:attr(data-l);font-size:12px;color:#5C6A55;font-weight:600}.cc-st td:first-child{grid-column:1/-1}.cc-st td:first-child::before{display:none}.cc-st td .cc-mb{justify-content:flex-start}.cc-st .cc-b1{display:none}.cc-st tfoot{display:none}.cc-ftab{display:none}.cc-cards{display:block}}
+/* Final pass: period buttons fit the phone width; large figures shrink to their tile; end axis labels stay inside */
+.cc-xl span:first-child{justify-content:flex-start}.cc-xl span:last-child{justify-content:flex-end}
+@media(max-width:520px){.cc-seg{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}.cc-seg button{min-width:0;padding:8px 4px;font-size:13px}.cc-heat th,.cc-heat td{font-size:11.5px!important}.cc-k4 .cc-card h3{font-size:18px!important;overflow-wrap:anywhere}.cc-xl{font-size:11px}}
 @media(max-width:520px){.cc-rings{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.cc-rings .cc-rc{min-width:0!important;padding:12px 6px!important}}
 .cc-chip{align-self:flex-start}
 .tile{background:#1D4107!important;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.35)!important}.tile img{width:100%!important;height:100%!important;object-fit:cover;display:block}
@@ -251,17 +254,24 @@ const toD=x=>{if(typeof x==='string'&&/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d(\.\d+
 const dayOf=x=>{const d=x&&toD(x);return d?d.toISOString().slice(0,10):null;},isoT=x=>{const d=x&&toD(x);return d?d.toISOString():null;};
 const mapUser=u=>({id:u.id,name:u.name,email:u.email,city:u.city||'',role:u.role,joined:dayOf(u.createdAt),shop:u.shop,area:u.area,status:u.status,consigned:0,sold:0,remitted:0,limit:0});
 const mapPkg=p=>({id:p.id,name:p.name,area:p.area,city:p.city,stage:p.stage==='full'?'funding':p.stage,target:p.targetOpen||p.target_open||'',opened:dayOf(p.openedAt||p.opened_at),shopId:p.storeUserId||p.store_user_id||null,_total:p.unitsTotal||p.units_total,_confirmed:p.unitsConfirmed,stock:{}});
-const mapDel=d=>({id:d.id,code:d.code,toType:'shop',toId:d.store&&d.store.id,kind:d.kind==='store_order'?undefined:d.kind,lines:(d.lines||[]).map(l=>({sku:l.sku,qty:l.qty})),status:d.stage,_value:d.value,log:(d.log&&d.log.length?d.log.map(x=>[x.stage,isoT(x.at)]):[[0,isoT(d.createdAt)]].concat(d.deliveredAt?[[3,isoT(d.deliveredAt)]]:[]))});
+const mapDel=d=>({id:d.id,code:d.code,toType:'shop',toId:d.store&&d.store.id,kind:d.kind==='store_order'?undefined:d.kind,lines:(d.lines||[]).map(l=>({sku:l.sku,qty:l.qty,name:l.name,brand:l.brand,size:l.size,cost:l.unit_cost})),status:d.stage,_value:d.value,log:(d.log&&d.log.length?d.log.map(x=>[x.stage,isoT(x.at)]):[[0,isoT(d.createdAt)]].concat(d.deliveredAt?[[3,isoT(d.deliveredAt)]]:[]))});
 const mapRem=r=>({id:r.id,ref:r.ref,userId:r.store_user_id,date:isoT(r.created_at),settledAt:isoT(r.confirmed_at),amount:Number(r.amount),status:r.status==='rejected'?'declined':r.status});
 async function loadLive(){APP.busy=true;render();const q=p=>API(p).catch(()=>null);
  const [us,pk,hs,ds,st,rm,pr,tm]=await Promise.all(['/api/admin/users','/api/admin/packages','/api/admin/holdings','/api/admin/deliveries?full=1&limit=1000','/api/admin/stores','/api/admin/remittances','/api/admin/payouts','/api/admin/settings/terms'].map(q));
  const n={st:Object.assign({},S.st),users:(us?us.users:[]).map(mapUser),stores:(pk?pk.packages:[]).filter(p=>!p.deleted).map(mapPkg),holdings:(hs?hs.holdings:[]).filter(h=>h.status!=='cancelled').map(h=>({id:h.id,storeId:h.package_id,slots:h.units,status:h.status})),deliveries:(ds?ds.deliveries:[]).map(mapDel),remits:(rm?rm.remittances:[]).map(mapRem),sreps:[],recs:{},payouts:(pr?pr.runs:[]).map(r=>({id:r.id,storeId:r.package_id,date:dayOf(r.created_at),pool:Number(r.investors_total)}))};
  const t=tm&&tm.terms;if(t){if(t.markup!=null)n.st.markup=+t.markup>1?+t.markup/100:+t.markup;if(t.unitPrice||t.slotPrice)n.st.slotPrice=+(t.unitPrice||t.slotPrice);if(t.unitsPerMart||t.slotsPerStore)n.st.slotsPerStore=+(t.unitsPerMart||t.slotsPerStore);}
  (st?st.stores:[]).forEach(x=>{const u=n.users.find(y=>y.id===x.id);if(u&&x.account){u.consigned=x.account.stockReceived;u.sold=x.account.auditedSales;u.remitted=x.account.remittanceConfirmed;u.limit=x.account.stockReceived;}});
+ /* Products come from the backend's delivery lines (the demo list uses other codes), with the console's reorder levels.
+    Stock on the shelf per product = what was delivered × (stock on shelf ÷ stock received), as in the console. */
+ const REO={'garri-5':2000,'elubo-5':800};
+ SKUS.length=0;
+ n.deliveries.forEach(d=>d.lines.forEach(l=>{if(l.sku&&!sku(l.sku))SKUS.push({id:l.sku,brand:l.brand||'FOODCORE',name:(l.name||l.sku).replace(/\s*\(.*\)/,'')+(l.size?' '+l.size:''),cost:+l.cost||0,price:Math.round((+l.cost||0)*(1+n.st.markup)),reorder:REO[l.sku]||0,w:0});}));
+ n.users.filter(u=>u.role==='retailer').forEach(u=>{const got={};n.deliveries.filter(d=>d.toId===u.id&&d.status===3).forEach(d=>d.lines.forEach(l=>{got[l.sku]=(got[l.sku]||0)+(+l.qty||0);}));
+  const ratio=u.consigned>0?Math.max(0,u.consigned-u.sold)/u.consigned:0;const pk=n.stores.find(s=>s.shopId===u.id&&s.stage==='trading');if(pk)Object.keys(got).forEach(k=>{pk.stock[k]=Math.round(got[k]*ratio);});});
  const det=await Promise.all((st?st.stores:[]).map(x=>q('/api/admin/stores/'+x.id)));
  det.filter(Boolean).forEach(d=>{const u=n.users.find(y=>y.id===d.store.id);if(!u)return;u._cycles=(d.cycles||[]).map(c=>({k:c.k,start:+new Date(c.start_at),auditAt:+new Date(c.audit_at),restockAt:+new Date(c.restock_at),audited:c.audited_value,auditedAt:c.audited_at,recAt:c.reconciled_at}));
   u._cycles.forEach(c=>{if(c.auditedAt||c.recAt)n.recs[u.id+':'+c.k]={shopId:u.id,k:c.k,auditAt:isoT(c.auditedAt),recAt:isoT(c.recAt),sold:Number(c.audited||0)};});
-  (d.sales||[]).forEach(x=>n.sreps.push({id:'sr'+x.id,userId:u.id,amount:Number(x.amount),at:isoT(x.created_at),status:'submitted'}));});
+  (d.sales||[]).forEach(x=>{const c=(d.cycles||[]).find(c=>c.k===x.cycle_k);n.sreps.push({id:'sr'+x.id,userId:u.id,amount:Number(x.amount),at:isoT(x.created_at),status:c&&c.audited_at?'audited':'submitted'});});});
  S=n;APP.loadedAt=new Date();APP.busy=false;APP.state='ready';render();}
 async function boot(){if(!LIVE){S=demoState();APP.loadedAt=new Date();render();return;}
  try{const r=await API('/api/admin/auth/me');APP.admin=r.admin||r;await loadLive();}catch(e){APP.state='login';render();}}
@@ -380,7 +390,7 @@ function buckets(a,b,g){if(g==='l')return [[a,b,'Lifetime']];const out=[];let s=
 const autoG=(a,b)=>{const n=b-a+1;return n<=31?'d':n<=120?'w':n<=800?'m':'q';};
 function cols(bk,us){const rows=bk.map(([a,b,l])=>{const r=agg(us,a,b);return {l,s:r.s,rem:r.rem};});const mx=Math.max(1,...rows.map(r=>Math.max(r.s,r.rem)));
  if(!rows.some(r=>r.s||r.rem))return `<div class="cc-empty">No audited sales or remittances in this period yet. Sales enter the books at each mart’s day-28 audit.</div>`;
- const lw=Math.max(...rows.map(r=>r.l.length))*7.5+10,step=Math.max(1,Math.ceil(rows.length*lw/Math.max(280,(window.innerWidth<700?window.innerWidth-80:760))));
+ const lw=Math.max(...rows.map(r=>r.l.length))*7.5+10,step=Math.max(1,Math.ceil(rows.length*lw/Math.max(280,(window.innerWidth<700?window.innerWidth-150:760))));
  return `<div class="cc-cols">${rows.map(r=>`<div class="cc-col"><i class="x" style="height:${r.s/mx*100}%"></i><i class="y" style="height:${r.rem/mx*100}%"></i><span class="tt"><b>${r.l}</b><br>Sales ${MF(r.s)}<br>Remitted ${MF(r.rem)}</span></div>`).join('')}</div><div class="cc-xl">${rows.map((r,i)=>`<span>${i%step===0?r.l:''}</span>`).join('')}</div>`;}
 function wf(steps){const top=Math.max(1,...steps.map(s=>s.v));let run=0;return `<div class="cc-wf">${steps.map(s=>{let st;if(s.t){st=0;run=s.v;}else{run-=s.v;st=Math.max(0,run);}return `<div class="cc-row"><span class="t">${s.l}</span><div class="cc-tr"><i style="width:${st/top*100}%"></i><i class="${s.t?'cc-a':'cc-b'}" style="width:${s.v/top*100}%"></i></div><b>${s.t?'':'−'}${M(s.v)}</b></div>`;}).join('')}</div>`;}
 const lg=it=>`<div class="cc-lg">${it.map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</div>`;

@@ -37,6 +37,8 @@ r.patch('/packages/:id', requirePerm('packages'), async (req, res) => {
     upd.store_user_id = st.id;
   }
   if (Object.keys(upd).length) await db('packages').where({ id: p.id }).update(upd);
+  if (upd.store_user_id && p.store_user_id && p.store_user_id !== upd.store_user_id && await require('../lib/marts').retirePlaceholder(db, p.store_user_id, req.admin.name))
+    await activity.log(me(req), 'mart.placeholder_retired', { type: 'user', id: p.store_user_id }, { package: p.name, replacedBy: upd.store_user_id });
   await activity.log(me(req), 'package.updated', { type: 'package', id: p.id }, upd);
   res.json({ package: await shape(await db('packages').where({ id: p.id }).first()) });
 });

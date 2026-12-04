@@ -212,6 +212,11 @@ test('8b. quarters 2, 3 and 4: three store cycles each, payouts 2 to 4; every un
   // member screens show 4 of 4 payouts
   const hs = (await M[0].a.get('/api/holdings')).body; const h = (hs.holdings || hs)[0]; assert.ok(h, 'holding listed');
   const pay = await M[0].a.get('/api/me/wallet'); assert.equal(pay.body.transactions.filter((t) => t.type === 'payout').length, 4);
+  // the console and Command Centre see the whole delivery history: one stake delivery and 12 restocks per mart, grouped
+  const dl = (await view.get('/api/admin/deliveries?full=1&limit=1000')).body.deliveries;
+  assert.equal(dl.filter((d) => d.kind === 'stake').length, MARTS, 'opening deliveries'); assert.equal(dl.filter((d) => d.kind === 'restock').length, MARTS * 12, 'restocks');
+  assert.equal(dl.reduce((a, d) => a + Number(d.value), 0), MARTS * (80000000 + 12 * 30000000), 'delivered value');
+  assert.equal((await view.get('/api/admin/deliveries?limit=7')).body.deliveries.length, 7, 'limit counts grouped deliveries');
 });
 
 test('9. member screens under load: 200 members load every page at once', async () => {

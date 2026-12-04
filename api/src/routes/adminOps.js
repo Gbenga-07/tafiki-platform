@@ -21,10 +21,17 @@ const shape = async (d, full) => { const db = getDb(); const s = await db('users
   if (full) Object.assign(out, { lines: d.members ? await ops.bundleLines(d.members) : await db('delivery_lines').where({ delivery_id: d.id }), log: await db('delivery_log').where({ delivery_id: d.id }).orderBy('id'), driverLink: `${config.appUrl}/#driver?t=${d.driver_token}` }); return out; };
 
 r.get('/deliveries', async (req, res) => {
-  let q = getDb()('deliveries').orderBy('created_at', 'desc').limit(Math.min(1000, +(req.query.limit || 300)));
-  if (req.query.open === '1') q = q.where('status', '<', 3); if (req.query.storeId) q = q.where({ store_user_id: req.query.storeId }); if (req.query.kind) q = q.where({ kind: req.query.kind });
+  // The limit counts deliveries as the console shows them: a mart's restock is one bundle of many stake orders,
+  // so rows are read in pages until enough bundles and single deliveries are found.
+  const lim = Math.max(1, Math.min(1000, +(req.query.limit || 300))); const PAGE = 2000;
+  const base = () => { let q = getDb()('deliveries').orderBy([{ column: 'created_at', order: 'desc' }, { column: 'id', order: 'desc' }]);
+    if (req.query.open === '1') q = q.where('status', '<', 3); if (req.query.storeId) q = q.where({ store_user_id: req.query.storeId }); if (req.query.kind) q = q.where({ kind: req.query.kind }); return q; };
   const rows = []; const seen = new Set();
-  for (const d of await q) { if (d.bundle_code) { if (seen.has(d.bundle_code)) continue; seen.add(d.bundle_code); rows.push(await ops.bundleView(d.bundle_code)); } else rows.push(d); }
+  for (let off = 0; rows.length < lim; off += PAGE) {
+    const page = await base().limit(PAGE).offset(off); if (!page.length) break;
+    for (const d of page) { if (rows.length >= lim) break; if (d.bundle_code) { if (seen.has(d.bundle_code)) continue; seen.add(d.bundle_code); rows.push(await ops.bundleView(d.bundle_code)); } else rows.push(d); }
+    if (page.length < PAGE) break;
+  }
   res.json({ deliveries: await Promise.all(rows.map((d) => shape(d, req.query.full === '1'))) });
 });
 r.get('/deliveries/:id', async (req, res) => res.json({ delivery: await shape(await getD(req.params.id), true) }));

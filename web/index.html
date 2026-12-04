@@ -528,7 +528,7 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .u-slot .top .fx-st.ok::before{background:#A8D678}
 .u-slot .top .fx-st.pend{background:#FFF3DE;color:#8A5300;border-color:#F5DDB0}.u-slot .top .fx-st.pend::before{background:#E8A33A}
 .u-slot .top .fx-st.bad{background:#FDECEA;color:#B42318;border-color:#F3D0CC}.u-slot .top .fx-st.bad::before{background:#B42318}
-/* Final pass fixes */
+/* Final pass fixes */ @media(max-width:760px){.fx table.fx-t td:has(.fx-pers):not(:first-child){grid-column:1/-1}} @media(max-width:700px){.em-r2 .em-m2{padding-right:46px}} .ad-kpi b.long{font-size:clamp(14px,4.2vw,20px);white-space:nowrap;letter-spacing:-.2px}
 .cy,.sd .cy,span.cy{white-space:nowrap}
 .sd b{white-space:nowrap}
 /* How it works page */
@@ -2440,7 +2440,7 @@ button.btn[disabled]{opacity:.5;cursor:not-allowed}
 .au-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.au-steps>div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;position:relative}
 .au-steps>div:not(:last-child)::after{content:"";position:absolute;top:11px;left:calc(50% + 13px);right:calc(-50% + 13px);height:2px;background:#E3EBD9}.au-steps>div.on:not(:last-child)::after{background:#5A9330}
 .au-steps i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;background:#F1F6EA;color:#7A8C6E;border:1.5px solid #DDEBCD}.au-steps .on i{background:#356F17;color:#fff;border-color:#356F17}.au-steps .now i{background:#fff;color:#1D4107;border:2px solid #5A9330}
-.au-steps span{font-size:10.5px;color:#4A5C40;line-height:1.2}
+.au-steps span{font-size:10.5px;color:#4A5C40;line-height:1.2}.au-steps span{word-break:normal;overflow-wrap:normal;hyphens:none}@media(max-width:520px){.au-steps span{font-size:9.5px;letter-spacing:-.1px}}
 .au-fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}.au-fig>div{background:#F6FAF1;border:1px solid #E6EEDD;border-radius:10px;padding:7px 8px;min-width:0}.au-fig span{display:block;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6F7E64}.au-fig b{font-size:13px;color:#1D4107;white-space:nowrap}
 .au-f{display:flex;justify-content:flex-end}.au-wait{font-size:12.5px;color:#8A5A00;font-weight:600}.au-ok{font-size:12.5px;color:#2B5A12;font-weight:600}
 @media(max-width:900px){.au-list{grid-template-columns:1fr}.au-arr{display:none}.au-fig{grid-template-columns:repeat(2,1fr)}}
@@ -2744,7 +2744,7 @@ h1,h2,h3,.sec-h h2{text-wrap:balance}
 .em-cats button small{color:#7A8770;font-weight:600;margin-left:2px}
 .em-cats button.on{background:#1D4107;border-color:#1D4107;color:#fff}.em-cats button.on small{color:#CFE3B8}
 .em-fl2{display:flex;gap:8px;margin:0 0 12px}.em-fl2 .em-q,.em-fl2 .fx-sel{height:44px!important;box-sizing:border-box}.em-fl2 .fx-sel{flex:0 0 auto}.em-fl2 .em-q{flex:1;min-width:0}
-.em-r2{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #EEF2E8;padding:12px 16px;cursor:pointer;font:inherit}
+.em-r2{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #EEF2E8;padding:12px 16px;cursor:pointer;font:inherit;position:relative}
 .em-day+.em-r2{border-top:0}.em-r2:hover{background:#F0F6E9}
 .em-r2 .fx-av.st{background:linear-gradient(160deg,#8BBE5E,#4C8A24)}.em-r2 .fx-av.tm{background:linear-gradient(160deg,#F59A4E,#D2691B)}
 .em-m2{min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -2765,7 +2765,7 @@ h1,h2,h3,.sec-h h2{text-wrap:balance}
 @media(max-width:640px){
  .ac-tabs{display:flex;flex-wrap:wrap;overflow:visible;width:100%}.ac-tabs button{flex:1 1 auto;padding:8px 10px}
  .em-aud button{font-size:12px;padding:8px 2px}
- .em-fl2{flex-direction:column}.em-fl2 .fx-sel{width:100%}
+ .em-fl2{flex-direction:column}.em-fl2 .fx-sel{width:100%}.em-fl2 .em-q{flex:none;width:100%}
  .em-r2{grid-template-columns:34px minmax(0,1fr);gap:10px;padding:12px}.em-r2 .em-tm{grid-column:2;font-size:11px;color:#7A8770}
 }
 @media(max-width:600px){/* phone fit: nothing wider than the screen */
@@ -5118,7 +5118,7 @@ const _efxRd=ensureFx;ensureFx=function(){_efxRd();ensureRound();};
 
 function nextRM(){return 'RM-'+(Math.max(3100,...(S.remits||[]).map(x=>+String(x.ref).replace(/\D/g,'')||0))+1);}
 /* ============================== TERMS AND CONDITIONS · COOPERATIVE MEMBERSHIP ============================== */
-const TERMS_V='2.1 · November 2026';
+const TERMS_V='2.3 · November 2026';
 function termsBody(){const t=S.st;return `<div class="tc">
 <p class="tc-note">Last updated November 2026.</p>
 <h3>1. Who we are</h3><p>Tafiki is operated by Tafiki Technology LLC, a US company incorporated in the State of Wyoming. FOODCORE is a product of <b>FOODCORE Cooperative Limited</b>, registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment (MCCTI). FOODCORE Mart Units are issued by the cooperative. FOODCORE Marts are operated by the cooperative. Tafiki Technology LLC is a US company incorporated in the State of Wyoming, United States. FOODCORE Marts Limited is registered with the Corporate Affairs Commission (CAC). In these terms, "member" means any person or business with an account on Tafiki.</p>
@@ -5264,7 +5264,7 @@ function faStock(){const shops=S.users.filter(u=>u.role==='retailer'&&shopPkgs(u
 
 /* ============================== ADMIN v4 · every section in one theme ============================== */
 const adHead=(eb,t,lead,acts)=>`<div class="ad-top"><div class="ad-hello"><div><span>${eb}</span><h1>${t}</h1></div>${acts?`<div class="ad-hacts">${acts}</div>`:''}</div>${lead?`<p class="ad-lead">${lead}</p>`:''}</div>`;
-const adKpis=list=>`<div class="ad-kpi">${list.map(([l,v,sb],i)=>`<div class="k${i}"><span>${l}</span><b class="num">${v}</b><small>${sb||''}</small></div>`).join('')}</div>`;
+const adKpis=list=>`<div class="ad-kpi">${list.map(([l,v,sb],i)=>`<div class="k${i}"><span>${l}</span><b class="num${String(v).replace(/<[^>]*>/g,'').length>13?' long':''}">${v}</b><small>${sb||''}</small></div>`).join('')}</div>`;
 /* tapping anywhere on a member's row or card opens their profile, not only the name */
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('button,a,input,select,textarea,label,[data-a]'))return;const tr=t.closest('table.fx-t tbody tr');if(!tr)return;const l=tr.querySelector('a.ad-p[href^="#"]');if(l){location.hash=l.getAttribute('href');}});
 const adPerson=(u,sub,href)=>`<a class="fx-pers ad-p" href="#${href}"><span class="fx-av md">${initials(u.name)}</span><div><b>${esc(u.name)}</b><span>${sub}</span></div></a>`;
@@ -5365,8 +5365,9 @@ function faReferrals(){const D=adRefs();if(!D)return `<div class="fx-panel ad">$
  return `<div class="fx-panel ad">${adHead('Members','Referrals',`Members earn ${pc}% of the unit capital in a referred member’s first paid purchase (never the membership fee). Half goes into their wallet ready to withdraw at once; the other half is locked until the first quarterly payout on that purchase.`,`<button class="fx-btn light" data-a="refCsv">${ic('file')}Download Report (CSV)</button>`)}
  ${D.error?`<div class="u-alert"><span>${esc(D.error)}</span></div>`:''}
  ${adKpis([['Referred Sign-ups',t.signups||0,(t.referrers||0)+' referring member'+(t.referrers===1?'':'s')],['Bought Units',t.bought||0,(t.signups?Math.round(t.bought/t.signups*100):0)+'% of sign-ups'],['Referred Purchases',N(t.purchases||0),'first purchases'],['Bonuses Earned',N(t.bonuses||0),pc+'% of those purchases'],['Locked',N(t.locked||0),'second halves, until first payout'],['Unlocked',N(t.unlocked||0),'withdrawable']])}
- ${fxSec('Top Referrers','<span class="ad-sub">'+top.length+' member'+(top.length===1?'':'s')+'</span>',adTable(['Member','Code','Sign-ups','Bought','Purchases','Bonus Earned','Locked'],top.map(g=>`<tr><td class="l">${rfWho(g.p,g.p.email||'')}</td><td><b>${esc(g.p.code||'—')}</b></td><td>${g.n}</td><td>${g.b}</td><td>${N(g.buy)}</td><td><b>${N(g.bonus)}</b></td><td>${N(g.locked)}</td></tr>`),'No referrals yet'))}
- ${fxSec('All Referrals',`<select class="fx-sel" data-ch="rff" aria-label="Filter referrals">${[['all','All statuses'],['joined','Signed up'],['locked','Locked'],['released','Unlocked']].map(([v,l])=>`<option value="${v}" ${f===v?'selected':''}>${l}</option>`).join('')}</select>`,adTable(['Joined','Referred Member','Referred By','First Purchase','Purchase','Bonus','Status'],list.map(x=>`<tr><td class="l">${fd(x.joinedAt)}</td><td>${rfWho(x.referred,x.referred.email||'')}</td><td>${rfWho(x.referrer,x.referrer.code||'')}</td><td>${rfBuy(x)}</td><td>${x.purchase?N(x.purchase):'—'}</td><td><b>${x.bonus?N(x.bonus):'—'}</b>${x.creditedAt?`<br><small class="ad-sub">${fd(x.creditedAt)}</small>`:''}</td><td>${rfSt(x)}</td></tr>`),'No referrals match this filter'))}</div>`;}
+ ${fxSec('Top Referrers','<span class="ad-sub">'+top.length+' member'+(top.length===1?'':'s')+'</span>',adTable(['Member','Code','Sign-ups','Bought','Purchases','Bonus Earned','Locked'],top.slice(0,window.RFTOP?top.length:10).map(g=>`<tr><td class="l">${rfWho(g.p,g.p.email||'')}</td><td><b>${esc(g.p.code||'—')}</b></td><td>${g.n}</td><td>${g.b}</td><td>${N(g.buy)}</td><td><b>${N(g.bonus)}</b></td><td>${N(g.locked)}</td></tr>`),'No referrals yet')+(top.length>10&&!window.RFTOP?`<button class="fx-btn light ad-more" data-a="rfMore" data-v="top">Show All ${top.length} Referrers</button>`:''))}
+ ${fxSec('All Referrals',`<select class="fx-sel" data-ch="rff" aria-label="Filter referrals">${[['all','All statuses'],['joined','Signed up'],['locked','Locked'],['released','Unlocked']].map(([v,l])=>`<option value="${v}" ${f===v?'selected':''}>${l}</option>`).join('')}</select>`,adTable(['Joined','Referred Member','Referred By','First Purchase','Purchase','Bonus','Status'],list.slice(0,window.RFALL?list.length:25).map(x=>`<tr><td class="l">${fd(x.joinedAt)}</td><td>${rfWho(x.referred,x.referred.email||'')}</td><td>${rfWho(x.referrer,x.referrer.code||'')}</td><td>${rfBuy(x)}</td><td>${x.purchase?N(x.purchase):'—'}</td><td><b>${x.bonus?N(x.bonus):'—'}</b>${x.creditedAt?`<br><small class="ad-sub">${fd(x.creditedAt)}</small>`:''}</td><td>${rfSt(x)}</td></tr>`),'No referrals match this filter')+(list.length>25&&!window.RFALL?`<button class="fx-btn light ad-more" data-a="rfMore" data-v="all">Show All ${list.length} Referrals</button>`:''))}</div>`;}
+A.rfMore=d=>{if(d.v==='top')window.RFTOP=1;else window.RFALL=1;render();};
 function adRefCard(u){const D=adRefs();if(!D)return '';const L=D.referrals||[],mine=L.filter(x=>x.referrer.id===u.id),from=L.find(x=>x.referred.id===u.id);
  const earned=mine.reduce((a,x)=>a+(x.status!=='joined'?x.bonus||0:0),0),locked=mine.reduce((a,x)=>a+(x.status==='locked'?(x.bonus||0)-(x.paidNow||0):0),0);
  return fxSec('Referrals',`<span class="ad-sub">${mine.length} referred · ${N(earned)} earned${locked?' · '+N(locked)+' locked':''}</span>`,`${from?`<p class="ad-lead" style="margin:0 0 10px">Joined through <a class="ad-link" href="#admin-inv-${from.referrer.id}">${esc(from.referrer.name)}</a>’s referral link (${esc(from.referrer.code||'')}) on ${fd(from.joinedAt)}.</p>`:''}${adTable(['Joined','Referred Member','First Purchase','Purchase','Bonus','Status'],mine.map(x=>`<tr><td class="l">${fd(x.joinedAt)}</td><td>${rfWho(x.referred,x.referred.email||'')}</td><td>${rfBuy(x)}</td><td>${x.purchase?N(x.purchase):'—'}</td><td><b>${x.bonus?N(x.bonus):'—'}</b></td><td>${rfSt(x)}</td></tr>`),'This member has not referred anyone yet')}`);}
@@ -5869,7 +5870,7 @@ function aPackage(){const P=upack();if(!PKD)PKD=JSON.parse(JSON.stringify(P.item
   <div class="pk2-sum"><div><span>Value Per Unit</span><b class="num">${N(val(i))}</b></div><div><span>Per Package</span><b class="num">${((+i.bags||0)*U).toLocaleString()} bags</b></div><div class="pk2-share"><i style="width:${tot?val(i)/tot*100:0}%"></i></div><small>${tot?Math.round(val(i)/tot*100):0}% of the unit</small></div>
   <button class="pk2-del" data-a="pkDel" data-i="${k}" aria-label="Remove ${esc(i.name)}" title="Remove">✕</button></div>`).join('')||fxEmpty('No products yet','Add a product below.')}
  <div class="pk2-add"><select class="fx-sel" id="pk-add" aria-label="Add a product"><option value="">Choose a product to add…</option>${SKUS.map(k=>`<option value="${k.id}">${esc(k.brand)} ${esc(k.name)} · ${k.size}</option>`).join('')}<option value="custom">Other product…</option></select><button class="fx-btn light" data-a="pkAdd">${ic('plus')}Add Product</button></div></div>`)}
- <div class="ad-two">${fxSec('Value Check','',`<div class="ad-card"><div class="pk2-chk"><div><span>Package value</span><b class="num">${N(tot)}</b></div><div><span>Unit price</span><b class="num">${N(price)}</b></div></div>
+ <div class="ad-two">${fxSec('Value Check','',`<div class="ad-card"><div class="pk2-chk"><div><span>Stock per unit</span><b class="num">${N(tot)}</b></div><div><span>Unit price</span><b class="num">${N(price)}</b></div></div>
   <div class="pk2-bar ${stCls}"><i style="width:${pctV}%"></i></div><span class="ad-chip ${stCls==='bad'?'':stCls}" style="${stCls==='bad'?'background:#FDECEA;color:#9A2B1E;border-color:#F0D0CB':''}">${stTxt}</span>
   <p class="ad-note">The package value should equal the unit price, so every naira an investor pays is backed by stock.</p></div>`)}
  ${fxSec('How It Reads to Investors','',`<div class="ad-card pk2-prev"><span class="pk2-tag">1 Unit · ${N(price)}</span><ul>${PKD.map(i=>`<li><b class="num">${(+i.bags||0).toLocaleString()}</b> bags of ${esc(i.size)} ${esc(i.name)}</li>`).join('')}</ul>
@@ -5879,12 +5880,12 @@ function aPackage(){const P=upack();if(!PKD)PKD=JSON.parse(JSON.stringify(P.item
 function faShops(){const rs=S.users.filter(u=>u.role==='retailer'&&u.status!=='closed'),pk=upack().items,CYC=12;
  const card=u=>{const ps=shopPkgs(u).filter(x=>x.stage==='trading'),c=cycState(u),opened=ps.map(x=>x.opened).filter(Boolean).sort()[0];
   const del=S.deliveries.filter(d=>inShop(d,u)&&d.status===3),ratio=u.consigned?(u.consigned-u.sold)/u.consigned:0,got=k=>del.reduce((a,d)=>a+d.lines.filter(l=>l.sku===k).reduce((x,l)=>x+l.qty,0),0);
-  const hs=ps.flatMap(x=>S.holdings.filter(h=>h.storeId===x.id&&HELD.includes(h.status))).sort((a,b)=>b.slots-a.slots),k=c?c.k:0;
+  const hs=ps.flatMap(x=>S.holdings.filter(h=>h.storeId===x.id&&HELD.includes(h.status))).sort((a,b)=>b.slots-a.slots),k=c?c.k:0,ky=k?(k-1)%CYC+1:0,yr=k?Math.floor((k-1)/CYC)+1:0;
   return `<details class="st3"><summary>
    <div class="st3-h"><div><b>${esc(u.shop)}</b><span>${esc(u.area)}</span></div>${opened?`<span class="st3-open">Opened ${fd(opened)}</span>`:`<span class="st3-open w">Not open yet</span>`}</div>
    <div class="st3-g"><div class="st3-stock"><span class="l">Stock on Shelf</span><b class="num">${N(u.consigned-u.sold)}</b>
      <div class="st3-bags">${pk.map(i=>`<div><span>${esc(i.name.replace(/\s*\(.*\)/,''))}</span><b class="num">${Math.round(got(i.sku)*ratio).toLocaleString()}</b><em>bags</em></div>`).join('')}</div></div>
-    <div class="st3-cyc"><span class="l">Cycle ${k||'—'}${k?` of ${CYC}`:''}</span><div class="st3-dots" role="img" aria-label="${k?'Cycle '+k+' of '+CYC:'No cycle yet'}">${Array.from({length:CYC},(_,i)=>`<i class="${i<k-1?'done':i===k-1?'now':''}"></i>`).join('')}</div><small>${c?(c.recd?'Reconciled · restock '+fd(new Date(c.restockAt)):'Audit '+fd(new Date(c.auditAt))):'Starts at first delivery'}</small></div></div>
+    <div class="st3-cyc"><span class="l">Cycle ${k?ky:'—'}${k?` of ${CYC}`:''}${yr>1?` · Year ${yr}`:''}</span><div class="st3-dots" role="img" aria-label="${k?'Cycle '+ky+' of '+CYC+(yr>1?', year '+yr:''):'No cycle yet'}">${Array.from({length:CYC},(_,i)=>`<i class="${i<ky-1?'done':i===ky-1?'now':''}"></i>`).join('')}</div><small>${c?(c.recd?'Reconciled · restock '+fd(new Date(c.restockAt)):'Audit '+fd(new Date(c.auditAt))):'Starts at first delivery'}</small></div></div>
    <div class="st3-f"><span>${hs.length?`<b>${new Set(hs.map(h=>h.userId)).size}</b> investors · ${shopUnits(u)} units`:'No investors yet'}</span><span class="st3-more">View investors <i>›</i></span></div></summary>
    <div class="st3-inv">${hs.length?hs.map(h=>{const x=user(h.userId);return `<a href="#admin-inv-${x.id}"><span class="av">${initials(x.name)}</span><span class="n">${esc(x.name)}</span><span class="r">${h.ref}</span><b class="num">${h.slots} unit${h.slots>1?'s':''}</b></a>`;}).join(''):'<p class="ad-none">Investors appear once a package is assigned.</p>'}
     <a class="st3-link" href="#admin-store-${u.id}">Open mart page ›</a></div></details>`;};
@@ -6049,17 +6050,21 @@ const EM_AUD=[['all','All'],['member','Members'],['mart','FOODCORE Marts'],['tea
 function emNorm(m){if(m._n)return m;const sub=m.subject||'';m.cat=m.cat||(m.code&&/order|deliver|transit|picked|delay/i.test(sub)?'delivery':/password|verification code|sign-in|reset/i.test(sub)?'security':/details|welcome|identity|account/i.test(sub)?'account':/payout/i.test(sub)?'payouts':/withdraw/i.test(sub)?'wallet':/payment|receipt/i.test(sub)?'receipts':'operations');
  m.aud=m.aud||(emWho(m)==='store'?'mart':'member');m.st=m._status||'sent';m._n=1;return m;}
 const emStatus=s=>({sent:['ok','Sent'],logged:['w','Held (test mode)'],failed:['bad','Failed'],skipped:['','Not sent'],queued:['w','Queued'],in_app:['','In app only']}[s]||['',s]);
+function emMapLive(e){return {id:e.id,ts:+new Date(e.created_at),to:e.to_email,name:e.to_name||e.to_email,subject:e.subject,body:e.subject,code:e.ref,_status:e.status,cat:e.category,aud:e.audience||(/@marts\.tafiki\.invalid$/.test(e.to_email)?'mart':'member'),rno:e.receipt_no,amt:e.amount,dir:e.direction,err:e.error};}
+/* Live: the list holds the latest 1,000 emails, so a filter or search asks the server and finds older emails too */
+async function emFetch(){if(!window.LIVE)return render();const p=new URLSearchParams({limit:'1000'}),v=(k,x)=>{if(x&&x!=='all')p.set(k,x);};v('audience',window.EMA);v('category',window.EMF);v('status',window.EMS);v('q',window.EMQ);
+ try{const r=await window.API('/api/admin/emails?'+p),L=window.LV;S.outbox=(r.emails||[]).map(emMapLive);L.emSum=r.summary||L.emSum;L.emTot=r.totals||L.emTot;L.emFailed=r.failed||0;}catch(e){toast(e.message);}render();}
 function faEmails(){const all=(S.outbox||[]).map(emNorm).sort((a,b)=>b.ts-a.ts),a=window.EMA||'all',f=window.EMF||'all',st=window.EMS||'all',q=(window.EMQ||'').toLowerCase();
  const inA=all.filter(m=>a==='all'||m.aud===a),L=inA.filter(m=>(f==='all'||m.cat===f)&&(st==='all'||m.st===st)&&(!q||[m.subject,m.name,m.to,m.code,m.rno].join(' ').toLowerCase().includes(q))),lim=window.EMALL?L.length:50;
  const rc=all.filter(m=>m.rno),vin=rc.filter(m=>m.dir==='in').reduce((x,m)=>x+(+m.amt||0),0),vout=rc.filter(m=>m.dir==='out').reduce((x,m)=>x+(+m.amt||0),0),td=all.filter(m=>emDay(m.ts)==='Today').length,bad=all.filter(m=>m.st==='failed').length;
- const SM=window.LIVE&&LV.emSum,smC=(au,ca)=>SM?SM.filter(x=>(au==='all'||x.audience===au)&&(!ca||x.category===ca)).reduce((t,x)=>t+x.count,0):null;
+ const ET=window.LIVE&&LV.emTot,SM=window.LIVE&&LV.emSum,smC=(au,ca)=>SM?SM.filter(x=>(au==='all'||x.audience===au)&&(!ca||x.category===ca)).reduce((t,x)=>t+x.count,0):null;
  const cnt=k=>SM?smC(a,k):inA.filter(m=>m.cat===k).length,audN=k=>SM?smC(k):(k==='all'?all:all.filter(m=>m.aud===k)).length,totN=SM?smC('all'):all.length;
  const mk=t=>new Date(t).toLocaleDateString('en-GB',{month:'long',year:'numeric'}),mc={};L.forEach(m=>{const k=mk(m.ts);mc[k]=(mc[k]||0)+1;});
  let mon='',day='',rows='';L.slice(0,lim).forEach(m=>{const dd=emDay(m.ts),mm=mk(m.ts),[sk,sl]=emStatus(m.st),cl=(EM_CATS.find(c=>c[0]===m.cat)||['',m.cat])[1];if(mm!==mon){mon=mm;day='';rows+=`<div class="em-mon"><b>${mm}</b><small>${mc[mm]} email${mc[mm]===1?'':'s'}</small></div>`;}if(dd!==day){day=dd;rows+=`<div class="em-day">${dd}</div>`;}
   rows+=`<button class="em-r2" data-a="emOpen" data-id="${m.id}"><span class="fx-av md ${m.aud==='mart'?'st':m.aud==='team'?'tm':''}">${initials(m.name)}</span><span class="em-m2"><span class="em-l1"><b>${esc(m.name)}</b><i class="em-cat ${m.cat}">${cl}</i></span><span class="em-l2">${esc(m.subject)}</span><span class="em-l3"><span>${esc(m.to)}</span>${m.rno?`<span class="em-rc ${m.dir||''}">${m.dir==='in'?'↓ In':m.dir==='out'?'↑ Out':'Goods'} ${m.amt!=null?N(+m.amt):''}</span>`:''}<span class="em-st ${sk}">${sl}</span></span></span><span class="em-tm">${emTime(m.ts)}</span></button>`;});
  return `<div class="fx-panel ad">${adHead('System','Email Correspondence','Every email sent to members, FOODCORE Marts and the team: receipts for every payment in and out, account and security emails, deliveries, remittances and audits. Each email is kept here with its status.')}
- ${adKpis([['Emails',totN.toLocaleString(),td+' today'],['Receipts Issued',rc.length.toLocaleString(),'numbered TFK receipts'],['Received From Members and Marts',N(vin),'from receipts'],['Paid to Members',N(vout),'payouts, withdrawals, redemptions'],['Failed',SM?LV.emFailed:bad,(SM?LV.emFailed:bad)?'choose Failed to resend':'none failed']])}
- ${fxSec('Correspondence',`<span class="ad-sub">${L.length.toLocaleString()} email${L.length===1?'':'s'}</span>`,`<div class="em-aud">${EM_AUD.map(([k,l])=>`<button class="${a===k?'on':''}" data-a="emA" data-v="${k}">${l}<small>${audN(k).toLocaleString()}</small></button>`).join('')}</div>
+ ${adKpis([['Emails',totN.toLocaleString(),(ET?ET.today:td).toLocaleString()+' today'],['Receipts Issued',(ET?ET.receipts:rc.length).toLocaleString(),'numbered TFK receipts'],['Received From Members and Marts',N(ET?ET.received:vin),'from receipts'],['Paid to Members',N(ET?ET.paid:vout),'payouts, withdrawals, redemptions'],['Failed',SM?LV.emFailed:bad,(SM?LV.emFailed:bad)?'choose Failed to resend':'none failed']])}
+ ${fxSec('Correspondence',`<span class="ad-sub">${SM&&st==='all'&&!q&&(f==='all'?smC(a):smC(a,f))>L.length?'latest '+L.length.toLocaleString()+' of '+(f==='all'?smC(a):smC(a,f)).toLocaleString():L.length.toLocaleString()+' email'+(L.length===1?'':'s')}</span>`,`<div class="em-aud">${EM_AUD.map(([k,l])=>`<button class="${a===k?'on':''}" data-a="emA" data-v="${k}">${l}<small>${audN(k).toLocaleString()}</small></button>`).join('')}</div>
   <div class="em-cats"><button class="${f==='all'?'on':''}" data-a="emF" data-v="all">All <small>${(SM?smC(a):inA.length).toLocaleString()}</small></button>${EM_CATS.filter(([k])=>cnt(k)||f===k).map(([k,l])=>`<button class="${f===k?'on':''} ${k}" data-a="emF" data-v="${k}">${l} <small>${cnt(k)}</small></button>`).join('')}</div>
   <div class="em-fl2"><select class="fx-sel" data-ch="ems" aria-label="Status"><option value="all">Any status</option>${['sent','logged','failed','skipped','in_app'].map(x=>`<option value="${x}" ${st===x?'selected':''}>${emStatus(x)[1]}</option>`).join('')}</select><input class="fx-in em-q" data-ch="emq" type="search" placeholder="Search name, email, subject, order or receipt number" value="${esc(window.EMQ||'')}"></div>
   ${L.length?`<div class="em-list">${rows}</div>${L.length>lim?`<button class="fx-btn light ad-more" data-a="emAll">Show All ${L.length.toLocaleString()} Emails</button>`:''}`:fxEmpty('No emails match this selection')}`)}${emTplSec()}</div>`;}
@@ -6083,8 +6088,8 @@ A.emTpl=async d=>{const t=(window.EMT||[]).find(x=>x.id===d.id);if(!t)return;
  try{if(!t.html&&window.LIVE)t.html=(await API('/api/admin/email-templates/'+d.id)).template.html;}catch(e){return toast('Could not open this template. Try again.');}
  const cl=(EM_CATS.find(x=>x[0]===t.category)||['',t.category])[1];
  openModal(`${mh(esc(t.subject),cl+' · to '+(EMT_AUD[t.audience]||t.audience)+' · sample data')}<div class="modal-b" style="padding:0;background:#F4F1EA"><iframe title="Email preview" sandbox="" srcdoc="${String(t.html||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="display:block;width:100%;height:68vh;border:0"></iframe></div><div class="modal-f">${t.attachments&&t.attachments.length?`<span class="muted small" style="margin-right:auto">Attached: ${esc(t.attachments.join(', '))}</span>`:''}<button class="btn dark" data-a="close">Close</button></div>`);};
-A.emA=d=>{window.EMA=d.v;window.EMF='all';window.EMALL=0;render();};
-A.emF=d=>{window.EMF=d.v;window.EMALL=0;render();};A.emAll=()=>{window.EMALL=1;render();};
+A.emA=d=>{window.EMA=d.v;window.EMF='all';window.EMALL=0;emFetch();};
+A.emF=d=>{window.EMF=d.v;window.EMALL=0;emFetch();};A.emAll=()=>{window.EMALL=1;render();};
 function emLine(l,d){const pi=upack().items.find(i=>i.sku===l.sku),k=sku(l.sku);const name=pi?pi.name:k?k.name.replace(/\b\w/g,c=>c.toUpperCase()):l.sku,size=pi?pi.size:k?k.size:'';return {name,size,brand:pi?pi.brand:k?k.brand:'FOODCORE',qty:l.qty,val:lineValue(l,d.toType==='shop'?'ws':'cost')};}
 const EM_ST=['Order Received','Picked Up','In Transit','Delivered'];
 const emDT=t=>t?emTime(t)+', '+fdd(t):'—';
@@ -6117,7 +6122,7 @@ A.emOpen=d=>{const m=(S.outbox||[]).find(x=>x.id===d.id);if(!m)return;const c=em
  fxModal(`<div class="em-v"><div class="em-vh"><span class="em-c ${c[1]}">${c[0]}</span><h2>${esc(m.subject)}</h2><dl><dt>To</dt><dd>${esc(m.name)} &lt;${esc(m.to)}&gt;</dd><dt>From</dt><dd>Tafiki Operations &lt;updates@tafiki.com&gt;</dd><dt>Sent</dt><dd>${emDT(m.ts)}</dd></dl></div>
  <div class="em-mail"><div class="em-mh"><img src="${LOGO_L}" alt="Tafiki"><span>${c[0]}</span></div><div class="em-mb">${emRich(m)}</div><div class="em-mf">This is an automated delivery update from Tafiki Technology LLC. FOODCORE is a product of FOODCORE Cooperative Limited, registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment. FOODCORE Mart Units are issued by the cooperative.</div></div>
  <div class="acts">${o?`<a class="fx-btn light" href="#admin-od-${o.id}" data-a="close">Open Order</a>`:''}<button class="fx-btn" data-a="close">Close</button></div></div>`,'fxm em-modal');};
-document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ch;if(k==='emw'){window.EMW=e.target.value;render();}if(k==='ems'){window.EMS=e.target.value;window.EMALL=0;render();}if(k==='emq'){window.EMQ=e.target.value.trim();render();}});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ch;if(k==='emw'){window.EMW=e.target.value;render();}if(k==='ems'){window.EMS=e.target.value;window.EMALL=0;emFetch();}if(k==='emq'){window.EMQ=e.target.value.trim();emFetch();}});
 
 
 /* TERMS AND CONDITIONS v2 (Nigerian law) */
@@ -6349,7 +6354,7 @@ function admSettings(){const c=admCfg(),me=admMe()||{},sup=me.role==='Super Admi
   <dl class="ad-dl"><dt>Signed in as</dt><dd>${esc(me.name||'')} · ${esc(me.role||'')}</dd><dt>Session ends</dt><dd>After ${c.timeout} minutes of inactivity</dd></dl></div>
  <div class="ad-card adm-pwc"><div class="h"><div><b>Change My Password</b><small>At least 8 characters with a number</small></div></div>
   <div class="ad-fld"><label class="ad-lbl" for="ap-cur">Current password</label><input class="ad-in" id="ap-cur" type="password" autocomplete="current-password"></div>
-  <div class="ad-fgrid"><div class="ad-fld"><label class="ad-lbl" for="ap-new">New password</label><input class="ad-in" id="ap-new" type="password" autocomplete="new-password"></div><div class="ad-fld"><label class="ad-lbl" for="ap-new2">Confirm new password</label><input class="ad-in" id="ap-new2" type="password" autocomplete="new-password"></div></div>
+  <div class="ad-fgrid" style="align-items:end"><div class="ad-fld"><label class="ad-lbl" for="ap-new">New password</label><input class="ad-in" id="ap-new" type="password" autocomplete="new-password"></div><div class="ad-fld"><label class="ad-lbl" for="ap-new2">Confirm new password</label><input class="ad-in" id="ap-new2" type="password" autocomplete="new-password"></div></div>
   <div class="f"><span></span><button class="fx-btn" data-a="admPw">${ic('key')}Update Password</button></div></div>
  <div class="ad-card"><div class="h"><div><b>Login Security</b><small>Applies to every administrator</small></div></div>
   <label class="adm-sw"><input type="checkbox" id="as-2fa" ${c.twofa?'checked':''} ${sup?'':'disabled'}><span><b>Two-step verification</b><small>Email a 6-digit code at every sign-in</small></span></label>
@@ -6654,12 +6659,12 @@ async function loadAdmin(){const q=s=>API(s).catch(()=>null);
  S.deliveries=(ds?ds.deliveries:[]).map(d=>mapDel(d));
  (st?st.stores:[]).forEach(x=>{const u=S.users.find(y=>y.id===x.id);if(u){applyAccount(u,x.account);}});
  const det=await Promise.all((st?st.stores:[]).map(x=>q('/api/admin/stores/'+x.id)));
- det.filter(Boolean).forEach(d=>{const u=S.users.find(y=>y.id===d.store.id);if(!u)return;applyCycles(u,d.cycles);d.sales.forEach(x=>S.sreps.push({id:'sr'+x.id,userId:u.id,amount:Number(x.amount),at:isoT(x.created_at),status:'submitted'}));});
+ det.filter(Boolean).forEach(d=>{const u=S.users.find(y=>y.id===d.store.id);if(!u)return;applyCycles(u,d.cycles);d.sales.forEach(x=>{const c=(d.cycles||[]).find(c=>c.k===x.cycle_k);S.sreps.push({id:'sr'+x.id,userId:u.id,amount:Number(x.amount),at:isoT(x.created_at),status:c&&c.audited_at?'audited':'submitted'});});});
  S.remits=(rm?rm.remittances:[]).map(r=>mapRem(r));
  S.payouts=(pr?pr.runs:[]).map(r=>({id:r.id,storeId:r.package_id,cycle:r.cycle_no,date:day(r.created_at),profit:Number(r.profit),reserveAdd:Number(r.reserve_added),reserveDraw:Number(r.reserve_used),pool:Number(r.investors_total),perSlot:Number(r.per_unit),target:Math.round(S.st.slotPrice*S.st.qRate),slots:r.units}));
  S.tx=(wt?wt.transactions:[]).map(mapTx);
- LV.emSum=em&&em.summary?em.summary:null;LV.emFailed=em?em.failed:0;
- S.outbox=(em?em.emails:[]).map(e=>({id:e.id,ts:+new Date(e.created_at),to:e.to_email,name:e.to_name||e.to_email,subject:e.subject,body:e.subject,code:e.ref,_status:e.status,cat:e.category,aud:e.audience||(/@marts\.tafiki\.invalid$/.test(e.to_email)?'mart':'member'),rno:e.receipt_no,amt:e.amount,dir:e.direction,err:e.error}));
+ LV.emSum=em&&em.summary?em.summary:null;LV.emTot=em&&em.totals?em.totals:null;LV.emFailed=em?em.failed:0;
+ S.outbox=(em?em.emails:[]).map(emMapLive);
  S.log=(act?act.activity:[]).map(a=>({t:day(a.created_at),text:actText(a)}));
  const kcBy={};(kc?kc.checks:[]).forEach(k=>{if(!kcBy[k.user_id])kcBy[k.user_id]=k;});
  S.users.forEach(u=>{const k=kcBy[u.id];if(k){let ac={};try{ac=JSON.parse(k.actions||'{}');}catch(e){}u.smile={job:k.id,product:k.product==='biometric_kyc'?'bio':k.product==='enhanced_kyc'?'enh':'doc',idType:k.id_type||'NIN',idNo:'—',score:k.confidence||0,checks:{found:k.status!=='failed',name:k.status==='verified',dob:k.status==='verified',live:k.product==='biometric_kyc',face:k.status==='verified'},result:k.status==='verified'?'Verified':'Needs review',code:k.result_code||'—',ts:+new Date(k.completed_at||k.created_at),env:''};}});
