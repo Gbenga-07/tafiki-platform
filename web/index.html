@@ -3030,6 +3030,10 @@ const legend=(mine)=>`<div class="legend">${mine?'<span><i class="mine"></i>Your
 /* ============================== ROUTER ============================== */
 /* Clean addresses on the live site: tafiki.com for the website and portals, tafiki.com/console for the console.
    Pages still move by #hash inside the app; the address bar is tidied straight after, and Back/Forward keep working. */
+/* A referral link (tafiki.com/surname.initial or ?ref=CODE) is read here, before the live site tidies the address bar. */
+const refNorm=v=>{v=String(v||'').trim().replace(/^\/+|\/+$/g,'');return v.includes('.')?v.toLowerCase().replace(/[^a-z0-9.-]/g,''):v.toUpperCase().replace(/[^A-Z0-9]/g,'');};
+(()=>{try{const m=location.pathname.match(/^\/([A-Za-z][A-Za-z-]*\.[A-Za-z]\d*)\/?$/),q=m?m[1]:new URLSearchParams(location.search).get('ref');if(!q)return;
+ localStorage.setItem('tfk_ref',refNorm(q).slice(0,60));history.replaceState(null,'',(m?'/':location.pathname)+(location.hash&&location.hash!=='#'?location.hash:'#register'));}catch(e){}})();
 const CLEAN=(()=>{const m=document.querySelector('meta[name="tafiki-api"]');return !!(m&&m.content);})();
 window.__R='';
 const cleanPath=r=>/^(admin|console)/.test(r)?'/console':/^shop/.test(r)?'/mart':r==='privacy'?'/privacy':/^test(er|ing)$/.test(r)?'/tester':'/';
@@ -3402,10 +3406,8 @@ function pProtection(){
 let REG={step:1,path:'investor',d:{}};
 /* a referral link (tafiki.com/?ref=CODE) is remembered on this device until the visitor signs up */
 const refCode=()=>{try{return localStorage.getItem('tfk_ref')||'';}catch(e){return '';}};
-const refNorm=v=>{v=String(v||'').trim().replace(/^\/+|\/+$/g,'');return v.includes('.')?v.toLowerCase().replace(/[^a-z0-9.-]/g,''):v.toUpperCase().replace(/[^A-Z0-9]/g,'');};
 const refOk=v=>/^[a-z][a-z-]*\.[a-z]\d*$/.test(v)||/^TF[A-Z0-9]{6}$/.test(v);
-(()=>{try{const m=location.pathname.match(/^\/([A-Za-z][A-Za-z-]*\.[A-Za-z]\d*)\/?$/),q=m?m[1]:new URLSearchParams(location.search).get('ref');if(!q)return;
- localStorage.setItem('tfk_ref',refNorm(q).slice(0,60));history.replaceState(null,'',(m?'/':location.pathname)+(location.hash&&location.hash!=='#'?location.hash:'#register'));}catch(e){}})();
+
 function pRegister(){
   const s=REG.step,d=REG.d;
   const prog=`<div class="progress" style="padding:0">${[1,2,3,4].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
