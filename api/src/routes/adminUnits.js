@@ -19,7 +19,13 @@ const Pkg = z.object({ name: z.string().trim().regex(/^FOODCORE\s+\S/i, 'Package
 r.post('/packages', requirePerm('packages'), async (req, res) => {
   const d = Pkg.parse(req.body); const t = await getTerms(); const id = uuid();
   if (d.unitsTotal !== undefined && d.unitsTotal !== t.unitsPerPackage) throw bad(`Every package has ${t.unitsPerPackage} units.`);
-  await getDb()('packages').insert({ id, name: d.name, area: d.area, city: d.city, state: d.state || 'Oyo', route: d.route || null, target_open: d.targetOpen || null, units_total: t.unitsPerPackage, store_user_id: d.storeUserId && (await getDb()('users').where({ id: d.storeUserId, role: 'retailer' }).first()) ? d.storeUserId : null });
+  if (d.storeUserId) { // a mart chosen from the list: it must be open and not already funding or trading a package
+    const st = await getDb()('users').where({ id: d.storeUserId, role: 'retailer' }).first();
+    if (!st || st.status === 'closed' || st.deleted) throw bad('That FOODCORE Mart account was not found.');
+    const busy = await getDb()('packages').where({ store_user_id: st.id }).whereNull('deleted_at').whereIn('stage', ['funding', 'full', 'trading']).first();
+    if (busy) throw bad(`${st.shop || 'This mart'} already has a package (${busy.name}) in ${busy.stage === 'trading' ? 'trading' : 'funding'}.`);
+  }
+  await getDb()('packages').insert({ id, name: d.name, area: d.area, city: d.city, state: d.state || 'Oyo', route: d.route || null, target_open: d.targetOpen || null, units_total: t.unitsPerPackage, store_user_id: d.storeUserId || null });
   await activity.log(me(req), 'package.created', { type: 'package', id }, { name: d.name });
   const made = await require('../lib/marts').ensureMart(getDb(), await getDb()('packages').where({ id }).first());
   if (made.created) await activity.log(me(req), 'mart.auto_created', { type: 'user', id: made.store.id }, { package: id, shop: made.store.shop });
