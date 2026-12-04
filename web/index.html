@@ -521,6 +521,13 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 /* Glossy cards: keep the shine behind the text, not over it */
 .gl,.fx-tab,.u-tile,.u-hero{isolation:isolate}
 .gl::before,.fx-tab::before,.u-tile::before,.u-hero::before{z-index:-1}
+/* Stake card: status chip at the top styled like the purchase chips */
+.u-slot .top .fx-st{flex:none;display:inline-flex;align-items:center;gap:6px;font:600 12.5px "Poppins",sans-serif;padding:6px 12px;border-radius:999px;background:#E6F3DA;color:#2B5A12;border:1px solid #CFE6B8;white-space:nowrap}
+.u-slot .top .fx-st::before{content:"";width:7px;height:7px;border-radius:50%;background:#4F8A2A}
+.u-slot .top .fx-st.ok{background:linear-gradient(180deg,#3B7419,#1D4107);color:#fff;border-color:#1D4107;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 8px rgba(29,65,7,.25)}
+.u-slot .top .fx-st.ok::before{background:#A8D678}
+.u-slot .top .fx-st.pend{background:#FFF3DE;color:#8A5300;border-color:#F5DDB0}.u-slot .top .fx-st.pend::before{background:#E8A33A}
+.u-slot .top .fx-st.bad{background:#FDECEA;color:#B42318;border-color:#F3D0CC}.u-slot .top .fx-st.bad::before{background:#B42318}
 /* How it works page */
 .hw-hero{position:relative;overflow:hidden;padding:64px 0 72px;color:#fff;background:radial-gradient(900px 420px at 85% 10%,rgba(159,216,115,.28),transparent 60%),radial-gradient(700px 380px at 0% 100%,rgba(255,255,255,.06),transparent 60%),linear-gradient(160deg,#2F5D1A 0%,#1B3A0C 55%,#10260A 100%)}
 .hw-hero:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,239,162,.5),transparent)}
