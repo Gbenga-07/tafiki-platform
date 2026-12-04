@@ -5,8 +5,12 @@ const config = require('../config');
 const { getDb } = require('../db');
 const { uuid } = require('./util');
 let transport = null;
+// MAIL_SEND=off in .env keeps every email on the platform (outbox and notifications) and sends nothing, for test runs.
+// Test addresses (.test, .example, .invalid, example.com/org/net) are never sent to, so they cannot bounce.
+const mailOff = () => /^(off|0|false|no)$/i.test(String(process.env.MAIL_SEND || ''));
+const testAddress = (to) => /@([^@\s]+\.)?(example\.(com|org|net)|[^@\s]+\.(test|example|invalid|localhost))$/i.test(String(to || ''));
 function getTransport() {
-  if (!config.mail.host) return null;
+  if (!config.mail.host || mailOff()) return null;
   if (!transport) transport = nodemailer.createTransport({ host: config.mail.host, port: config.mail.port, secure: config.mail.port === 465, auth: config.mail.user ? { user: config.mail.user, pass: config.mail.pass } : undefined });
   return transport;
 }
@@ -150,7 +154,7 @@ async function sendEmail(m) {
   if (/@closed\.tafiki\.invalid$/i.test(String(to))) { await db('emails').where({ id }).update({ status: 'skipped', error: 'Account closed' }); return { id, status: 'skipped' }; }
   if (require('./marts').isPlaceholderEmail(to)) { await db('emails').where({ id }).update({ status: 'skipped', error: 'Mart manager email not set yet' }); return { id, status: 'skipped' }; }
   if (m.inAppOnly) { await db('emails').where({ id }).update({ status: 'in_app' }); return { id, status: 'in_app' }; } // shown in the member's notifications only, not emailed
-  const t = getTransport();
+  const t = testAddress(to) ? null : getTransport();
   if (!t) { await db('emails').where({ id }).update({ status: 'logged' }); return { id, status: 'logged' }; }
   try {
     const info = await t.sendMail({ from: config.mail.from, replyTo: config.mail.replyTo, to: name ? `"${name}" <${to}>` : to, subject: receipt ? `${subject} · ${receipt.number}` : subject, text, html, attachments: await buildAttachments(spec) });
@@ -162,7 +166,7 @@ async function sendEmail(m) {
   }
 }
 async function resend(e) {
-  const db = getDb(); const t = getTransport();
+  const db = getDb(); const t = testAddress(e.to_email) ? null : getTransport();
   if (!t) return { status: 'logged' };
   try { const info = await t.sendMail({ from: config.mail.from, replyTo: config.mail.replyTo, to: e.to_name ? `"${e.to_name}" <${e.to_email}>` : e.to_email, subject: e.subject, text: e.body_text, html: e.body_html, attachments: e.attach ? await buildAttachments(JSON.parse(e.attach)) : [] }); await db('emails').where({ id: e.id }).update({ status: 'sent', error: null, provider_id: String(info.messageId || ''), sent_at: new Date() }); return { status: 'sent' }; }
   catch (err) { await db('emails').where({ id: e.id }).update({ status: 'failed', error: String(err.message).slice(0, 250) }); return { status: 'failed' }; }

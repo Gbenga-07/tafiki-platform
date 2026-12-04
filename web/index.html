@@ -528,6 +528,9 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .u-slot .top .fx-st.ok::before{background:#A8D678}
 .u-slot .top .fx-st.pend{background:#FFF3DE;color:#8A5300;border-color:#F5DDB0}.u-slot .top .fx-st.pend::before{background:#E8A33A}
 .u-slot .top .fx-st.bad{background:#FDECEA;color:#B42318;border-color:#F3D0CC}.u-slot .top .fx-st.bad::before{background:#B42318}
+/* Final pass fixes */
+.cy,.sd .cy,span.cy{white-space:nowrap}
+.sd b{white-space:nowrap}
 /* How it works page */
 .hw-hero{position:relative;overflow:hidden;padding:64px 0 72px;color:#fff;background:radial-gradient(900px 420px at 85% 10%,rgba(159,216,115,.28),transparent 60%),radial-gradient(700px 380px at 0% 100%,rgba(255,255,255,.06),transparent 60%),linear-gradient(160deg,#2F5D1A 0%,#1B3A0C 55%,#10260A 100%)}
 .hw-hero:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,239,162,.5),transparent)}
@@ -4056,7 +4059,8 @@ function fxNotes(u){const out=[],role=u.role,P=x=>out.push(x);
  if(role==='investor'){
   S.tx.filter(t=>t.userId===u.id).forEach(t=>{const ts=fxTs(t.date,t.id);
    if(t.type==='payout')P({ts,icon:'in',tone:'in',text:`${N(t.amount)} payout from ${t.memo} landed in your wallet`,href:'me-transactions'});
-   else P({ts,icon:'out',tone:'out',text:t.status==='processing'?`Withdrawal of ${N(-t.amount)} requested · processing`:t.status==='declined'?`Withdrawal of ${N(t.req||0)} was declined · funds back in your wallet`:`${N(-t.amount)} sent ${t.memo.replace(/^To/,'to')}`,href:'me-transactions'});});
+   else if(t.type==='referral')P({ts,icon:'in',tone:'in',text:t.status==='locked'?`${N(t.amount)} referral bonus (${String(t.memo||'').replace(/^Referral bonus · /,'')}) added · locked until the first payout`:`${N(t.amount)} referral bonus (${String(t.memo||'').replace(/^Referral bonus · /,'')}) in your wallet · ready to withdraw`,href:'me-refer'});
+   else if(t.type==='withdrawal'||t.amount<0)P({ts,icon:'out',tone:'out',text:t.status==='processing'?`Withdrawal of ${N(-t.amount)} requested · processing`:t.status==='declined'?`Withdrawal of ${N(t.req||0)} was declined · funds back in your wallet`:`${N(-t.amount)} sent ${t.memo.replace(/^To/,'to')}`,href:'me-transactions'});});
   myHoldings(u.id).forEach(h=>{const s=store(h.storeId);if(h.signedAt)P({ts:fxTs(h.signedAt,h.ref+'s'),icon:'shield',tone:'',text:`You bought ${h.slots} unit${h.slots>1?'s':''} in ${s.name} (${h.ref})`,href:'me-slot-'+h.id});
    if(h.issuedAt&&h.certNo)P({ts:fxTs(h.issuedAt,h.ref+'c')+60000,icon:'cert',tone:'in',text:`Certificate ${h.certNo} issued for ${h.ref}`,href:'me-slot-'+h.id});});}
  if(role==='retailer'){(S.remits||[]).filter(x=>x.userId===u.id).forEach(x=>P({ts:fxTs(x.date,x.ref),icon:x.status==='pending'?'clock':'check',tone:x.status==='pending'?'':'in',text:x.status==='pending'?`Remittance of ${N(x.amount)} made · confirmation pending`:`Tafiki confirmed your remittance of ${N(x.amount)}`,href:'shop-transactions'}));}
@@ -4103,7 +4107,7 @@ function fxNotifPage(u){const list=fxNotes(u),card=u.role==='investor'||u.role==
 let FXTX={};
 function fxTxList(u){const out=[],role=u.role;
  const st=(c,l)=>[c,l];
- const txItem=t=>{const who=user(t.userId),pay=t.type==='payout';if(t.type==='referral'){const lk=t.status==='locked';return {id:t.id,ts:fxTs(t.date,t.id),dir:'in',title:role==='admin'?'Referral bonus · '+who.name:'Referral bonus',sub:t.memo,amount:t.amount,status:lk?st('pend','Locked until first payout'):st('ok','Ready to withdraw'),rows:[['Transaction ID',String(t.id).toUpperCase()],['Type','Referral bonus · half of 1.5% of first purchase'],['From',String(t.memo||'').replace(/^Referral bonus · /,'Referred member: ')],['To',who.name+' · Tafiki wallet'],['Withdrawable',lk?'After the first payout on that purchase':'Yes']]};}return {id:t.id,ts:fxTs(t.date,t.id),dir:pay?'in':'out',title:pay?(role==='admin'?'Payout · '+who.name:'Payout received'):(role==='admin'?'Withdrawal · '+who.name:'Withdrawal'),sub:t.memo,amount:pay?t.amount:(t.req||-t.amount),
+ const txItem=t=>{const who=user(t.userId),pay=t.type==='payout';if(t.type==='referral'){const lk=t.status==='locked';return {id:t.id,ts:fxTs(t.date,t.id),dir:'in',title:role==='admin'?'Referral bonus · '+who.name:'Referral bonus',sub:t.memo,amount:t.amount,status:lk?st('pend','Locked'):st('ok','Available'),rows:[['Transaction ID',String(t.id).toUpperCase()],['Type','Referral bonus · half of 1.5% of first purchase'],['From',String(t.memo||'').replace(/^Referral bonus · /,'Referred member: ')],['To',who.name+' · Tafiki wallet'],['Withdrawable',lk?'After the first payout on that purchase':'Yes']]};}return {id:t.id,ts:fxTs(t.date,t.id),dir:pay?'in':'out',title:pay?(role==='admin'?'Payout · '+who.name:'Payout received'):(role==='admin'?'Withdrawal · '+who.name:'Withdrawal'),sub:t.memo,amount:pay?t.amount:(t.req||-t.amount),
   status:pay?st('ok','Paid to wallet'):t.status==='processing'?st('pend','Processing'):t.status==='declined'?st('bad','Declined'):st('ok','Sent'),
   rows:[['Transaction ID',t.id.toUpperCase()],['Type',pay?'Quarterly payout':'Withdrawal to bank'],['From',pay?t.memo.split(' · ')[0]:'Tafiki wallet'],['To',pay?who.name+' · Tafiki wallet':(who.bank||t.memo.replace(/^To /,''))]],wd:role==='admin'&&!pay&&t.status==='processing'?t.id:null};};
  const remItem=x=>{const r=user(x.userId);return {id:x.id,ts:fxTs(x.date,x.ref),dir:role==='admin'?'in':'out',title:role==='admin'?'Remittance · '+r.shop.replace('FOODCORE Franchise · ','FOODCORE '):'Remittance',sub:x.ref,amount:x.amount,
@@ -4541,7 +4545,7 @@ function iInvest(u){const mine=myHoldings(u.id).filter(h=>h.status!=='cancelled'
  return `${kycBanner(u)}
  <div class="u-sec"><div class="u-sech"><h2>Open for investment</h2><span class="small muted">A mart opens when all 40 units fill</span></div>${fundingSlides('inv-slides')||`<div class="u-card">${soldOut('No marts are funding right now','Every unit is taken. New marts open for funding regularly.')}</div>`}${legend(true)}</div>
  ${fundedSlides('inv-funded')}
- ${uSec('Your packages',mine.length?`<span class="small muted">${mine.length} purchase${mine.length===1?'':'s'}</span>`:'',mine.length?`<div class="u-buys" style="padding:6px 18px">${mine.map(h=>{const st=store(h.storeId);return `<a class="u-buy" href="#me-slot-${h.id}">${fcAv()}<span class="d"><b style="display:block;font-weight:600;color:var(--x8)">${esc(st.name)}</b><em>${h.ref} · ${h.slots} unit${h.slots>1?'s':''} · ${N(h.slots*S.st.slotPrice)} · ${fd(h.signedAt)}</em></span>${hChip(h)}${ic('chev')}</a>`;}).join('')}</div>`:uEmpty('No packages yet','Buy units in an open mart above.'))}
+ ${uSec('Your packages',mine.length?`<span class="small muted">${mine.length} purchase${mine.length===1?'':'s'}</span>`:'',mine.length?`<div class="u-buys" style="padding:6px 18px">${mine.map(h=>{const st=store(h.storeId);return `<a class="u-buy" href="#me-slot-${h.id}">${fcAv()}<span class="d"><b style="display:block;font-weight:600;color:var(--x8)">${esc(st.name)}</b><em>${h.ref} · ${h.slots} unit${h.slots>1?'s':''} · ${N(h.slots*S.st.slotPrice)} · ${fd(h.signedAt)}</em><span class="m" style="display:block;margin-top:5px">${hChip(h)}</span></span>${ic('chev')}</a>`;}).join('')}</div>`:uEmpty('No packages yet','Buy units in an open mart above.'))}
  <div class="u-card"><h3>Package sizes</h3>${packages()}</div>`;}
 
 
