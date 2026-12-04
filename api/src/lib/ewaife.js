@@ -58,7 +58,7 @@ const TOOLS = [
     run: async (db, u) => {
       const a = await ops.storeAccount(u.id); const c = a.cycle;
       return { mart: u.shop, stockReceived: N(a.stockReceived), auditedSales: N(a.auditedSales), onShelf: N(a.onShelf), remittanceDue: N(a.remittanceDue), remittanceConfirmed: N(a.remittanceConfirmed), remittanceAwaitingConfirmation: N(a.remittancePending),
-        currentCycle: c ? { number: c.k, started: day(c.start_at), auditDay: day(c.audit_at), audited: !!c.audited_at, reconciled: !!c.reconciled_at } : null,
+        currentCycle: c ? { number: c.k, label: require('./util').mq(c.k), started: day(c.start_at), auditDay: day(c.audit_at), audited: !!c.audited_at, reconciled: !!c.reconciled_at } : null,
         remittances: (await db('remittances').where({ store_user_id: u.id }).orderBy('created_at', 'desc').limit(8)).map((r) => ({ ref: r.ref, amount: N(r.amount), status: r.status, date: day(r.created_at) })) };
     } },
   { name: 'list_open_marts', description: 'FOODCORE Marts open for units right now: name, area, units left out of 40, expected opening.',

@@ -1,6 +1,7 @@
 // Deliveries, store cycles, audits, remittances and restocks.
 const config = require('../config');
 const { getDb } = require('../db');
+const { mq } = require('./util');
 const { uuid, randomCode, randomToken, sha256, HttpError, bad, now, addMinutes } = require('./util');
 const { getUnitPackage, getSetting } = require('./terms');
 const { DEFAULTS } = require('./settings');
@@ -29,7 +30,7 @@ async function notifyMart(d, linesOverride, count) {
   const at = (i) => { const e = log.filter((x) => x.stage === i).pop(); return e ? e.at : i === si ? new Date() : null; };
   const ls = linesOverride || await db('delivery_lines').where({ delivery_id: d.id });
   const bags = ls.reduce((a, l) => a + Number(l.qty), 0);
-  const type = d.kind === 'restock' ? `Restock · after cycle ${d.cycle}` : d.kind === 'stake' ? 'Opening stock' : 'Mart order';
+  const type = d.kind === 'restock' ? `Restock · after ${mq(d.cycle)}` : d.kind === 'stake' ? 'Opening stock' : 'Mart order';
   const driver = d.driver ? `${d.driver}${d.vehicle ? ' · ' + d.vehicle : ''}` : '';
   const nextBy = si < 3 && at(si) ? K.when(new Date(new Date(at(si)).getTime() + (L.stageHours || 6) * 3600000)) : '';
   const steps = { type: 'steps', title: 'Delivery progress', steps: STAGES.map((label, i) => ({ label, state: i < si ? 'done' : i === si ? 'now' : 'todo', sub: i <= si && at(i) ? K.when(at(i)).replace(/ \d{4},/, ',').replace(' WAT', '') : 'Pending' })) };
@@ -65,7 +66,7 @@ async function notifyHolders(d) {
   const at = (i) => { const e = log.filter((x) => x.stage === i).pop(); return e ? e.at : i === si ? new Date() : null; };
   const ls = await db('delivery_lines').where({ delivery_id: d.id });
   const bags = ls.reduce((a, l) => a + Number(l.qty), 0);
-  const type = d.kind === 'restock' ? `Restock · after cycle ${d.cycle}` : d.kind === 'stake' ? 'Opening stock' : 'Mart order';
+  const type = d.kind === 'restock' ? `Restock · after ${mq(d.cycle)}` : d.kind === 'stake' ? 'Opening stock' : 'Mart order';
   const driver = d.driver ? `${d.driver}${d.vehicle ? ' · ' + d.vehicle : ''}` : '';
   const steps = { type: 'steps', title: 'Delivery progress', steps: STAGES.map((label, i) => ({ label, state: i < si ? 'done' : i === si ? 'now' : 'todo', sub: i <= si && at(i) ? K.when(at(i)).replace(/ \d{4},/, ',').replace(' WAT', '') : 'Pending' })) };
   const items = (withValue) => ({ type: 'items', title: 'Items', head: withValue ? ['Product', 'Bags', 'Value'] : ['Product', 'Bags'], right: [1, 2],
@@ -163,16 +164,16 @@ async function storeAccount(storeUserId) {
 async function recordAudit(storeUserId, value, actor) {
   const db = getDb(); const c = await db('store_cycles').where({ store_user_id: storeUserId }).orderBy('k', 'desc').first();
   if (!c || c.restock_released_at) throw bad('This mart has no cycle waiting for an audit.');
-  if (c.audited_at) throw bad(`Cycle ${c.k} has already been audited.`);
-  if (new Date(c.audit_at) > now()) throw bad(`The day-28 audit for cycle ${c.k} opens on ${new Date(c.audit_at).toDateString()}.`);
+  if (c.audited_at) throw bad(`${mq(c.k)} has already been audited.`);
+  if (new Date(c.audit_at) > now()) throw bad(`The day-28 audit for ${mq(c.k)} opens on ${new Date(c.audit_at).toDateString()}.`);
   const acc = await storeAccount(storeUserId);
   if (!(value >= 0) || value > acc.onShelf) throw bad(`The audited sales value must be between ₦0 and the ${N(acc.onShelf)} on the shelf.`);
-  if (!(await db('store_cycles').where({ id: c.id }).whereNull('audited_at').update({ audited_value: Math.round(value), audited_at: now(), audited_by: actor.id }))) throw bad(`Cycle ${c.k} has already been audited.`);
+  if (!(await db('store_cycles').where({ id: c.id }).whereNull('audited_at').update({ audited_value: Math.round(value), audited_at: now(), audited_by: actor.id }))) throw bad(`${mq(c.k)} has already been audited.`);
   const store = await db('users').where({ id: storeUserId }).first();
-  await sendEmail({ to: store.email, name: 'Mart Manager', category: 'audit', ref: 'cycle-' + c.k, subject: `Day-28 audit recorded for cycle ${c.k}`,
-    title: `Your day-28 audit for cycle ${c.k}`, lead: `The day-28 audit at **${store.shop}** has been recorded. Here is what it found and what is now due.`,
+  await sendEmail({ to: store.email, name: 'Mart Manager', category: 'audit', ref: 'cycle-' + c.k, subject: `Day-28 audit recorded for ${mq(c.k)}`,
+    title: `Your day-28 audit for ${mq(c.k)}`, lead: `The day-28 audit at **${store.shop}** has been recorded. Here is what it found and what is now due.`,
     hero: { label: 'Remittance due', value: K.N(acc.remittanceDue + Math.round(value)), sub: 'Pay into the Tafiki Collections Account, then report it in your mart portal', tone: 'warn' },
-    blocks: [{ type: 'kv', title: 'Audit result', rows: [['Mart', store.shop], ['Cycle', `${c.k} · started ${K.day(c.start_at)}`], ['Stock received to date', K.N(acc.stockReceived)], ['Audited sales this cycle', K.N(value)], ['Stock still on shelf', K.N(acc.onShelf - Math.round(value))], ['Earlier remittance still due', acc.remittanceDue ? K.N(acc.remittanceDue) : 'None'], ['Audited', K.when()]] },
+    blocks: [{ type: 'kv', title: 'Audit result', rows: [['Mart', store.shop], ['Stock cycle', `${mq(c.k)} · started ${K.day(c.start_at)}`], ['Stock received to date', K.N(acc.stockReceived)], ['Audited sales this cycle', K.N(value)], ['Stock still on shelf', K.N(acc.onShelf - Math.round(value))], ['Earlier remittance still due', acc.remittanceDue ? K.N(acc.remittanceDue) : 'None'], ['Audited', K.when()]] },
       K.cycleSteps(2, { stock: 'Done', audit: K.short(), remit: 'Due now', done: 'After remittance' })],
     next: ['Pay the remittance into the **Tafiki Collections Account** shown in your mart portal.', 'Report the payment in your portal with the bank reference, so finance can match it.', `Once it is confirmed, the cycle is reconciled and your restock is released.`],
     cta: { label: 'Report my remittance', url: K.link('shop') } });
@@ -210,7 +211,7 @@ async function decideRemittance(id, ok, actor, note) {
   if (ok) { const acc = await storeAccount(store.id); await sendEmail({ to: store.email, name: 'Mart Manager', category: 'receipts', ref: r.ref, subject: `Receipt: remittance ${r.ref} confirmed`,
     title: 'Remittance confirmed', lead: `Thank you. We have confirmed your remittance of **${K.N(r.amount)}** into the Tafiki Collections Account.`,
     hero: { label: 'Amount confirmed', value: K.N(r.amount), sub: `${store.shop} · ${r.ref}`, tone: 'in' },
-    receipt: { title: 'Remittance receipt', amount: Number(r.amount), direction: 'in', rows: [['Paid by', store.shop], ['Remittance reference', r.ref], ['Bank reference', r.bank_reference || ''], ['Cycle', r.cycle_k ? String(r.cycle_k) : ''], ['Reported', K.day(r.created_at)], ['Confirmed', K.when()], ['Remittance still due', acc.remittanceDue ? K.N(acc.remittanceDue) : 'Nothing · fully settled']], total: ['Amount confirmed', K.N(r.amount)] },
+    receipt: { title: 'Remittance receipt', amount: Number(r.amount), direction: 'in', rows: [['Paid by', store.shop], ['Remittance reference', r.ref], ['Bank reference', r.bank_reference || ''], ['Stock cycle', r.cycle_k ? mq(r.cycle_k) : ''], ['Reported', K.day(r.created_at)], ['Confirmed', K.when()], ['Remittance still due', acc.remittanceDue ? K.N(acc.remittanceDue) : 'Nothing · fully settled']], total: ['Amount confirmed', K.N(r.amount)] },
     next: acc.remittanceDue ? [`${K.N(acc.remittanceDue)} is still due for this cycle. Pay it and report it in your portal.`] : ['Your remittance is settled. The cycle is reconciled next and your restock released.'] }); }
   else await sendEmail({ to: store.email, name: 'Mart Manager', category: 'remittance', ref: r.ref, subject: `Remittance ${r.ref} could not be confirmed`,
     title: 'We could not confirm your remittance', lead: `We could not find your remittance of **${K.N(r.amount)}** in the Tafiki Collections Account.`,
@@ -223,15 +224,15 @@ async function decideRemittance(id, ok, actor, note) {
 async function reconcile(storeUserId, actor) {
   const db = getDb(); const c = await db('store_cycles').where({ store_user_id: storeUserId }).orderBy('k', 'desc').first();
   if (!c || !c.audited_at) throw bad('Record the day-28 audit first.');
-  if (c.reconciled_at) throw bad(`Cycle ${c.k} is already reconciled.`);
+  if (c.reconciled_at) throw bad(`${mq(c.k)} is already reconciled.`);
   const acc = await storeAccount(storeUserId);
   if (acc.remittanceDue > 0) throw bad(`${N(acc.remittanceDue)} is still due. Confirm the mart’s remittance before reconciling.`);
-  if (!(await db('store_cycles').where({ id: c.id }).whereNull('reconciled_at').update({ reconciled_at: now(), reconciled_by: actor.id }))) throw bad(`Cycle ${c.k} is already reconciled.`);
+  if (!(await db('store_cycles').where({ id: c.id }).whereNull('reconciled_at').update({ reconciled_at: now(), reconciled_by: actor.id }))) throw bad(`${mq(c.k)} is already reconciled.`);
   await activity.log(actor, 'store.reconciled', { type: 'user', id: storeUserId }, { cycle: c.k });
-  { const store = await db('users').where({ id: storeUserId }).first(); await sendEmail({ to: store.email, name: 'Mart Manager', category: 'audit', ref: 'cycle-' + c.k, subject: `Cycle ${c.k} reconciled for ${store.shop}`,
-    title: `Cycle ${c.k} is closed and reconciled`, lead: `Well done. Cycle **${c.k}** at **${store.shop}** is closed: the audit and your remittances match. Your restock is being released.`,
+  { const store = await db('users').where({ id: storeUserId }).first(); await sendEmail({ to: store.email, name: 'Mart Manager', category: 'audit', ref: 'cycle-' + c.k, subject: `${mq(c.k)} reconciled for ${store.shop}`,
+    title: `${mq(c.k)} is closed and reconciled`, lead: `Well done. **${mq(c.k)}** at **${store.shop}** is closed: the audit and your remittances match. Your restock is being released.`,
     blocks: [K.cycleSteps(4, { stock: 'Done', audit: 'Done', remit: 'Settled', done: K.short() })],
-    receipt: { title: 'Cycle statement', rows: [['Mart', store.shop], ['Cycle', `${c.k} · ${K.day(c.start_at)} to ${K.day()}`], ['Audited sales', K.N(c.audited_value)], ['Remittance confirmed to date', K.N(acc.remittanceConfirmed)], ['Stock still on shelf', K.N(acc.onShelf)], ['Restock from', K.day(c.restock_at)]] },
+    receipt: { title: 'Stock cycle statement', rows: [['Mart', store.shop], ['Stock cycle', `${mq(c.k)} · ${K.day(c.start_at)} to ${K.day()}`], ['Audited sales', K.N(c.audited_value)], ['Remittance confirmed to date', K.N(acc.remittanceConfirmed)], ['Stock still on shelf', K.N(acc.onShelf)], ['Restock from', K.day(c.restock_at)]] },
     next: [`The restock replaces what sold and follows on or after **${K.day(c.restock_at)}**.`, 'You will get an email at every delivery stage.', 'A new cycle starts when the restock arrives.'] }); }
   await releaseRestocks(); // releases straight away if the restock date has passed
   return db('store_cycles').where({ id: c.id }).first();
@@ -297,13 +298,13 @@ async function auditReminders() {
     const store = await db('users').where({ id: c.store_user_id }).first();
     const admins = await db('admins').where({ status: 'active' }).whereIn('role', ['Super Admin', 'Operations Manager', 'Auditor']);
     for (const a of admins) await sendEmail({ to: a.email, name: a.name.split(' ')[0], category: 'audit', ref: 'cycle-' + c.k, subject: `Day-28 audit due: ${store.shop}`,
-      title: 'A day-28 audit is due', lead: `Cycle **${c.k}** at **${store.shop}** has reached day 28. Its stock count and sales audit are due.`,
-      blocks: [{ type: 'kv', title: 'Mart', rows: [['Mart', store.shop], ['Cycle', String(c.k)], ['Cycle started', K.day(c.start_at)], ['Audit due', K.day(c.audit_at)], ['Mart phone', store.phone || '']] }],
+      title: 'A day-28 audit is due', lead: `**${mq(c.k)}** at **${store.shop}** has reached day 28. Its stock count and sales audit are due.`,
+      blocks: [{ type: 'kv', title: 'Mart', rows: [['Mart', store.shop], ['Stock cycle', mq(c.k)], ['Cycle started', K.day(c.start_at)], ['Audit due', K.day(c.audit_at)], ['Mart phone', store.phone || '']] }],
       next: ['Arrange the stock count with the mart manager.', 'Record the audited sales in the Tafiki Console. The mart is emailed the remittance due straight away.'],
       cta: { label: 'Record the audit', url: K.consoleLink() }, help: 'This is an automatic reminder for the audit team.' });
-    await sendEmail({ to: store.email, name: 'Mart Manager', category: 'audit', ref: 'cycle-' + c.k, subject: `Your day-28 audit is due (cycle ${c.k})`,
-      title: 'Your day-28 audit is due', lead: `Cycle **${c.k}** at **${store.shop}** has reached day 28. Please get ready for the stock count and sales audit.`,
-      blocks: [K.cycleSteps(1, { stock: 'Done', audit: 'Due now' }), { type: 'kv', title: 'Your cycle', rows: [['Mart', store.shop], ['Cycle', String(c.k)], ['Started', K.day(c.start_at)], ['Audit due', K.day(c.audit_at)]] }],
+    await sendEmail({ to: store.email, name: 'Mart Manager', category: 'audit', ref: 'cycle-' + c.k, subject: `Your day-28 audit is due (${mq(c.k)})`,
+      title: 'Your day-28 audit is due', lead: `**${mq(c.k)}** at **${store.shop}** has reached day 28. Please get ready for the stock count and sales audit.`,
+      blocks: [K.cycleSteps(1, { stock: 'Done', audit: 'Due now' }), { type: 'kv', title: 'Your cycle', rows: [['Mart', store.shop], ['Stock cycle', mq(c.k)], ['Started', K.day(c.start_at)], ['Audit due', K.day(c.audit_at)]] }],
       next: ['Submit your sales for this cycle in your mart portal.', 'Make the shop and stock room available for the stock count.', 'After the audit you will receive an email with the remittance due.'],
       cta: { label: 'Submit my sales', url: K.link('shop') } });
     await db('store_cycles').where({ id: c.id }).update({ reminder_sent: true });

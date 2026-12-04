@@ -9,4 +9,6 @@ const addMinutes = (d, m) => new Date(d.getTime() + m * 60000);
 const lower = (e) => String(e || '').trim().toLowerCase();
 class HttpError extends Error { constructor(status, message, extra) { super(message); this.status = status; this.extra = extra; } }
 const bad = (msg, extra) => new HttpError(400, msg, extra);
-module.exports = { uuid, sha256, randomCode, randomToken, tempPassword, now, addMinutes, lower, HttpError, bad };
+// Stock cycles are monthly and counted M1, M2, M3 … from the mart's first delivery. Payout cycles keep Cycle 1 to Cycle 4.
+const mq = (k) => 'M' + Math.max(1, Math.round(Number(k) || 1));
+module.exports = { mq, uuid, sha256, randomCode, randomToken, tempPassword, now, addMinutes, lower, HttpError, bad };
