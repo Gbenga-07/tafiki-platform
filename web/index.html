@@ -518,6 +518,9 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .dz-more{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px;padding:8px;border-radius:12px;font-weight:600;font-size:13px;color:#2F5D1A;text-decoration:none}.dz-more svg{width:14px;height:14px}.dz-more:hover{background:#EEF5E6}
 .dz-sum{margin:0 0 8px;font-size:12.5px;color:#5C6A55}.dz-sum b{color:#1D4107}
 @media(max-width:600px){.dz-tabs button{font-size:12px;padding:6px 4px;gap:4px}.dz-p .ad-bar{width:56px}}
+/* Glossy cards: keep the shine behind the text, not over it */
+.gl,.fx-tab,.u-tile,.u-hero{isolation:isolate}
+.gl::before,.fx-tab::before,.u-tile::before,.u-hero::before{z-index:-1}
 /* How it works page */
 .hw-hero{position:relative;overflow:hidden;padding:64px 0 72px;color:#fff;background:radial-gradient(900px 420px at 85% 10%,rgba(159,216,115,.28),transparent 60%),radial-gradient(700px 380px at 0% 100%,rgba(255,255,255,.06),transparent 60%),linear-gradient(160deg,#2F5D1A 0%,#1B3A0C 55%,#10260A 100%)}
 .hw-hero:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,239,162,.5),transparent)}
