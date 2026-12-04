@@ -500,6 +500,24 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .u-hero-side span svg{width:12px;height:12px;vertical-align:-1px;margin-right:3px}
 .rf-inv{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;color:#1B3A0C;background:linear-gradient(180deg,#F1F9E8,#E4F2D4);border:1px solid #CFE6B6;font-size:13px;line-height:1.45}.rf-inv svg{flex:none;width:20px;height:20px;color:#2F6418;margin-top:1px}
 @media(max-width:480px){.rf-big b{font-size:40px}.rf-big p{font-size:12.5px}.rf-stats b{font-size:13.5px}.rf-stats small{font-size:9.5px}.rf-how{grid-template-columns:1fr}.rf-how>div{display:grid;grid-template-columns:26px 1fr;column-gap:10px}.rf-how i{grid-row:span 2;margin:0}}
+
+/* Dashboard compact panels */
+.dz-tabs{display:flex;gap:4px;padding:4px;margin:0 0 10px;border-radius:14px;background:linear-gradient(180deg,#fff,#EEF4E6);border:1px solid #E3ECD9;box-shadow:inset 0 1px 0 #fff}
+.dz-tabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:6px 8px;border:0;border-radius:10px;background:none;cursor:pointer;font:600 13px/1.1 inherit;color:#5C6A55;white-space:nowrap}
+.dz-tabs button em{font-style:normal;font-size:11px;font-weight:700;min-width:20px;padding:2px 7px;border-radius:999px;background:#E3EDD8;color:#3B5A2A}
+.dz-tabs button.w em{background:#F7E3C4;color:#8A4B0C}
+.dz-tabs button.on{color:#fff;background:linear-gradient(180deg,#3B7419,#1D4107);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 8px rgba(29,65,7,.3)}
+.dz-tabs button.on em{background:rgba(255,255,255,.2);color:#fff}
+.dz-rows{background:#fff;border:1px solid #E3EBD9;border-radius:16px;overflow:hidden}
+.dz-rows a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:9px 14px;border-top:1px solid #F0F3EC;text-decoration:none;color:#2B3524}.dz-rows a:first-child{border-top:0}.dz-rows a:hover{background:#F7FBF2}
+.dz-n{min-width:0;flex:1;font-weight:600;color:#1D4107;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dz-n small{display:block;font-weight:400;font-size:12px;color:#6F7E64;overflow:hidden;text-overflow:ellipsis}
+.dz-s{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#4E5E44;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-dot{width:7px;height:7px;border-radius:50%;background:#C9D6BC;flex:none}.dz-dot.ok{background:#4E9A26;box-shadow:0 0 0 3px #E3F1D6}
+.dz-w{font-size:12px;font-weight:700;color:#8A4B0C;background:#FBEBD3;border:1px solid #F1D3A8;padding:4px 10px;border-radius:999px}
+.dz-p{flex:none;display:inline-flex;align-items:center;gap:10px}.dz-p .ad-bar{width:84px}.dz-p b{font-size:12.5px;color:#1D4107;min-width:38px;text-align:right}
+.dz-more{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px;padding:8px;border-radius:12px;font-weight:600;font-size:13px;color:#2F5D1A;text-decoration:none}.dz-more svg{width:14px;height:14px}.dz-more:hover{background:#EEF5E6}
+.dz-sum{margin:0 0 8px;font-size:12.5px;color:#5C6A55}.dz-sum b{color:#1D4107}
+@media(max-width:600px){.dz-tabs button{font-size:12px;padding:6px 4px;gap:4px}.dz-p .ad-bar{width:56px}}
 /* How it works page */
 .hw-hero{position:relative;overflow:hidden;padding:64px 0 72px;color:#fff;background:radial-gradient(900px 420px at 85% 10%,rgba(159,216,115,.28),transparent 60%),radial-gradient(700px 380px at 0% 100%,rgba(255,255,255,.06),transparent 60%),linear-gradient(160deg,#2F5D1A 0%,#1B3A0C 55%,#10260A 100%)}
 .hw-hero:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,239,162,.5),transparent)}
@@ -5148,11 +5166,31 @@ function faDash(q){const shops=S.users.filter(u=>u.role==='retailer'),hr=new Dat
  <div class="ad-kpi">${[['Capital Raised',N(cap),holders+' unit holders'],['Packages Trading',trading+' of '+S.stores.length,S.stores.filter(s=>s.stage!=='trading').length+' funding'],['FOODCORE Marts',shops.filter(u=>u.kyc==='verified').length+' active',shops.length+' registered'],['Stock on Shelves',N(shelf),'across all marts'],['Remittance Due',N(due),q.rm+' awaiting confirmation'],['Investor Wallets',N(wallets),'available to withdraw']].map(([l,v,sb],i)=>`<div class="k${i}"><span>${l}</span><b class="num">${v}</b><small>${sb}</small></div>`).join('')}</div>
  ${fxSec('How Tafiki Runs','<span class="ad-sub">Each step links to where it is handled</span>',`<div class="ad-flow">${flow.map(([i,t,n,l,r2],k)=>(()=>{const act=n&&k!==3;return `<a href="#${r2}" class="f${k} ${act?'hot':''}"><em class="st">Step ${k+1}</em><i>${ic(i)}</i><b>${t}</b>${act?`<span class="todo"><strong>${n}</strong> to do</span><small>${l}</small>`:n?`<span class="info">${n} ${l}</span>`:`<span class="ok">✓ All clear</span>`}</a>`;})()).join('')}</div>`)}
  ${fxSec('Needs Your Attention',tasks.length?`<span class="ad-sub">${tasks.length} area${tasks.length>1?'s':''}</span>`:'',tasks.length?`<div class="ad-tasks">${tasks.map(([n,t,d,r2,b])=>`<a href="#${r2}"><span class="n num">${n}</span><span class="t"><b>${t}</b><small>${d}</small></span><span class="go">${b}${ic('chev')}</span></a>`).join('')}</div>`:`<div class="ad-clear">${ic('check')}Everything is up to date.</div>`)}
- <div class="ad-two">${fxSec('Investment Packages',fxVA('admin-stores'),(()=>{const tr=S.stores.filter(s=>s.stage==='trading'),fu=S.stores.filter(s=>s.stage!=='trading');
-  return `<div class="ad-grp"><div class="ad-gh tr"><b>Trading</b><span>${tr.length}</span></div><div class="ad-rows">${tr.map(s=>{const sh=shopFor(s);return `<a href="#admin-pkg-${s.id}"><span class="t"><b>${esc(s.name)}</b>${sh?'':'<small>No mart assigned yet</small>'}</span>${sh?adChip(['ok','Mart Assigned']):adChip(['w','Assign Mart'])}</a>`;}).join('')||'<p class="ad-none">No trading packages yet</p>'}</div></div>
-  <div class="ad-grp"><div class="ad-gh fu"><b>Funding</b><span>${fu.length}</span></div><div class="ad-rows">${fu.map(s=>{const c=confirmedSlots(s),st=pkgStage(s);return `<a href="#admin-pkg-${s.id}"><span class="t"><b>${esc(s.name)}</b><small>${c} of ${S.st.slotsPerStore} units confirmed</small></span><span class="ad-bar"><i style="width:${Math.min(100,c/S.st.slotsPerStore*100)}%"></i></span>${st[1]==='Funding'?`<span class="ad-pct num">${Math.round(c/S.st.slotsPerStore*100)}%</span>`:adChip(st)}</a>`;}).join('')||'<p class="ad-none">No packages funding</p>'}</div></div>`;})())}
- ${fxSec('FOODCORE Marts',fxVA('admin-shops'),`<div class="ad-rows">${shops.map(u=>`<a href="#admin-store-${u.id}"><span class="t"><b>${esc(u.shop)}</b><small>${shopUnits(u)?shopUnits(u)+' units · '+N(u.consigned-u.sold)+' on shelf':esc(u.area)}</small></span>${shopChip(u)}</a>`).join('')}</div>`)}</div>
+ <div class="ad-two">${dashPkgs()}${dashMarts(shops)}</div>
  ${fxSec('Recent Activity','',`<div class="fx-list">${fxNoteRows(fxNotes(me()).slice(0,6))}</div>`)}</div>`;}
+/* Dashboard: packages and marts as compact tabbed panels, five rows each, so the page stays short as stores grow */
+const DLIM=5,dShort=n=>esc(String(n||'').replace(/^FOODCORE\s+/,''));
+const dTabs=(k,cur,tabs)=>`<div class="dz-tabs" role="tablist">${tabs.map(([v,l,n,w])=>`<button role="tab" aria-selected="${cur===v}" class="${cur===v?'on':''}${w&&n?' w':''}" data-a="dTab" data-k="${k}" data-v="${v}">${l}<em>${n}</em></button>`).join('')}</div>`;
+const dMore=(n,href,what)=>n>DLIM?`<a class="dz-more" href="#${href}">See all ${n} ${what}${ic('chev')}</a>`:'';
+A.dTab=d=>{window[d.k]=d.v;render();};
+function dashPkgs(){const P=S.stores.filter(x=>!x.deleted),tr=P.filter(x=>x.stage==='trading'),fu=P.filter(x=>x.stage!=='trading'),spl=S.st.slotsPerStore;
+ const noMart=tr.filter(x=>!shopFor(x)),full=fu.filter(x=>confirmedSlots(x)>=spl),need=[...noMart,...full];
+ const cur=['need','funding','trading'].includes(window.DPK)?window.DPK:(need.length?'need':'funding');
+ const L=cur==='need'?need:cur==='funding'?[...fu].sort((x,y)=>confirmedSlots(y)-confirmedSlots(x)):[...tr].sort((x,y)=>(shopFor(x)?1:0)-(shopFor(y)?1:0)||String(x.name).localeCompare(y.name));
+ const row=x=>{const c=confirmedSlots(x),pc=Math.min(100,Math.round(c/spl*100));
+  if(x.stage==='trading'){const sh=shopFor(x);return `<a href="#admin-pkg-${x.id}"><span class="dz-n">${dShort(x.name)}</span><span class="dz-s">${sh?'<i class="dz-dot ok"></i>Mart assigned':'<b class="dz-w">Assign mart</b>'}</span></a>`;}
+  return `<a href="#admin-pkg-${x.id}"><span class="dz-n">${dShort(x.name)}</span><span class="dz-p"><span class="ad-bar"><i style="width:${pc}%"></i></span><b class="num">${c>=spl?'Ready':c+'/'+spl}</b></span></a>`;};
+ return fxSec('Investment Packages',fxVA('admin-stores'),`<div class="dz">${dTabs('DPK',cur,[['need','To act on',need.length,1],['funding','Funding',fu.length],['trading','Trading',tr.length]])}
+  <div class="dz-rows">${L.slice(0,DLIM).map(row).join('')||`<p class="ad-none">${cur==='need'?'Nothing to act on':'None yet'}</p>`}</div>${dMore(L.length,'admin-stores','packages')}</div>`);}
+function dashMarts(shops){const cat=u=>{const ps=shopPkgs(u);if(ps.some(x=>x.stage==='trading'))return 'trading';if(u.kyc!=='verified')return 'pending';return 'opening';};
+ const G={pending:[],opening:[],trading:[]};shops.forEach(u=>G[cat(u)].push(u));
+ const cur=['pending','opening','trading'].includes(window.DMT)?window.DMT:(G.pending.length?'pending':'trading');
+ const shelf=G.trading.reduce((a,u)=>a+Math.max(0,(u.consigned||0)-(u.sold||0)),0);
+ const L=[...G[cur]].sort((x,y)=>String(x.shop).localeCompare(y.shop));
+ const row=u=>{const units=shopUnits(u);return `<a href="#admin-store-${u.id}"><span class="dz-n">${dShort(u.shop)}<small>${cur==='trading'?units+' units · '+N(Math.max(0,(u.consigned||0)-(u.sold||0)))+' on shelf':esc(u.area||'')}</small></span><span class="dz-s">${cur==='pending'?'<b class="dz-w">Approve</b>':cur==='trading'?(cycState(u)?`<i class="dz-dot ok"></i>${esc(String(shopChip(u)).replace(/<[^>]+>/g,''))}`:'<i class="dz-dot"></i>Stock on the way'):esc(String(shopChip(u)).replace(/<[^>]+>/g,''))}</span></a>`;};
+ return fxSec('FOODCORE Marts',fxVA('admin-shops'),`<div class="dz">${dTabs('DMT',cur,[['pending','To approve',G.pending.length,1],['opening','Opening',G.opening.length],['trading','Trading',G.trading.length]])}
+  ${cur==='trading'&&G.trading.length?`<p class="dz-sum"><b class="num">${N(shelf)}</b> on shelves across ${G.trading.length} trading mart${G.trading.length===1?'':'s'}</p>`:''}
+  <div class="dz-rows">${L.slice(0,DLIM).map(row).join('')||`<p class="ad-none">${cur==='pending'?'No marts waiting for approval':'None yet'}</p>`}</div>${dMore(L.length,'admin-shops','marts')}</div>`);}
 function faPackages(){const DL=S.deletedPkgs||[],f=['funding','trading','suspended','deleted'].includes(window.PKF)?window.PKF:'all',list=f==='deleted'?DL:S.stores.filter(s=>f==='all'||(f==='suspended'?s.suspended:f==='trading'?s.stage==='trading':s.stage!=='trading'));
  const nS=S.stores.filter(s=>s.suspended).length,tabs=[['all','All',S.stores.length],['funding','Funding',S.stores.filter(s=>s.stage!=='trading').length],['trading','Trading',S.stores.filter(s=>s.stage==='trading').length],...(nS?[['suspended','Suspended',nS]]:[]),...(DL.length?[['deleted','Deleted',DL.length]]:[])];
  return `<div class="fx-panel ad"><div class="ad-hello"><div><span>Packages</span><h1>Investment Packages</h1></div><button class="fx-btn" data-a="newStore">${ic('plus')}Add Package</button></div>
@@ -6384,7 +6422,7 @@ const NO_CTL=new Set(['Admin 2']),noCtl=()=>{const a=admMe();return !!(a&&NO_CTL
 const ctlAct=act=>ACT_GROUP[act]==='settings'||/^(bk|data[A-Z])/.test(act)||act==='smSave'||act==='smTest';
 let admCan=act=>{const a=admMe();if(!a)return false;if(a.role==='Super Admin')return true;if(NO_CTL.has(a.role))return !ctlAct(act);if(RO_OK.has(act))return true;const g=ACT_GROUP[act];return !!g&&admGroups().includes(g);};
 const admRO=()=>{const a=admMe();return !!(a&&a.role!=='Super Admin');};
-const RO_OK=new Set('emPdf pfTog pfMode pfSel actTab admCopy admPw aiToggle cert close closeTo conBack conCode conEye conLogin conOut cycView dlAll dlF emAll emF emOpen fxTx fxViewForm fxOT go navBack previewDoc rmAll scrim slide slotAll stAll stPre stTab statement stmt stockReport tcGo tcPrint tcView viewAs viewCert viewDoc viewId shopF pkF coopCert reset'.split(' '));
+const RO_OK=new Set('dTab refCsv emPdf pfTog pfMode pfSel actTab admCopy admPw aiToggle cert close closeTo conBack conCode conEye conLogin conOut cycView dlAll dlF emAll emF emOpen fxTx fxViewForm fxOT go navBack previewDoc rmAll scrim slide slotAll stAll stPre stTab statement stmt stockReport tcGo tcPrint tcView viewAs viewCert viewDoc viewId shopF pkF coopCert reset'.split(' '));
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||!route().startsWith('admin')||!admAuthed())return;if(admCan(el.dataset.a))return;e.preventDefault();e.stopImmediatePropagation();const g=ACT_GROUP[el.dataset.a];if(noCtl())return toast('This isn’t available.');toast((g?ADM_GROUPS[g][0]+' access is needed for this. ':'Only a Super Admin can do this. ')+'Ask a Super Admin.');},true);
 function roMark(){if(!route().startsWith('admin')||!admAuthed())return;const ro=admRO();document.body.classList.toggle('adm-ro',ro);if(!ro)return;
  document.querySelectorAll('#app [data-a],#modal [data-a]').forEach(el=>{if(!admCan(el.dataset.a)){el.classList.add('ro-off');el.setAttribute('aria-disabled','true');el.title=noCtl()?'':'Not included in your role';}});
