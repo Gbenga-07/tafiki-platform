@@ -4482,7 +4482,7 @@ function uiRefer(u){const d=refData(u);if(!d)return `<div class="u-card">${fxEmp
  const ST={joined:['s0','Signed up'],locked:['s1','50% locked'],released:['s2','Fully unlocked']};
  return `${d.error?`<div class="u-alert"><span>${esc(d.error)}</span></div>`:''}
  <div class="rf-hero"><div class="rf-top"><span>Your referral bonus</span><img src="${LOGO_L}" alt="Tafiki"></div>
-  <div class="rf-big"><b>${pc}%</b><p>of each friend's first unit purchase, paid into your Tafiki wallet.</p></div>
+  <div class="rf-big"><b>${pc}%</b><p>of each friend's first stake purchase, paid into your Tafiki wallet.</p></div>
   <div class="rf-link"><div class="rf-lt"><small>Your referral link</small><b>${esc(String(d.link||'').replace(/^https?:\/\//,''))}</b></div><button class="rf-cp" data-a="refCopy" aria-label="Copy your referral link">${ic('copy')}<span>Copy</span></button></div>
   <div class="rf-acts"><button class="rf-btn" data-a="refShare">${ic('share')}Share link</button><span class="rf-code">Code <b>${esc(d.code||'')}</b></span></div></div>
  <div class="rf-stats"><div><span>Total earned</span><b class="num">${N(t.earned||0)}</b><small>${t.bought||0} of ${t.invited||0} friends bought</small></div><div><span>${ic('lock')}Locked</span><b class="num">${N(t.locked||0)}</b><small>Second halves, until first payout</small></div><div><span>Unlocked</span><b class="num">${N(t.unlocked||0)}</b><small>Ready to withdraw</small></div></div>
