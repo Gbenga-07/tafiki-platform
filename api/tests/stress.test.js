@@ -110,13 +110,13 @@ test('payout run clicked 3 times at once pays once', async () => {
   const after = Number((await db('wallet_tx').where({ type: 'payout' }).sum({ s: 'amount' }).first()).s); assert.equal(after - before, 10 * 166667);
 });
 
-test('remittance confirmed twice at once and reconcile twice at once', async () => {
+test('remittance confirmed twice at once and restock approved four times at once', async () => {
   await db('store_cycles').where({ store_user_id: storeIdA }).update({ audit_at: new Date(Date.now() - 1000), restock_at: new Date(Date.now() + 864e5) });
   await aud.post('/api/admin/stores/' + storeIdA + '/audit').send({ auditedValue: 100000 });
   const rm = (await storeA.post('/api/store/remittances').send({ amount: 100000 })).body.remittance;
   const rs = await Promise.all([...Array(4)].map(() => aud.post('/api/admin/remittances/' + rm.id + '/confirm')));
   assert.equal(rs.filter((r) => r.status === 200).length, 1);
-  const rc = await Promise.all([...Array(4)].map(() => aud.post('/api/admin/stores/' + storeIdA + '/reconcile')));
+  const rc = await Promise.all([...Array(4)].map(() => logi.post('/api/admin/stores/' + storeIdA + '/restock')));
   assert.equal(rc.filter((r) => r.status === 200).length, 1); assert.equal(rc.filter((r) => r.status >= 500).length, 0);
 });
 

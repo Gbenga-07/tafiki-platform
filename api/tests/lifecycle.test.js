@@ -156,8 +156,8 @@ test('8. day 28: sales, audit, remittance and reconciliation, with double clicks
   const made = rm.filter((r) => r.status === 201); assert.equal(made.length, 1, rm.map((r) => r.status).join(','));
   const id = made[0].body.remittance.id;
   const cf = await all([aud.post('/api/admin/remittances/' + id + '/confirm'), aud.post('/api/admin/remittances/' + id + '/confirm')]); assert.equal(cf.filter((r) => r.status === 200).length, 1);
-  await db('store_cycles').where({ store_user_id: storeId, k: 1 }).update({ restock_at: new Date(Date.now() - 1000) });
-  const rc = await all([aud.post('/api/admin/stores/' + storeId + '/reconcile'), aud.post('/api/admin/stores/' + storeId + '/reconcile')]); assert.equal(rc.filter((r) => r.status === 200).length, 1);
+  assert.equal((await logi.get('/api/admin/deliveries?kind=restock&limit=1000')).body.deliveries.length, 0, 'restock waits for approval');
+  const rc = await all([logi.post('/api/admin/stores/' + storeId + '/restock'), logi.post('/api/admin/stores/' + storeId + '/restock')]); assert.equal(rc.filter((r) => r.status === 200).length, 1);
   const rs = (await logi.get('/api/admin/deliveries?kind=restock&limit=1000')).body.deliveries; assert.equal(rs.reduce((a, x) => a + x.value, 0), 30000000, rs.length + ' restocks'); // restock replaces exactly what sold
 });
 

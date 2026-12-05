@@ -2107,7 +2107,7 @@ button.btn[disabled]{opacity:.5;cursor:not-allowed}
 .ad-kpi>div{border-radius:18px;padding:14px 16px;border:1px solid #DDEBCD;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 16px rgba(29,65,7,.06)}
 .ad-kpi .k0{background:linear-gradient(165deg,#3E7A1C,#1D4107);color:#fff;border-color:#2B5A12}.ad-kpi .k1{background:linear-gradient(165deg,#7DB043,#3B7419);color:#fff;border-color:#5A9330}.ad-kpi .k2{background:linear-gradient(165deg,#F4FAEC,#DCEBC8)}
 .ad-kpi span{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.85}.ad-kpi b{display:block;font:700 21px "Poppins",sans-serif;margin:6px 0 2px;color:inherit}.ad-kpi .k2 b{color:#1D4107}.ad-kpi small{font-size:12px;opacity:.85}.ad-kpi .k2 span,.ad-kpi .k2 small{color:#4A5C40}
-.ad-flow{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.ad-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .ad-flow a{position:relative;text-decoration:none;background:#fff;border:1px solid #E3EBD9;border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;gap:6px;color:#2B3524;min-height:132px}
 .ad-flow a:hover{border-color:#A5C783;background:#F7FBF2}.ad-flow a.hot{border-color:#5A9330;box-shadow:0 0 0 3px rgba(90,147,48,.12)}
 .ad-flow i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(180deg,#6FA544,#2B5A12);color:#fff}.ad-flow i svg{width:17px;height:17px}
@@ -2149,7 +2149,7 @@ button.btn[disabled]{opacity:.5;cursor:not-allowed}
 .ad-flow a b{font-size:12px!important;color:#fff!important}.ad-flow a span{font-size:11px!important;color:#C6DDAD!important}.ad-flow a strong{color:#fff!important;font-size:12.5px!important}.ad-flow a em{color:rgba(255,255,255,.45)!important;top:9px!important;right:10px!important}
 .ad-flow a.hot{box-shadow:0 0 0 2px #A5C783,inset 0 1px 0 rgba(255,255,255,.15)!important}.ad-flow a:hover{filter:brightness(1.12)}
 .ad-flow .f0{background:linear-gradient(165deg,#163006,#0B1E03)!important}.ad-flow .f1{background:linear-gradient(165deg,#1C3B09,#112904)!important}.ad-flow .f2{background:linear-gradient(165deg,#23480C,#173407)!important}.ad-flow .f3{background:linear-gradient(165deg,#2A5510,#1D3F0A)!important}
-.ad-flow .f4{background:linear-gradient(165deg,#326215,#244B0D)!important}.ad-flow .f5{background:linear-gradient(165deg,#3B701B,#2B5711)!important}.ad-flow .f6{background:linear-gradient(165deg,#467F23,#336416)!important}
+.ad-flow .f4{background:linear-gradient(165deg,#326215,#244B0D)!important}.ad-flow .f5{background:linear-gradient(165deg,#3B701B,#2B5711)!important}.ad-flow .f6{background:linear-gradient(165deg,#467F23,#336416)!important}.ad-flow .f7{background:linear-gradient(165deg,#518C2B,#3C701B)!important}
 .ad-tasks a{padding:9px 12px!important;border-radius:13px!important}.ad-tasks .n{width:36px!important;height:36px!important;border-radius:10px!important;font-size:15px!important;background:linear-gradient(180deg,#2B5A12,#132C05)!important}.ad-tasks b{font-size:13.5px!important}.ad-tasks small{font-size:12px!important}
 .ad-grp+.ad-grp{margin-top:14px}.ad-gh{display:flex;align-items:center;gap:8px;margin:0 0 8px}.ad-gh b{font:600 13px "Poppins",sans-serif;letter-spacing:.06em;text-transform:uppercase}.ad-gh span{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
 .ad-gh.tr b{color:#1D4107}.ad-gh.tr span{background:linear-gradient(180deg,#2B5A12,#132C05);color:#fff}.ad-gh.fu b{color:#5B6B52}.ad-gh.fu span{background:#EAF1E2;color:#3B5A2A;border:1px solid #D6E5C4}
@@ -4780,7 +4780,7 @@ const CYCLE_MS=30*864e5;
 function restockTick(){let ch=false;const now=Date.now();
  S.deliveries.filter(d=>d.kind==='stake'&&d.status===3).forEach(o=>{const h=S.holdings.find(x=>x.id===o.holdingId);if(!h||!['active','redeem'].includes(h.status))return;
   const base=dTs(o,3),end=lockEnd(h)?+D(lockEnd(h)):Infinity;
-  for(let n=1;n<=12;n++){const t=base+n*CYCLE_MS;if(t>now||t>end)break;const code=o.code+'-R'+n;if(S.deliveries.find(d=>d.code===code))continue;
+  for(let n=1;n<=12;n++){const t=base+n*CYCLE_MS;if(t-2*DAY>now||t>end)break;const code=o.code+'-R'+n;if(S.deliveries.find(d=>d.code===code))continue;
    const back=now-t>24*36e5,iso=x=>new Date(x).toISOString();
    const d={id:uid('d'),code,kind:'restock',cycle:n,holdingId:h.id,toType:'store',toId:o.toId,lines:stakeLines(h),status:back?3:0,driver:back?DRIVERS[0]:'',otp:String(1000+Math.floor(Math.random()*9000)),auto:!back,
     log:back?[[0,iso(t)],[1,iso(t+6*36e5)],[2,iso(t+12*36e5)],[3,iso(t+18*36e5)]]:[[0,iso(t)]]};
@@ -4963,9 +4963,9 @@ function usSupply(u){const ps=shopPkgs(u).filter(s=>s.stage==='trading');if(!ps.
   <div class="ss-pl">${pk.map(i=>`<div><b class="num">${(i.bags*units).toLocaleString()}</b><span>bags of ${esc(i.size)} ${esc(i.name)}</span></div>`).join('')}</div>
   <div class="hy-bot"><div><span>Supplied by</span><b>FOODCORE Cooperative Limited</b></div><div class="r"><span>Stock Per Cycle</span><b class="num">${N(units*S.st.slotPrice)}</b></div></div></div>
   <div class="u-note" style="text-align:left;margin:0">This is the full stock that makes up the ${units} units assigned to ${esc(u.shop)}. It is added to your shelf once each delivery is confirmed.</div></div>
- <div class="hy-ret"><div class="hy-rh"><div><span>How Supply Works</span><b style="font-size:18px">Automatic Push and Pull</b></div><em>Next Restock ${shopNext(u)}${shopDue(u)?' · Due '+shopDue(u):''}</em></div>
+ <div class="hy-ret"><div class="hy-rh"><div><span>How Supply Works</span><b style="font-size:18px">Opening Stock, Then Restocks</b></div><em>Next Restock ${shopNext(u)}${shopDue(u)?' · Due '+shopDue(u):''}</em></div>
   <div class="hy-leg"><div class="l1"><span><i></i>Push</span><b style="font-size:16px">Opening Stock</b><small>Sent when Tafiki opens the package</small></div>
-  <div class="l2"><span><i></i>Restock</span><b style="font-size:16px">Every 30 Days</b><small>Automatically, once the account is reconciled</small></div>
+  <div class="l2"><span><i></i>Restock</span><b style="font-size:16px">Exactly What Sold</b><small>Approved by Tafiki once your audit and remittance are complete</small></div>
   <div class="l3"><span><i></i>Pull</span><b style="font-size:16px">Sales Recorded</b><small>After audit on day 28, with remittance confirmed</small></div></div></div></div>
  ${uSec('This Cycle','',cycCard(u))}
  ${uSec('Suppliers for This Mart',`<span class="u-note" style="margin:0">${hs.length} supplier${hs.length>1?'s':''} · ${units} units</span>`,`<div class="sd"><div class="sd-list">${hs.map(h=>{const nx=nextRestock(h),nm=user(h.userId).name;return `<div class="sd-row f"><span class="sd-date"><b>${h.slots}</b><em style="font-size:8.5px;letter-spacing:.02em">${h.slots>1?'Units':'Unit'}</em></span><span class="t"><span class="sd-l1"><b>${esc(nm)}</b></span><span class="sd-l2">${bags(h.slots)} bags · ${N(h.slots*S.st.slotPrice)} per cycle</span></span><span class="ok">${nx?'Next '+fd(new Date(nx.t)):'Supplying'}</span><span></span></div>`;}).join('')}</div></div>`)}`;}
@@ -4989,29 +4989,30 @@ function recOf(u,k){S.recs=S.recs||{};const id=u.id+':'+k;return S.recs[id]||(S.
 const sreps=u=>(S.sreps||[]).filter(x=>x.userId===u.id);
 const subTotal=u=>sreps(u).filter(x=>x.status==='submitted').reduce((a,x)=>a+x.amount,0);
 function cycState(u){const c=cycOf(u);if(!c)return null;const r=recGet(u,c.k)||{},pend=pendingRemit(u),due=dueFx(u),audited=!!r.auditAt;
- return Object.assign(c,{r,pend,due,audited,remOk:audited&&pend===0&&due<=0,recd:!!r.recAt,sub:subTotal(u)});}
+ const remOk=audited&&pend===0&&due<=0,recd=!!r.recAt||remOk,sold=+r.sold||0,rel=!!r.relAt||S.deliveries.some(d=>d.kind==='restock'&&+d.cycle===+c.k&&inShop(d,u))||(recd&&!sold);
+ return Object.assign(c,{r,pend,due,audited,remOk,recd,sold,rel,rsReady:recd&&!rel&&sold>0,sub:subTotal(u)});}
 function auditDue(){const now=Date.now();return S.users.filter(u=>u.role==='retailer').filter(u=>{const c=cycState(u);return c&&((now>=c.auditAt&&!c.audited)||(c.remOk&&!c.recd));}).length||'';}
 function ensureRec(){if(S.fxRec)return;S.recs=S.recs||{};S.sreps=S.sreps||[];
- S.users.filter(u=>u.role==='retailer').forEach(u=>{const c=cycOf(u);if(!c)return;for(let k=1;k<c.k;k++){const st=shopBase(u)+(k-1)*CYCLE_MS,r=recOf(u,k);r.auditAt=new Date(st+28*DAY).toISOString();r.recAt=new Date(st+29*DAY).toISOString();}});
+ S.users.filter(u=>u.role==='retailer').forEach(u=>{const c=cycOf(u);if(!c)return;for(let k=1;k<c.k;k++){const st=shopBase(u)+(k-1)*CYCLE_MS,r=recOf(u,k);r.auditAt=new Date(st+28*DAY).toISOString();r.recAt=new Date(st+29*DAY).toISOString();r.relAt=r.recAt;}});
  const r1=S.users.find(x=>x.id==='r1');if(r1&&cycOf(r1))S.sreps.push({id:uid('sr'),userId:'r1',amount:12000000,at:new Date(Date.now()-2*DAY).toISOString(),status:'submitted'});
  S.fxRec=1;save();}
 const _efxR=ensureFx;ensureFx=function(){_efxR();ensureRec();};
 function restockTick(){let ch=false;const now=Date.now(),iso=x=>new Date(x).toISOString();
  S.holdings.filter(h=>['active','redeem'].includes(h.status)).forEach(h=>{const o=rootOrder(h);if(!o||o.status<3)return;const base=dTs(o,3),end=lockEnd(h)?+D(lockEnd(h)):Infinity,sh=shopFor(store(h.storeId));
   for(let n=1;n<=12;n++){const t=base+n*CYCLE_MS;if(t>now||t>end)break;const code=soCode(h)+'-R'+n;if(S.deliveries.find(d=>d.code===code))continue;
-   let rel=t;if(sh){const c=cycOf(sh,t-DAY),r=c&&recGet(sh,c.k);if(!r||!r.recAt)break;rel=Math.max(t,+new Date(r.recAt));if(rel>now)break;}
+   let rel=t;if(sh){const c=cycOf(sh,t-3*DAY),r=c&&recGet(sh,c.k);const ok=r&&(r.relAt||(r.recAt&&c.k<(cycOf(sh)||{k:0}).k));if(!ok)break;rel=+new Date(r.relAt||r.recAt);if(rel>now)break;} /* restock goes out when an admin approves it */
    const back=now-rel>24*36e5;
    const d={id:uid('d'),code,kind:'restock',cycle:n,holdingId:h.id,toType:'store',toId:h.storeId,lines:stakeLines(h),status:back?3:0,driver:back?DRIVERS[0]:'',otp:String(1000+Math.floor(Math.random()*9000)),auto:!back,
     log:back?[[0,iso(rel)],[1,iso(rel+6*36e5)],[2,iso(rel+12*36e5)],[3,iso(rel+18*36e5)]]:[[0,iso(rel)]]};
-   S.deliveries.push(d);if(!back){dStageMail(d,rel);logA(code+' raised automatically · restock, '+MQ(n+1)+' for '+h.ref+(sh?' after reconciliation':''));}ch=true;}});
+   S.deliveries.push(d);if(!back){dStageMail(d,rel);logA(code+' raised · restock, '+MQ(n+1)+' for '+h.ref+(sh?' after approval':''));}ch=true;}});
  if(ch)save();return ch;}
-function shopNext(u){const ps=shopPkgs(u).filter(s=>s.stage==='trading');if(!ps.length)return '—';const c=cycState(u);if(!c)return 'After First Delivery';return c.recd?fd(new Date(Math.max(c.restockAt,Date.now()))):'After Reconciliation';}
+function shopNext(u){const ps=shopPkgs(u).filter(s=>s.stage==='trading');if(!ps.length)return '—';const c=cycState(u);if(!c)return 'After First Delivery';return c.rel?'On Its Way':c.recd?'Awaiting Approval':'After Audit and Remittance';}
 function cycCard(u){const c=cycState(u);if(!c)return uEmpty('No cycle yet','The first cycle starts when your opening stock is delivered.');
- const steps=[['Sales Submitted',c.sub>0||c.audited,''],['Audit · Day 28',c.audited,fd(new Date(c.auditAt))],['Remittance Confirmed',c.remOk,''],['Account Reconciled',c.recd,''],['Restock',false,c.recd?fd(new Date(Math.max(c.restockAt,Date.now()))):'Day 30']];
+ const steps=[['Sales Submitted',c.sub>0||c.audited,''],['Audit · Day 28',c.audited,fd(new Date(c.auditAt))],['Remittance Confirmed',c.recd,''],['Restock Approved',c.rel,c.rsReady?'Waiting for Tafiki':''],['Restock Delivered',false,'']];
  const cur=steps.findIndex(x=>!x[1]);
  const line=!c.audited?`Audit on ${fd(new Date(c.auditAt))}. ${c.sub?N(c.sub)+' of sales submitted and awaiting audit.':'Submit your sales before the audit.'}`
   :!c.remOk?(c.pend?`Audited sales ${N(c.r.sold||0)}. Remittance of ${N(c.pend)} is awaiting confirmation.`:`Audited sales ${N(c.r.sold||0)}. Remit ${N(c.due)} to complete reconciliation.`)
-  :!c.recd?'Remittance confirmed. Tafiki is reconciling the account.':`Account reconciled. The next restock is released automatically on ${fd(new Date(Math.max(c.restockAt,Date.now())))}.`;
+  :!c.recd?'Remittance confirmed. The cycle is closing.':(c.rel?(c.sold?`Restock of ${N(c.sold)} approved. It is on its way.`:'Nothing sold this cycle, so no restock is needed.'):`Audit and remittance complete. Your restock of ${N(c.sold)} (exactly what sold) is waiting for Tafiki’s approval.`);
  return `<div class="cyc"><div class="cyc-h"><b>${MQ(c.k)}</b><span>${fd(new Date(c.start))} – ${fd(new Date(c.restockAt-DAY))}</span></div>
   <div class="cyc-s">${steps.map(([t,ok,sub],i)=>`<div class="${ok?'done':i===cur?'now':''}"><i>${ok?icb('check'):i+1}</i><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div>`).join('')}</div><p>${line}</p></div>`;}
 Object.assign(A,{
@@ -5023,6 +5024,8 @@ Object.assign(A,{
   <div class="acts"><button class="fx-btn light" data-a="close">Cancel</button><button class="fx-btn" data-a="auditOk" data-id="${u.id}">${ic('check')}Record Audit</button></div>`);},
  auditOk:d=>{const u=user(d.id),c=cycOf(u),v=+document.getElementById('aud').value;if(!(v>=0))return toast('Enter the audited sales value.');if(v>u.consigned-u.sold)return toast('That is more than the stock on shelf.');
   u.sold+=v;sreps(u).filter(x=>x.status==='submitted').forEach(x=>{x.status='audited';x.k=c.k;});const r=recOf(u,c.k);r.auditAt=nowIso();r.sold=v;logA(u.shop+' audited · '+MQ(c.k)+' · '+N(v)+' sales recorded');closeModal();commit('Audit recorded. '+N(v)+' of sales added for '+u.shop+'.');},
+ restockOk:d=>{const u=user(d.id),c=cycState(u);if(!c||!c.recd)return toast('The restock is ready once the audit is recorded and the remittance is confirmed.');if(c.rel)return toast('This restock has already been approved.');
+  const r=recOf(u,c.k);if(!r.recAt)r.recAt=nowIso();r.relAt=nowIso();logA(u.shop+' · '+MQ(c.k)+' restock approved · '+N(c.sold));restockTick();commit('Restock approved: '+N(c.sold)+' for '+u.shop+'. The mart is told at every delivery stage.');},
  reconcile:d=>{const u=user(d.id),c=cycState(u);if(!c.audited)return toast('Record the day-28 audit first.');if(c.pend)return toast('Confirm the pending remittance first.');if(c.due>0)return toast(N(c.due)+' is still to be remitted.');
   const r=recOf(u,c.k);r.recAt=nowIso();logA(u.shop+' · '+MQ(c.k)+' reconciled · restock released');restockTick();commit(MQ(c.k)+' reconciled. The restock is released '+(c.restockAt<=Date.now()?'now':'on '+fd(new Date(c.restockAt)))+'.');}});
 function faAudit(){const rs=S.users.filter(u=>u.role==='retailer'),now=Date.now();
@@ -5031,7 +5034,7 @@ function faAudit(){const rs=S.users.filter(u=>u.role==='retailer'),now=Date.now(
   const act=c.recd?'—':!c.audited?`<button class="fx-btn sm" data-a="auditOpen" data-id="${u.id}">Audit</button>`:`<button class="fx-btn sm ${c.remOk?'':'light'}" data-a="reconcile" data-id="${u.id}">Reconcile</button>`;
   return `<tr><td><div class="fx-pers"><span class="fx-av md">${initials(u.name)}</span><div><b>${esc(u.shop)}</b><span>${fd(new Date(c.start))} – ${fd(new Date(c.restockAt-DAY))}</span></div></div></td><td>${MQ(c.k)}</td><td>${N(c.sub)}</td><td>${c.audited?N(c.r.sold||0):'—'}</td><td>${N(c.due)}${c.pend?'<br><small>'+N(c.pend)+' pending</small>':''}</td><td>${st}</td><td>${act}</td></tr>`;};
  return `<div class="fx-panel"><div class="fx-h2">Audit and reconciliation</div>
- <p class="u-note" style="text-align:left;margin:0 0 12px">On day 28 of each cycle, audit the mart and record its sales. Once the remittance is confirmed, reconcile the account. Only a reconciled cycle releases the next restock, automatically on day 30.</p>
+ <p class="u-note" style="text-align:left;margin:0 0 12px">On day 28 of each cycle, audit the mart and record its sales. Once the remittance is confirmed the cycle closes by itself. An admin then approves the restock, which sends back exactly what sold.</p>
  <div class="fx-tw"><table class="fx-t"><thead><tr><th class="l">Mart</th><th>Cycle</th><th>Sales submitted</th><th>Audited sales</th><th>Remittance due</th><th>Status</th><th></th></tr></thead><tbody>${rs.map(row).join('')}</tbody></table></div></div>`;}
 
 /* ============================== MART ACCOUNTING ==============================
@@ -5092,11 +5095,11 @@ A.actTab=d=>{window.ACT=d.v;render();};
 function cycCard(u){const c=cycState(u);if(!c)return uEmpty('No cycle yet','The first cycle starts when your opening stock is delivered.');
  const got=S.deliveries.filter(d=>inShop(d,u)&&d.status===3).map(d=>dTs(d,3)).filter(t=>t>=c.start-2*DAY&&t<c.restockAt-2*DAY),gotAt=got.length?Math.min(...got):null;
  const nxt=fd(new Date(Math.max(c.restockAt,Date.now())));
- const steps=[['Stock Received',!!gotAt,gotAt?fd(new Date(gotAt)):''],['Sales Submitted',c.sub>0||c.audited,''],['Audit · Day 28',c.audited,fd(new Date(c.auditAt))],['Remittance Confirmed',c.remOk,''],['Account Reconciled',c.recd,''],['Restock',false,c.recd?nxt:'Day 30']];
+ const steps=[['Stock Received',!!gotAt,gotAt?fd(new Date(gotAt)):''],['Sales Submitted',c.sub>0||c.audited,''],['Audit · Day 28',c.audited,fd(new Date(c.auditAt))],['Remittance Confirmed',c.recd,''],['Restock Approved',c.rel,c.rsReady?'Waiting for Tafiki':''],['Restock Delivered',false,c.rel&&c.sold?'On its way':c.recd&&!c.sold?'Not needed':'']];
  const cur=steps.findIndex(x=>!x[1]);
  const line=!gotAt?'Waiting for this cycle’s stock to be delivered.':!c.audited?`Audit on ${fd(new Date(c.auditAt))}. ${c.sub?N(c.sub)+' of sales submitted and awaiting audit.':'Submit your sales before the audit.'}`
   :!c.remOk?(c.pend?`Audited sales ${N(c.r.sold||0)}. Remittance of ${N(c.pend)} is awaiting confirmation.`:`Audited sales ${N(c.r.sold||0)}. Remit ${N(c.due)} to complete reconciliation.`)
-  :!c.recd?'Remittance confirmed. Tafiki is reconciling the account.':`Account reconciled. The next restock is released automatically on ${nxt}.`;
+  :!c.recd?'Remittance confirmed. The cycle is closing.':(c.rel?(c.sold?`Restock of ${N(c.sold)} approved. It is on its way.`:'Nothing sold this cycle, so no restock is needed.'):`Audit and remittance complete. Your restock of ${N(c.sold)} (exactly what sold) is waiting for Tafiki’s approval.`);
  return `<div class="cyc"><div class="cyc-h"><b>${MQ(c.k)}</b><span>${fd(new Date(c.start))} – ${fd(new Date(c.restockAt-DAY))}</span></div>
   <div class="cyc-s">${steps.map(([t,ok,sb],i)=>`<div class="${ok?'done':i===cur?'now':''}"><i>${ok?icb('check'):i+1}</i><b>${t}</b>${sb?`<small>${sb}</small>`:''}</div>`).join('')}</div><p>${line}</p></div>`;}
 /* downloadable statement for a mart = remittance account */
@@ -5152,13 +5155,13 @@ function adQ(){const now=Date.now(),cs=S.users.filter(u=>u.role==='retailer').ma
   pay:S.holdings.filter(h=>h.status==='confirming').length,fit:S.stores.filter(s=>s.stage==='funding'&&confirmedSlots(s)>=S.st.slotsPerStore).length,
   open:S.stores.filter(s=>s.stage==='fitout').length,unas:S.stores.filter(s=>s.stage==='trading'&&!s.shopId).length,
   disp:S.deliveries.filter(d=>d.status<3).length,aud:cs.filter(c=>now>=c.auditAt&&!c.audited).length,rm:(S.remits||[]).filter(x=>x.status==='pending').length,
-  rec:cs.filter(c=>c.remOk&&!c.recd).length,wd:S.tx.filter(t=>t.status==='processing').length,req:S.holdings.filter(h=>h.status==='redeem').length};}
+  rec:0,rs:cs.filter(c=>c.rsReady).length,wd:S.tx.filter(t=>t.status==='processing').length,req:S.holdings.filter(h=>h.status==='redeem').length};}
 const nz=v=>v||'';
 function adminShell(r){const u=me(),q=adQ();if(r!=='admin-referrals'&&!r.startsWith('admin-inv-')&&window.ADREF&&!window.ADREF_L)window.ADREF=null;
  const nav=[['admin','Dashboard','grid'],['admin-analytics','Analytics','chart'],
   ['-','Members'],['admin-investors','Investors','users',nz(q.invK),['admin-inv-']],['admin-slots','Units and Payments','shield',nz(q.pay)],['admin-payouts','Payouts','wallet',0,['admin-payouts-']],['admin-transactions','Withdrawals','card',nz(q.wd)],['admin-requests','Requests','file',nz(q.req)],['admin-referrals','Referrals','gift'],['admin-inactive','Inactive Accounts','users',(n=>n?{v:n,m:1}:'')(S.users.filter(x=>x.status==='closed'&&x.role!=='admin').length)],
   ['-','Packages'],['admin-stores','Investment Packages','layers',nz(q.fit+q.open+q.unas),['admin-pkg-']],['admin-package','Unit Package','box'],
-  ['-','FOODCORE Marts'],['admin-shops','Marts','store','',['admin-store-']],['admin-audit','Audit and Reconciliation','shield',nz(q.aud+q.rec)],['admin-remittance','Remittance','cash',nz(q.rm)],
+  ['-','FOODCORE Marts'],['admin-shops','Marts','store','',['admin-store-']],['admin-audit','Audit and Reconciliation','shield',nz(q.aud+q.rs)],['admin-remittance','Remittance','cash',nz(q.rm)],
   ['-','Logistics'],['admin-orders','Deliveries','truck','',['admin-od-']],['admin-stock','Stock on Shelves','layers'],
   ['-','System'],['admin-chat','Live Chat','chat'],['admin-testers','Testers','users',0,['admin-tester-']],['admin-emails','Email Correspondence','file'],['admin-config','Terms and Settings','settings']];
  let c;
@@ -5178,12 +5181,12 @@ function shopChip(u){const c=cycState(u),ps=shopPkgs(u);if(!c&&ps.some(x=>x.stag
 function faDash(q){const shops=S.users.filter(u=>u.role==='retailer'),hr=new Date().getHours();
  const cap=S.stores.reduce((a,s)=>a+confirmedSlots(s),0)*S.st.slotPrice,holders=new Set(S.holdings.filter(h=>['reserved','active','redeem'].includes(h.status)).map(h=>h.userId)).size;
  const trading=S.stores.filter(s=>s.stage==='trading').length,shelf=shops.reduce((a,u)=>a+u.consigned-u.sold,0),due=shops.reduce((a,u)=>a+dueFx(u),0),wallets=S.users.filter(x=>x.role==='investor').reduce((a,x)=>a+balance(x.id),0);
- const flow=[['users','Members Join',q.invK,'IDs to review','admin-investors'],['cash','Units Bought',q.pay,'payments to confirm','admin-slots'],['layers','Package Opens',q.fit+q.open+q.unas,'to approve','admin-stores'],['truck','Stock Delivered',q.disp,(q.disp===1?'delivery':'deliveries')+' on the way','admin-orders'],['shield','Day-28 Audit',q.aud,'audits due','admin-audit'],['check','Remit and Reconcile',q.rm+q.rec,'to confirm or reconcile','admin-audit'],['wallet','Payouts',q.wd,'withdrawals to approve','admin-transactions']];
+ const flow=[['users','Members Join',q.invK,'IDs to review','admin-investors'],['cash','Units Bought',q.pay,'payments to confirm','admin-slots'],['layers','Package Opens',q.fit+q.open+q.unas,'to approve','admin-stores'],['truck','Stock Delivered',q.disp,(q.disp===1?'delivery':'deliveries')+' on the way','admin-orders'],['shield','Day-28 Audit',q.aud,'audits due','admin-audit'],['check','Remit and Reconcile',q.rm,'remittances to confirm','admin-remittance'],['refresh','Approve Restock',q.rs,'restock'+(q.rs===1?'':'s')+' to approve','admin-audit'],['wallet','Payouts',q.wd,'withdrawals to approve','admin-transactions']];
  const tasks=[[q.invK,'Investor IDs to Review','Verify new investors before they can buy units.','admin-investors','Review'],
   [q.pay,'Unit Payments to Confirm','Match transfers in the escrow account, then confirm.','admin-slots','Confirm'],[q.fit,'Packages Fully Subscribed','All 40 units confirmed. Approve to open the FOODCORE Mart and send its stock.','admin-stores','Approve'],
   [q.open,'Packages Ready To Open','Approve to open the FOODCORE Mart and send its stock.','admin-stores','Open'],[q.unas,'Trading Packages Not Linked','Link each trading package to its FOODCORE Mart record.','admin-stores','Assign'],
   [q.aud,'Day-28 Audits Due','Count stock and record each mart’s sales.','admin-audit','Audit'],[q.rm,'Remittances To Confirm','Check the Tafiki Collections Account and confirm.','admin-remittance','Confirm'],
-  [q.rec,'Accounts Ready to Reconcile','Reconcile to release the next restock.','admin-audit','Reconcile'],[q.wd,'Withdrawals to Approve','Investor wallet withdrawals waiting for approval.','admin-transactions','Approve'],[q.req,'Redemption Requests','Unit holders asking to redeem at cycle close.','admin-requests','Review']].filter(t=>t[0]);
+  [q.rs,'Restocks to Approve','Audit and remittance are complete. Approve to send back exactly what sold.','admin-audit','Approve'],[q.wd,'Withdrawals to Approve','Investor wallet withdrawals waiting for approval.','admin-transactions','Approve'],[q.req,'Redemption Requests','Unit holders asking to redeem at cycle close.','admin-requests','Review']].filter(t=>t[0]);
  return `<div class="fx-panel ad"><div class="ad-hello"><div><span>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><h1>Good ${hr<12?'morning':hr<17?'afternoon':'evening'}, Admin</h1></div></div>
  <div class="ad-kpi">${[['Capital Raised',N(cap),holders+' unit holders'],['Packages Trading',trading+' of '+S.stores.length,S.stores.filter(s=>s.stage!=='trading').length+' funding'],['FOODCORE Marts',shops.filter(u=>u.kyc==='verified').length+' active',shops.length+' registered'],['Stock on Shelves',N(shelf),'across all marts'],['Remittance Due',N(due),q.rm+' awaiting confirmation'],['Investor Wallets',N(wallets),'available to withdraw']].map(([l,v,sb],i)=>`<div class="k${i}"><span>${l}</span><b class="num">${v}</b><small>${sb}</small></div>`).join('')}</div>
  ${fxSec('How Tafiki Runs','<span class="ad-sub">Each step links to where it is handled</span>',`<div class="ad-flow">${flow.map(([i,t,n,l,r2],k)=>(()=>{const act=n&&k!==3;return `<a href="#${r2}" class="f${k} ${act?'hot':''}"><em class="st">Step ${k+1}</em><i>${ic(i)}</i><b>${t}</b>${act?`<span class="todo"><strong>${n}</strong> to do</span><small>${l}</small>`:n?`<span class="info">${n} ${l}</span>`:`<span class="ok">✓ All clear</span>`}</a>`;})()).join('')}</div>`)}
@@ -5258,7 +5261,7 @@ function faStore(u){const c=cycState(u),ps=shopPkgs(u),orders=S.deliveries.filte
  const body=tab==='rem'?remList(u):tab==='acct'?ledgerTbl(remLedger(u),['Debit','Credit']):ledgerTbl(stockLedger(u),['Debit','Credit']);
  return `<div class="fx-panel ad">${fxBack('admin-shops','FOODCORE Marts')}
  <div class="ad-hello" style="margin-top:12px"><div><span>${esc(u.name)} · ${esc(u.area)}</span><h1>${esc(u.shop)}</h1></div>${shopChip(u)}</div>
- <div class="ad-kpi">${[['Stock on Shelf',N(u.consigned-u.sold),N(u.consigned)+' received to date'],['Remittance Due',N(dueFx(u)),N(pendingRemit(u))+' awaiting confirmation'],['Units Supplying',shopUnits(u)||'—',ps.length?ps.map(s=>esc(s.name.replace('FOODCORE ',''))+' package').join(', '):'no package assigned'],['Audited Sales',N(u.sold),'recorded after day-28 audits'],['Confirmed to Date',N(u.remitted),'remittance received'],['Next Restock',shopNext(u),shopDue(u)?'due '+shopDue(u):'released automatically']].map(([l,v,sb],i)=>`<div class="k${i}"><span>${l}</span><b class="num">${v}</b><small>${sb}</small></div>`).join('')}</div>
+ <div class="ad-kpi">${[['Stock on Shelf',N(u.consigned-u.sold),N(u.consigned)+' received to date'],['Remittance Due',N(dueFx(u)),N(pendingRemit(u))+' awaiting confirmation'],['Units Supplying',shopUnits(u)||'—',ps.length?ps.map(s=>esc(s.name.replace('FOODCORE ',''))+' package').join(', '):'no package assigned'],['Audited Sales',N(u.sold),'recorded after day-28 audits'],['Confirmed to Date',N(u.remitted),'remittance received'],['Next Restock',shopNext(u),shopDue(u)?'due '+shopDue(u):'after audit, remittance and approval']].map(([l,v,sb],i)=>`<div class="k${i}"><span>${l}</span><b class="num">${v}</b><small>${sb}</small></div>`).join('')}</div>
  ${act?`<div class="ad-acts">${act}</div>`:''}
  ${c?fxSec('This Cycle','',cycCard(u)):''}
  ${fxSec('Accounts','',`<div class="ac-tabs">${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" data-a="actTab" data-v="${k}">${l}</button>`).join('')}</div>${body}`)}
@@ -5467,7 +5470,7 @@ function faAuditV3(){const rs=S.users.filter(u=>u.role==='retailer'),now=Date.no
   const st=c.recd?'<span class="fx-st ok">Reconciled</span>':c.remOk?'<span class="fx-st">Ready to reconcile</span>':c.audited?'<span class="fx-st">Awaiting remittance</span>':now>=c.auditAt?'<span class="fx-st">Audit due</span>':`<span class="fx-st">Audit on ${fd(new Date(c.auditAt))}</span>`;
   const act=c.recd?'—':!c.audited?`<button class="fx-btn sm" data-a="auditOpen" data-id="${u.id}">Audit</button>`:`<button class="fx-btn sm ${c.remOk?'':'light'}" data-a="reconcile" data-id="${u.id}">Reconcile</button>`;
   return `<tr><td><div class="fx-pers"><span class="fx-av md">${initials(u.name)}</span><div><b>${esc(u.shop)}</b><span>${fd(new Date(c.start))} – ${fd(new Date(c.restockAt-DAY))}</span></div></div></td><td>${MQ(c.k)}</td><td>${N(c.sub)}</td><td>${c.audited?N(c.r.sold||0):'—'}</td><td>${N(c.due)}${c.pend?'<br><small>'+N(c.pend)+' pending</small>':''}</td><td>${st}</td><td>${act}</td></tr>`;};
- return `<div class="fx-panel ad">${adHead('FOODCORE Marts','Audit and Reconciliation','On day 28 of each cycle, count the stock and record each mart\u2019s sales. Once the remittance is confirmed, reconcile the account. Only a reconciled cycle releases the next restock, automatically on day 30.')}
+ return `<div class="fx-panel ad">${adHead('FOODCORE Marts','Audit and Reconciliation','On day 28 of each cycle, count the stock and record each mart\u2019s sales. Once the remittance is confirmed the cycle closes by itself, and an admin approves the restock of exactly what sold.')}
  ${(()=>{const cs=rs.map(cycState).filter(Boolean),now=Date.now();return adKpis([['Marts in Cycle',cs.length,'with an assigned package'],['Audits Due',cs.filter(c=>now>=c.auditAt&&!c.audited).length,'day 28 reached'],['Awaiting Remittance',cs.filter(c=>c.audited&&!c.remOk).length,'audited, not yet settled'],['Ready to Reconcile',cs.filter(c=>c.remOk&&!c.recd).length,'release the restock'],['Reconciled',cs.filter(c=>c.recd).length,'this cycle']]);})()}
  <div class="fx-tw"><table class="fx-t"><thead><tr><th class="l">Mart</th><th>Cycle</th><th>Sales submitted</th><th>Audited sales</th><th>Remittance due</th><th>Status</th><th></th></tr></thead><tbody>${rs.map(row).join('')}</tbody></table></div></div>`;}
 
@@ -5920,21 +5923,21 @@ function navCurPrev(){return NAVH[NAVH.length-1];}
 /* AUDIT AND RECONCILIATION v2 */
 function faAuditV3(){const rs=S.users.filter(u=>u.role==='retailer'),now=Date.now(),D=864e5;
  const items=rs.map(u=>({u,c:cycState(u)})).filter(x=>x.c);const none=rs.filter(u=>!cycState(u));
- const stage=c=>c.recd?'done':c.remOk?'rec':c.audited?'rem':now>=c.auditAt?'aud':'up';
- const grp={act:items.filter(x=>['aud','rec'].includes(stage(x.c))),wait:items.filter(x=>stage(x.c)==='rem'),up:items.filter(x=>stage(x.c)==='up').sort((a,b)=>a.c.auditAt-b.c.auditAt),done:items.filter(x=>stage(x.c)==='done')};
+ const stage=c=>c.rel?'done':c.recd?'rs':c.audited?'rem':now>=c.auditAt?'aud':'up';
+ const grp={act:items.filter(x=>['aud','rs'].includes(stage(x.c))),wait:items.filter(x=>stage(x.c)==='rem'),up:items.filter(x=>stage(x.c)==='up').sort((a,b)=>a.c.auditAt-b.c.auditAt),done:items.filter(x=>stage(x.c)==='done')};
  const card=({u,c})=>{const st=stage(c),days=Math.ceil((c.auditAt-now)/D);
-  const steps=[['Stock In',true],['Sales Submitted',c.sub>0||c.audited],['Audit',c.audited],['Remittance Confirmed',c.remOk],['Reconciled',c.recd]];const cur=steps.findIndex(x=>!x[1]);
-  const act=st==='aud'?`<button class="fx-btn" data-a="auditOpen" data-id="${u.id}">${ic('shield')}Record Audit</button>`:st==='rec'?`<button class="fx-btn" data-a="reconcile" data-id="${u.id}">${ic('check')}Reconcile</button>`:st==='rem'?(c.pend?`<a class="fx-btn light" href="#admin-remittance">Confirm ${N(c.pend)}</a>`:`<span class="au-wait">Waiting for ${N(c.due)} remittance</span>`):st==='up'?`<button class="fx-btn light" data-a="auditOpen" data-id="${u.id}">Audit Early</button>`:`<span class="au-ok">✓ Restock ${fd(new Date(Math.max(c.restockAt,now)))}</span>`;
-  const tag=st==='aud'?['bad','Audit Due']:st==='rec'?['w','Ready to Reconcile']:st==='rem'?['','Awaiting Remittance']:st==='up'?['',days<=0?'Audit Today':'Audit in '+days+' Day'+(days===1?'':'s')]:['ok','Reconciled'];
+  const steps=[['Stock In',true],['Sales Submitted',c.sub>0||c.audited],['Audit',c.audited],['Remittance Confirmed',c.recd],['Restock Approved',c.rel]];const cur=steps.findIndex(x=>!x[1]);
+  const act=st==='aud'?`<button class="fx-btn" data-a="auditOpen" data-id="${u.id}">${ic('shield')}Record Audit</button>`:st==='rs'?`<button class="fx-btn" data-a="restockOk" data-id="${u.id}">${ic('truck')}Approve Restock · ${N(c.sold)}</button>`:st==='rem'?(c.pend?`<a class="fx-btn light" href="#admin-remittance">Confirm ${N(c.pend)}</a>`:`<span class="au-wait">Waiting for ${N(c.due)} remittance</span>`):st==='up'?`<button class="fx-btn light" data-a="auditOpen" data-id="${u.id}">Audit Early</button>`:`<span class="au-ok">✓ ${c.sold?'Restock approved':'Nothing sold · no restock needed'}</span>`;
+  const tag=st==='aud'?['bad','Audit Due']:st==='rs'?['w','Restock to Approve']:st==='rem'?['','Awaiting Remittance']:st==='up'?['',days<=0?'Audit Today':'Audit in '+days+' Day'+(days===1?'':'s')]:['ok',c.sold?'Restock Approved':'Cycle Closed'];
   return `<div class="au-card ${st}"><div class="au-h"><div><a href="#admin-store-${u.id}"><b>${esc(u.shop)}</b></a><span>${MQ(c.k)} · ${fd(new Date(c.start))} – ${fd(new Date(c.restockAt-D))}</span></div><span class="au-tag ${tag[0]}">${tag[1]}</span></div>
    <div class="au-steps">${steps.map(([t,ok],i)=>`<div class="${ok?'on':i===cur?'now':''}"><i>${ok?'✓':i+1}</i><span>${t}</span></div>`).join('')}</div>
    <div class="au-fig"><div><span>Sales Submitted</span><b class="num">${N(c.sub)}</b></div><div><span>Audited Sales</span><b class="num">${c.audited?N(c.r.sold||0):'—'}</b></div><div><span>${c.pend?'Awaiting Confirmation':'Remittance Due'}</span><b class="num">${N(c.pend||c.due)}</b></div><div><span>Audit Day</span><b>${fd(new Date(c.auditAt))}</b></div></div>
    <div class="au-bot"><div class="au-past">${c.k>1?`<span>Past cycles</span>${Array.from({length:c.k-1},(_,i)=>`<button data-a="cycView" data-u="${u.id}" data-k="${i+1}" title="View ${MQ(i+1)}">${MQ(i+1)}</button>`).join('')}`:'<span>First cycle</span>'}</div><div class="au-f">${act}</div></div></div>`;};
  const hist=Object.values(S.recs||{}).filter(r=>r.recAt).sort((a,b)=>String(b.recAt).localeCompare(String(a.recAt))).slice(0,8);
  const sec=(t,sub,list)=>list.length?fxSec(t,`<span class="ad-sub">${sub}</span>`,`<div class="au-list">${list.map(card).join('')}</div>`):'';
- return `<div class="fx-panel ad">${adHead('FOODCORE Marts','Audit and Reconciliation','Every mart closes each 30-day cycle the same way. Record the day-28 audit, confirm the remittance, then reconcile to release the next restock.')}
- ${adKpis([['Marts in Cycle',items.length,'with stock delivered'],['Audits Due',grp.act.filter(x=>stage(x.c)==='aud').length,'day 28 reached'],['Awaiting Remittance',grp.wait.length,'audited, not settled'],['Ready to Reconcile',grp.act.filter(x=>stage(x.c)==='rec').length,'release the restock'],['Reconciled',grp.done.length,'this cycle']])}
- <div class="au-flow">${[['shield','Day 28','Audit','Count stock, record sales'],['cash','After Audit','Remit','Mart pays audited sales'],['check','On Receipt','Confirm','Admin confirms remittance'],['layers','Then','Reconcile','Account closed for the cycle'],['truck','Day 30','Restock','Released automatically']].map(([i,w,t,d],k)=>`<div><i>${ic(i)}</i><em>${w}</em><b>${t}</b><span>${d}</span></div>`).join('<span class="au-arr">›</span>')}</div>
+ return `<div class="fx-panel ad">${adHead('FOODCORE Marts','Audit and Reconciliation','Each cycle: record the day-28 audit, confirm the remittance (the cycle then closes by itself), and approve the restock. The restock is exactly what sold, so the shelf returns to its starting level.')}
+ ${adKpis([['Marts in Cycle',items.length,'with stock delivered'],['Audits Due',grp.act.filter(x=>stage(x.c)==='aud').length,'day 28 reached'],['Awaiting Remittance',grp.wait.length,'audited, not settled'],['Restocks to Approve',grp.act.filter(x=>stage(x.c)==='rs').length,'audit and cash complete'],['Restocked',grp.done.length,'this cycle']])}
+ <div class="au-flow">${[['shield','Day 28','Audit','Count stock, record what sold'],['cash','After audit','Remit','Mart pays for what sold'],['check','On receipt','Confirm','Cycle closes by itself'],['refresh','Admin','Approve restock','Exactly what sold is sent'],['truck','On delivery','New cycle','Shelf back to its start level']].map(([i,w,t,d],k)=>`<div><i>${ic(i)}</i><em>${w}</em><b>${t}</b><span>${d}</span></div>`).join('<span class="au-arr">›</span>')}</div>
  ${sec('Needs Your Action',grp.act.length+' mart'+(grp.act.length===1?'':'s'),grp.act)}
  ${sec('Awaiting Remittance',grp.wait.length+' mart'+(grp.wait.length===1?'':'s'),grp.wait)}
  ${sec('Upcoming Audits','soonest first',grp.up)}
@@ -6439,7 +6442,7 @@ const ACT_GROUP={kyc:'members',kycM:'members',fxKyc:'members',approveShop:'membe
  confirmPay:'payments',rejectPay:'payments',cancelRes:'payments',cancelYes:'payments',fpaid:'payments',
  approvePkg:'packages',pkEdit:'packages',pkEditGo:'packages',pkSusp:'packages',pkSuspGo:'packages',pkResume:'packages',pkDel:'packages',pkDelGo:'packages',pkRestore:'packages',openPkg:'packages',newStore:'packages',addStore:'packages',setPkg:'packages',pkAdd:'packages',pkDel:'packages',pkSave:'packages',pkReset:'packages',autoRestock:'packages',
  newRun:'logistics',newRunGo:'logistics',fxAdv:'logistics',fxForm:'logistics',fxPfSubmit:'logistics',fxPfVerify:'logistics',fxPfResend:'logistics',fxPfClose:'logistics',fxDelay:'logistics',fxDelayGo:'logistics',fxOverride:'logistics',fxOverrideGo:'logistics',fxAutoT:'logistics',deliver:'logistics',deliverGo:'logistics',advance:'logistics',recount:'logistics',
- auditOpen:'audit',auditOk:'audit',reconcile:'audit',fxRemitOk:'audit',
+ auditOpen:'audit',auditOk:'audit',reconcile:'audit',restockOk:'logistics',fxRemitOk:'audit',
  runPayout:'payouts',runPayoutGo:'payouts',setProfit:'payouts',fxWdOk:'payouts',fxWdNo:'payouts',approveRedeem:'payouts',sendWd:'payouts',wdGo:'payouts',
  saveCfg:'settings',admSec:'settings',admEdit:'settings',admSave:'settings',admReset:'settings',admToggle:'settings'};
 const roleOf=n=>ADM_ROLES.find(r=>r[0]===n)||ADM_ROLES[ADM_ROLES.length-1];
@@ -6641,7 +6644,7 @@ const txStatus=(t)=>t.status==='locked'?'locked':t.status==='processing'?'proces
 const mapTx=t=>(regTs(t.id,t.created_at),{id:t.id,userId:t.user_id,date:day(t.created_at),type:t.type==='adjustment'?'payout':t.type,amount:t.status==='rejected'?0:Number(t.amount),req:t.status==='rejected'?-Number(t.amount):undefined,memo:t.memo||'',status:txStatus(t),_wid:t.withdrawal_id});
 const mapRem=(r,storeId)=>({id:r.id,ref:r.ref,userId:r.store_user_id||storeId,date:isoT(r.created_at),settledAt:isoT(r.confirmed_at),amount:Number(r.amount),status:r.status==='rejected'?'declined':r.status});
 function applyCycles(u,cycles){u._cycles=(cycles||[]).map(c=>({k:c.k,start:+new Date(c.start_at),auditAt:+new Date(c.audit_at),restockAt:+new Date(c.restock_at),audited:c.audited_value,auditedAt:c.audited_at,recAt:c.reconciled_at,released:c.restock_released_at}));
- u._cycles.forEach(c=>{if(c.auditedAt||c.recAt)S.recs[u.id+':'+c.k]={shopId:u.id,k:c.k,auditAt:isoT(c.auditedAt),recAt:isoT(c.recAt),sold:Number(c.audited||0)};});}
+ u._cycles.forEach(c=>{if(c.auditedAt||c.recAt)S.recs[u.id+':'+c.k]={shopId:u.id,k:c.k,auditAt:isoT(c.auditedAt),recAt:isoT(c.recAt),relAt:c.released?isoT(c.released):null,sold:Number(c.audited||0)};});}
 /* mart cycles come from the server */
 const _cycOf=cycOf;cycOf=function(u,at){if(!u||!u._cycles)return _cycOf(u,at);if(!u._cycles.length)return null;const c=u._cycles.reduce((a,b)=>b.k>a.k?b:a);return {k:c.k,start:c.start,auditAt:c.auditAt,restockAt:c.restockAt};};
 function applyAccount(u,a){u.consigned=a.stockReceived;u.sold=a.auditedSales;u.remitted=a.remittanceConfirmed;u.limit=a.stockReceived;}
@@ -6817,7 +6820,8 @@ A.fxOverrideGo=act(async d=>{const reason=val('ov-r')||prompt('Reason for comple
 A.fxDelayGo=act(async d=>{const h=+val('dl-h')||6;await API('/api/admin/deliveries/'+d.id+'/delay',{method:'POST',body:{minutes:Math.round(h*60),reason:val('dl-r')}});},'Delay recorded.');
 A.fxAutoT=act(async d=>{const x=S.deliveries.find(y=>y.id===d.id);await API('/api/admin/deliveries/'+d.id,{method:'PATCH',body:{auto:!x.auto}});},'Updated.');
 A.auditOk=act(async d=>{const v=+val('aud');await API('/api/admin/stores/'+d.id+'/audit',{method:'POST',body:{auditedValue:Math.round(v)}});},'Audit recorded.');
-A.reconcile=act(async d=>{await API('/api/admin/stores/'+d.id+'/reconcile',{method:'POST'});},'Account reconciled. The restock is released on day 30.');
+A.reconcile=act(async d=>{await API('/api/admin/stores/'+d.id+'/reconcile',{method:'POST'});},'Cycle closed. Approve the restock to send back what sold.');
+A.restockOk=act(async d=>{await API('/api/admin/stores/'+d.id+'/restock',{method:'POST'});},'Restock approved. It goes out as one delivery and the mart is told at every stage.');
 A.fxRemitOk=act(async d=>{await API('/api/admin/remittances/'+d.id+'/confirm',{method:'POST'});},'Remittance confirmed.');
 A.runPayoutGo=act(async d=>{await API('/api/admin/payouts/'+d.id,{method:'POST',body:{profit:Math.round(+d.p)}});},'Payout made. Unit holders’ wallets have been credited.');
 A.fxWdOk=act(async d=>{const t=S.tx.find(x=>x.id===d.id);const ref=prompt('Bank transfer reference for this withdrawal:');if(!ref)return false;await API('/api/admin/withdrawals/'+t._wid+'/pay',{method:'POST',body:{transferReference:ref}});},'Withdrawal marked as paid.');

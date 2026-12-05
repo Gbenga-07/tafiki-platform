@@ -49,7 +49,7 @@ after(async () => {
 
 
 // One monthly store cycle for every mart: three sales entries, audit, remittance (sent twice), confirm (clicked twice),
-// reconcile, restock released, restock delivered and received by the mart. Returns the restock value per mart.
+// cycle closes by itself, restock approved by an admin, restock delivered and received by the mart. Returns the restock value per mart.
 async function storeCycle(label, sold = 30000000) {
   const restocked = [];
   await all(P.map(async (p) => {
@@ -61,8 +61,7 @@ async function storeCycle(label, sold = 30000000) {
     const rm = await all([0, 1].map(() => p.store.post('/api/store/remittances').send({ amount: sold, bankReference: 'GTB-' + label + '-' + p.storeId.slice(0, 4) })));
     const made = rm.filter((r) => r.status === 201); assert.equal(made.length, 1, label + ' remittance ' + rm.map((r) => r.status).join(','));
     const cf = await all([0, 1].map(() => aud.post('/api/admin/remittances/' + made[0].body.remittance.id + '/confirm'))); assert.equal(cf.filter((r) => r.status === 200).length, 1);
-    await db('store_cycles').where({ store_user_id: p.storeId }).whereNull('reconciled_at').update({ restock_at: new Date(Date.now() - 1000) });
-    const rc = await all([0, 1].map(() => aud.post('/api/admin/stores/' + p.storeId + '/reconcile'))); assert.equal(rc.filter((r) => r.status === 200).length, 1, label + ' reconcile ' + rc.map((r) => r.status + JSON.stringify(r.body)).join(' '));
+    const rc = await all([0, 1].map(() => logi.post('/api/admin/stores/' + p.storeId + '/restock'))); assert.equal(rc.filter((r) => r.status === 200).length, 1, label + ' restock approval ' + rc.map((r) => r.status + JSON.stringify(r.body)).join(' '));
   }));
   await ops.releaseRestocks().catch(() => 0);
   for (let i = 0; i < 2; i++) { await db('delivery_log').update({ at: new Date(Date.now() - 7 * 3600e3) }); await all([ops.autoAdvance(), ops.autoAdvance()]); }

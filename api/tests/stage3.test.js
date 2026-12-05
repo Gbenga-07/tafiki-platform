@@ -64,8 +64,14 @@ test('day-28 audit, remittance, reconciliation, then restock', async () => {
   assert.equal((await store.post('/api/store/remittances').send({ amount: 100 })).status, 400); assert.match(rm.body.remittance.ref, /^RM-0001$/);
   assert.equal((await aud.post('/api/admin/remittances/' + rm.body.remittance.id + '/confirm')).status, 200);
   acc = (await store.get('/api/store/account')).body.account; assert.equal(acc.remittanceDue, 0);
-  await db('store_cycles').where({ store_user_id: storeId, k: 1 }).update({ restock_at: new Date(Date.now() - 1000) });
-  assert.equal((await aud.post('/api/admin/stores/' + storeId + '/reconcile')).status, 200);
+  // audit + full remittance closes the cycle by itself; the restock waits for an admin's approval
+  assert.ok((await db('store_cycles').where({ store_user_id: storeId, k: 1 }).first()).reconciled_at, 'cycle closed by itself');
+  assert.equal((await aud.post('/api/admin/stores/' + storeId + '/reconcile')).status, 400);
+  assert.equal((await logi.get('/api/admin/deliveries?kind=restock')).body.deliveries.length, 0, 'no restock before approval');
+  assert.match((await lastEmail('logi@tafiki.com')).subject, /Restock ready to approve/);
+  assert.equal((await aud.post('/api/admin/stores/' + storeId + '/restock')).status, 403, 'auditors cannot approve restocks');
+  const ap = await Promise.all([0, 1, 2].map(() => logi.post('/api/admin/stores/' + storeId + '/restock')));
+  assert.equal(ap.filter((r) => r.status === 200).length, 1, ap.map((r) => r.status).join(','));
   const ds = (await logi.get('/api/admin/deliveries?kind=restock')).body.deliveries; assert.equal(ds.length, 1); assert.match(ds[0].code, /^BD-\d+$/); assert.match(ds[0].bundle.orders[0].code, /-R1$/);
   assert.equal(ds[0].value, 1600000); // replaces exactly what was sold
   // restock delivered with an override starts cycle 2
@@ -86,9 +92,8 @@ test('manual store order; an admin can still complete it with a reason', async (
 test('nothing sold means no restock, and the next cycle starts', async () => {
   const c2 = await db('store_cycles').where({ store_user_id: storeId, k: 2 }).first();
   await db('store_cycles').where({ id: c2.id }).update({ audit_at: new Date(Date.now() - 1000) });
-  assert.equal((await aud.post('/api/admin/stores/' + storeId + '/audit').send({ auditedValue: 0 })).status, 200);
-  await db('store_cycles').where({ id: c2.id }).update({ restock_at: new Date(Date.now() - 1000) });
-  assert.equal((await aud.post('/api/admin/stores/' + storeId + '/reconcile')).status, 200);
+  assert.equal((await aud.post('/api/admin/stores/' + storeId + '/audit').send({ auditedValue: 0 })).status, 200); // nothing to remit: closes by itself
+  assert.equal((await logi.post('/api/admin/stores/' + storeId + '/restock')).status, 400, 'nothing to restock');
   assert.equal((await logi.get('/api/admin/deliveries?kind=restock')).body.deliveries.length, 1);
   assert.equal((await store.get('/api/store/cycles')).body.cycles[0].k, 3);
 });

@@ -19,9 +19,9 @@ function stakeSteps(at, t = {}) {
   const L = [['Bought', t.bought], ['Paid', t.paid], ['Units confirmed', t.confirmed], ['Trading', t.trading]];
   return { type: 'steps', title: 'Your stake', steps: L.map(([label, sub], i) => ({ label, sub: sub || undefined, state: i < at ? 'done' : i === at ? 'now' : 'todo' })) };
 }
-// A mart's 90-day cycle: stock delivered, trading, day-28 audit, remittance, reconciled and restocked.
+// A mart's stock cycle: stock in, day-28 audit, remittance, cycle closed, then the restock (exactly what sold) approved by an admin.
 function cycleSteps(at, t = {}) {
-  const L = [['Stock in', t.stock], ['Day-28 audit', t.audit], ['Remittance', t.remit], ['Reconciled', t.done]];
+  const L = [['Stock in', t.stock], ['Day-28 audit', t.audit], ['Remittance', t.remit], ['Cycle closed', t.done], ['Restock approved', t.restock || (at >= 4 ? 'With Tafiki' : undefined)]];
   return { type: 'steps', title: 'Cycle progress', steps: L.map(([label, sub], i) => ({ label, sub: sub || undefined, state: i < at ? 'done' : i === at ? 'now' : 'todo' })) };
 }
 // A withdrawal or redemption: requested, being paid, paid.

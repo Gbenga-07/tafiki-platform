@@ -75,6 +75,8 @@ r.get('/stores/:id', async (req, res) => {
 });
 r.post('/stores/:id/audit', requirePerm('audit'), async (req, res) => res.json({ cycle: await ops.recordAudit(req.params.id, z.number().int().min(0).parse(req.body && req.body.auditedValue), me(req)) }));
 r.post('/stores/:id/reconcile', requirePerm('audit'), async (req, res) => res.json({ cycle: await ops.reconcile(req.params.id, me(req)) }));
+// The restock (exactly what sold) goes out only when an admin approves it, after the audit and remittance are complete.
+r.post('/stores/:id/restock', requirePerm('logistics'), async (req, res) => res.json(await ops.approveRestock(req.params.id, me(req))));
 r.get('/remittances', async (req, res) => { let q = getDb()('remittances as m').join('users as u', 'u.id', 'm.store_user_id').select('m.*', 'u.shop as store').orderBy('m.created_at', 'desc').limit(1000); if (req.query.status) q = q.where('m.status', req.query.status); res.json({ remittances: await q }); });
 r.post('/remittances/:id/confirm', requirePerm('audit'), async (req, res) => res.json({ remittance: await ops.decideRemittance(req.params.id, true, me(req)) }));
 r.post('/remittances/:id/reject', requirePerm('audit'), async (req, res) => res.json({ remittance: await ops.decideRemittance(req.params.id, false, me(req), String((req.body && req.body.reason) || '').slice(0, 160)) }));

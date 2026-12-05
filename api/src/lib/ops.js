@@ -175,9 +175,10 @@ async function recordAudit(storeUserId, value, actor) {
     hero: { label: 'Remittance due', value: K.N(acc.remittanceDue + Math.round(value)), sub: 'Pay into the Tafiki Collections Account, then report it in your mart portal', tone: 'warn' },
     blocks: [{ type: 'kv', title: 'Audit result', rows: [['Mart', store.shop], ['Stock cycle', `${mq(c.k)} · started ${K.day(c.start_at)}`], ['Stock received to date', K.N(acc.stockReceived)], ['Audited sales this cycle', K.N(value)], ['Stock still on shelf', K.N(acc.onShelf - Math.round(value))], ['Earlier remittance still due', acc.remittanceDue ? K.N(acc.remittanceDue) : 'None'], ['Audited', K.when()]] },
       K.cycleSteps(2, { stock: 'Done', audit: K.short(), remit: 'Due now', done: 'After remittance' })],
-    next: ['Pay the remittance into the **Tafiki Collections Account** shown in your mart portal.', 'Report the payment in your portal with the bank reference, so finance can match it.', `Once it is confirmed, the cycle is reconciled and your restock is released.`],
+    next: ['Pay the remittance into the **Tafiki Collections Account** shown in your mart portal.', 'Report the payment in your portal with the bank reference, so finance can match it.', `Once it is confirmed, the cycle closes and Tafiki approves your restock.`],
     cta: { label: 'Report my remittance', url: K.link('shop') } });
   await activity.log(actor, 'store.audited', { type: 'user', id: storeUserId }, { cycle: c.k, value });
+  await autoReconcile(storeUserId, actor); // nothing to remit (or already paid): the cycle closes now
   return db('store_cycles').where({ id: c.id }).first();
 }
 async function reportRemittance(store, amount, bankReference) {
@@ -212,13 +213,14 @@ async function decideRemittance(id, ok, actor, note) {
     title: 'Remittance confirmed', lead: `Thank you. We have confirmed your remittance of **${K.N(r.amount)}** into the Tafiki Collections Account.`,
     hero: { label: 'Amount confirmed', value: K.N(r.amount), sub: `${store.shop} · ${r.ref}`, tone: 'in' },
     receipt: { title: 'Remittance receipt', amount: Number(r.amount), direction: 'in', rows: [['Paid by', store.shop], ['Remittance reference', r.ref], ['Bank reference', r.bank_reference || ''], ['Stock cycle', r.cycle_k ? mq(r.cycle_k) : ''], ['Reported', K.day(r.created_at)], ['Confirmed', K.when()], ['Remittance still due', acc.remittanceDue ? K.N(acc.remittanceDue) : 'Nothing · fully settled']], total: ['Amount confirmed', K.N(r.amount)] },
-    next: acc.remittanceDue ? [`${K.N(acc.remittanceDue)} is still due for this cycle. Pay it and report it in your portal.`] : ['Your remittance is settled. The cycle is reconciled next and your restock released.'] }); }
+    next: acc.remittanceDue ? [`${K.N(acc.remittanceDue)} is still due for this cycle. Pay it and report it in your portal.`] : ['Your remittance is settled. The cycle is closed and your restock goes to Tafiki for approval.'] }); }
   else await sendEmail({ to: store.email, name: 'Mart Manager', category: 'remittance', ref: r.ref, subject: `Remittance ${r.ref} could not be confirmed`,
     title: 'We could not confirm your remittance', lead: `We could not find your remittance of **${K.N(r.amount)}** in the Tafiki Collections Account.`,
     blocks: [{ type: 'kv', title: 'Remittance', rows: [['Mart', store.shop], ['Remittance reference', r.ref], ['Bank reference', r.bank_reference || 'Not given'], ['Amount', K.N(r.amount)], ['Reported', K.when(r.created_at)], ['Finance note', note || '']] },
       { type: 'note', tone: 'warn', title: 'Please send your proof of payment', text: 'Reply to this email with the bank receipt or transfer slip. Until it is confirmed, the amount still counts as remittance due.' }],
     next: ['Reply to this email with your bank receipt or transfer slip for **' + r.ref + '**.', 'Tafiki Finance checks it against the Collections Account.', 'You get an email as soon as the remittance is confirmed. Until then it shows as remittance due in your mart portal.'] });
   await activity.log(actor, ok ? 'remittance.confirmed' : 'remittance.rejected', { type: 'remittance', id }, { ref: r.ref, amount: r.amount });
+  if (ok) await autoReconcile(r.store_user_id, actor); // audit done and fully paid: the cycle closes and the restock is ready to approve
   return db('remittances').where({ id }).first();
 }
 async function reconcile(storeUserId, actor) {
@@ -230,21 +232,49 @@ async function reconcile(storeUserId, actor) {
   if (!(await db('store_cycles').where({ id: c.id }).whereNull('reconciled_at').update({ reconciled_at: now(), reconciled_by: actor.id }))) throw bad(`${mq(c.k)} is already reconciled.`);
   await activity.log(actor, 'store.reconciled', { type: 'user', id: storeUserId }, { cycle: c.k });
   { const store = await db('users').where({ id: storeUserId }).first(); await sendEmail({ to: store.email, name: 'Mart Manager', category: 'audit', ref: 'cycle-' + c.k, subject: `${mq(c.k)} reconciled for ${store.shop}`,
-    title: `${mq(c.k)} is closed and reconciled`, lead: `Well done. **${mq(c.k)}** at **${store.shop}** is closed: the audit and your remittances match. Your restock is being released.`,
+    title: `${mq(c.k)} is closed and reconciled`, lead: `Well done. **${mq(c.k)}** at **${store.shop}** is closed: the audit and your remittances match. Your restock is with Tafiki for approval.`,
     blocks: [K.cycleSteps(4, { stock: 'Done', audit: 'Done', remit: 'Settled', done: K.short() })],
     receipt: { title: 'Stock cycle statement', rows: [['Mart', store.shop], ['Stock cycle', `${mq(c.k)} · ${K.day(c.start_at)} to ${K.day()}`], ['Audited sales', K.N(c.audited_value)], ['Remittance confirmed to date', K.N(acc.remittanceConfirmed)], ['Stock still on shelf', K.N(acc.onShelf)], ['Restock from', K.day(c.restock_at)]] },
-    next: [`The restock replaces what sold and follows on or after **${K.day(c.restock_at)}**.`, 'You will get an email at every delivery stage.', 'A new cycle starts when the restock arrives.'] }); }
-  await releaseRestocks(); // releases straight away if the restock date has passed
+    next: Number(c.audited_value) > 0 ? [`Your restock replaces exactly what sold: **${K.N(c.audited_value)}**. Tafiki approves it and sends it to you.`, 'You will get an email at every delivery stage.', 'A new cycle starts when the restock arrives.'] : ['Nothing sold this cycle, so no restock is needed.', 'Your next cycle starts today.'] }); }
+  const cur = await db('store_cycles').where({ id: c.id }).first();
+  if (Number(cur.audited_value) > 0) await restockReadyNotice(cur); else await releaseCycle(cur, actor); // nothing sold: next cycle starts now
   return db('store_cycles').where({ id: c.id }).first();
 }
-// Restock: after reconciliation and on/after the restock date, each active holding's stock is sent again.
-// Restock: after reconciliation and on/after the restock date, the stock that was sold (audited sales) is replaced,
-// shared across the store's active holdings in proportion to their units. The shelf returns to its original level.
-async function releaseRestocks() {
+// A cycle closes (reconciles) by itself once the day-28 audit is recorded and every naira it found is confirmed.
+async function autoReconcile(storeUserId, actor) {
+  const db = getDb(); const c = await db('store_cycles').where({ store_user_id: storeUserId }).orderBy('k', 'desc').first();
+  if (!c || !c.audited_at || c.reconciled_at) return null;
+  if ((await storeAccount(storeUserId)).remittanceDue > 0) return null;
+  try { return await reconcile(storeUserId, actor); } catch (e) { if (e instanceof HttpError) return null; throw e; }
+}
+// The restock is ready once the cycle is reconciled. Admins who handle stock get a notice and approve it in the console.
+async function restockReadyNotice(c) {
+  const db = getDb(); const store = await db('users').where({ id: c.store_user_id }).first();
+  const acc = await storeAccount(c.store_user_id);
+  const admins = await db('admins').where({ status: 'active' }).whereIn('role', ['Super Admin', 'Operations Manager', 'Logistics Officer']);
+  for (const a of admins) await sendEmail({ to: a.email, name: a.name.split(' ')[0], audience: 'team', category: 'operations', ref: 'restock-' + c.store_user_id + '-' + c.k, subject: `Restock ready to approve: ${store.shop} · ${mq(c.k)}`,
+    title: 'A restock is ready to approve', lead: `The audit and remittance for **${store.shop}** are complete. Approve the restock to send back exactly what sold.`,
+    hero: { label: 'Restock value', value: K.N(c.audited_value), sub: `${store.shop} · ${mq(c.k)} · replaces audited sales`, tone: 'info' },
+    blocks: [{ type: 'kv', title: 'Stock cycle', rows: [['Mart', store.shop], ['Stock cycle', mq(c.k)], ['Audited sales (what sold)', K.N(c.audited_value)], ['Stock left on the shelf', K.N(acc.onShelf)], ['Shelf after restock', K.N(acc.onShelf + Number(c.audited_value))], ['Remittance', 'Confirmed in full']] }],
+    next: ['Open the mart in Console > Audit and Reconciliation and tap **Approve restock**.', 'The restock goes out as one delivery and the mart is told at every stage.'], cta: { label: 'Approve the restock', url: K.consoleLink() } });
+  await activity.log(null, 'store.restock_ready', { type: 'user', id: c.store_user_id }, { cycle: c.k, value: Number(c.audited_value) });
+}
+// An admin approves the restock for the mart's reconciled cycle. It is sent once, however many times it is tapped.
+async function approveRestock(storeUserId, actor) {
+  const db = getDb(); const c = await db('store_cycles').where({ store_user_id: storeUserId }).orderBy('k', 'desc').first();
+  if (!c || !c.reconciled_at) throw bad('The restock is ready once the audit is recorded and the remittance is confirmed.');
+  if (c.restock_released_at) throw bad(`The restock for ${mq(c.k)} has already been approved.`);
+  const n = await releaseCycle(c, actor);
+  if (n === null) throw bad(`The restock for ${mq(c.k)} has already been approved.`);
+  return { cycle: await db('store_cycles').where({ id: c.id }).first(), deliveries: n };
+}
+// Restock value = the cycle's audited sales, so the shelf returns to its original level (what was left + what sold).
+// It is shared across the store's active holdings in proportion to their units.
+async function releaseRestocks() { return 0; } // kept for older callers: restocks are no longer sent without an admin's approval
+async function releaseCycle(c, actor) {
   const db = getDb(); let n = 0; const pack = await getUnitPackage();
-  const due = await db('store_cycles').whereNotNull('reconciled_at').whereNull('restock_released_at').where('restock_at', '<=', now());
-  for (const c of due) {
-    if (!(await db('store_cycles').where({ id: c.id }).whereNull('restock_released_at').update({ restock_released_at: now() }))) continue; // claimed by another run
+  {
+    if (!(await db('store_cycles').where({ id: c.id }).whereNull('restock_released_at').update({ restock_released_at: now() }))) return null; // approved by someone else at the same moment
     const pkgs = await db('packages').where({ store_user_id: c.store_user_id, stage: 'trading' });
     const hs = pkgs.length ? await db('holdings').whereIn('package_id', pkgs.map((p) => p.id)).whereIn('status', ['active', 'redeem']) : [];
     const unitValue = pack.items.reduce((a, i) => a + i.bags * i.cost, 0);
@@ -268,7 +298,7 @@ async function releaseRestocks() {
     }
     if (made) await notifyBundle(bundleCode);
     if (!made) await ensureCycle(c.store_user_id, now()); // nothing sold: the next cycle starts straight away
-    await activity.log(null, 'store.restock_released', { type: 'user', id: c.store_user_id }, { cycle: c.k, deliveries: made, share: Math.round(f * 1000) / 10 + '%' });
+    await activity.log(actor || null, 'store.restock_released', { type: 'user', id: c.store_user_id }, { cycle: c.k, deliveries: made, value: Number(c.audited_value || 0), share: Math.round(f * 1000) / 10 + '%' });
   }
   return n;
 }
@@ -385,4 +415,4 @@ async function martReportIssue(d, store, { lines, note }) {
     cta: { label: 'Open the Tafiki Console', url: K.consoleLink() }, help: 'This is an automatic alert for Super Admins, Operations Managers and Logistics Officers.' });
   return db('deliveries').where({ id: ids[0] }).first();
 }
-module.exports = { martReceive, martReportIssue, newBundleCode, bundleMembers, bundleLines, bundleView, advanceBundle, deliverBundle, notifyBundle, STAGES, createDelivery, deliveriesForPackage, linesForUnits, advance, markDelivered, completeWithCode, reissueCode, storeAccount, recordAudit, reportRemittance, decideRemittance, reconcile, releaseRestocks, autoAdvance, auditReminders, ensureCycle };
+module.exports = { approveRestock, autoReconcile, releaseCycle, martReceive, martReportIssue, newBundleCode, bundleMembers, bundleLines, bundleView, advanceBundle, deliverBundle, notifyBundle, STAGES, createDelivery, deliveriesForPackage, linesForUnits, advance, markDelivered, completeWithCode, reissueCode, storeAccount, recordAudit, reportRemittance, decideRemittance, reconcile, releaseRestocks, autoAdvance, auditReminders, ensureCycle };
