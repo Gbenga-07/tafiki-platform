@@ -342,7 +342,7 @@ function demoState(){let sd=20261203;const rnd=()=>(sd=sd*16807%2147483647)/2147
  return {st,users,stores,holdings,deliveries,remits,sreps,recs,payouts,refs};}
 /* ---------- app shell ---------- */
 const NAV=[['overview','Overview','M3 12h7V3H3zm11 9h7v-7h-7zM3 21h7v-7H3zm11-11h7V3h-7z','Overview'],['sales','Sales','M3 3v18h18M7 15l4-4 3 3 6-6','Sales'],['stock','Stock','M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8','Stock'],['resupply','Re-supply','M3 7h11v10H3zM14 10h4l3 3v4h-7M7 20a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4','Supply'],['remit','Remittances','M3 7h18v10H3zM12 15a3 3 0 100-6 3 3 0 000 6','Remit'],['fin','Financials','M4 20V10m6 10V4m6 16v-7m4 7H2','Money'],['marts','Marts','M3 9l1-5h16l1 5M4 9v11h16V9M9 20v-6h6v6','Marts'],['analytics','Analytics','M4 4v16h16M8 16v-4m4 4V8m4 8v-6','Stats']];
-window.CC_LEDE={overview:'Every FOODCORE Mart on one screen: sales, stock, re-supply, remittances and deficits.',sales:'Audited sales by mart, month and audit cycle, and sales awaiting audit.',stock:'What is on the shelves, what it is worth and what is below its reorder level.',resupply:'Restocks and opening stock from the Tafiki distribution centres, with dates.',remit:'Cash sent to the cooperative against sales and stock received.',fin:'The cooperative’s money, daily to lifetime.',marts:'Trading marts and marts still raising their units.',analytics:'Two views: package analytics for members, funding, payouts and referrals, and stock analytics for sales, shelves, re-supply and cash back.'};
+window.CC_LEDE={overview:'Every FOODCORE Mart on one screen: sales, stock, re-supply, remittances and deficits.',sales:'Audited sales by mart, month and audit cycle, and sales awaiting audit.',stock:'What is on the shelves, what it is worth and what is below its reorder level.',resupply:'Restocks and opening stock from the Tafiki distribution centres, with dates.',remit:'Cash sent to the cooperative against sales and stock received.',fin:'The cooperative’s money, daily to lifetime.',marts:'Trading marts and marts still raising their units.',analytics:'Choose package analytics or stock analytics.'};
 const $=s=>document.querySelector(s);
 function render(){const app=$('#app');
  if(APP.state==='boot'){app.innerHTML='<div class="loading"><span class="spin"></span>Connecting to Tafiki…</div>';return;}
@@ -557,15 +557,10 @@ function vAnalytics(){const inv=S.users.filter(u=>u.role==='investor'&&u.status!
  const next=S.stores.filter(s=>s.stage==='trading'&&s.opened).map(s=>{const k=P.filter(x=>x.storeId===s.id).length;if(k>=tq)return null;const due=D(s.opened)+cyD*(k+1);return {s,k:k+1,due,est:slots(s)*tgt};}).filter(Boolean).sort((a,b)=>a.due-b.due);
  /* AT A GLANCE */
  const k4=`<div class="cc-g cc-k4">
-  ${gl('Members',inv.length.toLocaleString(),`<div class="s">${ver.toLocaleString()} have verified their ID${inv.length?' ('+PC(ver/inv.length)+')':''}<br>${joinedNow} joined this month</div>`)}
-  ${gl('Stakes paid for',stakes.toLocaleString(),`<div style="display:flex;align-items:center;gap:10px;margin-top:6px">${wring(cap?stakes/cap:0,cap?Math.round(Math.min(1,stakes/cap)*100)+'%':'—')}<div class="s">of ${cap.toLocaleString()} stakes offered<br>${M(stakes*price)} raised</div></div>`)}
-  ${gl('Paid to members',M(paidOut),`<div class="s">${P.length} payout${P.length===1?'':'s'} so far${P.length?'<br>'+MF(avgPer)+' per stake each time · target '+MF(tgt):''}</div>`)}
-  ${gl('Joined through a referral',R?refN.toLocaleString():'—',`<div class="s">${R?(inv.length?PC(refN/inv.length)+' of members · ':'')+refB+' bought a stake<br>'+M(refBonus)+' in referral bonuses':'Referral records are not available to this account.'}</div>`)}</div>
-  <div class="cc-g cc-k4 an-k2">
-  ${anT('Stakes per member',owners.length?(stakes/owners.length).toFixed(2):'—',owners.length?`${multi} member${multi===1?'':'s'} (${PC(multi/owners.length)}) own more than one`:'no stakes paid yet')}
-  ${anT('Sign-up to first stake',toFirst!=null?dd(toFirst):'—','typical time between creating an account and paying')}
-  ${anT('Capital working in marts',M(S.stores.filter(s=>s.stage==='trading').reduce((a,s)=>a+slots(s)*price,0)),S.stores.filter(s=>s.stage==='trading').length+' trading package'+(S.stores.filter(s=>s.stage==='trading').length===1?'':'s')+' · the rest is still funding')}
-  ${anT('Next payout',next.length?dtx(next[0].due):'—',next.length?`${nmP(next[0].s)} · Cycle ${next[0].k} · about ${M(next[0].est)}`:'no payouts scheduled')}</div>`;
+  ${gl('Members',inv.length.toLocaleString(),`<div class="s">${ver.toLocaleString()} ID-verified · ${joinedNow} joined this month${R?'<br>'+refN+' came through a referral':''}</div>`)}
+  ${gl('Stakes paid for',stakes.toLocaleString(),`<div style="display:flex;align-items:center;gap:10px;margin-top:6px">${wring(cap?stakes/cap:0,cap?Math.round(Math.min(1,stakes/cap)*100)+'%':'—')}<div class="s">of ${cap.toLocaleString()} offered<br>${M(stakes*price)} raised</div></div>`)}
+  ${gl('Paid to members',M(paidOut),`<div class="s">${P.length} payout${P.length===1?'':'s'}${P.length?' · '+MF(avgPer)+' a stake each time':''}</div>`)}
+  ${gl('Next payout',next.length?dtx(next[0].due):'—',`<div class="s">${next.length?nmP(next[0].s)+' · Cycle '+next[0].k+'<br>about '+M(next[0].est):'none scheduled'}</div>`)}</div>`;
  /* 1 MEMBERS */
  const mJoin=bk.map(([a,b,l])=>({l:ml(l),v:inv.filter(u=>{const d=D(u.joined);return d!=null&&d>=a&&d<=b;}).length}));const bestJ=mJoin.reduce((a,r)=>r.v>a.v?r:a,{v:0});
  const resv=new Set(H.map(h=>h.userId)),paidU=new Set(paidH.map(h=>h.userId)),steps=[['Signed up',inv.length,'created an account'],['Verified ID',ver,'passed the ID check'],['Reserved a stake',inv.filter(u=>resv.has(u.id)).length,'chose a package'],['Paid for a stake',inv.filter(u=>paidU.has(u.id)).length,'payment confirmed']];
@@ -573,12 +568,10 @@ function vAnalytics(){const inv=S.users.filter(u=>u.role==='investor'&&u.status!
  const dist=[1,2,3,4].map(k=>({l:k===4?'4 or more stakes':k+' stake'+(k===1?'':'s'),v:owners.filter(n=>k===4?n>=4:n===k).length})).map(r=>Object.assign(r,{s:owners.length?PC(r.v/owners.length)+' of owners':''}));
  const meth={};paidH.forEach(h=>{const m=/card/i.test(h.method)?'Card':/transfer|bank/i.test(h.method)?'Bank transfer':h.method?String(h.method):'Not recorded';meth[m]=(meth[m]||0)+(+h.slots||1);});
  const methR=Object.entries(meth).sort((a,b)=>b[1]-a[1]).map(([l,v])=>({l,v,s:stakes?PC(v/stakes)+' of stakes':''}));
- const sec1=`${anSec(1,'Members','Who is joining, how far they get, and how many stakes they hold.')}<div class="cc-g cc-half">
+ const sec1=`${anSec(1,'Members','Who is joining, and how far they get from signing up to owning a stake.')}<div class="cc-g cc-half">
   ${card('New members each month',`${inv.length.toLocaleString()} in total${bestJ.v?' · busiest month '+bestJ.l+' ('+bestJ.v+')':''}`,bars(mJoin,v=>v+' new member'+(v===1?'':'s'),'No sign-ups yet.',v=>String(v)))}
   ${card('From sign-up to paid stake','how many members reached each step',`<div class="an-steps">${steps.map(([l,n,d],i)=>`<div class="an-step"><div class="an-sh"><span><b>${l}</b><small>${d}</small></span><span class="an-sv"><b>${n.toLocaleString()}</b><small>${i&&steps[0][1]?PC(n/steps[0][1])+' of sign-ups':'everyone'}</small></span></div><div class="cc-tr"><i class="cc-a" style="width:${steps[0][1]?n/steps[0][1]*100:0}%"></i></div></div>`).join('')}</div>
-   <div class="an-notes"><p class="an-h">Where members are waiting</p>${stuck.map(([n,t])=>`<p><b>${n.toLocaleString()}</b> ${n===1?'member has':'members have'} ${t}</p>`).join('')||'<p>Every member who signed up has paid for a stake.</p>'}</div>`)}</div>
-  <div class="cc-g cc-half">${card('How many stakes members own',`${owners.length.toLocaleString()} members own at least one stake`,owners.length?anRows(dist,v=>v.toLocaleString()+' member'+(v===1?'':'s')):'<div class="cc-empty">No stakes paid yet.</div>')}
-  ${card('How members pay','stakes paid, by payment method',methR.length?anRows(methR,v=>v.toLocaleString()):'<div class="cc-empty">No stakes paid yet.</div>')}</div>`;
+   <div class="an-notes"><p class="an-h">Where members are waiting</p>${stuck.map(([n,t])=>`<p><b>${n.toLocaleString()}</b> ${n===1?'member has':'members have'} ${t}</p>`).join('')||'<p>Every member who signed up has paid for a stake.</p>'}</div>`)}</div>`;
  /* 2 FUNDING */
  let run=0;const mPaid=bk.map(([a,b,l])=>{const hs=paidH.filter(h=>{const d=D(h.paidAt);return d!=null&&d>=a&&d<=b;}),n=hs.reduce((x,h)=>x+(+h.slots||1),0);run+=n*price;return {l:ml(l),v:n,tip:M(n*price)+' raised',cum:run,add:n*price};});
  const fund=S.stores.map(s=>{const hs=paidH.filter(h=>h.storeId===s.id),ds=hs.map(h=>D(h.paidAt)).filter(x=>x!=null).sort((a,b)=>a-b),n=hs.reduce((a,h)=>a+(+h.slots||1),0),full=n>=per||s.stage==='trading';
@@ -589,9 +582,7 @@ function vAnalytics(){const inv=S.users.filter(u=>u.role==='investor'&&u.status!
  const doneCard=card('How fast packages filled','from the first stake paid to the 40th',done.length?`<div class="an-pills">
    <div><span>Fastest</span><b>${dd(fast.days)}</b><small>${nmP(fast.s)}</small></div><div class="mid"><span>Typical</span><b>${dd(typ)}</b><small>median</small></div><div><span>Slowest</span><b>${dd(slow.days)}</b><small>${nmP(slow.s)}</small></div></div>
    <div class="an-fill">${done.map(x=>`<div class="an-fr"><div class="an-fn"><b>${nmP(x.s)}</b><small>${x.s.opened?'opened '+dtx(D(x.s.opened)):'waiting to open'}</small></div><div class="an-fb"><i style="width:${Math.max(4,x.days/dmx*100)}%"></i></div><span class="an-fd ${x===fast?'top':''}">${dd(x.days)}</span></div>`).join('')}</div>`:'<div class="cc-empty">No package has filled yet.</div>');
- const sec2=`${anSec(2,'Funding','Money members have put in, and how quickly each package of '+per+' stakes fills.')}<div class="cc-g cc-half">
-  ${card('Stakes paid for each month',`${stakes.toLocaleString()} in total`,bars(mPaid,v=>v+' stake'+(v===1?'':'s'),'No stakes paid yet.',v=>String(v)))}
-  ${card('Capital raised over time',`${M(stakes*price)} so far · tap or hover a point`,anLine(mPaid.map(r=>({l:r.l,v:r.cum,add:r.add})),M))}</div>
+ const sec2=`${anSec(2,'Funding','Stakes paid each month, and how each package of '+per+' is filling.')}${card('Stakes paid for each month',`tap or hover a column for the amount raised`,bars(mPaid,v=>v+' stake'+(v===1?'':'s'),'No stakes paid yet.',v=>String(v)))}
   <div class="cc-g cc-half">${openCard}${doneCard}</div>`;
  /* 3 MARTS */
  const perf=ps.map(p=>{const pk=pkgs(p.u),op=pk.map(s=>D(s.opened)).filter(x=>x!=null),o=op.length?Math.min(...op):null,mo=o==null?0:Math.max(1,(TD()-o)/30.4),sold=+p.u.sold||0,capital=pk.filter(s=>s.stage==='trading').reduce((a,s)=>a+slots(s)*price,0),paid=P.filter(x=>pk.some(s=>s.id===x.storeId));
@@ -607,55 +598,48 @@ function vAnalytics(){const inv=S.users.filter(u=>u.role==='investor'&&u.status!
  /* 4 PAYOUTS */
  const byC=Array.from({length:tq},(_,i)=>{const rs=P.filter(x=>(+x.cycle||0)===i+1);return {l:'Cycle '+(i+1),v:rs.reduce((a,x)=>a+(+x.pool||0),0),tip:rs.length+' package'+(rs.length===1?'':'s')+' paid'};});
  const prof=P.reduce((a,x)=>a+(+x.profit||0),0),split=[['Members (payouts)',paidOut],['Tax',P.reduce((a,x)=>a+(+x.tax||0),0)],['Operations',P.reduce((a,x)=>a+(+x.ops||0),0)],['Tafiki',P.reduce((a,x)=>a+(+x.company||0),0)],['Reserve',P.reduce((a,x)=>a+(+x.reserve||0),0)]].filter(x=>x[1]>0).map(([l,v])=>({l,v,s:prof?PC(v/prof)+' of profit':''}));
- const sec4=`${anSec(3,'Payouts','What members have been paid, what is coming up, and where each payout cycle’s profit went.')}<div class="cc-g cc-half">
-  ${card('Paid to members by payout cycle',`${M(paidOut)} across ${P.length} payout${P.length===1?'':'s'} · tap or hover a column for packages paid`,bars(byC,v=>M(v),'No payouts made yet.',Ms))}
-  ${card('Upcoming payouts',next.length?`${next.length} package${next.length===1?'':'s'} · about ${M(next.reduce((a,x)=>a+x.est,0))} due in total`:'nothing scheduled',next.length?`<div class="an-up">${next.slice(0,8).map(x=>{const dl=x.due-TD();return `<div class="an-ur"><span class="an-dt"><b>${new Date(x.due*864e5).getUTCDate()}</b><small>${MO[new Date(x.due*864e5).getUTCMonth()]}</small></span><span class="an-un"><b>${nmP(x.s)}</b><small>Cycle ${x.k} of ${tq} · ${dl<0?'overdue by '+dd(-dl):dl===0?'due today':'in '+dd(dl)}</small></span><b class="an-ua">${M(x.est)}</b></div>`;}).join('')}</div><p class="cc-note">Estimate: stakes × the target of ${MF(tgt)} per stake. The amount paid is set when Finance runs the payout.</p>`:'<div class="cc-empty">No trading package has a payout coming up.</div>')}</div>
-  ${prof?card('Where payout-cycle profit went',`${M(prof)} profit across ${P.length} payout${P.length===1?'':'s'}`,anRows(split,M)):''}`;
+ const sec4=`${anSec(3,'Payouts','What members have been paid, and what is due next.')}<div class="cc-g cc-half">
+  ${card('Paid to members by payout cycle','tap or hover a column for packages paid',bars(byC,v=>M(v),'No payouts made yet.',Ms))}
+  ${card('Upcoming payouts',next.length?`about ${M(next.reduce((a,x)=>a+x.est,0))} due across ${next.length} package${next.length===1?'':'s'}`:'nothing scheduled',next.length?`<div class="an-up">${next.slice(0,8).map(x=>{const dl=x.due-TD();return `<div class="an-ur"><span class="an-dt"><b>${new Date(x.due*864e5).getUTCDate()}</b><small>${MO[new Date(x.due*864e5).getUTCMonth()]}</small></span><span class="an-un"><b>${nmP(x.s)}</b><small>Cycle ${x.k} of ${tq} · ${dl<0?'overdue by '+dd(-dl):dl===0?'due today':'in '+dd(dl)}</small></span><b class="an-ua">${M(x.est)}</b></div>`;}).join('')}</div><p class="cc-note">Estimate: stakes × the target of ${MF(tgt)} per stake. The amount paid is set when Finance runs the payout.</p>`:'<div class="cc-empty">No trading package has a payout coming up.</div>')}</div>`;
  /* 5 REFERRALS */
  const top=R?Object.values(RL.reduce((a,r)=>{const k=r.by||'?';(a[k]=a[k]||{n:r.byName||'Member',s:0,b:0,bonus:0}).s++;if(r.bought)a[k].b++;a[k].bonus+=r.bonus||0;return a;},{})).sort((x,y)=>y.b-x.b||y.s-x.s).slice(0,6):[];
  const rel=RL.filter(r=>/released/i.test(r.status)).reduce((a,r)=>a+r.bonus,0),lock=Math.max(0,refBonus-rel),refs=new Set(RL.map(r=>r.by)).size;
- const sec5=R?`${anSec(4,'Referrals','Members bringing in other members, and what their links have earned.')}<div class="cc-g cc-half">
-  ${card('Referral results',`${refs} member${refs===1?'':'s'} have shared a link that worked`,anRows([{l:'Signed up through a link',v:refN,d:'new members who used a referral code'},{l:'Bought a stake',v:refB,s:refN?PC(refB/refN)+' of referral sign-ups':''}],v=>v.toLocaleString())+`<div class="an-notes"><p class="an-h">Referral bonuses</p><p><b>${M(refBonus)}</b> earned in total · <b>${M(rel)}</b> fully released${lock?' · <b>'+M(lock)+'</b> half still locked until the first payout':''}</p></div>`)}
-  ${card('Top referrers','ranked by referrals who bought a stake',tbl([['Member'],['Signed up','r'],['Bought','r'],['Bonus','r']],top.map(t=>`<tr><td>${E(t.n)}</td><td class="r n">${t.s}</td><td class="r n">${t.b}</td><td class="r n">${MF(t.bonus)}</td></tr>`).join(''),'',false).replace('<table class=""','<table class="an-ref"'))}</div>`:'';
+ const sec5=R?`${anSec(4,'Referrals','Members bringing in other members.')}
+  ${card('Top referrers',`${refN} sign-ups through links · ${refB} bought a stake (${refN?PC(refB/refN):'—'}) · ${M(refBonus)} in bonuses${lock?', '+M(lock)+' still locked':''}`,top.length?tbl([['Member'],['Signed up','r'],['Bought','r'],['Bonus','r']],top.map(t=>`<tr><td>${E(t.n)}</td><td class="r n">${t.s}</td><td class="r n">${t.b}</td><td class="r n">${MF(t.bonus)}</td></tr>`).join(''),'',false).replace('<table class=""','<table class="an-ref"'):'<div class="cc-empty">No referrals yet.</div>')}`:'';
  /* ===== STOCK ANALYTICS ===== */
  const SP=ps.filter(p=>p.iss||p.sold),Lf=agg(marts(),first(),TD()),shelf=ps.reduce((a,p)=>a+p.shelf,0),daily=ps.reduce((a,p)=>a+p.avg,0),cover=daily?shelf/daily:null,iss=ps.reduce((a,p)=>a+p.iss,0);
  const owed=ps.reduce((a,p)=>a+Math.max(0,p.def),0),pendC=ps.reduce((a,p)=>a+p.pend,0),lowN=ps.reduce((a,p)=>a+p.low.length,0);
  const rDel=(S.deliveries||[]).filter(d=>d.status===3&&d.kind!=='stake'),rVal=rDel.reduce((a,d)=>a+dv(d),0);
  const sk4=`<div class="cc-g cc-k4">
-  ${gl('Audited sales',M(Lf.s),`<div class="s">${M(Lf.g)} gross profit<br>${Lf.nAud} audit${Lf.nAud===1?'':'s'} across ${SP.length} mart${SP.length===1?'':'s'}</div>`)}
-  ${gl('Stock on shelves',M(shelf),`<div class="s">${cover!=null?Math.round(cover)+' days of cover at the recent sales rate':'no recent sales to measure cover'}<br>${iss?PC(Math.min(1,(iss-shelf)/iss))+' of all stock received has sold':''}</div>`)}
-  ${gl('Restocked',M(rVal),`<div class="s">${rDel.length} restock deliver${rDel.length===1?'y':'ies'}<br>plus ${M(Lf.dv-Lf.dvR)} opening stock</div>`)}
-  ${gl('Cash owed by marts',M(owed),`<div class="s">sold and not yet remitted${pendC?'<br>'+M(pendC)+' sent, waiting for Finance':''}</div>`,'am')}</div>
-  <div class="cc-g cc-k4 an-k2">
-  ${anT('Gross margin',PC(mg()),'from Terms and settings')}
-  ${anT('Average restock',rDel.length?M(rVal/rDel.length):'—','value of one restock delivery')}
-  ${anT('Stock received',M(iss),'opening stock and restocks, at selling value')}
-  ${anT('Products below reorder',lowN.toLocaleString(),lowN?'across '+ps.filter(p=>p.low.length).length+' mart'+(ps.filter(p=>p.low.length).length===1?'':'s'):'every product is above its reorder level')}</div>`;
+  ${gl('Audited sales',M(Lf.s),`<div class="s">${M(Lf.g)} gross profit (${PC(mg())} margin)</div>`)}
+  ${gl('Stock on shelves',M(shelf),`<div class="s">${cover!=null?Math.round(cover)+' days of cover':'no recent sales to measure cover'}${lowN?'<br>'+lowN+' product'+(lowN===1?'':'s')+' below reorder':''}</div>`)}
+  ${gl('Restocked',M(rVal),`<div class="s">${rDel.length} deliver${rDel.length===1?'y':'ies'}${rDel.length?' · '+M(rVal/rDel.length)+' each on average':''}</div>`)}
+  ${gl('Cash owed by marts',M(owed),`<div class="s">sold, not yet remitted${pendC?'<br>'+M(pendC)+' waiting for Finance':''}</div>`,'am')}</div>`;
  const fa=first(),sb=buckets(fa,TD(),'m');
  const mSales=sb.map(([a,b,l])=>{const r=agg(marts(),a,b);return {l:ml(l),v:r.s,tip:r.nAud+' audit'+(r.nAud===1?'':'s')+' · '+M(r.g)+' gross profit'};});
  const mRe=sb.map(([a,b,l])=>{const r=agg(marts(),a,b);return {l:ml(l),v:r.dvR,tip:(r.dn)+' deliver'+(r.dn===1?'y':'ies')};});
- const shelfR=ps.filter(p=>p.iss).map(p=>({l:sn(p.u),v:p.shelf,d:p.avg?Math.round(p.shelf/p.avg)+' days of cover':'no recent sales',s:p.low.length?p.low.length+' below reorder':'stock OK'})).sort((a,b)=>b.v-a.v);
+ const shelfR=ps.filter(p=>p.iss).map(p=>({l:sn(p.u),v:p.shelf,d:p.avg?Math.round(p.shelf/p.avg)+' days of cover':'no recent sales',s:p.low.length?p.low.length+' below reorder':''})).sort((a,b)=>b.v-a.v);
  const prod={};ps.forEach(p=>Object.entries(p.stock||{}).forEach(([k,q])=>{const kk=skuOf(k);if(!kk)return;(prod[k]=prod[k]||{l:kn(kk),q:0,v:0,low:0}).q+=+q||0;prod[k].v+=(+q||0)*kk.cost;}));ps.forEach(p=>p.low.forEach(k=>{if(prod[k.id])prod[k.id].low++;}));
  const prodR=Object.values(prod).filter(x=>x.q||x.v).sort((a,b)=>b.v-a.v).map(x=>({l:x.l,v:x.v,d:x.q.toLocaleString()+' on shelves',s:x.low?'low at '+x.low+' mart'+(x.low===1?'':'s'):''}));
  const rp={};rDel.forEach(d=>(d.lines||[]).forEach(l=>{const kk=skuOf(l.sku);const c=+l.cost||(kk?kk.cost:0);(rp[l.sku]=rp[l.sku]||{l:kk?kn(kk):(l.name||l.sku),q:0,v:0}).q+=+l.qty||0;rp[l.sku].v+=(+l.qty||0)*c;}));
  const rpT=Object.values(rp).reduce((a,x)=>a+x.v,0),rpR=Object.values(rp).filter(x=>x.v).sort((a,b)=>b.v-a.v).map(x=>({l:x.l,v:x.v,d:x.q.toLocaleString()+' units sent',s:rpT?PC(x.v/rpT)+' of restock value':''}));
  const payR=ps.filter(p=>p.sold).map(p=>({p,rem:Math.min(p.sold,p.rem),own:Math.max(0,p.def)})).sort((a,b)=>b.own-a.own),pmx=Math.max(1,...payR.map(x=>x.rem+x.own));
  const ssec1=`${anSec(1,'Sales','Audited sales across every mart, and each mart’s trend.')}<div class="cc-g cc-half">
-  ${card('Audited sales each month',`${M(Lf.s)} in total · sales count at each mart’s day-28 audit`,bars(mSales,v=>M(v),'No audited sales yet.',Ms))}
+  ${card('Audited sales each month','sales count at each mart’s day-28 audit',bars(mSales,v=>M(v),'No audited sales yet.',Ms))}
   ${trendCard||card('Sales trend by mart','','<div class="cc-empty">No mart is trading yet.</div>')}</div>`;
- const ssec2=`${anSec(2,'Stock on shelves','What each mart is holding, what it is worth, and how long it will last.')}<div class="cc-g cc-half">
-  ${card('Stock on shelves by mart',`${M(shelf)} in total · at selling value`,shelfR.length?anRows(shelfR,M):'<div class="cc-empty">No stock delivered yet.</div>')}
+ const ssec2=`${anSec(2,'Stock on shelves','What each mart holds, and which products.')}<div class="cc-g cc-half">
+  ${card('Stock on shelves by mart','at selling value, with days of cover',shelfR.length?anRows(shelfR,M):'<div class="cc-empty">No stock delivered yet.</div>')}
   ${card('Stock by product',`across all marts · at cost`,prodR.length?anRows(prodR,M):'<div class="cc-empty">No product counts yet.</div>')}</div>`;
- const ssec3=`${anSec(3,'Re-supply','Restocks sent from the Tafiki distribution centres, what was sent and how fast it arrived.')}<div class="cc-g cc-half"><div class="cc-g an-col">
-  ${card('Restocked each month',`${M(rVal)} in restocks · tap or hover a column for deliveries`,bars(mRe,v=>M(v),'No restocks delivered yet.',Ms))}${speedCard}</div>
+ const dAll=avgOf(perf.map(x=>x.delD));
+ const ssec3=`${anSec(3,'Re-supply','Restocks from the Tafiki distribution centres.')}<div class="cc-g cc-half">
+  ${card('Restocked each month',`${dAll!=null?'restocks arrive in about '+dd(dAll)+' · ':''}tap or hover a column for deliveries`,bars(mRe,v=>M(v),'No restocks delivered yet.',Ms))}
   ${card('What was restocked','by product, at cost',rpR.length?anRows(rpR,M):'<div class="cc-empty">No restocks delivered yet.</div>')}</div>`;
- const ssec4=`${anSec(4,'Selling and paying back','How each mart turns its stock into sales and sends the cash back to the cooperative.')}
-  ${tableCard}
-  ${payR.length?card('Cash sent back and still owed','audited sales by mart, since opening',`<div class="an-steps">${payR.map(x=>`<div class="an-step"><div class="an-sh"><span><b>${E(sn(x.p.u))}</b><small>${M(x.p.sold)} audited sales</small></span><span class="an-sv"><b>${x.own?M(x.own)+' owed':'Fully paid'}</b><small>${PC(x.p.sold?x.rem/x.p.sold:0)} sent back</small></span></div><div class="cc-tr"><i class="an-paid" style="width:${x.rem/pmx*100}%"></i><i class="cc-b" style="width:${x.own/pmx*100}%"></i></div></div>`).join('')}</div><div class="an-lg">${lg([['an-paid','Sent back and confirmed'],['cc-b','Still owed']])}</div>`):''}`;
+ const ssec4=`${anSec(4,'Selling and paying back','How each mart turns stock into sales and sends the cash back.')}
+  ${trading.length?card('Trading marts, best sellers first',notYet.length?notYet.length+' not open yet: '+notYet.map(x=>E(sn(x.p.u))).join(', '):'',tbl([['Mart'],['Open for','r'],['Sales a month','r'],['Stock sold over','r'],['Cash sent back','r'],['Still owed','r'],['Cash confirmed in','r']],trading.map(x=>`<tr><td>${who(x.p.u)}</td><td class="r n">${x.mo.toFixed(1)} months</td><td class="r n">${M(x.avg)}</td><td class="r n">${x.turn.toFixed(1)} times</td><td class="r n ${x.sold&&x.rem<.9?'cc-neg':''}">${x.sold?PC(x.rem):'—'}</td><td class="r n ${x.p.def>0?'cc-neg':''}">${x.p.def>0?M(x.p.def):'—'}</td><td class="r n">${x.remD!=null?dd(x.remD):'—'}</td></tr>`).join(''))+anKey([['Stock sold over','Audited sales divided by the stock value members funded. 2.0 times means the mart has sold its stock value twice.'],['Cash sent back','Share of audited sales remitted and confirmed by Finance. Below 90% shows in red.'],['Cash confirmed in','Average days from a mart sending cash to Finance confirming it.']])):'<div class="cc-empty">No mart is trading yet.</div>'}`;
  const mode=CCS.an==='st'?'st':'pk';
  const sw=`<div class="an-sw" role="tablist" aria-label="Type of analytics"><button role="tab" data-cca="pk" aria-selected="${mode==='pk'}" class="${mode==='pk'?'on':''}"><b>Package analytics</b><small>members, funding, payouts, referrals</small></button><button role="tab" data-cca="st" aria-selected="${mode==='st'}" class="${mode==='st'?'on':''}"><b>Stock analytics</b><small>sales, shelves, re-supply, cash back</small></button></div>`;
- if(mode==='st')return `${sw}${anSec('','At a glance','Stock and sales totals since the first mart opened.')}${sk4}${ssec1}${ssec2}${ssec3}${ssec4}`;
- return `${sw}${anSec('','At a glance','Package totals since the cooperative started.')}${k4}${sec1}${sec2}${sec4}${sec5}`;}
+ if(mode==='st')return `${sw}${anSec('','At a glance','Since the first mart opened.')}${sk4}${ssec1}${ssec2}${ssec3}${ssec4}`;
+ return `${sw}${anSec('','At a glance','Since the cooperative started.')}${k4}${sec1}${sec2}${sec4}${sec5}`;}
 /* ---------- SHELL ---------- */
 window.ccOwed=()=>marts().map(pos).filter(p=>(p.def>0&&p.defDays>=2)||p.pend>0).length;
 window.faCommand=function(){
