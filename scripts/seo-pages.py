@@ -64,7 +64,7 @@ main p,main li{font-size:16px}main ul,main ol{padding-left:22px}main li{margin:6
 def esc(t): return html.escape(t, quote=True)
 
 ORG = {'@type':'Organization','@id':SITE+'/#org','name':'Tafiki','legalName':'Tafiki Technology LLC','url':SITE+'/',
-       'logo':SITE+'/img/app/icon-512.png','email':'info@tafiki.com','telephone':'+1-470-583-7872',
+       'logo':SITE+'/img/app/icon-512.png','email':'info@tafiki.com','telephone':['+234-814-774-5595','+234-815-777-1019'],
        'description':'Tafiki moves Made-in-Nigeria food staples from processors to supermarket shelves without warehouses or middlemen, tracks every sale, and lets members co-own the stock of FOODCORE Marts in Nigeria.',
        'areaServed':[{'@type':'Country','name':'Nigeria'}],
        'knowsAbout':['investing in Nigeria','food retail investment','agritech investment in Nigeria','food tech in Nigeria','food logistics','farm-to-shelf distribution'],

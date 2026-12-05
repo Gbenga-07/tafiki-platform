@@ -637,7 +637,8 @@ Protection and risks
 Privacy policy
 Contact
 info@tafiki.com
-+1 (470) 583-7872
++234 814 774 5595
++234 815 777 1019
 foodhybrid.com · tafiki.com
 FOODCORE is a product of FOODCORE Cooperative Limited, registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment (MCCTI). FOODCORE Mart Units are issued by the cooperative and administered on Tafiki. Tafiki Technology LLC is a US company incorporated in the State of Wyoming, United States. FOODCORE Marts Limited is registered with the Corporate Affairs Commission (CAC). Returns are targets, not guaranteed, and payouts depend on mart performance. Capital is secured on mart stock and takings, with recourse limited to that mart. Seek independent financial advice before investing.
 ## Terms and Conditions (full text)
