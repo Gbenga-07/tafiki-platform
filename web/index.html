@@ -3331,7 +3331,7 @@ function storefront3(i){const n=[1,11,2,12,3,13,4,14,5,15,6,16,7,17,8,18,9,19,10
  return `<div class="lp"><img src="img/3d/l${n}.webp" alt="" loading="lazy"></div>`;}
 function locationsStrip(){
  return `<div class="fslides locs" id="loc-slides"><div class="fs-track loc-track">${LOCATIONS.map(([a,c,t],i)=>`<figure class="loc">${storefront3(i)}<figcaption><b class="loc-l">${LOCPIN}${a}</b><span>${c} · ${t==='store'?'FOODCORE Mart':'FOODCORE Mart'}</span></figcaption></figure>`).join('')}</div>
- <div class="fs-nav"><button class="fs-btn" data-a="slide" data-id="loc-slides" data-d="-3" aria-label="Previous locations">‹</button><span class="small muted">${LOCATIONS.length} active locations · pictures are illustrative</span><button class="fs-btn" data-a="slide" data-id="loc-slides" data-d="3" aria-label="Next locations">›</button></div></div>`;}
+ <div class="fs-nav"><button class="fs-btn" data-a="slide" data-id="loc-slides" data-d="-3" aria-label="Previous locations">‹</button><span class="small muted">${LOCATIONS.length} active locations</span><button class="fs-btn" data-a="slide" data-id="loc-slides" data-d="3" aria-label="Next locations">›</button></div></div>`;}
 
 const FPIN='<span class="fpin" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 1C6 1 1.5 5.5 1.5 11.3c0 7.6 9 16.4 9.9 17.2.3.3.9.3 1.2 0 .9-.8 9.9-9.6 9.9-17.2C22.5 5.5 18 1 12 1z"/><circle cx="12" cy="11.2" r="7.3"/></svg><img src="img/foodcore-mark.png" alt=""></span>';
 const LOCPIN=FPIN;
@@ -5599,7 +5599,8 @@ function packages(cta){const q=perSlotQ();return `<div class="grid g5 pkgrid pkg
 const COLLAGE=[['go-plantain-flour','Green Oasis Foods plantain flour pack',2,10,19,'p',-7],['pack-garri','FOODCORE garri pack',27,3,16,'p',3],['pack-yam','FOODCORE yam flour pack',48,9,16,'p',-3],['go-palm-oil','Green Oasis Foods palm oil, 3 litres',69,1,22,'s',5],
  ['go-plantain-box','A carton of plantain flour packs ready for delivery',66,26,28,'l',3],
  ['greenoasis-duo','Green Oasis Foods products',0,45,27,'l',-4],['pack-plantain','FOODCORE plantain flour pack',51,43,17,'p',-2],['go-beans','A clear bag of peeled beans',72,55,21,'s',4],
- ['pack-rice','FOODCORE rice pack',27,55,18,'p',-5],['pack-beansflour','FOODCORE beans flour pack',5,68,17,'p',3],['pack-riceflour','FOODCORE rice flour pack',47,68,18,'p',2],['pack-beans','FOODCORE beans pack',29,77,17,'p',-3]];
+ ['pack-rice','FOODCORE rice pack',27,55,18,'p',-5],['pack-beansflour','FOODCORE beans flour pack',5,68,17,'p',3],['pack-riceflour','FOODCORE rice flour pack',47,68,18,'p',2],['pack-beans','FOODCORE beans pack',29,77,17,'p',-3],
+ ['3d/s2','A FOODCORE Mart shopfront',23,31,20,'s',4],['3d/s13','A FOODCORE Mart on a neighbourhood street',44,27,21,'l',-3],['hero-truck','A Tafiki delivery truck',69,79,27,'l',-4]];
 function productCollage(){return `<div class="pcol-wrap"><div class="pcol" role="img" aria-label="Collage of FOODCORE and Green Oasis Foods products">${COLLAGE.map(([f,alt,l,t,w,sh,r],i)=>`<figure style="left:${l}%;top:${t}%;width:${w}%;--r:${r}deg;z-index:${i+1}" class="${sh}"><img src="img/${f}.webp" alt="${alt}" loading="lazy"></figure>`).join('')}</div></div>`;}
 
 /* ============================== COOPERATIVE CERTIFICATE v2 ============================== */
@@ -8005,6 +8006,7 @@ if(document.readyState!=='loading')scan();else document.addEventListener('DOMCon
 .flip img:first-child{}
 @media(prefers-reduced-motion:reduce){.ring-in{animation:none;transform:translateZ(calc(var(--R)*-1))}.flip img{animation:none}.flip img:first-child{opacity:1}.h3d-sway,.cube-in,.ring-in,.h3d-shelf .bag{animation:none}.cube-in,.ring-in{transform:translateZ(calc(var(--cw,var(--R))*-.5))}.h3 *{transition:none!important}}
 .h3 .off,.h3 .off *,.h3 .off::after{animation-play-state:paused!important}
+@media(max-width:760px){.h3d:not(:has(.float-card)){padding-bottom:24%}}
 </style>
 
 <script id="t3d-js">
