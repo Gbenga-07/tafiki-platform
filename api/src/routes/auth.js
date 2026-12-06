@@ -20,7 +20,7 @@ const Register = z.object({
   firstName: z.string().trim().min(1).max(60), lastName: z.string().trim().min(1).max(60),
   email: z.string().trim().email().max(190), phone: z.string().trim().min(7).max(40),
   password: z.string().min(8).max(200),
-  city: z.string().trim().max(80).optional(),
+  city: z.string().trim().max(80).optional(), photo: z.string().max(300000).optional(),
   shop: z.string().trim().max(120).optional(), area: z.string().trim().max(160).optional(),
   dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   ref: z.string().trim().max(64).optional(), // a referral link name (okafor.a) or code from someone's invite
@@ -48,6 +48,9 @@ r.post('/register', async (req, res) => {
   const d = Register.parse(req.body);
   if (!pw.strongEnough(d.password)) throw bad('Use at least 8 characters with letters and a number.');
   if (d.role === 'retailer' && !(d.shop && /^FOODCORE\s+\S/i.test(d.shop))) throw bad('Mart names start with FOODCORE.');
+  const photos = require('../lib/photos');
+  if (photos.required() && !d.photo) throw bad('Add your passport photograph to finish signing up.');
+  if (d.photo) photos.parse(d.photo); // refuse a bad picture before the account exists
   const db = getDb();
   const email = lower(d.email);
   if (await db('users').where({ email }).first()) throw new HttpError(409, 'An account already exists for this email. Try signing in.');
@@ -56,6 +59,7 @@ r.post('/register', async (req, res) => {
   await db('users').insert({ id, role: d.role, name: `${d.firstName} ${d.lastName}`, email, phone: d.phone, city: d.city || null, shop: d.role === 'retailer' ? d.shop : null, area: d.role === 'retailer' ? d.area || null : null, dob: d.dob || null,
     password_hash: await pw.hash(d.password), bank_name: d.bank ? d.bank.name : null, bank_account: d.bank ? d.bank.account : null, bank_account_name: d.bank ? d.bank.accountName : null,
     coop_no: coopNo, coop_agreed_at: new Date(), terms_version: d.termsVersion || config.termsVersion });
+  if (d.photo) await photos.save(id, d.photo);
   await activity.log({ type: 'user', id }, 'member.registered', { type: 'user', id }, { role: d.role, coopNo });
   if (d.ref) { try { await require('../lib/referrals').attach(await db('users').where({ id }).first(), d.ref); } catch (e) { console.error(e); } }
   // one email at sign-up: welcome, account details and the confirm-email button together

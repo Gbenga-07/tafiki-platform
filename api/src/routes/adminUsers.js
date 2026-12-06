@@ -22,6 +22,7 @@ r.get('/', async (req, res) => {
   if (q) x = x.where((b) => b.where('name', 'like', `%${q}%`).orWhere('email', 'like', `%${q}%`).orWhere('closed_email', 'like', `%${q}%`).orWhere('shop', 'like', `%${q}%`));
   res.json({ users: (await x).map(present.user) });
 });
+r.get('/:id/photo', async (req, res) => res.json({ photo: await require('../lib/photos').get(req.params.id) }));
 r.get('/:id', async (req, res) => {
   const u = await getDb()('users').where({ id: req.params.id }).first(); if (!u) throw new HttpError(404, 'Member not found.');
   const log = await getDb()('activity_log').where({ target_type: 'user', target_id: u.id }).orderBy('id', 'desc').limit(50);

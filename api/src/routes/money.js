@@ -7,6 +7,8 @@ const payouts = require('../lib/payouts');
 const r = express.Router();
 r.use(requireUser);
 r.post('/kyc/start', async (req, res) => res.json(await kyc.start(req.user, (req.body && req.body.product) || 'biometric_kyc', req.body && req.body.idType)));
+r.get('/photo', async (req, res) => res.json({ photo: await require('../lib/photos').get(req.user.id) }));
+r.post('/photo', async (req, res) => { await require('../lib/photos').save(req.user.id, req.body && req.body.photo); res.json({ ok: true }); });
 r.get('/kyc', async (req, res) => res.json({ status: req.user.kyc_status, checks: await getDb()('kyc_checks').where({ user_id: req.user.id }).orderBy('created_at', 'desc').select('product', 'id_type', 'status', 'result_text', 'created_at', 'completed_at') }));
 r.get('/referrals', async (req, res) => res.json(await require('../lib/referrals').summary(req.user)));
 r.get('/wallet', async (req, res) => res.json({ balance: await payouts.walletBalance(req.user.id), locked: await require('../lib/referrals').lockedBalance(req.user.id), transactions: await getDb()('wallet_tx').where({ user_id: req.user.id }).orderBy('created_at', 'desc').limit(500) }));

@@ -58,3 +58,20 @@ test('IDENTITY_CHECKS=off pauses Smile ID: no check can start, keys untouched, c
     delete process.env.IDENTITY_CHECKS; assert.notEqual((await agent(app).get('/api/health')).body.modes.identity, 'paused');
   } finally { delete process.env.IDENTITY_CHECKS; await db.destroy(); }
 });
+
+test('passport photograph: required at sign-up, stored, and shown to the member and the console', async () => {
+  const { app, db } = await setup(); process.env.REGISTER_PHOTO = 'required';
+  const jpeg = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), Buffer.alloc(1200, 7)]).toString('base64');
+  const base = { role: 'investor', firstName: 'Photo', lastName: 'Member', phone: '08061234570', password: 'Secret123', agreeTerms: true };
+  try {
+    await addAdmin('Super Admin', 'ops3@tafiki.com'); const a = agent(app); await a.post('/api/admin/auth/login').send({ email: 'ops3@tafiki.com', password: 'Passw0rd!' });
+    const none = await agent(app).post('/api/auth/register').send({ ...base, email: 'p1@example.com' }); assert.equal(none.status, 400); assert.match(none.body.error, /passport photograph/i);
+    const png = await agent(app).post('/api/auth/register').send({ ...base, email: 'p1@example.com', photo: 'data:image/png;base64,AAAA' }); assert.equal(png.status, 400);
+    const fake = await agent(app).post('/api/auth/register').send({ ...base, email: 'p1@example.com', photo: 'data:image/jpeg;base64,' + Buffer.alloc(1200, 1).toString('base64') }); assert.equal(fake.status, 400);
+    assert.equal(await db('users').where({ email: 'p1@example.com' }).first(), undefined, 'no account is made when the picture is refused');
+    const m = agent(app); const ok = await m.post('/api/auth/register').send({ ...base, email: 'p1@example.com', photo: jpeg }); assert.equal(ok.status, 201, JSON.stringify(ok.body));
+    assert.equal((await a.get('/api/admin/users/' + ok.body.user.id + '/photo')).body.photo, jpeg);
+    assert.equal((await agent(app).get('/api/admin/users/' + ok.body.user.id + '/photo')).status, 401);
+    const mart = await agent(app).post('/api/auth/register').send({ ...base, role: 'retailer', shop: 'FOODCORE Test', area: 'Ikeja', email: 'p2@example.com' }); assert.equal(mart.status, 400);
+  } finally { delete process.env.REGISTER_PHOTO; await db.destroy(); }
+});
