@@ -51,7 +51,7 @@ The target is 8.33% of your unit capital every 90 days, which is 33.33% a year. 
 
 ### Where does the return come from?
 
-FOODCORE Marts buy staples at producer prices, sell them at a 20% mark-up and restock every month. On Tafiki's model figures a full mart with ₦80M of stock makes about ₦48M profit a quarter, which covers what unit holders are owed about 4.8 times after tax. Unit holders are paid first from each quarter's profit. These are model figures per mart, not guarantees.
+FOODCORE Marts buy staples at producer prices, sell them at a 15% mark-up and restock every month. On Tafiki's model figures a full mart with ₦80M of stock makes about ₦36M profit a quarter, which covers what unit holders are owed about 3.6 times after tax. Unit holders are paid first from each quarter's profit. These are model figures per mart, not guarantees.
 
 ### How are payouts made?
 

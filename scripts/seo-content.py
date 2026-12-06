@@ -60,7 +60,7 @@ FAQ_GROUPS = [
   ('What return can I expect?',
    'The target is 8.33% of your unit capital every 90 days, which is 33.33% a year. On one ₦2M unit that is about ₦166,667 a quarter and ₦666,667 a year. Returns are targets, not guaranteed: payouts come from realised profit, a slow quarter can pay less, and payouts are capped below 35% a year.'),
   ('Where does the return come from?',
-   'FOODCORE Marts buy staples at producer prices, sell them at a 20% mark-up and restock every month. On Tafiki\'s model figures a full mart with ₦80M of stock makes about ₦48M profit a quarter, which covers what unit holders are owed about 4.8 times after tax. Unit holders are paid first from each quarter\'s profit. These are model figures per mart, not guarantees.'),
+   'FOODCORE Marts buy staples at producer prices, sell them at a 15% mark-up and restock every month. On Tafiki\'s model figures a full mart with ₦80M of stock makes about ₦36M profit a quarter, which covers what unit holders are owed about 3.6 times after tax. Unit holders are paid first from each quarter\'s profit. These are model figures per mart, not guarantees.'),
   ('How are payouts made?',
    'Every 90 days you receive a payout to your Tafiki wallet together with a sales report for your mart. You can withdraw from the wallet to your bank account.'),
   ('When does my first payout arrive?',
@@ -114,7 +114,7 @@ PAGES = [
     'A FOODCORE Mart is a neighbourhood supermarket selling Made-in-Nigeria staples. Each mart is funded by 40 units of ₦2 million, so a full mart holds ₦80 million of stock. FOODCORE owns and runs the shop; unit holders own a stake in the stock on its shelves.',
     ('ul', [
      '**You own a stake in real stock.** Your capital buys staples on a named mart\'s shelves, not shares in an app.',
-     '**You are paid from what sells.** Marts buy at producer prices, sell at a 20% mark-up and restock monthly. Unit holders are paid first from each quarter\'s profit.',
+     '**You are paid from what sells.** Marts buy at producer prices, sell at a 15% mark-up and restock monthly. Unit holders are paid first from each quarter\'s profit.',
      '**You can see it.** Your dashboard shows your share of the shelf in bags and litres, daily sales, the cover ratio, deliveries and payouts, and you can visit the mart.',
      '**You hold a certificate.** Each confirmed purchase comes with a Certificate of Stake in your name, with your payment reference.',
     ]),
@@ -170,7 +170,7 @@ PAGES = [
      '**FOODCORE Mart.** A Tafiki-employed attendant handles every sale, and each sale is recorded on the platform, so takings are tracked pack by pack.',
      '**Controls.** Stock counts, reconciliations and field visits run on a set schedule, and Tafiki reports stock and sales monthly, with an independent audit every year.',
     ]),
-    'Fewer hand-offs means less spoilage and lower cost, which is where the margin comes from: marts buy at producer prices, sell at a 20% mark-up and restock every month.',
+    'Fewer hand-offs means less spoilage and lower cost, which is where the margin comes from: marts buy at producer prices, sell at a 15% mark-up and restock every month.',
    ]),
    ('Where the technology is', [
     ('ul', [

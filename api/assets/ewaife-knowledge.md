@@ -99,32 +99,32 @@ TARGET PER YEAR
 ₦106.67M back after 1 year
 WHERE THE RETURN COMES FROM
 Stock that turns every month.
-Marts buy staples, sell them at a 20% mark-up and restock every month.
+Marts buy staples, sell them at a 15% mark-up and restock every month.
 STOCK PER MART
 ₦80M
 ×
 NET MARK-UP
-20%
+15%
 ×
 TRADE CYCLE
 Monthly
 =
 PROFIT A MONTH
-₦16M
+₦12M
 PROFIT A QUARTER
-₦48M
+₦36M
 PAYOUT COVER, AFTER TAX
-4.8×
-Each quarter's profit covers what unit holders are owed 4.8 times over.
-WHERE EACH QUARTER'S ₦48M GOES
+3.6×
+Each quarter's profit covers what unit holders are owed 3.6 times over.
+WHERE EACH QUARTER'S ₦36M GOES
 Unit holders, paid first
 ₦6.67M
 Tax and levies
-₦16.32M
+₦12.24M
 Reserve, growth and operations
-₦20.17M
+₦13.46M
 FOODCORE
-₦4.85M
+₦3.64M
 Model figures per mart. Targets, not guaranteed.
 OUR KEY STRENGTH
 Consignment, fully controlled by Tafiki.
@@ -599,32 +599,32 @@ back after 1 year, capital included
 Targets, not guaranteed. Payouts come from realised profit and are capped below 35% a year.
 WHERE THE RETURN COMES FROM
 Stock that turns every month.
-Marts buy staples, sell them at a 20% mark-up and restock every month.
+Marts buy staples, sell them at a 15% mark-up and restock every month.
 STOCK PER MART
 ₦80M
 ×
 NET MARK-UP
-20%
+15%
 ×
 TRADE CYCLE
 Monthly
 =
 PROFIT A MONTH
-₦16M
+₦12M
 PROFIT A QUARTER
-₦48M
+₦36M
 PAYOUT COVER, AFTER TAX
-4.8×
-Each quarter's profit covers what unit holders are owed 4.8 times over.
-WHERE EACH QUARTER'S ₦48M GOES
+3.6×
+Each quarter's profit covers what unit holders are owed 3.6 times over.
+WHERE EACH QUARTER'S ₦36M GOES
 Unit holders, paid first
 ₦6.67M
 Tax and levies
-₦16.32M
+₦12.24M
 Reserve, growth and operations
-₦20.17M
+₦13.46M
 FOODCORE
-₦4.85M
+₦3.64M
 Model figures per mart. Targets, not guaranteed.
 Members only. The Tafiki portal, offers and partnerships are open only to members of FOODCORE Cooperative Limited. Creating an account makes you a member and binds you to its bye-laws. Create an account
 ## Contact details on the site

@@ -2,3 +2,5 @@ img/emoji-sad.png: "Disappointed face" (3D) from Microsoft Fluent Emoji, https:/
 Copyright (c) Microsoft Corporation. Licensed under the MIT License.
 img/sold-out.webp: Sold-out puppy illustration supplied by the owner (Tafiki).
 img/app/mart-*.png, img/app/splash/s-*.png: Tafiki app icon supplied by the owner (Tafiki).
+
+img/3d/: shop, counter, audit and delivery pictures are illustrations generated for Tafiki (not photographs of actual marts); FOODCORE and Tafiki logos added by Tafiki. Bag cut-outs are from FOODCORE pack photographs.

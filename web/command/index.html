@@ -267,7 +267,7 @@ let API_BASE=((document.querySelector('meta[name="tafiki-api"]')||{}).content||'
 const CONSOLE_URL=((document.querySelector('meta[name="tafiki-console"]')||{}).content||'');
 let LIVE=!!API_BASE;
 window.CC_APP=true;
-let S={st:{markup:.2,slotPrice:2000000,slotsPerStore:40,qRate:1/12,cycleDays:90},users:[],stores:[],holdings:[],deliveries:[],remits:[],sreps:[],recs:{},payouts:[]};
+let S={st:{markup:.15,slotPrice:2000000,slotsPerStore:40,qRate:1/12,cycleDays:90},users:[],stores:[],holdings:[],deliveries:[],remits:[],sreps:[],recs:{},payouts:[]};
 const APP={state:LIVE?'boot':'ready',admin:null,err:'',step:1,ticket:null,loadedAt:null,busy:false};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const SKUS=[
@@ -319,7 +319,7 @@ async function signIn(e){e.preventDefault();APP.err='';const v=id=>(document.get
 async function signOut(){try{await API('/api/admin/auth/logout',{method:'POST'});}catch(e){}APP.admin=null;APP.state='login';APP.step=1;render();}
 /* ---------- demo: records shaped exactly like the backend's ---------- */
 function demoState(){let sd=20261203;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const DAY=864e5,now=Date.now(),iso=t=>new Date(t).toISOString();
- const st={markup:.2,slotPrice:2000000,slotsPerStore:40,qRate:1/12,cycleDays:90};
+ const st={markup:.15,slotPrice:2000000,slotsPerStore:40,qRate:1/12,cycleDays:90};
  const M=[['bodija','FOODCORE Bodija','Bodija Market junction','Ibadan','2026-08-01',2.55],['ojoo','FOODCORE Ojoo','Ojoo bus terminal','Ibadan','2026-09-01',2.3],['dugbe','FOODCORE Dugbe','Dugbe market roundabout','Ibadan','2026-09-15',2.05],['ketu','FOODCORE Ketu','Ketu–Mile 12 junction','Lagos','2026-10-01',2.75]];
  const users=[],stores=[],deliveries=[],remits=[],sreps=[],recs={},payouts=[];let tr=2030,rm=5200,dl=1;
  M.forEach(([id,shop,area,city,open,rate],mi)=>{const u={id:'r-'+id,name:shop+' manager',role:'retailer',shop,area,city,joined:open,status:'active',_cycles:[]};users.push(u);
@@ -394,7 +394,7 @@ const sn=u=>nm(u).replace(/^FOODCORE\s*(Franchise\s*·\s*)?/i,'').trim()||nm(u);
 const col=u=>COLS[Math.max(0,marts().indexOf(u))%COLS.length];
 const ini=u=>sn(u).slice(0,2).toUpperCase();
 const sel=()=>CCS.out==='all'?marts():marts().filter(u=>u.id===CCS.out);
-const mg=()=>{const m=(S.st&&S.st.markup)||.2;return m/(1+m);};
+const mg=()=>{const m=(S.st&&S.st.markup)||.15;return m/(1+m);};
 const own=d=>S.users.some(u=>u.id===d.toId)?d.toId:((S.stores.find(s=>s.id===d.toId)||{}).shopId||null);
 const recs=()=>Object.values(S.recs||{}).filter(x=>x&&x.auditAt);
 const lastAud=id=>{const a=recs().filter(x=>x.shopId===id).map(x=>D(x.auditAt)).filter(x=>x!=null);return a.length?Math.max(...a):null;};
