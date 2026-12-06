@@ -33,7 +33,7 @@ async function startLink(user) {
     if (!linkTpl || Date.now() - linkTpl.at > 600000) linkTpl = { at: Date.now(), v: await linkCall('/' + ref, {}) };
     const t = linkTpl.v || {};
     const made = await linkCall('', { name: ('Tafiki ' + (user.coop_no || user.id)).slice(0, 60), id_types: t.id_types, callback_url: e.callback, company_name: t.company_name || 'Tafiki', data_privacy_policy_url: t.data_privacy_policy_url || config.appUrl + '/privacy', ...(t.logo_url ? { logo_url: t.logo_url } : {}),
-      is_single_use: true, user_id: user.id, partner_params: { job_id: jobId, user_id: user.id }, redirect_url: config.appUrl + '/#me', expires_at: new Date(Date.now() + 48 * 3600e3).toISOString() });
+      is_single_use: true, user_id: user.id, partner_params: { job_id: jobId, user_id: user.id }, redirect_url: config.appUrl + '/?kyc-done', expires_at: new Date(Date.now() + 48 * 3600e3).toISOString() });
     if (made && made.link) { link = made.link; own = true; }
   } catch (err) { console.error('smile link', err.message); }
   await getDb()('kyc_checks').insert({ id: uuid(), user_id: user.id, job_id: jobId, product: 'smile_link', status: 'pending' });
