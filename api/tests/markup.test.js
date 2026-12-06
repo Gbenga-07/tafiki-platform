@@ -44,3 +44,17 @@ test('Smile Link: personal link is issued and its callback verifies the member',
     const st2 = await m2.post('/api/me/kyc/start').send({}); assert.equal(st2.body.link, 'https://links.usesmileid.com/0000/abc-ref'); assert.equal(st2.body.personal, false);
   } finally { delete process.env.SMILE_LINK_URL; kyc.setLinkImpl(null); await db.destroy(); }
 });
+
+test('IDENTITY_CHECKS=off pauses Smile ID: no check can start, keys untouched, console still verifies', async () => {
+  process.env.SMILE_PARTNER_ID = process.env.SMILE_PARTNER_ID || '0000'; process.env.SMILE_API_KEY = process.env.SMILE_API_KEY || 'test-key';
+  const { app, db } = await setup(); process.env.IDENTITY_CHECKS = 'off';
+  try {
+    await addAdmin('Super Admin', 'ops2@tafiki.com'); const a = agent(app); await a.post('/api/admin/auth/login').send({ email: 'ops2@tafiki.com', password: 'Passw0rd!' });
+    assert.equal((await agent(app).get('/api/health')).body.modes.identity, 'paused');
+    const m = agent(app); const reg = await m.post('/api/auth/register').send({ role: 'investor', firstName: 'Paused', lastName: 'Member', email: 'paused@example.com', phone: '08061234569', password: 'Secret123', agreeTerms: true });
+    assert.equal(reg.status, 201); assert.equal((await m.post('/api/me/kyc/start').send({})).status, 503);
+    const ok = await a.patch('/api/admin/users/' + reg.body.user.id).send({ kycStatus: 'verified' }); assert.equal(ok.status, 200, JSON.stringify(ok.body));
+    assert.equal((await db('users').where({ id: reg.body.user.id }).first()).kyc_status, 'verified');
+    delete process.env.IDENTITY_CHECKS; assert.notEqual((await agent(app).get('/api/health')).body.modes.identity, 'paused');
+  } finally { delete process.env.IDENTITY_CHECKS; await db.destroy(); }
+});

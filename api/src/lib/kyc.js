@@ -18,6 +18,8 @@ const idTypes = () => { const v = (process.env.SMILE_ID_TYPES || 'NIN_V2,BVN,VOT
 // (same ID types and checks) tied to their Tafiki account, so the result comes back to our callback and updates them.
 // If Smile ID will not create the copy, the member is sent to the shared link and the console approves them by hand.
 let linkImpl = null; const setLinkImpl = (f) => { linkImpl = f; };
+// IDENTITY_CHECKS=off pauses Smile ID without touching the keys: members are verified by the Tafiki team in the console.
+const paused = () => /^(off|0|false|paused|manual)$/i.test((process.env.IDENTITY_CHECKS || '').trim());
 const linkUrl = () => (process.env.SMILE_LINK_URL || '').trim();
 const linkCall = async (path, body) => {
   if (linkImpl) return linkImpl(path, body);
@@ -41,6 +43,7 @@ async function startLink(user) {
 }
 async function start(user, product = 'biometric_kyc', idType) {
   const e = env();
+  if (paused()) throw Object.assign(new Error('Our team verifies your identity for now. You do not need to do anything.'), { status: 503 });
   if (!e.partnerId || !e.apiKey) throw Object.assign(new Error('Identity verification is not configured yet. Add the Smile ID keys to .env.'), { status: 503 });
   if (linkUrl()) return startLink(user);
   const jobId = 'tf-' + uuid();
@@ -108,4 +111,4 @@ async function handleResult(body) {
   }
   return db('kyc_checks').where({ id: chk.id }).first();
 }
-module.exports = { sendVerified, start, validCallback, handleResult, setTokenImpl, setLinkImpl };
+module.exports = { paused, sendVerified, start, validCallback, handleResult, setTokenImpl, setLinkImpl };

@@ -75,8 +75,8 @@ async function sendConfirmLink(u, first) {
     lead: first ? 'Welcome to Tafiki. Tap the button below to confirm your email address. It also signs you straight in to your dashboard.' : 'Here is your new confirmation link. Tap it to confirm your email and sign in. Earlier links no longer work.',
     blocks: [{ type: 'link', title: 'Confirm your email', label: 'Confirm and sign in', url, sub: 'Works once · expires in 24 hours' }, u.coopNo ? { type: 'kv', title: 'Your membership', rows: [['FOODCORE membership number', u.coopNo]] } : null],
     next: u.role === 'retailer' ? ['Tap the button to confirm your email.', 'Tafiki then reviews and approves your mart, and emails you when a package is assigned to it.']
-      : first ? ['Tap the button to confirm your email and open your dashboard.', 'Complete your identity check (it takes about 5 minutes).', 'Then buy units from the available FOODCORE Mart packages.']
-      : ['Tap the button to confirm your email and sign in.', 'Complete your identity check if you have not yet, then buy units from the available FOODCORE Mart packages.'],
+      : first ? ['Tap the button to confirm your email and open your dashboard.', ...(require('../lib/kyc').paused() ? [] : ['Complete your identity check (it takes about 5 minutes).']), (require('../lib/kyc').paused() ? 'Buy units' : 'Then buy units') + ' from the available FOODCORE Mart packages.']
+      : ['Tap the button to confirm your email and sign in.', require('../lib/kyc').paused() ? 'Buy units from the available FOODCORE Mart packages.' : 'Complete your identity check if you have not yet, then buy units from the available FOODCORE Mart packages.'],
     help: first ? 'If you did not sign up for Tafiki, you can ignore this email.' : false });
 }
 r.post('/confirm-email', async (req, res) => {
