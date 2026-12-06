@@ -56,6 +56,7 @@ const mask = (v) => (v ? v.slice(0, 8) + '…' : '(empty)');
       const t = await conn.get_web_token({ user_id: 'setup-check', job_id: 'setup-check-' + Date.now(), product: 'biometric_kyc', callback_url: (e.API_URL || '') + '/webhooks/smileid' });
       t && t.token ? ok('Smile ID issued a web token') : bad('Smile ID did not return a token');
     } catch (err) { bad('Smile ID: ' + (err.message || err)); }
+    if ((e.SMILE_LINK_URL || '').trim()) ok('Smile Link in use: members verify through their own copy of your link');
     console.log('    Register this callback URL in the Smile ID portal: ' + (e.API_URL || 'https://api.tafiki.com') + '/webhooks/smileid');
   }
 

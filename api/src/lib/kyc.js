@@ -14,9 +14,35 @@ const env = () => ({ partnerId: process.env.SMILE_PARTNER_ID || '', apiKey: proc
 // NIN and BVN also show Smile ID's consent screen, which the ID authorities require.
 const CONSENT = ['BVN', 'BVN_MFA', 'NIN', 'NIN_V2', 'NIN_SLIP', 'V_NIN'];
 const idTypes = () => { const v = (process.env.SMILE_ID_TYPES || 'NIN_V2,BVN,VOTER_ID').trim(); return /^all$/i.test(v) ? [] : v.split(',').map((x) => x.trim().toUpperCase()).filter(Boolean); };
+// Smile Links: when SMILE_LINK_URL holds a link made in the Smile ID portal, each member gets their own single-use copy of it
+// (same ID types and checks) tied to their Tafiki account, so the result comes back to our callback and updates them.
+// If Smile ID will not create the copy, the member is sent to the shared link and the console approves them by hand.
+let linkImpl = null; const setLinkImpl = (f) => { linkImpl = f; };
+const linkUrl = () => (process.env.SMILE_LINK_URL || '').trim();
+const linkCall = async (path, body) => {
+  if (linkImpl) return linkImpl(path, body);
+  const e = env(); const sig = new smile.Signature(e.partnerId, e.apiKey).generate_signature();
+  const r = await fetch((e.server ? 'https://api.smileidentity.com' : 'https://testapi.smileidentity.com') + '/v1/smile_links' + path, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ partner_id: e.partnerId, signature: sig.signature, timestamp: sig.timestamp, ...body }), signal: AbortSignal.timeout(15000) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('Smile ID link: ' + (j.error || j.message || r.status)); return j;
+};
+let linkTpl = null;
+async function startLink(user) {
+  const e = env(); const shared = linkUrl(); const ref = shared.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop();
+  const jobId = 'tf-' + uuid(); let link = shared; let own = false;
+  try {
+    if (!linkTpl || Date.now() - linkTpl.at > 600000) linkTpl = { at: Date.now(), v: await linkCall('/' + ref, {}) };
+    const t = linkTpl.v || {};
+    const made = await linkCall('', { name: ('Tafiki ' + (user.coop_no || user.id)).slice(0, 60), id_types: t.id_types, callback_url: e.callback, company_name: t.company_name || 'Tafiki', data_privacy_policy_url: t.data_privacy_policy_url || config.appUrl + '/privacy', ...(t.logo_url ? { logo_url: t.logo_url } : {}),
+      is_single_use: true, user_id: user.id, partner_params: { job_id: jobId, user_id: user.id }, redirect_url: config.appUrl + '/#me', expires_at: new Date(Date.now() + 48 * 3600e3).toISOString() });
+    if (made && made.link) { link = made.link; own = true; }
+  } catch (err) { console.error('smile link', err.message); }
+  await getDb()('kyc_checks').insert({ id: uuid(), user_id: user.id, job_id: jobId, product: 'smile_link', status: 'pending' });
+  return { link, jobId, personal: own, environment: e.server ? 'live' : 'sandbox' };
+}
 async function start(user, product = 'biometric_kyc', idType) {
   const e = env();
   if (!e.partnerId || !e.apiKey) throw Object.assign(new Error('Identity verification is not configured yet. Add the Smile ID keys to .env.'), { status: 503 });
+  if (linkUrl()) return startLink(user);
   const jobId = 'tf-' + uuid();
   const tok = tokenImpl ? await tokenImpl({ user_id: user.id, job_id: jobId, product }) : await new smile.WebApi(e.partnerId, e.callback, e.apiKey, e.server).get_web_token({ user_id: user.id, job_id: jobId, product, callback_url: e.callback });
   await getDb()('kyc_checks').insert({ id: uuid(), user_id: user.id, job_id: jobId, product, id_type: idType || null, status: 'pending' });
@@ -58,8 +84,11 @@ async function sendVerified(u, by, certs = []) {
 }
 async function handleResult(body) {
   const db = getDb(); const e = env();
-  const jobId = body.PartnerParams && body.PartnerParams.job_id; if (!jobId) return null;
-  const chk = await db('kyc_checks').where({ job_id: jobId }).first(); if (!chk || chk.status === 'verified') return chk;
+  const pp = body.PartnerParams || {}; const jobId = pp.job_id;
+  let chk = jobId ? await db('kyc_checks').where({ job_id: jobId }).first() : null;
+  // a Smile Link job carries Smile ID's own job id: match it to the member's open link check by their user id
+  if (!chk && pp.user_id) chk = await db('kyc_checks').where({ user_id: pp.user_id, product: 'smile_link' }).whereIn('status', ['pending', 'review']).orderBy('created_at', 'desc').first();
+  if (!chk || chk.status === 'verified') return chk;
   const code = String(body.ResultCode || ''); const ok = e.approved.includes(code);
   await db('kyc_checks').where({ id: chk.id }).update({ status: ok ? 'verified' : 'review', smile_job_id: body.SmileJobID || null, result_code: code, result_text: String(body.ResultText || '').slice(0, 160), confidence: Number.isFinite(+body.ConfidenceValue) ? Math.round(+body.ConfidenceValue) : null, actions: JSON.stringify(body.Actions || {}), raw: JSON.stringify(body).slice(0, 60000), completed_at: now(), id_type: (body.IDType || chk.id_type || null) });
   const u = await db('users').where({ id: chk.user_id }).first();
@@ -79,4 +108,4 @@ async function handleResult(body) {
   }
   return db('kyc_checks').where({ id: chk.id }).first();
 }
-module.exports = { sendVerified, start, validCallback, handleResult, setTokenImpl };
+module.exports = { sendVerified, start, validCallback, handleResult, setTokenImpl, setLinkImpl };
