@@ -1713,6 +1713,7 @@ p,.lead,.ticks li span{overflow-wrap:normal;word-break:normal}
 .u-appbar{display:none}
 .u-lo-b{max-width:640px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}.u-lo-b svg{width:18px;height:18px;flex:none}
 .u-top{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:48px}
+.u-hsum{font-size:12.5px;font-weight:600;color:#2F5D1A;background:#EAF4DE;border:1px solid #D3E7BF;border-radius:999px;padding:5px 11px;white-space:nowrap}
 .u-hs.fx-search{flex:0 1 210px;width:210px;min-width:0;height:38px;padding:8px 12px;border-radius:999px}.u-sech{gap:12px}.u-hs input{min-width:0;width:100%}.fxq-none{padding:18px 8px;text-align:center;color:#6B7A60;font-size:14px}
 .u-top h1{font:600 26px "Poppins",sans-serif;color:var(--x8);margin:0}
 .u-top-r{display:flex;align-items:center;gap:12px;margin-left:auto}
@@ -4420,7 +4421,7 @@ function faInvestor(u){const hs=myHoldings(u.id),list=fxTxList(u);FXTX={};list.f
  <div class="fx-boxes">${[['Email',u.email],['Phone',u.phone||'—'],['Location',u.city||'—'],['Payout bank',u.bank||'Not added'],['Units held',hs.filter(h=>HELD.includes(h.status)).reduce((a,h)=>a+h.slots,0)],['Marts',new Set(hs.map(h=>h.storeId)).size]].map(([l,v])=>`<div><span>${l}</span><b>${esc(v)}</b></div>`).join('')}</div>
  <div class="fx-tabs">${fxTab('cash','Capital',N(cap),'','')}${fxTab('wallet','Wallet balance',N(balance(u.id)),'','')}${fxTab('chart','Paid out',N(paidOut(u.id)),'','')}</div>
  ${fxSec('Units','',hs.length?fxSlotTable(hs,'admin'):fxEmpty('No units yet'))}
- ${fxSec('Transactions','',`<div class="fx-list">${fxTxRows(list)||fxEmpty('No transactions yet')}</div>`)}</div>`;}
+ ${txSecsFx(list)}</div>`;}
 function faShops(){const rs=S.users.filter(u=>u.role==='retailer');
  return `<div class="fx-panel"><div class="fx-h2">Franchise shops</div>
  <div class="fx-stats">${[['store','FOODCORE franchises',rs.length],['shield','Active',rs.filter(u=>u.kyc==='verified').length],['card','Stock allowance',M(rs.reduce((a,u)=>a+u.limit,0))],['cash','Remittance due',M(rs.reduce((a,u)=>a+dueFx(u),0))]].map(([i,l,v])=>`<div><span class="l"><i>${ic(i)}</i>${l}</span><span class="v num">${v}</span></div>`).join('')}</div>
@@ -4639,7 +4640,7 @@ function uiWallet(u){const proc=-S.tx.filter(t=>t.userId===u.id&&t.status==='pro
  return `<div class="u-hero t-dark"><div><span>Available to withdraw</span><b class="big num">${N(balance(u.id))}</b><small>${esc(u.bank||'Add a bank in your profile')}</small></div>
  <div class="u-hero-side"><div><span>Earned so far</span><b class="num">${N(paidOut(u.id))}</b></div><div><span>On the way</span><b class="num">${N(proc)}</b></div>${lockedOf(u.id)>0?`<div><span>${ic('lock')}Bonus locked</span><b class="num">${N(lockedOf(u.id))}</b></div>`:''}</div>
  <div class="u-acts"><button class="fx-btn light" data-a="withdraw">${ic('out')}Withdraw</button><button class="fx-btn ghost" data-a="stmt">${ic('file')}Download statement</button></div></div>
- ${uSec('History',uSearch('Search history'),`<div class="u-card u-list">${uTxRows(fxTxList(u))||fxEmpty('Nothing yet')}</div>`)}`;}
+ ${uTxSections(u)}`;}
 /* ---------- Refer and earn: 1.5% of a referred member's first purchase, locked until its first payout ---------- */
 function refData(u){
  if(window.LIVE){if(window.REFD&&window.REFD._u===u.id)return window.REFD;if(!window.REF_L){window.REF_L=1;API('/api/me/referrals').then(r=>{window.REFD={...r,_u:u.id};}).catch(e=>{window.REFD={_u:u.id,error:e.message,referrals:[],totals:{},bonusPct:1.5};}).finally(()=>{window.REF_L=0;render();});}return null;}
@@ -4695,7 +4696,7 @@ function usPay(u){const due=dueFx(u),pend=pendingRemit(u);
  <div class="u-hero-side"><div><span>On your shelf</span><b class="num">${N(u.consigned-u.sold)}</b></div><div><span>Paid to date</span><b class="num">${N(u.remitted)}</b></div></div>
  <div class="u-acts"><button class="fx-btn light" data-a="fxDue" ${due>0?'':'disabled'}>${ic('cash')}Pay ${N(due)}</button><button class="fx-btn ghost" data-a="stmt">${ic('file')}Download statement</button></div></div>
  <div class="u-card"><h3>Tell us what you sold</h3><p class="u-note" style="text-align:left;margin:0">Enter the value sold since your last report, at wholesale price.</p><div class="u-field"><input id="sale" type="number" min="0" step="1000" inputmode="numeric" placeholder="e.g. 120000" aria-label="Value sold"><button class="fx-btn" data-a="reportSale">Report sales</button></div></div>
- ${uSec('History',uSearch('Search history'),`<div class="u-card u-list">${uTxRows(fxTxList(u))||fxEmpty('Nothing yet')}</div>`)}`;}
+ ${uTxSections(u)}`;}
 
 
 /* Invest page: open and trading marts as slides; only the investor's own purchases are listed */
@@ -4708,6 +4709,16 @@ function iInvest(u){const mine=myHoldings(u.id).filter(h=>h.status!=='cancelled'
 
 
 /* classy transaction rows for the user end */
+/* history split by what the money was: payouts received, deposits paid for units, and everything else */
+function txSplit(list){const pay=list.filter(x=>/^Payout/.test(x.title)),dep=list.filter(x=>/^(Unit payment|Cooperative membership fee)/.test(x.title)),oth=list.filter(x=>!/^(Payout|Unit payment|Cooperative membership fee)/.test(x.title));
+ const wd=oth.some(x=>/Withdrawal/.test(x.title)),bn=oth.some(x=>/Referral/.test(x.title));return {pay,dep,oth,othName:wd&&bn?'Withdrawals and Bonuses':bn&&!wd?'Referral Bonuses':wd&&oth.every(x=>/Withdrawal/.test(x.title))?'Withdrawals':'Other Activity'};}
+function txSecsFx(list){if(!list.some(x=>/^(Payout|Unit payment)/.test(x.title)))return fxSec('Transactions','',`<div class="fx-list">${fxTxRows(list)||fxEmpty('No transactions yet')}</div>`);
+ const g=txSplit(list),sum=L=>N(L.filter(x=>x.status[0]!=='bad').reduce((x,y)=>x+y.amount,0)),sec=(ti,L,e)=>fxSec(ti,L.length?`<span class="ad-sub">${L.length} · ${sum(L)}</span>`:'',`<div class="fx-list">${fxTxRows(L)||fxEmpty(e)}</div>`);
+ return sec('Payouts',g.pay,'No payouts yet')+sec('Deposits',g.dep,'No deposits yet')+(g.oth.length?fxSec(g.othName,`<span class="ad-sub">${g.oth.length}</span>`,`<div class="fx-list">${fxTxRows(g.oth)}</div>`):'');}
+function uTxSections(u){const list=fxTxList(u);if(u.role!=='investor')return uSec('History',uSearch('Search history'),`<div class="u-card u-list">${uTxRows(list)||fxEmpty('Nothing yet')}</div>`);
+ const g=txSplit(list),tot=L=>L.filter(x=>x.status[0]!=='bad').reduce((a,x)=>a+x.amount,0),chip=(L,w)=>L.length?`<span class="u-hsum num">${N(tot(L))}${w?' '+w:''}</span>`:'';
+ const sec=(ti,L,w,e)=>uSec(ti,chip(L,w),`<div class="u-card u-list">${uTxRows(L)||fxEmpty(e)}</div>`);
+ return `<div class="u-sec u-hbar"><div class="u-sech"><h2>History</h2>${uSearch('Search history')}</div></div>${sec('Payouts',g.pay,'received','No payouts yet')}${sec('Deposits',g.dep,'paid in','No deposits yet')}${g.oth.length?uSec(g.othName,'',`<div class="u-card u-list">${uTxRows(g.oth)}</div>`):''}`;}
 function uTxKind(x){const t=x.title;return /Payout/.test(t)?['pay','Payout received','in']:/Withdrawal/.test(t)?['wd','Withdrawal','bank']:/Unit payment/.test(t)?['buy','Units purchased','store']:/Remittance/.test(t)?['rem','Remittance Made','cash']:/consignment/.test(t)?['stk','Stock Received','box']:['oth',t,'card'];}
 IC.bank='<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 20h18"/>';
 function uTxRows(list,limit){let last='';const L=limit?list.slice(0,limit):list;if(!L.length)return '';
@@ -5467,7 +5478,7 @@ function faInvestor(u){const hs=myHoldings(u.id).filter(h=>h.status!=='cancelled
  <div class="ad-info">${[['Email',u.email],['Phone',u.phone||'—'],['Location',u.city||'—'],['Payout Bank',u.bank||'Not added'],['Membership',u.role!=='investor'?'Mart member':mActive(u)?'Paid until '+fd(u.memberUntil):mFee()?'Due with next stake':'No fee']].map(([l,v])=>`<div><span>${l}</span><b>${esc(v)}</b></div>`).join('')}</div>
  ${adKpis([['Capital',N(cap),held.reduce((a,h)=>a+h.slots,0)+' units'],['Marts',new Set(held.map(h=>h.storeId)).size,'packages invested in'],['Returns Earned',N(held.reduce((a,h)=>a+hEarned(h),0)),'across all stakes'],['Wallet Balance',N(balance(u.id)),'available to withdraw'],['Paid Out',N(paidOut(u.id)),'returns paid to wallet']])}
  ${fxSec('Stakes','<span class="ad-sub">'+hs.length+' purchase'+(hs.length===1?'':'s')+'</span>',adTable(['Stake','Package','FOODCORE Mart','Units','Capital','Returns Earned','Payouts','Status'],hs.map(h=>{const s=store(h.storeId),sh=shopFor(s);return `<tr><td class="l"><b>${h.ref}</b>${h.certNo?`<br><button class="ad-mini" data-a="cert" data-id="${h.id}">${h.certNo}</button>`:''}</td><td><a class="ad-link" href="#admin-pkg-${s.id}">${esc(s.name.replace('FOODCORE ',''))}</a></td><td>${sh?`<a class="ad-link" href="#admin-store-${sh.id}">${esc(sh.shop)}</a>`:'—'}</td><td>${h.slots}</td><td>${N(h.slots*S.st.slotPrice)}</td><td>${N(hEarned(h))}</td><td>${hPays(h).length} of ${termQ()}</td><td>${stakeChip(h)}</td></tr>`;}),'No stakes yet'))}
- ${fxSec('Transactions','',`<div class="fx-list">${fxTxRows(list)||fxEmpty('No transactions yet')}</div>`)}
+ ${txSecsFx(list)}
  ${u.role==='investor'?adRefCard(u):''}</div>`;}
 /* All Stakes on phones: one quiet row per stake instead of a stacked table */
 function stakeList(hs){if(!hs.length)return '<div class="stk-m">'+fxEmpty('No stakes yet')+'</div>';
