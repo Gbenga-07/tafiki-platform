@@ -22,7 +22,7 @@ async function registered(u) {
 }
 async function purchased(u, h, pkg, payment) {
   const fee = Number(payment.fee_amount) || 0; const stake = Number(payment.amount) - fee;
-  const how = payment.provider === 'transfer' ? 'Bank transfer to escrow' : payment.provider === 'flutterwave' ? 'Flutterwave' : 'Paystack';
+  const how = payment.asset === 'usdt' ? require('./usdt').label(payment) : payment.provider === 'transfer' ? 'Bank transfer to escrow' : payment.provider === 'flutterwave' ? 'Flutterwave' : 'Paystack';
   return send('purchases', { ref: h.ref, subject: `Units bought: ${u.name} · ${K.units(h.units)} · ${K.N(payment.amount)}`, title: 'Units bought',
     lead: `**${u.name}** has paid for **${K.units(h.units)}** in **${pkg ? pkg.name : 'FOODCORE'}**.`,
     hero: { label: 'Amount received', value: K.N(payment.amount), sub: `${how}${payment.channel ? ' · ' + payment.channel : ''}`, tone: 'in' },

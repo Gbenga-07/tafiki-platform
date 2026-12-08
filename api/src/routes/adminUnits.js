@@ -99,7 +99,7 @@ r.post('/holdings/:id/release', requirePerm('payments'), async (req, res) => {
   res.json({ holding: { id: h.id, ref: h.ref, status: h.status } });
 });
 r.get('/payments', async (req, res) => {
-  let q = getDb()('payments as y').join('holdings as h', 'h.id', 'y.holding_id').join('users as u', 'u.id', 'y.user_id').select('y.id', 'y.reference', 'y.provider', 'y.amount', 'y.fee_amount', 'y.fee_status', 'y.status', 'y.channel', 'y.created_at', 'y.verified_at', 'h.ref', 'h.units', 'u.name as payer').orderBy('y.created_at', 'desc').limit(1000);
+  let q = getDb()('payments as y').join('holdings as h', 'h.id', 'y.holding_id').join('users as u', 'u.id', 'y.user_id').select('y.id', 'y.reference', 'y.provider', 'y.amount', 'y.fee_amount', 'y.fee_status', 'y.status', 'y.channel', 'y.created_at', 'y.verified_at', 'y.asset', 'y.asset_amount', 'y.asset_rate', 'y.asset_network', 'y.asset_txid', 'h.ref', 'h.units', 'u.name as payer').orderBy('y.created_at', 'desc').limit(1000);
   if (req.query.status) q = q.where('y.status', req.query.status);
   res.json({ payments: await q });
 });
@@ -125,8 +125,8 @@ r.get('/payments/unsuccessful', async (req, res) => {
 });
 r.post('/payments/:id/confirm', requirePerm('payments'), async (req, res) => {
   const pay = await getDb()('payments').where({ id: req.params.id }).first(); if (!pay) throw new HttpError(404, 'Payment not found.');
-  if (pay.provider !== 'transfer' || !['pending_review', 'initialized'].includes(pay.status)) throw bad('Only bank transfers waiting for review can be confirmed here.');
-  const h = await units.markPaymentSuccess(pay, { channel: 'bank_transfer', by: req.admin.id, mustWin: true });
+  if (pay.provider !== 'transfer' || !['pending_review', 'initialized'].includes(pay.status)) throw bad('Only bank transfers and USDT payments waiting for review can be confirmed here.');
+  const h = await units.markPaymentSuccess(pay, { channel: pay.asset === 'usdt' ? `usdt_${String(pay.asset_network || '').toLowerCase()}` : 'bank_transfer', by: req.admin.id, mustWin: true });
   await activity.log(me(req), 'payment.confirmed', { type: 'payment', id: pay.id }, { reference: pay.reference });
   res.json({ holding: { id: h.id, ref: h.ref, status: h.status } });
 });
@@ -134,26 +134,27 @@ r.post('/payments/:id/reject', requirePerm('payments'), async (req, res) => {
   const db = getDb(); const pay = await db('payments').where({ id: req.params.id }).first(); if (!pay) throw new HttpError(404, 'Payment not found.');
   if (pay.status === 'success') throw bad('A successful payment cannot be rejected here.');
   if (pay.status === 'rejected') throw bad('This payment has already been rejected.');
-  const reason = String((req.body && req.body.reason) || '').trim().slice(0, 200) || 'Transfer not found in the escrow account';
+  const reason = String((req.body && req.body.reason) || '').trim().slice(0, 200) || (pay.asset === 'usdt' ? 'USDT not found in the Tafiki wallet' : 'Transfer not found in the escrow account');
   await db('payments').where({ id: pay.id }).update({ status: 'rejected', confirmed_by: req.admin.id, closed_source: 'console', closed_reason: reason, closed_by_name: req.admin.name, closed_at: new Date() });
   await db('holdings').where({ id: pay.holding_id }).update({ status: 'cancelled', cancel_reason: reason });
   const h = await db('holdings').where({ id: pay.holding_id }).first(); const u = await db('users').where({ id: h.user_id }).first();
   await sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'units', ref: h.ref, subject: `We could not confirm the payment for ${h.ref}`, title: 'We could not confirm your payment',
-    lead: `We could not find your payment for **${h.ref}** in the escrow account, so the purchase has been cancelled.`,
+    lead: `We could not find your payment for **${h.ref}** in the ${pay.asset === 'usdt' ? 'Tafiki USDT wallet' : 'escrow account'}, so the purchase has been cancelled.`,
     blocks: [{ type: 'kv', title: 'Payment', rows: [['Stake reference', h.ref], ['Units', K.units(h.units)], ['Amount', K.N(pay.amount)], ['Payment reference', pay.reference], ['Reason', reason], ['Checked', K.when()]] },
-      { type: 'note', tone: 'warn', title: 'Did you send the money?', text: 'Reply to this email with your **proof of transfer** (bank receipt or slip). We will check again and either confirm your units or refund you in full.' }],
+      { type: 'note', tone: 'warn', title: 'Did you send the money?', text: pay.asset === 'usdt' ? 'Reply to this email with the **transaction ID** from your wallet or exchange. We will check again and either confirm your units or refund you.' : 'Reply to this email with your **proof of transfer** (bank receipt or slip). We will check again and either confirm your units or refund you in full.' }],
     next: ['If you made the transfer, reply to this email with your proof of transfer quoting **' + h.ref + '**.', 'We check again and email you once your units are confirmed or your money is refunded.', 'If you did not pay, nothing more is needed. You can buy units again from your Tafiki account while units are open.'] });
   await activity.log(me(req), 'payment.rejected', { type: 'payment', id: pay.id }, { reason });
   res.json({ ok: true });
 });
 
-r.get('/settings/terms', async (req, res) => res.json({ terms: await getTerms(), escrow: await getSetting('escrow') }));
+r.get('/settings/terms', async (req, res) => res.json({ terms: await getTerms(), escrow: await getSetting('escrow'), usdt: await require('../lib/usdt').settings() }));
 const Terms = z.object({ unitPrice: z.number().int().min(10000), unitsPerPackage: z.number().int().min(1).max(200), targetPerCycle: z.number().min(0).max(0.5), cycleDays: z.number().int().min(7).max(365), coverFloor: z.number().min(1).max(3), reservePct: z.number().min(0).max(0.5), capPct: z.number().min(0).max(1), minHoldMonths: z.number().int().min(0).max(60), reservationHours: z.number().int().min(1).max(168), membershipFee: z.number().int().min(0).max(1000000), membershipMonths: z.number().int().min(1).max(36), markup: z.number().min(0.01).max(1), cyclesPerMonth: z.number().min(0.1).max(10) }).partial();
 r.put('/settings/terms', requirePerm('settings'), async (req, res) => {
   const d = Terms.parse(req.body.terms || {}); const t = await putSetting('terms', { ...(await getTerms()), ...d });
   if (req.body.escrow) await putSetting('escrow', { ...(await getSetting('escrow')), ...z.object({ bank: z.string().max(80), accountNumber: z.string().max(20), accountName: z.string().max(120) }).partial().parse(req.body.escrow) });
+  const U = require('../lib/usdt'); if (req.body.usdt) { const s = await U.save(z.object({ enabled: z.boolean(), fallbackRate: z.number(), wallets: z.object({ TRC20: z.string().max(80), BEP20: z.string().max(80), ERC20: z.string().max(80) }).partial() }).partial().parse(req.body.usdt)); await activity.log(me(req), 'settings.usdt_updated', null, { enabled: s.enabled, networks: Object.keys(s.wallets).filter((k) => s.wallets[k]) }); }
   await activity.log(me(req), 'settings.terms_updated', null, d);
-  res.json({ terms: t, escrow: await getSetting('escrow') });
+  res.json({ terms: t, escrow: await getSetting('escrow'), usdt: await U.settings() });
 });
 r.get('/settings/unit-package', async (req, res) => { const p = await getUnitPackage(); res.json({ unitPackage: { ...p, value: packValue(p) } }); });
 const Item = z.object({ sku: z.string().trim().min(1).max(40), name: z.string().trim().min(2).max(80), brand: z.string().trim().max(40), size: z.string().trim().max(20), bags: z.number().int().min(1), cost: z.number().int().min(1) });

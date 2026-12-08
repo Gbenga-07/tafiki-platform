@@ -69,7 +69,7 @@ async function sendVerified(u, by, certs = []) {
   const owed = [];
   if (!retailer) {
     const open = await db('holdings').where({ user_id: u.id, status: 'unpaid', payment_verified: false, method: 'transfer' });
-    for (const h of open) { const p = await db('payments').where({ holding_id: h.id, provider: 'transfer', status: 'initialized' }).orderBy('created_at', 'desc').first(); if (p) owed.push({ h, p }); }
+    for (const h of open) { const p = await db('payments').where({ holding_id: h.id, provider: 'transfer', status: 'initialized' }).orderBy('created_at', 'desc').first(); if (p && p.asset !== 'usdt') owed.push({ h, p }); } // USDT payers already have their wallet details by email
   }
   const escrow = owed.length ? await require('./settings').getSetting('escrow') : null;
   const owedBlocks = owed.length ? [{ type: 'kv', title: 'Bank transfer still to make', rows: [['Bank', escrow.bank], ['Account name', escrow.accountName], ['Account number', escrow.accountNumber],
