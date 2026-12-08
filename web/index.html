@@ -2116,7 +2116,7 @@ p,.lead,.ticks li span{overflow-wrap:normal;word-break:normal}
  .fx.user .fx-menu{display:none}
  .fx.user .fx-main{padding:0 14px 24px;gap:18px}
  .u-appbar{display:flex;justify-content:space-between;align-items:center;padding:12px 2px 0;position:sticky;top:0;z-index:5;background:#F3F6EF}
- .u-appbar img{height:28px}
+ .u-appbar img{height:28px}.u-ab-logo{display:inline-flex;align-items:center}
  .u-ab-r{display:flex;align-items:center;gap:10px}.u-lo{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#fff,#EEF4E7);border:1px solid #D9E6CC;color:#1D4108;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(29,65,8,.12)}.u-lo svg{width:20px;height:20px}
  .u-lo-b{max-width:640px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}.u-lo-b svg{width:18px;height:18px;flex:none}
  .u-top .u-bell{display:none}
@@ -4503,7 +4503,7 @@ function uShell(u,nav,r,title,btn,content,prof){
  const bell=`<a class="u-bell ${unread?'dot':''}" href="#${nr}" aria-label="Notifications${unread?', new':''}">${ic('bell')}</a>`;
  return `<div class="fx user"><aside class="fx-menu"><a class="fx-logo" href="#home" aria-label="Tafiki home"><img src="${LOGO_C}" alt="Tafiki"></a><nav class="fx-nav" aria-label="Portal">${items}</nav>
  <div class="fx-foot"><div class="ln"></div>${prof?`<a href="#${prof}">`:'<a>'}<span class="fx-av">${initials(u.name)}</span><span class="fx-ell" style="max-width:118px">${esc(u.name)}</span></a><button data-a="logout">${ic('logout')}Log out</button></div></aside>
- <main class="fx-main"><div class="u-appbar"><img src="${LOGO_C}" alt="Tafiki"><div class="u-ab-r">${bell}<button class="u-lo" type="button" data-a="logout" aria-label="Log out" title="Log out">${ic('logout')}</button></div></div><div class="u-top">${title?(title.startsWith('<')?title:`<h1>${title}</h1>`):''}<div class="u-top-r">${bell}${btn||''}</div></div>${content}</main>
+ <main class="fx-main"><div class="u-appbar"><a class="u-ab-logo" href="#home" aria-label="Tafiki home"><img src="${LOGO_C}" alt="Tafiki"></a><div class="u-ab-r">${bell}<button class="u-lo" type="button" data-a="logout" aria-label="Log out" title="Log out">${ic('logout')}</button></div></div><div class="u-top">${title?(title.startsWith('<')?title:`<h1>${title}</h1>`):''}<div class="u-top-r">${bell}${btn||''}</div></div>${content}</main>
  <nav class="u-tabbar" aria-label="Portal">${items}</nav></div>`;}
 const uSec=(t,right,body)=>`<div class="u-sec"><div class="u-sech"><h2>${t}</h2>${right||''}</div>${body}</div>`;
 const uEmpty=(t,s,img)=>`<div class="u-card">${fxEmpty(t,s,img)}</div>`;
