@@ -46,6 +46,9 @@ test('USDT checkout: quoted at the live rate, held 24 hours, reported with a tra
   const done = await db('payments').where({ id: pay.id }).first(); assert.equal(done.status, 'success'); assert.equal(done.channel, 'usdt_trc20');
   assert.ok(['reserved', 'active'].includes((await db('holdings').where({ id: h.id }).first()).status));
   const cert = await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'like', `Receipt and Certificate of Stake for ${h.ref}%`).first(); assert.ok(cert && cert.attach); assert.match(cert.body_text, /USDT \(TRC20\) to the Tafiki wallet/);
+  // the console's money-in breakdown by payment method
+  const rec = (await fin.get('/api/admin/payments')).body.received;
+  assert.deepEqual(rec.usdt, { count: 1, amount: 4050000, fees: 50000, usdt: 2531.25 }); assert.deepEqual(rec.transfer, { count: 0, amount: 0, fees: 0, usdt: 0 }); assert.deepEqual(rec.flutterwave, { count: 0, amount: 0, fees: 0, usdt: 0 });
 });
 
 test('USDT rate: rounds up to the cent, uses the last good price when the feed is down, then the console fallback', async () => {

@@ -98,10 +98,20 @@ r.post('/holdings/:id/release', requirePerm('payments'), async (req, res) => {
   const h = await units.releaseUnconfirmed(req.params.id, me(req));
   res.json({ holding: { id: h.id, ref: h.ref, status: h.status } });
 });
+// Money that has come in, by how it was paid: Flutterwave, bank transfer to escrow, or USDT. Counts payments that were
+// confirmed (including any now waiting to be refunded). The membership fee part is shown apart from unit capital.
+async function receivedByMethod() {
+  const rows = await getDb()('payments').whereIn('status', ['success', 'refund_due']).groupBy('provider', 'asset')
+    .select('provider', 'asset').count({ n: '*' }).sum({ amount: 'amount', fees: 'fee_amount', usdt: 'asset_amount' });
+  const out = {}; const add = (k, r) => { const o = out[k] || (out[k] = { count: 0, amount: 0, fees: 0, usdt: 0 }); o.count += Number(r.n) || 0; o.amount += Number(r.amount) || 0; o.fees += Number(r.fees) || 0; o.usdt += Number(r.usdt) || 0; };
+  for (const k of ['flutterwave', 'transfer', 'usdt']) out[k] = { count: 0, amount: 0, fees: 0, usdt: 0 };
+  for (const r of rows) add(r.asset === 'usdt' ? 'usdt' : r.provider, r);
+  return out;
+}
 r.get('/payments', async (req, res) => {
   let q = getDb()('payments as y').join('holdings as h', 'h.id', 'y.holding_id').join('users as u', 'u.id', 'y.user_id').select('y.id', 'y.reference', 'y.provider', 'y.amount', 'y.fee_amount', 'y.fee_status', 'y.status', 'y.channel', 'y.created_at', 'y.verified_at', 'y.asset', 'y.asset_amount', 'y.asset_rate', 'y.asset_network', 'y.asset_txid', 'h.ref', 'h.units', 'u.name as payer').orderBy('y.created_at', 'desc').limit(1000);
   if (req.query.status) q = q.where('y.status', req.query.status);
-  res.json({ payments: await q });
+  res.json({ payments: await q, received: await receivedByMethod() });
 });
 // Record of payments that did not go through: rejected by Finance in the console, failed at Flutterwave or Paystack,
 // or never completed (reservation expired, units released after the waiting time, checkout could not start).
