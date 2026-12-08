@@ -1713,6 +1713,7 @@ p,.lead,.ticks li span{overflow-wrap:normal;word-break:normal}
 .u-appbar{display:none}
 .u-lo-b{max-width:640px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}.u-lo-b svg{width:18px;height:18px;flex:none}
 .u-top{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:48px}
+.u-hs.fx-search{flex:0 1 210px;width:210px;min-width:0;height:38px;padding:8px 12px;border-radius:999px}.u-sech{gap:12px}.u-hs input{min-width:0;width:100%}.fxq-none{padding:18px 8px;text-align:center;color:#6B7A60;font-size:14px}
 .u-top h1{font:600 26px "Poppins",sans-serif;color:var(--x8);margin:0}
 .u-top-r{display:flex;align-items:center;gap:12px;margin-left:auto}
 .u-bell{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--x8);background:linear-gradient(180deg,#fff,var(--x1));border:1px solid var(--x2);box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(29,65,7,.08)}
@@ -4346,7 +4347,12 @@ function fxDeliver(x){x.status=3;x.log.push([3,nowIso()]);
  if(x.toType==='store'){const s=store(x.toId);x.lines.forEach(l=>{s.stock[l.sku]=(s.stock[l.sku]||0)+l.qty;});logA(x.code+' delivered to '+s.name+' · '+M(dValue(x))+' added to its stock ledger');}
  else{const r=user(x.toId);r.consigned+=dValue(x);logA(x.code+' delivered to '+r.shop+' · '+N(dValue(x))+' on consignment');}}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.in;if(!k)return;
- if(k==='fxq'){const q=t.value.trim().toLowerCase();document.querySelectorAll('.fx-main tbody tr,.fx-main .fx-row').forEach(el=>{el.style.display=!q||el.textContent.toLowerCase().includes(q)?'':'none';});}
+ if(k==='fxq'){const q=t.value.trim().toLowerCase().replace(/[₦,]/g,''),M=document.querySelector('.fx-main');if(!M)return;let n=0,tot=0;
+  M.querySelectorAll('tbody tr,.fx-row,.af-row,.ut-row').forEach(el=>{if(el.querySelector('.ad-empty'))return;tot++;const ok=!q||el.textContent.toLowerCase().replace(/[₦,]/g,'').includes(q);el.style.display=ok?'':'none';if(ok)n++;});
+  /* date headings with nothing left under them are hidden too */
+  M.querySelectorAll('.af-day').forEach(h=>{const g=h.nextElementSibling;h.style.display=g&&[...g.querySelectorAll('.af-row')].some(r=>r.style.display!=='none')?'':'none';});
+  M.querySelectorAll('.ut-mon').forEach(h=>{let s=h.nextElementSibling,any=false;while(s&&!s.classList.contains('ut-mon')){if(s.classList.contains('ut-row')&&s.style.display!=='none')any=true;s=s.nextElementSibling;}h.style.display=any?'':'none';});
+  let nm=document.getElementById('fxq-none');if(q&&tot&&!n){if(!nm){nm=document.createElement('div');nm.id='fxq-none';nm.className='fxq-none';(t.closest('.u-sec')||M).appendChild(nm);}nm.textContent='Nothing matches "'+t.value.trim()+'".';}else if(nm)nm.remove();}
  else if(k==='pf'&&PF){PF.v[t.dataset.k]=t.value;const b=document.getElementById('pf-sub');if(b)b.disabled=!Object.values(PF.v).every(v=>String(v).trim());}
  else if(k==='pfo'){const i=+t.dataset.i,v=t.value.replace(/\D/g,'');if(v.length>1){v.slice(0,4-i).split('').forEach((c,j)=>{const el=document.getElementById('pf-o'+(i+j));if(el)el.value=c;});const nx=document.getElementById('pf-o'+Math.min(3,i+v.length));if(nx)nx.focus();return;}t.value=v;if(v&&i<3)document.getElementById('pf-o'+(i+1)).focus();}});
 document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.in==='pfo'&&/^\d$/.test(e.key))t.value='';if(t.dataset&&t.dataset.in==='pfo'&&e.key==='Backspace'&&!t.value&&+t.dataset.i>0){const p=document.getElementById('pf-o'+(+t.dataset.i-1));p.value='';p.focus();}if(t.dataset&&t.dataset.in==='pfo'&&e.key==='Enter')A.fxPfVerify();});
@@ -4518,6 +4524,7 @@ function uShell(u,nav,r,title,btn,content,prof){
  <div class="fx-foot"><div class="ln"></div>${prof?`<a href="#${prof}">`:'<a>'}<span class="fx-av">${initials(u.name)}</span><span class="fx-ell" style="max-width:118px">${esc(u.name)}</span></a><button data-a="logout">${ic('logout')}Log out</button></div></aside>
  <main class="fx-main"><div class="u-appbar"><a class="u-ab-logo" href="#home" aria-label="Tafiki home"><img src="${LOGO_C}" alt="Tafiki"></a><div class="u-ab-r">${bell}<button class="u-lo" type="button" data-a="logout" aria-label="Log out" title="Log out">${ic('logout')}</button></div></div><div class="u-top">${title?(title.startsWith('<')?title:`<h1>${title}</h1>`):''}<div class="u-top-r">${bell}${btn||''}</div></div>${content}</main>
  <nav class="u-tabbar" aria-label="Portal">${items}</nav></div>`;}
+const uSearch=ph=>`<label class="fx-search u-hs">${ic('search')}<input data-in="fxq" type="search" placeholder="${ph}" aria-label="${ph}"></label>`;
 const uSec=(t,right,body)=>`<div class="u-sec"><div class="u-sech"><h2>${t}</h2>${right||''}</div>${body}</div>`;
 const uEmpty=(t,s,img)=>`<div class="u-card">${fxEmpty(t,s,img)}</div>`;
 const shortD=t=>{const d=new Date(fxTs(t));return `${d.getDate()} ${MONS[d.getMonth()].replace('.','')}`;};
@@ -4632,7 +4639,7 @@ function uiWallet(u){const proc=-S.tx.filter(t=>t.userId===u.id&&t.status==='pro
  return `<div class="u-hero t-dark"><div><span>Available to withdraw</span><b class="big num">${N(balance(u.id))}</b><small>${esc(u.bank||'Add a bank in your profile')}</small></div>
  <div class="u-hero-side"><div><span>Earned so far</span><b class="num">${N(paidOut(u.id))}</b></div><div><span>On the way</span><b class="num">${N(proc)}</b></div>${lockedOf(u.id)>0?`<div><span>${ic('lock')}Bonus locked</span><b class="num">${N(lockedOf(u.id))}</b></div>`:''}</div>
  <div class="u-acts"><button class="fx-btn light" data-a="withdraw">${ic('out')}Withdraw</button><button class="fx-btn ghost" data-a="stmt">${ic('file')}Download statement</button></div></div>
- ${uSec('History','',`<div class="u-card u-list">${uTxRows(fxTxList(u))||fxEmpty('Nothing yet')}</div>`)}`;}
+ ${uSec('History',uSearch('Search history'),`<div class="u-card u-list">${uTxRows(fxTxList(u))||fxEmpty('Nothing yet')}</div>`)}`;}
 /* ---------- Refer and earn: 1.5% of a referred member's first purchase, locked until its first payout ---------- */
 function refData(u){
  if(window.LIVE){if(window.REFD&&window.REFD._u===u.id)return window.REFD;if(!window.REF_L){window.REF_L=1;API('/api/me/referrals').then(r=>{window.REFD={...r,_u:u.id};}).catch(e=>{window.REFD={_u:u.id,error:e.message,referrals:[],totals:{},bonusPct:1.5};}).finally(()=>{window.REF_L=0;render();});}return null;}
@@ -4688,7 +4695,7 @@ function usPay(u){const due=dueFx(u),pend=pendingRemit(u);
  <div class="u-hero-side"><div><span>On your shelf</span><b class="num">${N(u.consigned-u.sold)}</b></div><div><span>Paid to date</span><b class="num">${N(u.remitted)}</b></div></div>
  <div class="u-acts"><button class="fx-btn light" data-a="fxDue" ${due>0?'':'disabled'}>${ic('cash')}Pay ${N(due)}</button><button class="fx-btn ghost" data-a="stmt">${ic('file')}Download statement</button></div></div>
  <div class="u-card"><h3>Tell us what you sold</h3><p class="u-note" style="text-align:left;margin:0">Enter the value sold since your last report, at wholesale price.</p><div class="u-field"><input id="sale" type="number" min="0" step="1000" inputmode="numeric" placeholder="e.g. 120000" aria-label="Value sold"><button class="fx-btn" data-a="reportSale">Report sales</button></div></div>
- ${uSec('History','',`<div class="u-card u-list">${uTxRows(fxTxList(u))||fxEmpty('Nothing yet')}</div>`)}`;}
+ ${uSec('History',uSearch('Search history'),`<div class="u-card u-list">${uTxRows(fxTxList(u))||fxEmpty('Nothing yet')}</div>`)}`;}
 
 
 /* Invest page: open and trading marts as slides; only the investor's own purchases are listed */
@@ -5028,7 +5035,7 @@ function usPay(u){const due=dueFx(u),pend=pendingRemit(u);
   <div class="u-field"><input id="sale" type="number" min="0" step="1000" inputmode="numeric" placeholder="e.g. 120000" aria-label="Value sold"><button class="fx-btn" data-a="reportSale">${ic('check')}Report Sales</button></div>
   <div class="hy-leg"><div class="l1"><span><i></i>Goods Received</span><b class="num">${N(u.consigned)}</b><small>On consignment</small></div><div class="l2"><span><i></i>Audited Sales</span><b class="num">${N(u.sold)}</b><small>Recorded after audit</small></div><div class="l3"><span><i></i>Unsold On Shelf</span><b class="num">${N(u.consigned-u.sold)}</b><small>Still on consignment</small></div></div></div></div>
  ${cycState(u)?uSec('This Cycle','',cycCard(u)):''}
- ${uSec('Remittance History','',`<div class="u-card u-list">${uTxRows(fxTxList(u))||fxEmpty('Nothing yet')}</div>`)}`;}
+ ${uSec('Remittance History',uSearch('Search history'),`<div class="u-card u-list">${uTxRows(fxTxList(u))||fxEmpty('Nothing yet')}</div>`)}`;}
 Object.assign(A,{
  shopF:d=>{window.SHOPF=d.v;render();},
  cartClear:()=>{CART={};render();},
