@@ -589,6 +589,27 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
  .hw-steps{grid-template-columns:1fr;gap:14px}.hw-steps:before{display:block;left:31px;right:auto;top:20px;bottom:20px;width:2px;height:auto;background:linear-gradient(180deg,#9FD873,#2F5D1A)}
  .hw-steps li{flex-direction:row;align-items:flex-start;text-align:left;gap:14px}.hw-badge{flex:none}.hw-sc{margin-top:0;padding:16px}
  .hw-ret,.hw-dash{padding:20px;border-radius:22px}.hw-ret h3,.hw-dash h3{font-size:22px}.hw-kv dt{font-size:13px}.hw-kv dd{font-size:13.5px}}
+.hw-hero{margin:12px 12px 0;border-radius:28px;padding:44px 0 48px;background:radial-gradient(520px 300px at 88% 0%,#2C6420 0%,transparent 65%),radial-gradient(480px 300px at 0% 100%,#0A1C06 0%,transparent 70%),linear-gradient(165deg,#1D4516 0%,#143410 45%,#0C2208 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 40px rgba(12,34,8,.28)}
+.hw-hero:after{display:none}
+.hw-hero h1{font-size:clamp(28px,4.4vw,48px);margin:12px 0 10px}.hw-hero p{font-size:15.5px;line-height:1.5}
+.hw-chips div{border-radius:14px;border:1px solid rgba(200,239,162,.14);background:#2D6622;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.hw-chips div:nth-child(2){background:#235419}.hw-chips div:nth-child(3){background:#1A4312}
+.hw-ret{padding:20px;border-radius:24px;background:radial-gradient(360px 200px at 100% 0%,#2C6420 0%,transparent 65%),linear-gradient(165deg,#1D4516 0%,#143410 50%,#0C2208 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 34px rgba(12,34,8,.3)}
+.hw-ret h3{font-size:20px;margin:10px 0 12px}
+.hw-bars{height:72px;padding:8px 10px;margin-bottom:10px;border-radius:14px;background:#0C2208;border-color:rgba(200,239,162,.1)}
+.hw-bars i{border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#8FCB5E,#4F9A2C);box-shadow:none}
+.hw-bars .cap i{background:linear-gradient(180deg,#3F7A2A,#25551B)}
+.hw-bars span{font-size:9.5px}
+.hw-kv{grid-template-columns:1fr 1fr;gap:6px}
+.hw-kv div{flex-direction:column;gap:3px;padding:9px 12px;border-radius:12px;background:#2D6622;border-color:rgba(200,239,162,.12);justify-content:flex-start}
+.hw-kv div:nth-child(2){background:#265A1C}.hw-kv div:nth-child(3){background:#1F4D16}.hw-kv div:nth-child(4){background:#194111}
+.hw-kv dt{font-size:11.5px;color:rgba(255,255,255,.62)}.hw-kv dd{font-size:14px;text-align:left;white-space:nowrap}.hw-kv dt{white-space:nowrap}.hw-ret{align-self:start}
+.hw-kv .tot{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#4C9A33,#357A24);border-color:rgba(200,239,162,.4)}.hw-kv .tot dt{font-size:13px;color:rgba(255,255,255,.85)}.hw-kv .tot dd{font-size:17px}
+@media(max-width:560px){.hw-hero{margin:8px 8px 0;border-radius:22px;padding:26px 0 30px}.hw-hero h1{font-size:28px}.hw-hero p{font-size:14.5px}
+ .hw-chips{gap:6px;margin-top:14px}.hw-chips div{padding:8px 9px}.hw-chips b{font-size:14.5px}.hw-chips span{font-size:10.5px}
+ .hw-cta{margin-top:14px;gap:8px}.hw-cta .btn{padding:10px 16px;font-size:14px}
+ .hw-hg{gap:22px}.hw-art{max-width:200px}.hw-float{padding:8px 10px;border-radius:14px}.hw-float i{width:24px;height:24px}.hw-float b{font-size:15px}.hw-float span{font-size:11px}
+ .hw-ret{padding:16px;border-radius:20px}.hw-ret h3{font-size:18px}.hw-kv div{padding:8px 10px}.hw-kv dd{font-size:13px}.hw-kv dt{font-size:11px}.hw-kv .tot dd{font-size:16px}}
 </style>
 <title>Tafiki | Invest in Nigeria: co-own a FOODCORE Food Mart from ₦2M</title>
 <meta name="description" content="Co-own a FOODCORE food mart in Nigeria. Buy units from ₦2M in the staples on a supermarket's shelves in Ibadan and Lagos, with a target payout of 8.33% every 90 days and capital secured on real stock.">
@@ -2764,14 +2785,12 @@ h1,h2,h3,.sec-h h2{text-wrap:balance}
  .mnav.ddn-list.open a{font-size:15px;padding:12px 14px;border-radius:12px;opacity:1}
  .mnav.ddn-list.open a.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05)}}
 @media(max-width:860px){
- .site-h .mnav.ddn-list.open{gap:8px;padding:12px 14px 16px}
- .site-h .mnav.ddn-list.open a{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:600!important;padding:14px 18px;border-radius:16px;color:#173d14;background:#eef6e6;border:1px solid rgba(23,61,20,.08);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 2px 6px rgba(23,61,20,.06)}
+ .site-h .mnav.ddn-list.open{flex-direction:row!important;flex-wrap:wrap;gap:6px;padding:10px 14px 12px}
+ .site-h .mnav.ddn-list.open a{font-size:13.5px;font-weight:600!important;padding:7px 13px;border-radius:999px;color:#173d14;background:#eef6e6;border:1px solid rgba(23,61,20,.1)}
  .site-h .mnav.ddn-list.open a:nth-child(2){background:#e1f0d4}
  .site-h .mnav.ddn-list.open a:nth-child(3){background:#d3e9c1}
  .site-h .mnav.ddn-list.open a:nth-child(4){background:#c4e1ad}
- .site-h .mnav.ddn-list.open a::after{content:"\203A";font-size:20px;line-height:1;opacity:.55}
- .site-h .mnav.ddn-list.open a.on{background:linear-gradient(180deg,#2f7a22,#1c5416);color:#fff!important;border-color:#17440f;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 4px 10px rgba(23,61,20,.25)}
- .site-h .mnav.ddn-list.open a.on::after{opacity:.9}
+ .site-h .mnav.ddn-list.open a.on{background:linear-gradient(180deg,#2f7a22,#1c5416);color:#fff!important;border-color:#17440f;box-shadow:0 2px 6px rgba(23,61,20,.25)}
 }
 @media(max-width:900px){
  .ddn-portal{display:flex;padding:8px 12px 8px 16px}
