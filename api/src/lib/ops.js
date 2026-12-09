@@ -95,7 +95,10 @@ async function createDelivery({ kind, storeUserId, holdingId, packageId, cycle, 
   await notifyStage(d);
   return d;
 }
-async function linesForUnits(units) { const p = await getUnitPackage(); return p.items.map((i) => ({ sku: i.sku, name: i.name, size: i.size, brand: i.brand, qty: i.bags * units, unit_cost: i.cost })); }
+// The stock pack describes what one unit buys at today's unit price. A unit in an older package cost more, so it
+// buys proportionally more of the same mix (a ₦2,000,000 unit gets twice the ₦1,000,000 pack).
+async function linesForUnits(units, pkg) { const p = await getUnitPackage(); const v = require('./terms').packValue(p); const price = pkg && Number(pkg.unit_price) > 0 ? Number(pkg.unit_price) : v; const f = v > 0 ? price / v : 1;
+  return p.items.map((i) => ({ sku: i.sku, name: i.name, size: i.size, brand: i.brand, qty: Math.round(i.bags * units * f), unit_cost: i.cost })); }
 
 // When a package opens, each holding's stock is sent to the store.
 async function deliveriesForPackage(packageId, actor) {
@@ -106,7 +109,7 @@ async function deliveriesForPackage(packageId, actor) {
   if (!todo.length) return out;
   // one bundle for the whole mart: one order number, one truck; each stake keeps its own order
   const bundleCode = await newBundleCode(); const secret = randomCode(6);
-  for (const h of todo) out.push(await createDelivery({ kind: 'stake', storeUserId: p.store_user_id, holdingId: h.id, packageId, lines: await linesForUnits(h.units), code: 'SO-' + h.ref.replace('FC-', ''), bundleCode, secret }, actor));
+  for (const h of todo) out.push(await createDelivery({ kind: 'stake', storeUserId: p.store_user_id, holdingId: h.id, packageId, lines: await linesForUnits(h.units, p), code: 'SO-' + h.ref.replace('FC-', ''), bundleCode, secret }, actor));
   await notifyBundle(bundleCode);
   return out;
 }
@@ -278,14 +281,16 @@ async function releaseCycle(c, actor) {
     const pkgs = await db('packages').where({ store_user_id: c.store_user_id, stage: 'trading' });
     const hs = pkgs.length ? await db('holdings').whereIn('package_id', pkgs.map((p) => p.id)).whereIn('status', ['active', 'redeem']) : [];
     const unitValue = pack.items.reduce((a, i) => a + i.bags * i.cost, 0);
-    const total = hs.reduce((a, h) => a + h.units * unitValue, 0);
+    // how many of today's stock packs each holding stands for: a unit bought at an older, higher price holds more stock
+    const priceById = Object.fromEntries(pkgs.map((p) => [p.id, Number(p.unit_price) > 0 ? Number(p.unit_price) : unitValue])); const packs = (h) => (unitValue > 0 ? h.units * priceById[h.package_id] / unitValue : h.units);
+    const total = hs.reduce((a, h) => a + packs(h) * unitValue, 0);
     const f = total ? Math.min(1, Number(c.audited_value || 0) / total) : 0;
     let made = 0;
     // Share each product's bags across holdings by units, largest remainder first, so the bags sent add up
     // exactly to what was sold (rounding per holding would over- or under-send).
     const share = {};
     for (const i of pack.items) {
-      const want = hs.map((h) => i.bags * h.units * f); const target = Math.round(want.reduce((a, x) => a + x, 0));
+      const want = hs.map((h) => i.bags * packs(h) * f); const target = Math.round(want.reduce((a, x) => a + x, 0));
       const q = want.map(Math.floor); let left = target - q.reduce((a, x) => a + x, 0);
       want.map((x, k) => [x - Math.floor(x), k]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([, k]) => { if (left > 0) { q[k]++; left--; } });
       share[i.sku] = q;

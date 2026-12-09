@@ -30,8 +30,9 @@ async function calculate(packageId, profitIn) {
   if (!units) throw bad('No units are earning in this package.');
   const profit = Math.max(0, Math.round(Number(profitIn) || 0));
   const tax = Math.round(profit * (t.citRate + t.devLevy));
-  const targetPerUnit = Math.round(t.unitPrice * t.targetPerCycle);
-  const capLeft = Math.max(0, Math.round(t.unitPrice * t.capPct) - (await paidPerUnitLastYear(packageId)));
+  const unitPrice = require('./terms').priceOf(p, t); // the target and the yearly cap follow this package's own unit price
+  const targetPerUnit = Math.round(unitPrice * t.targetPerCycle);
+  const capLeft = Math.max(0, Math.round(unitPrice * t.capPct) - (await paidPerUnitLastYear(packageId)));
   const perUnitLimit = Math.min(targetPerUnit, capLeft);
   const capped = perUnitLimit < targetPerUnit;
   const target = perUnitLimit * units;
@@ -41,7 +42,7 @@ async function calculate(packageId, profitIn) {
   const perUnit = Math.floor(pool / units); const investorsTotal = perUnit * units; left += pool - investorsTotal; // rounding stays in the business
   const reserveAdded = Math.min(left, Math.round(profit * t.reservePct)); left -= reserveAdded;
   const company = Math.min(left, Math.round(profit * t.companyPct)); left -= company;
-  return { packageId, packageName: p.name, units, profit, tax, taxRate: t.citRate + t.devLevy, targetPerUnit, perUnit, investorsTotal, reserveBefore: reserve, reserveUsed, reserveAdded, reserveAfter: reserve - reserveUsed + reserveAdded, company, operations: left, capped, holdings: hs.map((h) => ({ id: h.id, ref: h.ref, userId: h.user_id, units: h.units, amount: h.units * perUnit })) };
+  return { packageId, packageName: p.name, unitPrice, units, profit, tax, taxRate: t.citRate + t.devLevy, targetPerUnit, perUnit, investorsTotal, reserveBefore: reserve, reserveUsed, reserveAdded, reserveAfter: reserve - reserveUsed + reserveAdded, company, operations: left, capped, holdings: hs.map((h) => ({ id: h.id, ref: h.ref, userId: h.user_id, units: h.units, amount: h.units * perUnit })) };
 }
 async function run(packageId, profit, actor, note) {
   const db = getDb(); const t = await getTerms(); const c = await calculate(packageId, profit);

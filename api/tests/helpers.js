@@ -20,7 +20,12 @@ async function setup(opts = {}) {
     k = knexLib({ client: 'mysql2', connection: { ...conn, database: name }, migrations: require('../knexfile').migrations });
   } else k = knexLib({ ...require('../knexfile'), connection: { filename: process.env.TEST_DB_FILE || ':memory:' }, pool: { min: 1, max: 1 } }); // TEST_DB_FILE keeps the result for a look in the browser
   setDb(k); await k.migrate.latest();
-  if (!opts.membershipFee) await k('settings').insert({ key: 'terms', value: JSON.stringify({ membershipFee: 0 }) });
+  // The suites written before the ₦1,000,000 unit test rules that do not depend on the price, with figures worked out
+  // at 40 units of ₦2,000,000. They keep those terms; pass { newTerms: true } for today's 50 units of ₦1,000,000.
+  const legacy = opts.newTerms ? {} : { unitPrice: 2000000, unitsPerPackage: 40 };
+  const tv = { ...legacy, ...(opts.membershipFee ? {} : { membershipFee: 0 }) };
+  if (Object.keys(tv).length) await k('settings').insert({ key: 'terms', value: JSON.stringify(tv) });
+  if (!opts.newTerms) await k('settings').insert({ key: 'unit_package', value: JSON.stringify({ items: [{ sku: 'garri-5', name: 'Garri', brand: 'FOODCORE', size: '5 kg', bags: 500, cost: 2000 }, { sku: 'elubo-5', name: 'Elubo (yam flour)', brand: 'FOODCORE', size: '5 kg', bags: 200, cost: 5000 }] }) });
   const app = createApp();
   return { app, db: k };
 }

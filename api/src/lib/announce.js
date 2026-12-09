@@ -21,13 +21,13 @@ async function claim(packageId) {
   return { p, list };
 }
 async function deliver({ p, list }, actor) {
-  const t = await getTerms(); const place = [p.area, p.city].filter(Boolean).join(', '); let sent = 0;
+  const t = await getTerms(); const price = require('./terms').priceOf(p, t); const place = [p.area, p.city].filter(Boolean).join(', '); let sent = 0;
   for (const u of list) {
     try {
       await sendEmail({ to: u.email, name: K.first(u), category: 'units', ref: p.id, subject: `Now open: ${p.name}`, title: 'A new FOODCORE Mart is open',
-        lead: `**${p.name}**${place ? ` in ${place}` : ''} is now open for members. There are **${t.unitsPerPackage} units** at **${K.N(t.unitPrice)}** each, on a first come, first served basis.`,
-        hero: { label: 'Now open', value: p.name, sub: `${t.unitsPerPackage} units · ${K.N(t.unitPrice)} per unit` },
-        blocks: [{ type: 'kv', title: 'About this mart', rows: [['FOODCORE Mart', p.name], ['Location', place], ['Units', `${t.unitsPerPackage}`], ['Price per unit', K.N(t.unitPrice)], ['Planned opening', p.target_open || '']] }],
+        lead: `**${p.name}**${place ? ` in ${place}` : ''} is now open for members. There are **${p.units_total} units** at **${K.N(price)}** each, on a first come, first served basis.`,
+        hero: { label: 'Now open', value: p.name, sub: `${p.units_total} units · ${K.N(price)} per unit` },
+        blocks: [{ type: 'kv', title: 'About this mart', rows: [['FOODCORE Mart', p.name], ['Location', place], ['Units', `${p.units_total}`], ['Price per unit', K.N(price)], ['Planned opening', p.target_open || '']] }],
         next: ['Open the mart on Tafiki to read its details and the terms.', 'Choose your units, sign on screen and pay.', 'Units are held for you only once you start checkout.'],
         cta: { label: 'See open marts', url: K.link('invest') } });
       sent++;

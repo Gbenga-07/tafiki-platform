@@ -1,10 +1,10 @@
 # Tafiki
 
-> Tafiki is a Nigerian food logistics and investment platform. Members co-own the stock of FOODCORE supermarkets (FOODCORE Marts) in Ibadan and Lagos through FOODCORE Mart Units: ₦2M a unit, 40 units a mart, a target payout of 8.33% every 90 days, with capital secured on real shelf stock. Relevant to searches for investing in Nigeria, agritech investment, food tech investment and farm-to-shelf food investment in Nigeria.
+> Tafiki is a Nigerian food logistics and investment platform. Members co-own the stock of FOODCORE supermarkets (FOODCORE Marts) in Ibadan and Lagos through FOODCORE Mart Units: ₦1M a unit, 50 units a mart, a target payout of 8.33% every 90 days, with capital secured on real shelf stock. Relevant to searches for investing in Nigeria, agritech investment, food tech investment and farm-to-shelf food investment in Nigeria.
 
 ## Key facts
 
-- Unit price: ₦2,000,000. Units per mart: 40 (₦80M of stock per full mart). Buy 1 to 40 units.
+- Unit price: ₦1,000,000. Units per mart: 50 (₦50M of stock per full mart). Buy 1 to 50 units.
 - Target return: 8.33% of capital every 90 days (33.33% a year). Targets, not guaranteed; capped below 35% a year; paid from realised profit.
 - Protection: 100% of unit capital buys saleable stock; stock plus cash kept at no less than 110% of unit capital; charge registered on the National Collateral Registry and held by an independent trustee; dedicated takings account; trustee step-in rights; Leadway Assurance goods-in-transit insurance; recourse limited to that mart.
 - Term: 12-month minimum hold, then 90 days' notice to redeem at a cycle close.
@@ -17,8 +17,8 @@
 ## Pages
 
 - [Home](https://tafiki.com/): co-own a FOODCORE Mart, open marts, packages and protection
-- [Invest in Nigeria](https://tafiki.com/invest-in-nigeria/): A complete guide to investing in Nigeria's food retail: why food spending is so steady, how FOODCORE Mart Units work, packages from ₦2M, step-by-step investing, protection, fees and risks.
-- [Agritech investment](https://tafiki.com/agritech-investment-nigeria/): How Tafiki applies technology to Nigeria's food supply chain, where losses and middlemen eat into value, and how investors earn from the stock it moves through FOODCORE Mart Units from ₦2M.
+- [Invest in Nigeria](https://tafiki.com/invest-in-nigeria/): A complete guide to investing in Nigeria's food retail: why food spending is so steady, how FOODCORE Mart Units work, packages from ₦1M, step-by-step investing, protection, fees and risks.
+- [Agritech investment](https://tafiki.com/agritech-investment-nigeria/): How Tafiki applies technology to Nigeria's food supply chain, where losses and middlemen eat into value, and how investors earn from the stock it moves through FOODCORE Mart Units from ₦1M.
 - [Food tech investment](https://tafiki.com/food-tech-investment-nigeria/): Tafiki is Nigerian food tech you can see on the shelf: every bag tracked from processor to till, every sale recorded, and investor capital tied to real stock. How it works, what you see, the terms and the risks.
 - [Farm investment](https://tafiki.com/farm-investment-nigeria/): Thinking about a farm investment in Nigeria? How farm schemes and FOODCORE Mart Units differ, the questions to ask before any food or farm investment, and the warning signs regulators highlight.
 - [FAQ](https://tafiki.com/faq/): answers on cost, returns, protection, lock-in, payouts and risks
@@ -31,11 +31,11 @@ Tafiki is a food logistics and investment platform. It moves Made-in-Nigeria sta
 
 ### What are FOODCORE Mart Units?
 
-A FOODCORE Mart Unit is a ₦2 million stake in the stock of one FOODCORE Mart. Each mart has 40 units, so a fully funded mart holds ₦80 million of staples. FOODCORE owns and runs the shop; unit holders own a stake in the stock, receive a payout every 90 days and get a Certificate of Stake in their name.
+A FOODCORE Mart Unit is a ₦1 million stake in the stock of one FOODCORE Mart. Each mart has 50 units, so a fully funded mart holds ₦50 million of staples. FOODCORE owns and runs the shop; unit holders own a stake in the stock, receive a payout every 90 days and get a Certificate of Stake in their name.
 
 ### How much do I need to start investing?
 
-One unit costs ₦2 million, and you can buy any number from 1 to 40 in a mart. Investing is open to members of FOODCORE Cooperative Limited: creating an account makes you a member. A yearly membership fee of ₦50,000 is added once to your first stake and then once a year. The fee is non-refundable and earns no returns.
+One unit costs ₦1 million, and you can buy any number from 1 to 50 in a mart. Investing is open to members of FOODCORE Cooperative Limited: creating an account makes you a member. A yearly membership fee of ₦50,000 is added once to your first stake and then once a year. The fee is non-refundable and earns no returns.
 
 ### How do I start?
 
@@ -47,11 +47,11 @@ Any adult who becomes a member of FOODCORE Cooperative Limited by creating a Taf
 
 ### What return can I expect?
 
-The target is 8.33% of your unit capital every 90 days, which is 33.33% a year. On one ₦2M unit that is about ₦166,667 a quarter and ₦666,667 a year. Returns are targets, not guaranteed: payouts come from realised profit, a slow quarter can pay less, and payouts are capped below 35% a year.
+The target is 8.33% of your unit capital every 90 days, which is 33.33% a year. On one ₦1M unit that is about ₦83,333 a quarter and ₦333,333 a year. Returns are targets, not guaranteed: payouts come from realised profit, a slow quarter can pay less, and payouts are capped below 35% a year.
 
 ### Where does the return come from?
 
-FOODCORE Marts buy staples at producer prices, sell them at a 15% mark-up and restock every month. On Tafiki's model figures a full mart with ₦80M of stock makes about ₦36M profit a quarter, which covers what unit holders are owed about 3.6 times after tax. Unit holders are paid first from each quarter's profit. These are model figures per mart, not guarantees.
+FOODCORE Marts buy staples at producer prices, sell them at a 15% mark-up and restock every month. On Tafiki's model figures a full mart with ₦50M of stock makes about ₦22.5M profit a quarter, which covers what unit holders are owed about 3.6 times after tax. Unit holders are paid first from each quarter's profit. These are model figures per mart, not guarantees.
 
 ### How are payouts made?
 
@@ -59,7 +59,7 @@ Every 90 days you receive a payout to your Tafiki wallet together with a sales r
 
 ### When does my first payout arrive?
 
-Your mart starts trading once all 40 units are filled and FOODCORE has fitted it out and stocked it. The first payout comes at the end of the first 90-day trade cycle after that.
+Your mart starts trading once all 50 units are filled and FOODCORE has fitted it out and stocked it. The first payout comes at the end of the first 90-day trade cycle after that.
 
 ### How long is my money tied up?
 
@@ -71,7 +71,7 @@ Unit money buys saleable stock only, never fit-out, rent or salaries. Stock plus
 
 ### What happens to my money before the mart opens?
 
-It is held in a trustee-controlled escrow account until all 40 units in the mart are filled. Only then does it buy stock for that mart.
+It is held in a trustee-controlled escrow account until all 50 units in the mart are filled. Only then does it buy stock for that mart.
 
 ### What are the risks?
 
@@ -83,7 +83,7 @@ Yes. Each mart is a real FOODCORE supermarket with an address in Ibadan or Lagos
 
 ### How do I pay for units?
 
-You choose a mart and a number of units, sign the unit subscription and security agreement on screen, then pay online by card, bank transfer or USSD, or by bank transfer to the escrow account. The money is held in a trustee-controlled escrow account until all 40 units in the mart are filled.
+You choose a mart and a number of units, sign the unit subscription and security agreement on screen, then pay online by card, bank transfer or USSD, or by bank transfer to the escrow account. The money is held in a trustee-controlled escrow account until all 50 units in the mart are filled.
 
 ### What fees are there?
 

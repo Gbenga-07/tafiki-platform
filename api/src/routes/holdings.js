@@ -61,7 +61,7 @@ r.post('/', async (req, res) => {
     const open = p.units_total - (await units.unitsTaken(p.id, trx));
     if (d.units > open) throw bad(open ? `Only ${open} unit${open > 1 ? 's are' : ' is'} still open in ${p.name}.` : `${p.name} has no units left.`);
     ref = 'FC-' + (await counters.next('holding', 1001, trx));
-    await trx('holdings').insert({ id, ref, user_id: u.id, package_id: p.id, units: d.units, amount: d.units * terms.unitPrice, status: 'unpaid', reserved_until: addMinutes(now(), terms.checkoutMinutes || 30), signed_name: d.signedName, signed_at: now(), agreement_version: config.termsVersion });
+    await trx('holdings').insert({ id, ref, user_id: u.id, package_id: p.id, units: d.units, amount: d.units * require('../lib/terms').priceOf(p, terms), status: 'unpaid', reserved_until: addMinutes(now(), terms.checkoutMinutes || 30), signed_name: d.signedName, signed_at: now(), agreement_version: config.termsVersion });
   }));
   await activity.log({ type: 'user', id: u.id }, 'units.checkout_started', { type: 'holding', id }, { ref, units: d.units, method: d.method || 'not chosen yet' });
   let h = await db('holdings').where({ id }).first();
