@@ -147,7 +147,7 @@ const STG=[['signup','Members','#5BA9F2'],['verify','To verify','#B9F46B'],['pay
 const SC=Object.fromEntries(STG.map(s=>[s[0],s[2]])),SOLD=['reserved','active','redeem'],DST=['Pending','Picked up','In transit','Delivered'];
 const D=new Set(),dirty=(...k)=>k.forEach(x=>D.add(x)),ALL=['top','pipe','money','mart','queue','scan','feed','truck','flow','heat','tick'];
 const S={sel:null,mtab:'units',ptab:'cap',stab:'all',sort:['fill',-1],ftype:'all',qtab:'pay',hover:{},cnt:{},last:'',sync:0};
-let DB=null,U={},marts=[],queue=[],kyc=[],feed=[],trucks=[],P=2e6,NU=40,prevCell={};
+let DB=null,U={},marts=[],queue=[],kyc=[],feed=[],trucks=[],P=1e6,NU=50,prevCell={};
 const mart=id=>marts.find(m=>m.id===id)||marts[0],soldN=m=>m.conf,cellN=(m,st)=>m.u.filter(x=>x&&x.st===st).length;
 const fkind=t=>/^Payout/.test(t)?'payout':/^Unit payment/.test(t)?'pay':/^Remittance/.test(t)?'sale':/^Withdrawal/.test(t)?'out':/Referral/.test(t)?'bonus':'other';
 /* ---------- data in ---------- */

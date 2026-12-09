@@ -267,7 +267,7 @@ let API_BASE=((document.querySelector('meta[name="tafiki-api"]')||{}).content||'
 const CONSOLE_URL=((document.querySelector('meta[name="tafiki-console"]')||{}).content||'');
 let LIVE=!!API_BASE;
 window.CC_APP=true;
-let S={st:{markup:.15,slotPrice:2000000,slotsPerStore:40,qRate:1/12,cycleDays:90},users:[],stores:[],holdings:[],deliveries:[],remits:[],sreps:[],recs:{},payouts:[]};
+let S={st:{markup:.15,slotPrice:1000000,slotsPerStore:50,qRate:1/12,cycleDays:90},users:[],stores:[],holdings:[],deliveries:[],remits:[],sreps:[],recs:{},payouts:[]};
 const APP={state:LIVE?'boot':'ready',admin:null,err:'',step:1,ticket:null,loadedAt:null,busy:false};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const SKUS=[
@@ -319,11 +319,11 @@ async function signIn(e){e.preventDefault();APP.err='';const v=id=>(document.get
 async function signOut(){try{await API('/api/admin/auth/logout',{method:'POST'});}catch(e){}APP.admin=null;APP.state='login';APP.step=1;render();}
 /* ---------- demo: records shaped exactly like the backend's ---------- */
 function demoState(){let sd=20261203;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const DAY=864e5,now=Date.now(),iso=t=>new Date(t).toISOString();
- const st={markup:.15,slotPrice:2000000,slotsPerStore:40,qRate:1/12,cycleDays:90};
+ const st={markup:.15,slotPrice:1000000,slotsPerStore:50,qRate:1/12,cycleDays:90};
  const M=[['bodija','FOODCORE Bodija','Bodija Market junction','Ibadan','2026-08-01',2.55],['ojoo','FOODCORE Ojoo','Ojoo bus terminal','Ibadan','2026-09-01',2.3],['dugbe','FOODCORE Dugbe','Dugbe market roundabout','Ibadan','2026-09-15',2.05],['ketu','FOODCORE Ketu','Ketu–Mile 12 junction','Lagos','2026-10-01',2.75]];
  const users=[],stores=[],deliveries=[],remits=[],sreps=[],recs={},payouts=[];let tr=2030,rm=5200,dl=1;
  M.forEach(([id,shop,area,city,open,rate],mi)=>{const u={id:'r-'+id,name:shop+' manager',role:'retailer',shop,area,city,joined:open,status:'active',_cycles:[]};users.push(u);
-  const s={id,name:shop,area,city,stage:'trading',opened:open,shopId:u.id,_total:40,_confirmed:40,stock:{},counted:null};stores.push(s);
+  const s={id,name:shop,area,city,stage:'trading',opened:open,shopId:u.id,_total:50,_confirmed:50,stock:{},counted:null};stores.push(s);
   const t0=Date.parse(open+'T08:00:00Z');const stakeLines=SKUS.map(k=>({sku:k.id,qty:Math.round(80e6*.75*k.w/k.cost)}));
   deliveries.push({id:'d'+(dl++),code:'TR-'+(tr++),toType:'shop',toId:u.id,kind:'stake',lines:stakeLines,status:3,log:[[0,iso(t0-5*DAY)],[1,iso(t0-4*DAY)],[2,iso(t0-3*DAY)],[3,iso(t0-2*DAY)]]});
   let sold=0;for(let k=1;;k++){const start=t0+(k-1)*30*DAY,auditAt=start+28*DAY,restockAt=start+30*DAY;if(start>now)break;u._cycles.push({k,start,auditAt,restockAt});
@@ -332,14 +332,14 @@ function demoState(){let sd=20261203;const rnd=()=>(sd=sd*16807%2147483647)/2147
     deliveries.push({id:'d'+(dl++),code:'TR-'+(tr++),toType:'shop',toId:u.id,lines:rl,status:stage,log:[[0,iso(restockAt-DAY)]].concat(stage>=2?[[2,iso(restockAt)]]:[]).concat(stage===3?[[3,iso(rs)]]:[])});}
    else{const subN=Math.floor((now-start)/(7*DAY));for(let w=1;w<=subN;w++)sreps.push({id:'sr'+id+w,userId:u.id,amount:Math.round(rate*1e6*7*(.9+rnd()*.2)),at:iso(start+w*7*DAY),status:'submitted'});}}
   let paid=0;const short=id==='ketu'?.86:1;for(let t=t0+7*DAY;t<=now;t+=7*DAY){const due=Math.round(rate*1e6*7*(.95+rnd()*.1)*short);const late=now-t<3*DAY&&mi%2===0;remits.push({id:'rm'+rm,ref:'RM-'+(rm++),userId:u.id,date:iso(t),settledAt:late?null:iso(t+DAY),amount:due,status:late?'pending':'confirmed'});if(!late)paid+=due;}
-  for(let c=1;t0+c*90*DAY<=now;c++)payouts.push({id:'p'+id+c,storeId:id,date:new Date(t0+c*90*DAY).toISOString().slice(0,10),pool:Math.round(40*2000000/12),cycle:c,units:40,perUnit:Math.round(2000000/12),profit:Math.round(40*2000000/12/.1389),tax:Math.round(40*2000000/12/.1389*.34),reserve:Math.round(40*2000000/12/.1389*.1),company:Math.round(40*2000000/12/.1389*.101),ops:Math.round(40*2000000/12/.1389*.32)});
+  for(let c=1;t0+c*90*DAY<=now;c++)payouts.push({id:'p'+id+c,storeId:id,date:new Date(t0+c*90*DAY).toISOString().slice(0,10),pool:Math.round(50*1000000/12),cycle:c,units:50,perUnit:Math.round(1000000/12),profit:Math.round(50*1000000/12/.1389),tax:Math.round(50*1000000/12/.1389*.34),reserve:Math.round(50*1000000/12/.1389*.1),company:Math.round(50*1000000/12/.1389*.101),ops:Math.round(50*1000000/12/.1389*.32)});
   const rec=deliveries.filter(d=>d.toId===u.id&&d.status===3).reduce((a,d)=>a+dValue(d),0);u.consigned=rec;u.sold=sold;u.remitted=Math.min(paid,sold+rate*1e6*3);u.limit=rec;
   const shelf=Math.max(0,rec-sold*(1-1/6));SKUS.forEach(k=>{s.stock[k.id]=Math.max(0,Math.round(shelf*k.w*(.35+rnd()*1.1)/k.cost));});s.counted=new Date(now-((mi*5+3)%20)*DAY).toISOString().slice(0,10);});
- [['iwo','FOODCORE Iwo Road','Ibadan','Feb 2027',27],['agbowo','FOODCORE Agbowo','Ibadan','Q2 2027',22],['yaba','FOODCORE Yaba','Lagos Mainland','Q2 2027',6],['ikeja','FOODCORE Ikeja','Lagos','Q3 2027',7]].forEach(([id,name,city,target,n])=>stores.push({id,name,city,stage:'funding',target,shopId:null,_total:40,_confirmed:n,stock:{}}));
+ [['iwo','FOODCORE Iwo Road','Ibadan','Feb 2027',27],['agbowo','FOODCORE Agbowo','Ibadan','Q2 2027',22],['yaba','FOODCORE Yaba','Lagos Mainland','Q2 2027',6],['ikeja','FOODCORE Ikeja','Lagos','Q3 2027',7]].forEach(([id,name,city,target,n])=>stores.push({id,name,city,stage:'funding',target,shopId:null,_total:50,_confirmed:n,stock:{}}));
  /* members and their stakes, so the Analytics tab has a history to show */
  const holdings=[],ref=[];const day=t=>new Date(t).toISOString().slice(0,10);let mn=0;
  const member=(t)=>{const m={id:'m'+(++mn),name:'Member '+mn,role:'investor',joined:day(t),kyc:'verified',status:'active'};users.push(m);return m;};
- const pool=[];stores.forEach(s=>{const n=s.stage==='trading'?40:s._confirmed,end=s.stage==='trading'?Date.parse(s.opened+'T08:00:00Z')-6*DAY:now,len=s.stage==='trading'?(25+Math.round(rnd()*30)):(10+n*1.6);
+ const pool=[];stores.forEach(s=>{const n=s.stage==='trading'?50:s._confirmed,end=s.stage==='trading'?Date.parse(s.opened+'T08:00:00Z')-6*DAY:now,len=s.stage==='trading'?(25+Math.round(rnd()*30)):(10+n*1.6);
   for(let i=0;i<n;i++){const paid=end-len*DAY*(1-i/Math.max(1,n))-rnd()*DAY;let m=pool.length>12&&rnd()<.18?pool[Math.floor(rnd()*pool.length)]:null;if(!m){m=member(paid-(1+rnd()*18)*DAY);pool.push(m);if(pool.length>4&&rnd()<.32)ref.push({by:pool[Math.floor(rnd()*(pool.length-1))].id,to:m.id,bought:true,bonus:30000,status:s.stage==='trading'?'released':'credited'});}
    holdings.push({id:'h'+holdings.length,storeId:s.id,userId:m.id,slots:1,method:rnd()<.42?'card':'transfer',status:s.stage==='trading'?'active':'paid',at:day(paid-DAY*(.2+rnd())),paidAt:day(paid)});}});
  for(let i=0;i<46;i++){const m=member(now-rnd()*120*DAY);m.kyc=i<24?'verified':i<36?'pending':'none';if(i<9)holdings.push({id:'hr'+i,storeId:stores[stores.length-1].id,userId:m.id,slots:1,status:'reserved',at:day(now-rnd()*5*DAY),paidAt:null});if(rnd()<.3&&pool.length)ref.push({by:pool[Math.floor(rnd()*pool.length)].id,to:m.id,bought:false,bonus:0});}
@@ -419,7 +419,7 @@ function pos(u){const iss=+u.consigned||0,sold=+u.sold||0,rem=+u.remitted||0;con
  let cyc=null;try{cyc=typeof cycOf==='function'?cycOf(u):null;}catch(e){}
  const d60=agg([u],TD()-59,TD()).s/60;const pend=(S.remits||[]).filter(x=>x.userId===u.id&&x.status==='pending').reduce((a,x)=>a+(+x.amount||0),0);
  const lastRem=(S.remits||[]).filter(x=>x.userId===u.id&&x.status==='confirmed').map(x=>D(x.settledAt||x.date)).filter(x=>x!=null).sort((a,b)=>b-a)[0];
- const ps=pkgs(u),units=ps.reduce((a,s)=>a+slots(s),0),cap=ps.length*((S.st&&S.st.slotsPerStore)||40);
+ const ps=pkgs(u),units=ps.reduce((a,s)=>a+slots(s),0),cap=ps.length*((S.st&&S.st.slotsPerStore)||50);
  const stock={};let stockCost=0,counted=null,low=[];ps.forEach(s=>{Object.entries(s.stock||{}).forEach(([k,q])=>{stock[k]=(stock[k]||0)+(+q||0);const kk=skuOf(k);if(kk)stockCost+=(+q||0)*kk.cost;});const c=D(s.counted);if(c!=null&&(counted==null||c>counted))counted=c;});
  try{SKUS.forEach(k=>{const q=stock[k.id]||0;if(ps.some(s=>s.stage==='trading')&&q<k.reorder*ps.filter(s=>s.stage==='trading').length)low.push(k);});}catch(e){}
  const lastCycle=recs().filter(x=>x.shopId===u.id).sort((a,b)=>D(b.auditAt)-D(a.auditAt))[0];
@@ -525,7 +525,7 @@ function vFin(us){const f0=first(),fa=CCS.gr,lim={d:[TD()-29,TD()],w:[TD()-83,TD
  ${fa==='l'?'':card('Sales against remittances, '+gl2,'hover a column for figures',cols(buckets(x0,lim[1],fa),us),lg([['cc-a','Sales audited'],['cc-b','Remitted']]))}
  ${card('Financial statement, '+gl2,'newest first'+(fa==='d'?' · last 30 days':fa==='w'?' · last 12 weeks':''),`<div class="cc-tw cc-ftab"><table><thead><tr><th>Period</th><th class="r">Sales</th><th class="r">Cost of goods</th><th class="r">Gross profit</th><th class="r">Margin</th><th class="r">Remitted</th><th class="r">Deficit</th><th class="r">Re-supply</th><th class="r">Payouts</th><th class="r">Net cash</th></tr></thead><tbody>${frows}</tbody></table></div><div class="cc-cards">${fcards}</div><p class="cc-note">Sales are each mart’s audited sales, dated at its day-28 audit. Remitted counts confirmed remittances only. Re-supply is stock delivered, funded by unit capital and released after reconciliation, so net cash = remitted − unit-holder payouts. Mart running costs sit with FOODCORE Marts and are not in this ledger.</p>`)}`;}
 /* ---------- MARTS ---------- */
-function vMarts(){const ps=marts().map(pos);const pipe=S.stores.filter(s=>s.stage!=='trading');const per=(S.st&&S.st.slotsPerStore)||40,price=(S.st&&S.st.slotPrice)||2e6;
+function vMarts(){const ps=marts().map(pos);const pipe=S.stores.filter(s=>s.stage!=='trading');const per=(S.st&&S.st.slotsPerStore)||50,price=(S.st&&S.st.slotPrice)||1e6;
  return `<div class="cc-g cc-outs">${ps.map(p=>{const st=status(p);return `<div class="cc-gl"><div class="cc-oc"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="display:flex;gap:10px;align-items:center"><span class="cc-av" style="background-color:${col(p.u)}">${E(ini(p.u))}</span><h3>${E(nm(p.u))}</h3></div>${chip(st)}</div><div class="meta">${E(p.u.area||p.u.city||'')}${p.u.joined?' · since '+dtx(D(p.u.joined)):''}</div><div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">${ring(p.sold?p.rem/p.sold:0,76,'#C8EFA2','rgba(255,255,255,.15)',p.sold?Math.round(Math.min(1,p.rem/p.sold)*100)+'%':'—','collected','#fff')}<div class="meta" style="margin:0">${p.cap?`${p.units} of ${p.cap} units funded<br>${M(p.units*price)} stock capital`:'No investment package linked'}</div></div><dl><dt>Sold, all time</dt><dd>${M(p.sold)}</dd><dt>Remitted</dt><dd>${M(p.rem)}</dd><dt>Deficit (sales)</dt><dd>${M(p.def)}</dd><dt>Exposure (stock)</dt><dd>${M(p.exp)}</dd><dt>On shelf</dt><dd>${M(p.shelf)}</dd><dt>Next restock</dt><dd>${p.cyc&&p.cyc.restockAt?dsx(Math.floor(p.cyc.restockAt/864e5)):'—'}</dd></dl></div></div>`;}).join('')}
  ${pipe.map(s=>{const u=slots(s);return `<div class="cc-card"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${E(s.name)}</h3><span class="cc-chip warn">${s.stage==='funding'?'Funding':E(s.stage||'')}</span></div><p class="cc-note" style="margin:2px 0 12px">${E(s.city||'')}${s.target?' · opens '+E(s.target):''}</p><div style="display:flex;gap:14px;align-items:center">${ring(u/per,76,'#3E7A1E','#E3EBD9',u+'/'+per,'units','#16260C')}<p class="cc-note" style="margin:0">${M(u*price)} raised of ${M(per*price)}<br>${per-u} units still open</p></div></div>`;}).join('')}</div>`;}
 /* ---------- ANALYTICS: growth, funding, mart performance, payouts, referrals (lifetime, by month) ---------- */
@@ -546,7 +546,7 @@ const anKey=items=>`<dl class="an-key">${items.map(([k,v])=>`<div><dt>${k}</dt><
 const anT=(l,v,sub)=>`<div class="cc-card an-t"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
 const med=a=>{const b=a.filter(x=>x!=null&&!isNaN(x)).sort((x,y)=>x-y);return b.length?b[Math.floor((b.length-1)/2)]:null;};
 const avgOf=a=>{const b=a.filter(x=>x!=null&&!isNaN(x));return b.length?b.reduce((x,y)=>x+y,0)/b.length:null;};
-function vAnalytics(){const inv=S.users.filter(u=>u.role==='investor'&&u.status!=='closed'),H=(S.holdings||[]).filter(h=>h.status!=='cancelled'),P=S.payouts||[],price=(S.st&&S.st.slotPrice)||2e6,per=(S.st&&S.st.slotsPerStore)||40,cyD=(S.st&&S.st.cycleDays)||90;
+function vAnalytics(){const inv=S.users.filter(u=>u.role==='investor'&&u.status!=='closed'),H=(S.holdings||[]).filter(h=>h.status!=='cancelled'),P=S.payouts||[],price=(S.st&&S.st.slotPrice)||1e6,per=(S.st&&S.st.slotsPerStore)||50,cyD=(S.st&&S.st.cycleDays)||90;
  const paidH=H.filter(h=>h.paidAt),stakes=paidH.reduce((a,h)=>a+(+h.slots||1),0),cap=S.stores.length*per,ver=inv.filter(u=>u.kyc==='verified').length;
  const days=[...inv.map(u=>D(u.joined)),...paidH.map(h=>D(h.paidAt))].filter(x=>x!=null),f0=days.length?Math.min(...days):TD(),bk=buckets(f0,TD(),'m');
  const tm=bk[bk.length-1],joinedNow=inv.filter(u=>{const d=D(u.joined);return d!=null&&d>=tm[0];}).length;

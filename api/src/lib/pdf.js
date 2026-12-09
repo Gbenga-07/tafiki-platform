@@ -113,9 +113,9 @@ async function certificatePdf(c) {
   cells.forEach(([l, v], i) => { const x = CX + i * cw; doc.rect(x + 2, mm(112), cw - 4, mm(18)).fill(SOFT); txt(l.toUpperCase(), x + mm(4), mm(115.5), { b: 1, s: 6.5, c: MU, cs: 0.5, w: cw - mm(7) }); txt(String(v), x + mm(4), mm(121.5), { b: 1, s: String(v).length > 16 ? 8 : 9.5, c: INK, w: cw - mm(7), lb: false }); });
   // unit grid: this holder's units, other confirmed units, open units
   txt('Your units in this mart', CX, mm(137), { b: 1, s: 8, c: MU });
-  const total = c.totalUnits || 40, mine = c.units, others = Math.max(0, (c.confirmedInMart || mine) - mine);
-  for (let i = 0; i < total; i++) { const x = CX + (i % 8) * mm(5.4), y = mm(141) + Math.floor(i / 8) * mm(5.4); if (i < mine) doc.rect(x, y, mm(4.4), mm(4.4)).fill(O); else if (i < mine + others) doc.rect(x, y, mm(4.4), mm(4.4)).fill(G); else doc.rect(x, y, mm(4.4), mm(4.4)).lineWidth(0.8).strokeColor('#C5D2B5').stroke(); }
-  const gy = mm(141) + Math.ceil(total / 8) * mm(5.4) + mm(2);
+  const total = c.totalUnits || 50, cols = total > 40 ? 10 : 8, mine = c.units, others = Math.max(0, (c.confirmedInMart || mine) - mine);
+  for (let i = 0; i < total; i++) { const x = CX + (i % cols) * mm(5.4), y = mm(141) + Math.floor(i / cols) * mm(5.4); if (i < mine) doc.rect(x, y, mm(4.4), mm(4.4)).fill(O); else if (i < mine + others) doc.rect(x, y, mm(4.4), mm(4.4)).fill(G); else doc.rect(x, y, mm(4.4), mm(4.4)).lineWidth(0.8).strokeColor('#C5D2B5').stroke(); }
+  const gy = mm(141) + Math.ceil(total / cols) * mm(5.4) + mm(2);
   if (c.packLine) { txt(`${mine} of ${total} units · each unit = ${c.packLine(1)}`, CX, gy, { s: 6.4, c: MU, w: mm(70) }); txt('Your units: ' + c.packLine(mine), CX, gy + mm(6), { s: 6.4, c: MU, b: 1, w: mm(70) }); }
   // signature blocks
   doc.image(A('foodcore-mark.png'), mm(95), mm(140), { width: mm(14) });

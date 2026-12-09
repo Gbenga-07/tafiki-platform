@@ -61,7 +61,7 @@ const TOOLS = [
         currentCycle: c ? { number: c.k, label: require('./util').mq(c.k), started: day(c.start_at), auditDay: day(c.audit_at), audited: !!c.audited_at, reconciled: !!c.reconciled_at } : null,
         remittances: (await db('remittances').where({ store_user_id: u.id }).orderBy('created_at', 'desc').limit(8)).map((r) => ({ ref: r.ref, amount: N(r.amount), status: r.status, date: day(r.created_at) })) };
     } },
-  { name: 'list_open_marts', description: 'FOODCORE Marts open for units right now: name, area, units left out of 40, expected opening.',
+  { name: 'list_open_marts', description: 'FOODCORE Marts open for units right now: name, area, units left out of 50, expected opening.',
     run: async (db) => { const out = []; for (const p of await db('packages').where({ stage: 'funding' }).whereNull('deleted_at').whereNull('suspended_at').orderBy('name')) { const t = await units.unitsTaken(p.id); out.push({ mart: p.name, area: `${p.area}, ${p.city}`, unitsLeft: Math.max(0, p.units_total - t), of: p.units_total, expectedOpening: p.target_open || null }); } return out; } },
   { name: 'get_terms', description: 'The live terms set by Tafiki: price per unit, units per mart, target return every cycle, cycle length, minimum hold, yearly membership fee.',
     run: async () => { const t = await getTerms(); return { pricePerUnit: N(t.unitPrice), unitsPerMart: t.unitsPerPackage, targetReturnPerCycle: (t.targetPerCycle * 100).toFixed(2) + '%', cycleDays: t.cycleDays, minimumHoldMonths: t.minHoldMonths, yearlyMembershipFee: N(t.membershipFee), membershipMonths: t.membershipMonths }; } },

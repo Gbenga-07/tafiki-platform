@@ -28,7 +28,7 @@ const verifyCode = (ref, certNo, name) => { const h = crypto.createHmac('sha256'
 // The certificate PDF data, and the parts of the email that describe it (also used when it rides along with a receipt or the identity result)
 async function certificateData(h, user, certNo) {
   return await (async () => { const db = getDb(); const t = await getTerms(); const p = await db('packages').where({ id: h.package_id }).first() || {}; const pay = await db('payments').where({ holding_id: h.id, status: 'success' }).orderBy('created_at', 'desc').first(); const up = await require('./terms').getUnitPackage();
-      return { certNo, holder: user.name, ref: h.ref, units: h.units, unitPrice: t.unitPrice, packageName: p.name || 'FOODCORE', area: p.area, city: p.city, state: p.state, targetPct: t.targetPerCycle, cycleDays: t.cycleDays, minHoldMonths: t.minHoldMonths, paidBy: pay ? (pay.provider === 'transfer' ? 'Bank transfer' : pay.provider === 'flutterwave' ? 'Flutterwave' : 'Card via Paystack') : '', payRef: pay ? pay.reference : '', issuedAt: new Date(), signedName: h.signed_name, signedAt: h.signed_at, verifyCode: verifyCode(h.ref, certNo, user.name), confirmedInMart: await unitsConfirmed(h.package_id), totalUnits: p.units_total || 40, pack: (up && up.items) || [] }; })();
+      return { certNo, holder: user.name, ref: h.ref, units: h.units, unitPrice: t.unitPrice, packageName: p.name || 'FOODCORE', area: p.area, city: p.city, state: p.state, targetPct: t.targetPerCycle, cycleDays: t.cycleDays, minHoldMonths: t.minHoldMonths, paidBy: pay ? (pay.provider === 'transfer' ? 'Bank transfer' : pay.provider === 'flutterwave' ? 'Flutterwave' : 'Card via Paystack') : '', payRef: pay ? pay.reference : '', issuedAt: new Date(), signedName: h.signed_name, signedAt: h.signed_at, verifyCode: verifyCode(h.ref, certNo, user.name), confirmedInMart: await unitsConfirmed(h.package_id), totalUnits: p.units_total || 50, pack: (up && up.items) || [] }; })();
 }
 async function certificateBlock(h, user, certNo) {
   const pkg = await getDb()('packages').where({ id: h.package_id }).first() || {};
@@ -244,7 +244,7 @@ async function openPackage(packageId, storeUserId, actor) {
     cta: { label: 'Open my mart portal', url: K.link('login') } });
   return db('packages').where({ id: p.id }).first();
 }
-// A package is full when every released unit is paid and confirmed (the released number is 100%, even below the standard 40).
+// A package is full when every released unit is paid and confirmed (the released number is 100%, even below the standard 50).
 // Called when units are confirmed, and when an admin changes the number of released units.
 async function markFullIfReady(packageId) {
   const db = getDb(); const p = await db('packages').where({ id: packageId }).first(); if (!p) return false;

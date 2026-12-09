@@ -42,7 +42,7 @@ r.get('/:id', async (req, res) => {
 //    Finance confirms it. Not reported in time: released automatically. Reported but unconfirmed after 24 hours: the
 //    console can release it. Set MANUAL_TRANSFERS=off to hide the bank transfer option.
 const manualTransfers = () => !['0', 'false', 'off'].includes(String(process.env.MANUAL_TRANSFERS || 'on').toLowerCase());
-const Reserve = z.object({ packageId: z.string().min(1), units: z.number().int().min(1).max(40), signedName: z.string().trim().min(3).max(120), method: z.enum(['card', 'debit', 'any', 'flutterwave', 'transfer', 'usdt']).optional(), network: z.string().max(12).optional(), agree: z.literal(true, { errorMap: () => ({ message: 'Read and accept the key terms and the Unit Subscription and Security Agreement.' }) }) });
+const Reserve = z.object({ packageId: z.string().min(1), units: z.number().int().min(1).max(200), signedName: z.string().trim().min(3).max(120), method: z.enum(['card', 'debit', 'any', 'flutterwave', 'transfer', 'usdt']).optional(), network: z.string().max(12).optional(), agree: z.literal(true, { errorMap: () => ({ message: 'Read and accept the key terms and the Unit Subscription and Security Agreement.' }) }) });
 r.post('/', async (req, res) => {
   const d = Reserve.parse(req.body); const u = req.user;
   if (u.role !== 'investor') throw new HttpError(403, 'Only unit holder accounts can buy units.');
@@ -53,7 +53,7 @@ r.post('/', async (req, res) => {
   await counters.retry(() => db.transaction(async (trx) => {
     const p = await trx('packages').where({ id: d.packageId }).forUpdate().first();
     if (!p || p.deleted_at) throw bad('This package is not available.');
-    // a package marked full that still has unconfirmed room (e.g. after its unit count went back to 40) is funding again
+    // a package marked full that still has unconfirmed room (e.g. after its unit count went up to 50) is funding again
     if (p.stage === 'full' && (await units.unitsConfirmed(p.id, trx)) < p.units_total) { await trx('packages').where({ id: p.id, stage: 'full' }).update({ stage: 'funding' }); p.stage = 'funding'; }
     if (p.stage === 'trading') throw bad(`${p.name} is already trading, so its units are all taken.`);
     if (p.stage !== 'funding') throw bad(`All units in ${p.name} are paid and confirmed. It opens soon.`);

@@ -20,7 +20,13 @@ async function setup(opts = {}) {
     k = knexLib({ client: 'mysql2', connection: { ...conn, database: name }, migrations: require('../knexfile').migrations });
   } else k = knexLib({ ...require('../knexfile'), connection: { filename: process.env.TEST_DB_FILE || ':memory:' }, pool: { min: 1, max: 1 } }); // TEST_DB_FILE keeps the result for a look in the browser
   setDb(k); await k.migrate.latest();
-  if (!opts.membershipFee) await k('settings').insert({ key: 'terms', value: JSON.stringify({ membershipFee: 0 }) });
+  // The suites were written for ₦2,000,000 units, 40 per package, and test rules rather than prices, so they pin
+  // those terms. The defaults (₦1,000,000, 50 per package) are checked in fifty.test.js, which passes { defaultTerms: true }.
+  if (!opts.defaultTerms) {
+    const terms = { unitPrice: 2000000, unitsPerPackage: 40 }; if (!opts.membershipFee) terms.membershipFee = 0;
+    await k('settings').insert({ key: 'terms', value: JSON.stringify(terms) });
+    await k('settings').insert({ key: 'unit_package', value: JSON.stringify({ items: [{ sku: 'garri-5', name: 'Garri', brand: 'FOODCORE', size: '5 kg', bags: 500, cost: 2000 }, { sku: 'elubo-5', name: 'Elubo (yam flour)', brand: 'FOODCORE', size: '5 kg', bags: 200, cost: 5000 }] }) });
+  } else if (!opts.membershipFee) await k('settings').insert({ key: 'terms', value: JSON.stringify({ membershipFee: 0 }) });
   const app = createApp();
   return { app, db: k };
 }
