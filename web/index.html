@@ -359,8 +359,8 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 .cx-body.cx-body{display:block}
 .cx-ctl{padding:10px 10px 9px;border-radius:14px;background:linear-gradient(180deg,#1F4A25,#123318);border:1px solid rgba(255,255,255,.08);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.3)}
-.slots.slots,.cx-dots.cx-dots,.pk-dots.pk-dots,.pv-dots.pv-dots,.ps-dots.ps-dots,.p4-dots.p4-dots{grid-template-columns:repeat(10,minmax(0,1fr))!important}
-.cx-dots.cx-dots i{aspect-ratio:auto;height:15px;border-radius:4px}
+.cx-dots.cx-dots{grid-template-columns:repeat(25,minmax(0,1fr))!important}
+.slots.slots,.pk-dots.pk-dots,.pv-dots.pv-dots,.ps-dots.ps-dots,.p4-dots.p4-dots{grid-template-columns:repeat(10,minmax(0,1fr))!important}
 .cx-dots.cx-dots{max-width:none;gap:3px;margin-bottom:9px;padding:6px;border-radius:9px;background:rgba(0,0,0,.25);box-shadow:inset 0 2px 4px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.06)}
 .cx-dots i{border-radius:2.5px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05))}
 .cx-dots i.on{background:linear-gradient(180deg,#D9F5BE 0%,#9FD873 50%,#5FA636 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 6px rgba(159,216,115,.5)}
@@ -2197,6 +2197,22 @@ p,.lead,.ticks li span{overflow-wrap:normal;word-break:normal}
 .upk-i span{color:#E3F0D4}
 .upk-plus{color:#3B7419}
 @media(max-width:600px){.upk{flex-direction:column;align-items:stretch}.upk-plus{display:none}.upk-i{min-width:0}}
+.f1{display:flex;flex-direction:column;gap:10px}
+.f1 .pkgs{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px}
+.f1 .pkgs button{padding:7px 2px 6px;border-radius:12px;border-width:1px;transition:background .15s,border-color .15s,box-shadow .15s}
+.f1 .pkgs button b{font-size:17px;line-height:1.1}.f1 .pkgs button span{display:block;font-size:8.5px;line-height:1.25;letter-spacing:-.01em;white-space:nowrap}
+.f1 .pkgs button.on{background:linear-gradient(180deg,#EEF7E3,#DDEDCB);border-color:#3B7419;box-shadow:0 0 0 2px rgba(59,116,25,.14)}
+.f1-any{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#6b7a62}
+.f1 .stepper{border-radius:999px;flex:none}.f1 .stepper button{width:32px;height:30px;font-size:17px}.f1 .stepper span{min-width:38px;font-size:15px}
+.f1 .sum{padding:10px 14px;border-radius:14px;gap:8px;background:radial-gradient(120% 90% at 50% -30%,rgba(255,255,255,.14) 0 40%,rgba(255,255,255,0) 44%),linear-gradient(165deg,#22480D,#0F2604);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.f1 .sum b{font-size:17px;line-height:1.15;white-space:nowrap}.f1 .sum span{font-size:10px;line-height:1.25;display:block;white-space:nowrap}
+.f1 .upk-box{padding:8px 10px;border-radius:14px}.f1 .upk-box>span{font-size:10px;letter-spacing:.08em}
+.f1 .upk{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}.f1 .upk-plus{display:none}
+.f1 .upk-i{min-width:0!important;padding:6px 8px!important;gap:8px;border-radius:12px;border-width:1px}
+.f1 .upk-i img,.f1 .upk-i .ph{width:26px!important;height:30px!important;border-radius:8px;padding:2px}
+.f1 .upk-i b{font-size:14px!important;line-height:1.1}.f1 .upk-i span{font-size:10.5px;line-height:1.2;display:block}
+.f1-note{margin:0;font-size:11.5px;color:#6b7a62}
+.f1 .alert{padding:8px 10px;font-size:12px}
 
 .ss-pl{display:grid;gap:10px;margin:4px 0 2px}.ss-pl>div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.ss-pl b{font:700 34px/1.05 "Poppins",sans-serif;color:#fff;letter-spacing:-.01em}.ss-pl span{font-size:15px;color:#E3F0D4}@media(max-width:600px){.ss-pl b{font-size:28px}}
 .cyc{background:#fff;border:1px solid #DDEBCD;border-radius:20px;padding:16px 18px;box-shadow:0 6px 18px rgba(29,65,7,.06)}
@@ -2456,6 +2472,16 @@ button.btn[disabled]{opacity:.5;cursor:not-allowed}
 .p4.t4 .p4-dots i{background:rgba(255,255,255,.12)}.p4.t4 .p4-dots i.on{background:linear-gradient(180deg,#C7E0A8,#7DB043)}.p4.t4 .p4-foot{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 @media(max-width:760px){.pkg4{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pkg4 .p4.t4{grid-column:1/-1}.pkg4 .p4.t4 .p4-dots{grid-template-columns:repeat(10,1fr);max-width:260px}}
 .p4-price{font-size:19px!important;font-weight:700!important}@media(max-width:760px){.p4-price{font-size:17px!important}}
+.pkg4{gap:8px!important}
+.pkg4 .p4{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "n dots" "foot foot";align-items:center;gap:6px 8px;padding:10px;border-radius:16px}
+.pkg4 .p4-top{grid-area:top;flex-wrap:nowrap}.pkg4 .p4-n{grid-area:n;flex-direction:column;align-items:flex-start;gap:1px}.pkg4 .p4-dots{grid-area:dots}.pkg4 .p4-foot{grid-area:foot}
+.pkg4 .p4-tag{font-size:8.5px;padding:2px 7px;letter-spacing:.08em}
+.pkg4 .p4-price{font-size:14px!important}
+.pkg4 .p4-n b{font-size:24px}.pkg4 .p4-n span{font-size:10.5px;white-space:nowrap}
+.pkg4 .p4-dots,.pkg4 .p4.t4 .p4-dots{width:64px;max-width:64px;gap:2px}.pkg4 .p4-dots i{border-radius:1.5px}
+.pkg4 .p4-foot{margin-top:0;padding:7px 9px;border-radius:11px}
+.pkg4 .p4-foot span{font-size:8.5px}.pkg4 .p4-foot b{font-size:15px;margin:0 0 1px;line-height:1.15}.pkg4 .p4-foot small{font-size:9.5px;line-height:1.3}
+@media(max-width:760px){.pkg4 .p4.t4{grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"top top top" "n dots foot";gap:6px 12px}}
 /* product collage */
 .pcol-wrap{background:#fff;border-radius:24px;padding:4% 5% 7%;box-shadow:0 18px 40px -20px rgba(0,0,0,.4)}
 .pcol{position:relative;width:100%;aspect-ratio:11/10}
@@ -3865,11 +3891,11 @@ function investModal(){
   const prog=`<div class="progress">${[1,2,3,4].map(i=>`<i class="${i<=FLOW.step?'on':''}"></i>`).join('')}</div>`;
   let b,ft;
   if(FLOW.step===1){
-    b=`<div class="field"><label>Choose a package</label><div class="pkgs">${PACKS.map(([t,k],pi)=>[t,pi===PACKS.length-1?sUnits(s):k]).map(([t,k])=>`<button class="${n===k?'on':''}" data-a="fpk" data-v="${k}" ${k>f?'disabled':''}><b>${k}</b><span>${t}</span></button>`).join('')}</div></div>
-    <div class="row between"><span class="small muted">Or any number from 1 to ${f}</span><div class="stepper"><button data-a="fstep" data-v="-1" aria-label="One fewer unit">−</button><span class="num">${n}</span><button data-a="fstep" data-v="1" aria-label="One more unit">+</button></div></div>
+    b=`<div class="f1"><div class="pkgs" role="group" aria-label="Choose a package">${PACKS.map(([t,k],pi)=>[t,pi===PACKS.length-1?sUnits(s):k]).map(([t,k])=>`<button class="${n===k?'on':''}" data-a="fpk" data-v="${k}" ${k>f?'disabled':''}><b>${k}</b><span>${t}</span></button>`).join('')}</div>
+    <div class="f1-any"><span>Or any number from 1 to ${f}</span><div class="stepper"><button data-a="fstep" data-v="-1" aria-label="One fewer unit">−</button><span class="num">${n}</span><button data-a="fstep" data-v="1" aria-label="One more unit">+</button></div></div>
     <div class="sum num"><div><b>${M(n*sPrice(s))}</b><span>you invest</span></div><div><b>${M(n*q)}</b><span>target each quarter</span></div><div><b>${M(n*q*4)}</b><span>target each year</span></div></div>${fee1?mfeeNote(fee1):(()=>{const b=feeBlockedBy(u,FLOW.holdId);return b&&mFee()&&!mActive(u)?`<div class="alert info"><div>Your yearly membership fee is already on <b>${esc(b.ref)}</b>, which is being confirmed, so it is not added here. These units are confirmed once that payment is.</div></div>`:'';})()}
     <div class="upk-box"><span>Your ${n} unit${n>1?'s':''} buy${n>1?'':'s'}</span>${packCards(n*sPacks(s),'sm')}</div>
-    <p class="note">${f} of ${sUnits(s)} units open in this mart. Targets, not guaranteed.</p>`;
+    <p class="f1-note">${f} of ${sUnits(s)} units open in this mart. Targets, not guaranteed.</p></div>`;
     ft=`<span></span><button class="btn dark" data-a="fnext">Review terms</button>`;
   }else if(FLOW.step===2){
     b=`${termsGrid(s)}<div class="stack" style="gap:8px">${[['Returns are targets','Payouts come from mart performance. A slow quarter can pay less than 8.33%.'],['Stock can lose value','Spoilage, theft or price falls cut collateral. Insurance and 110% cover limit this.'],['Your money is held for 12 months','After that, redeem with 90 days\' notice at a cycle close.']].map(([t,d])=>`<div class="small"><b>${t}.</b> <span class="muted">${d}</span></div>`).join('')}</div>
