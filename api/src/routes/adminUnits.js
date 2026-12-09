@@ -169,7 +169,9 @@ r.put('/settings/terms', requirePerm('settings'), async (req, res) => {
   res.json({ terms: t, escrow: await getSetting('escrow'), usdt: await U.settings() });
 });
 r.get('/settings/unit-package', async (req, res) => { const p = await getUnitPackage(); res.json({ unitPackage: { ...p, value: packValue(p) } }); });
-const Item = z.object({ sku: z.string().trim().min(1).max(40), name: z.string().trim().min(2).max(80), brand: z.string().trim().max(40), size: z.string().trim().max(20), bags: z.number().int().min(1), cost: z.number().int().min(1) });
+const Item = z.object({ sku: z.string().trim().min(1).max(40), name: z.string().trim().min(2).max(80), brand: z.string().trim().max(40), size: z.string().trim().max(20), bags: z.number().int().min(1), cost: z.number().int().min(1),
+  // an optional product picture, shrunk in the browser before it is sent
+  img: z.string().max(160000).regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, 'The picture must be a PNG, JPG or WebP image.').optional() });
 r.put('/settings/unit-package', requirePerm('packages'), async (req, res) => {
   const items = z.array(Item).min(1).max(20).parse(req.body.items); const t = await getTerms();
   const value = items.reduce((a, i) => a + i.bags * i.cost, 0);

@@ -16,6 +16,7 @@ function createApp() {
   app.use('/webhooks', require('./routes/webhooks')); // raw body, before JSON parsing
   app.use('/api/testing', express.json({ limit: '25mb' })); // the tester form, with screenshots
   app.use(['/api/auth/register', '/api/me/photo'], express.json({ limit: '500kb' })); // sign-up carries the passport photograph
+  app.use('/api/admin/settings/unit-package', express.json({ limit: '4mb' })); // up to 20 products, each with a small picture
   app.use(express.json({ limit: '200kb' }));
   app.use(cookieParser());
   // Simple CSRF protection: browsers cannot send this header cross-site without passing CORS.

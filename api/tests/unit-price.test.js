@@ -45,7 +45,7 @@ test('the payout target, yearly cap and stock sent follow each package\'s own un
 });
 
 test('the update keeps existing packages at their price and moves saved terms and stock pack to the new figures', async () => {
-  await db.migrate.down(); // back to before this change
+  await db.migrate.down({ name: '035_package_unit_price.js' }); // back to before this change
   await db('settings').where({ key: 'terms' }).del(); await db('settings').where({ key: 'unit_package' }).del();
   await db('settings').insert({ key: 'terms', value: JSON.stringify({ unitPrice: 2000000, unitsPerPackage: 40, membershipFee: 50000, markup: 0.15 }) });
   await db('settings').insert({ key: 'unit_package', value: JSON.stringify({ items: [{ sku: 'garri-5', name: 'Garri', brand: 'FOODCORE', size: '5 kg', bags: 500, cost: 2000 }, { sku: 'elubo-5', name: 'Elubo (yam flour)', brand: 'FOODCORE', size: '5 kg', bags: 200, cost: 5000 }] }) });
@@ -59,4 +59,19 @@ test('the update keeps existing packages at their price and moves saved terms an
   const t = JSON.parse((await db('settings').where({ key: 'terms' }).first()).value); assert.equal(t.unitPrice, 1000000); assert.equal(t.unitsPerPackage, 50); assert.equal(t.membershipFee, 50000); assert.equal(t.markup, 0.15);
   const pk = JSON.parse((await db('settings').where({ key: 'unit_package' }).first()).value); assert.deepEqual(pk.items.map((i) => i.bags), [250, 100]);
   const made = await fin.post('/api/admin/packages').send({ name: 'FOODCORE Mart Yaba', area: 'Yaba bus stop', city: 'Lagos', announce: false }); assert.equal(made.body.package.unitPrice, 1000000); assert.equal(made.body.package.unitsTotal, 50);
+});
+
+test('the owner can change what a unit carries: numbers, sizes, new products and their pictures', async () => {
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  const items = [{ sku: 'garri-5', name: 'Garri', brand: 'FOODCORE', size: '5 kg', bags: 200, cost: 2000 }, { sku: 'elubo-5', name: 'Elubo (yam flour)', brand: 'FOODCORE', size: '5 kg', bags: 80, cost: 5000 },
+    { sku: 'pk-beans-2', name: 'Honey Beans', brand: 'FOODCORE', size: '2 kg', bags: 50, cost: 4000, img: png }];
+  const r = await fin.put('/api/admin/settings/unit-package').send({ items }); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.unitPackage.value, 1000000);
+  const pub = (await agent(app).get('/api/terms')).body.unitPackage; assert.equal(pub.items.length, 3);
+  const beans = pub.items.find((i) => i.sku === 'pk-beans-2'); assert.equal(beans.size, '2 kg'); assert.equal(beans.bags, 50); assert.equal(beans.img, png, 'the picture reaches the website');
+  const ops = require('../src/lib/ops'); const L = Object.fromEntries((await ops.linesForUnits(1, await db('packages').where({ id: newId }).first())).map((l) => [l.sku, l.qty]));
+  assert.deepEqual(L, { 'garri-5': 200, 'elubo-5': 80, 'pk-beans-2': 50 }, 'deliveries carry the new product');
+  assert.equal((await fin.put('/api/admin/settings/unit-package').send({ items: [{ ...items[0], bags: 199 }, items[1], items[2]] })).status, 400, 'the stock must still add up to the unit price');
+  assert.equal((await fin.put('/api/admin/settings/unit-package').send({ items: [items[0], items[1], { ...items[2], img: 'javascript:alert(1)' }] })).status, 400, 'only a real picture is accepted');
+  const big = Array.from({ length: 12 }, (_, k) => ({ sku: 'p' + k, name: 'Product ' + k, brand: 'FOODCORE', size: '1 kg', bags: k === 0 ? 890 : 10, cost: 1000, img: 'data:image/png;base64,' + 'A'.repeat(140000) }));
+  assert.equal((await fin.put('/api/admin/settings/unit-package').send({ items: big })).status, 200, 'twelve products with pictures fit in one save');
 });
