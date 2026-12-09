@@ -681,7 +681,10 @@ async function start(){
   try{const r=await fetch('/',{cache:'no-store',credentials:'same-origin'});const t=await r.text();
    const m=t.match(/<meta[^>]+name=["']tafiki-api["'][^>]*content=["']([^"']*)["']/i)||t.match(/<meta[^>]+content=["']([^"']*)["'][^>]*name=["']tafiki-api["']/i);
    if(m&&/^https:\/\//.test(m[1])){API_BASE=m[1].replace(/\/$/,'');LIVE=true;APP.state='boot';}
-  }catch(e){}
+   else if(!r.ok&&/(^|\.)tafiki\.com$/i.test(location.hostname)){API_BASE='https://api.tafiki.com';LIVE=true;APP.state='boot';}
+  }catch(e){ /* the homepage could not be read: on tafiki.com, still use the console's backend rather than demo records */
+   if(/(^|\.)tafiki\.com$/i.test(location.hostname)){API_BASE='https://api.tafiki.com';LIVE=true;APP.state='boot';}
+  }
  }
  boot();
 }
