@@ -31,7 +31,7 @@ test('every stage is automatic: after 6 hours in transit the order is delivered,
   const m = await db('emails').where({ to_email: 'kemi@example.com' }).where('subject', 'like', '%Delivered%').first(); assert.ok(m, 'mart told: ' + (await db('emails').where({ to_email: 'kemi@example.com' }).pluck('subject')).join(' / ')); assert.match(m.body_text, /automatically/); assert.doesNotMatch(m.body_text, /delivery code/i);
   const a = await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'like', '%Delivered').first(); assert.ok(a, 'member told'); assert.doesNotMatch(a.body_text, /delivery code/i);
   const t = await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'like', '%In Transit').first(); assert.match(t.body_text, /expected there by/);
-  const acc = (await store.get('/api/store/account')).body.account; assert.equal(acc.stockReceived, 4000000); assert.equal(acc.cycle.k, 1);
+  const acc = (await store.get('/api/store/account')).body.account; assert.equal(acc.stockReceived, 2000000); assert.equal(acc.cycle.k, 1);
   assert.equal(await ops.autoAdvance(), 0);
   // the mart can still report a problem for 48 hours after an automatic delivery
   const r = await store.post('/api/store/deliveries/' + delivery.id + '/receive').send({ issue: { note: '20 bags of Garri short' } }); assert.equal(r.status, 200, JSON.stringify(r.body));

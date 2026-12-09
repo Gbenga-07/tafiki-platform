@@ -267,7 +267,7 @@ let API_BASE=((document.querySelector('meta[name="tafiki-api"]')||{}).content||'
 const CONSOLE_URL=((document.querySelector('meta[name="tafiki-console"]')||{}).content||'');
 let LIVE=!!API_BASE;
 window.CC_APP=true;
-let S={st:{markup:.15,slotPrice:2000000,slotsPerStore:40,qRate:1/12,cycleDays:90},users:[],stores:[],holdings:[],deliveries:[],remits:[],sreps:[],recs:{},payouts:[]};
+let S={st:{markup:.15,slotPrice:1000000,slotsPerStore:40,qRate:1/12,cycleDays:90},users:[],stores:[],holdings:[],deliveries:[],remits:[],sreps:[],recs:{},payouts:[]};
 const APP={state:LIVE?'boot':'ready',admin:null,err:'',step:1,ticket:null,loadedAt:null,busy:false};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const SKUS=[
@@ -319,7 +319,7 @@ async function signIn(e){e.preventDefault();APP.err='';const v=id=>(document.get
 async function signOut(){try{await API('/api/admin/auth/logout',{method:'POST'});}catch(e){}APP.admin=null;APP.state='login';APP.step=1;render();}
 /* ---------- demo: records shaped exactly like the backend's ---------- */
 function demoState(){let sd=20261203;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const DAY=864e5,now=Date.now(),iso=t=>new Date(t).toISOString();
- const st={markup:.15,slotPrice:2000000,slotsPerStore:40,qRate:1/12,cycleDays:90};
+ const st={markup:.15,slotPrice:1000000,slotsPerStore:40,qRate:1/12,cycleDays:90};
  const M=[['bodija','FOODCORE Bodija','Bodija Market junction','Ibadan','2026-08-01',2.55],['ojoo','FOODCORE Ojoo','Ojoo bus terminal','Ibadan','2026-09-01',2.3],['dugbe','FOODCORE Dugbe','Dugbe market roundabout','Ibadan','2026-09-15',2.05],['ketu','FOODCORE Ketu','Ketu–Mile 12 junction','Lagos','2026-10-01',2.75]];
  const users=[],stores=[],deliveries=[],remits=[],sreps=[],recs={},payouts=[];let tr=2030,rm=5200,dl=1;
  M.forEach(([id,shop,area,city,open,rate],mi)=>{const u={id:'r-'+id,name:shop+' manager',role:'retailer',shop,area,city,joined:open,status:'active',_cycles:[]};users.push(u);
@@ -332,7 +332,7 @@ function demoState(){let sd=20261203;const rnd=()=>(sd=sd*16807%2147483647)/2147
     deliveries.push({id:'d'+(dl++),code:'TR-'+(tr++),toType:'shop',toId:u.id,lines:rl,status:stage,log:[[0,iso(restockAt-DAY)]].concat(stage>=2?[[2,iso(restockAt)]]:[]).concat(stage===3?[[3,iso(rs)]]:[])});}
    else{const subN=Math.floor((now-start)/(7*DAY));for(let w=1;w<=subN;w++)sreps.push({id:'sr'+id+w,userId:u.id,amount:Math.round(rate*1e6*7*(.9+rnd()*.2)),at:iso(start+w*7*DAY),status:'submitted'});}}
   let paid=0;const short=id==='ketu'?.86:1;for(let t=t0+7*DAY;t<=now;t+=7*DAY){const due=Math.round(rate*1e6*7*(.95+rnd()*.1)*short);const late=now-t<3*DAY&&mi%2===0;remits.push({id:'rm'+rm,ref:'RM-'+(rm++),userId:u.id,date:iso(t),settledAt:late?null:iso(t+DAY),amount:due,status:late?'pending':'confirmed'});if(!late)paid+=due;}
-  for(let c=1;t0+c*90*DAY<=now;c++)payouts.push({id:'p'+id+c,storeId:id,date:new Date(t0+c*90*DAY).toISOString().slice(0,10),pool:Math.round(40*2000000/12),cycle:c,units:40,perUnit:Math.round(2000000/12),profit:Math.round(40*2000000/12/.1389),tax:Math.round(40*2000000/12/.1389*.34),reserve:Math.round(40*2000000/12/.1389*.1),company:Math.round(40*2000000/12/.1389*.101),ops:Math.round(40*2000000/12/.1389*.32)});
+  for(let c=1;t0+c*90*DAY<=now;c++)payouts.push({id:'p'+id+c,storeId:id,date:new Date(t0+c*90*DAY).toISOString().slice(0,10),pool:Math.round(40*1000000/12),cycle:c,units:40,perUnit:Math.round(1000000/12),profit:Math.round(40*1000000/12/.1389),tax:Math.round(40*1000000/12/.1389*.34),reserve:Math.round(40*1000000/12/.1389*.1),company:Math.round(40*1000000/12/.1389*.101),ops:Math.round(40*1000000/12/.1389*.32)});
   const rec=deliveries.filter(d=>d.toId===u.id&&d.status===3).reduce((a,d)=>a+dValue(d),0);u.consigned=rec;u.sold=sold;u.remitted=Math.min(paid,sold+rate*1e6*3);u.limit=rec;
   const shelf=Math.max(0,rec-sold*(1-1/6));SKUS.forEach(k=>{s.stock[k.id]=Math.max(0,Math.round(shelf*k.w*(.35+rnd()*1.1)/k.cost));});s.counted=new Date(now-((mi*5+3)%20)*DAY).toISOString().slice(0,10);});
  [['iwo','FOODCORE Iwo Road','Ibadan','Feb 2027',27],['agbowo','FOODCORE Agbowo','Ibadan','Q2 2027',22],['yaba','FOODCORE Yaba','Lagos Mainland','Q2 2027',6],['ikeja','FOODCORE Ikeja','Lagos','Q3 2027',7]].forEach(([id,name,city,target,n])=>stores.push({id,name,city,stage:'funding',target,shopId:null,_total:40,_confirmed:n,stock:{}}));

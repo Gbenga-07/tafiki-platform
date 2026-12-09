@@ -86,9 +86,9 @@ test('4. Paystack sandbox: card payments with duplicate webhooks and verify call
   const holders = investors.filter((x) => x.holdingId);
   const card = holders.slice(0, 30), transfer = holders.slice(30);
   const inits = await all(card.map((inv) => inv.a.post('/api/holdings/' + inv.holdingId + '/pay').send({ method: 'card' })));
-  // first stake for each member: ₦2,000,000 for the unit + ₦50,000 yearly membership fee
+  // first stake for each member: ₦1,000,000 for the unit + ₦50,000 yearly membership fee
   inits.forEach((r, i) => { assert.equal(r.status, 200, JSON.stringify(r.body)); assert.match(r.body.authorizationUrl, /checkout\.paystack\.com/); card[i].ref = r.body.reference;
-    assert.deepEqual(r.body.breakdown, { units: 2000000, membershipFee: 50000, total: 2050000 }); assert.equal(charges[r.body.reference].amount, 2050000 * 100); });
+    assert.deepEqual(r.body.breakdown, { units: 1000000, membershipFee: 50000, total: 1050000 }); assert.equal(charges[r.body.reference].amount, 1050000 * 100); });
   card.forEach((inv) => { charges[inv.ref].paid = true; });
   assert.equal((await sendHook({ ...paystackHook(card[0].ref), sig: 'bad' })).status, 401);
   // every webhook sent twice, and every buyer also returns to the site and verifies, all at once
@@ -96,7 +96,7 @@ test('4. Paystack sandbox: card payments with duplicate webhooks and verify call
   (await all(race)).forEach((r) => assert.ok([200, 201].includes(r.status), String(r.status)));
   await settle();
   const pays = await db('payments').where({ status: 'success' }).whereIn('reference', card.map((x) => x.ref)); assert.equal(pays.length, 30);
-  await all(transfer.map(async (inv) => { const t = await inv.a.post('/api/holdings/' + inv.holdingId + '/pay').send({ method: 'transfer' }); assert.equal(t.body.amount, 2050000); await inv.a.post('/api/holdings/' + inv.holdingId + '/transfer-sent'); }));
+  await all(transfer.map(async (inv) => { const t = await inv.a.post('/api/holdings/' + inv.holdingId + '/pay').send({ method: 'transfer' }); assert.equal(t.body.amount, 1050000); await inv.a.post('/api/holdings/' + inv.holdingId + '/transfer-sent'); }));
   const pending = (await fin.get('/api/admin/payments?status=pending_review')).body.payments; assert.equal(pending.length, 10);
   // Finance double-clicks every confirm while the expiry job runs
   const cf = await all([...pending.flatMap((p) => [fin.post('/api/admin/payments/' + p.id + '/confirm'), fin.post('/api/admin/payments/' + p.id + '/confirm')]), units.expireReservations()]);
@@ -120,8 +120,8 @@ test('6. package opens once even when clicked 3 times; the mart is emailed; driv
   assert.equal(op.filter((r) => r.status === 200).length, 1, op.map((r) => r.status).join(','));
   // the mart's stock for every stake goes out as one bundle; each stake keeps its own order
   const ds = (await logi.get('/api/admin/deliveries?limit=1000')).body.deliveries; assert.equal(ds.length, 1);
-  const d = ds[0]; assert.match(d.code, /^BD-\d+$/); assert.equal(d.bundle.count, N); assert.equal(d.value, N * 2000000);
-  d.bundle.orders.forEach((o) => { assert.equal(o.value, 2000000); assert.match(o.code, /^SO-\d+$/); });
+  const d = ds[0]; assert.match(d.code, /^BD-\d+$/); assert.equal(d.bundle.count, N); assert.equal(d.value, N * 1000000);
+  d.bundle.orders.forEach((o) => { assert.equal(o.value, 1000000); assert.match(o.code, /^SO-\d+$/); });
   // two job runners at once move the bundle one step at a time
   for (let i = 0; i < 2; i++) { await db('delivery_log').update({ at: new Date(Date.now() - 7 * 3600e3) }); const n = await all([ops.autoAdvance(), ops.autoAdvance()]); assert.equal(n[0] + n[1], 1); }
   const martMails = await db('emails').where({ to_email: 'mart@example.com' }).where('subject', 'like', '%In Transit');
@@ -133,7 +133,7 @@ test('6. package opens once even when clicked 3 times; the mart is emailed; driv
   assert.equal(race.filter((r) => r.status === 200).length, 1, race.map((r) => r.status).join(','));
   assert.equal(Number((await db('deliveries').where({ bundle_code: d.code, status: 3 }).count({ n: '*' }).first()).n), N, 'every order in the bundle is delivered');
   void martMails;
-  const acc = (await store.get('/api/store/account')).body.account; assert.equal(acc.stockReceived, N * 2000000); assert.equal(acc.cycle.k, 1);
+  const acc = (await store.get('/api/store/account')).body.account; assert.equal(acc.stockReceived, N * 1000000); assert.equal(acc.cycle.k, 1);
   const active = await db('holdings').where({ package_id: pkgId, status: 'active' }).count({ n: '*' }).first(); assert.equal(Number(active.n), N);
 });
 
@@ -161,24 +161,24 @@ test('8. day 28: sales, audit, remittance and reconciliation, with double clicks
   const rs = (await logi.get('/api/admin/deliveries?kind=restock&limit=1000')).body.deliveries; assert.equal(rs.reduce((a, x) => a + x.value, 0), 30000000, rs.length + ' restocks'); // restock replaces exactly what sold
 });
 
-test('9. payout after 90 days: ₦48M profit pays every unit ₦166,667, once, even with 3 clicks', async () => {
-  assert.equal((await view.post('/api/admin/payouts/' + pkgId).send({ profit: 48000000 })).status, 403);
+test('9. payout after 90 days: ₦24M profit pays every unit ₦83,333, once, even with 3 clicks', async () => {
+  assert.equal((await view.post('/api/admin/payouts/' + pkgId).send({ profit: 24000000 })).status, 403);
   await db('packages').where({ id: pkgId }).update({ opened_at: new Date(Date.now() - 91 * 864e5) });
-  const runs = await all([0, 1, 2].map(() => fin.post('/api/admin/payouts/' + pkgId).send({ profit: 48000000 })));
+  const runs = await all([0, 1, 2].map(() => fin.post('/api/admin/payouts/' + pkgId).send({ profit: 24000000 })));
   assert.equal(runs.filter((r) => r.status === 201).length, 1, runs.map((r) => r.status).join(','));
   const holders = investors.filter((x) => x.holdingId);
-  const bal = await all(holders.map((inv) => inv.a.get('/api/me/wallet'))); bal.forEach((r) => assert.equal(r.body.balance, 166667));
+  const bal = await all(holders.map((inv) => inv.a.get('/api/me/wallet'))); bal.forEach((r) => assert.equal(r.body.balance, 83333));
 });
 
 test('10. all 40 withdraw at once (some twice); Finance pays them all at once; nobody goes below zero', async () => {
   const holders = investors.filter((x) => x.holdingId);
-  const ws = await all(holders.flatMap((inv, i) => (i % 4 === 0 ? [inv.a.post('/api/me/wallet/withdrawals').send({ amount: 100000 }), inv.a.post('/api/me/wallet/withdrawals').send({ amount: 100000 })] : [inv.a.post('/api/me/wallet/withdrawals').send({ amount: 100000 })])));
-  const ok = ws.filter((r) => r.status === 201); assert.equal(ok.length, N); // the second ₦100k for the double-requesters exceeds ₦166,667
+  const ws = await all(holders.flatMap((inv, i) => (i % 4 === 0 ? [inv.a.post('/api/me/wallet/withdrawals').send({ amount: 50000 }), inv.a.post('/api/me/wallet/withdrawals').send({ amount: 50000 })] : [inv.a.post('/api/me/wallet/withdrawals').send({ amount: 50000 })])));
+  const ok = ws.filter((r) => r.status === 201); assert.equal(ok.length, N); // the second ₦50k for the double-requesters exceeds ₦83,333
   const refs = ok.map((r) => r.body.withdrawal.ref); assert.equal(new Set(refs).size, N);
   const pending = (await fin.get('/api/admin/withdrawals?status=processing')).body.withdrawals;
   const pays = await all(pending.flatMap((w) => [fin.post('/api/admin/withdrawals/' + w.id + '/pay').send({ transferReference: 'NIP-' + w.ref }), fin.post('/api/admin/withdrawals/' + w.id + '/pay').send({ transferReference: 'NIP-' + w.ref })]));
   assert.equal(pays.filter((r) => r.status === 200).length, N);
-  const bal = await all(holders.map((inv) => inv.a.get('/api/me/wallet'))); bal.forEach((r) => assert.equal(r.body.balance, 66667));
+  const bal = await all(holders.map((inv) => inv.a.get('/api/me/wallet'))); bal.forEach((r) => assert.equal(r.body.balance, 33333));
 });
 
 test('11. redemption after 12 months, requested twice at once, settles once into the wallet', async () => {
@@ -189,18 +189,18 @@ test('11. redemption after 12 months, requested twice at once, settles once into
   await db('redemptions').where({ id: made[0].body.redemption.id }).update({ settle_after: new Date(Date.now() - 1000) });
   const st = await all([fin.post('/api/admin/redemptions/' + made[0].body.redemption.id + '/settle'), fin.post('/api/admin/redemptions/' + made[0].body.redemption.id + '/settle')]);
   assert.equal(st.filter((r) => r.status === 200).length, 1);
-  assert.equal((await inv.a.get('/api/me/wallet')).body.balance, 66667 + 2000000);
+  assert.equal((await inv.a.get('/api/me/wallet')).body.balance, 33333 + 1000000);
 });
 
 test('12. the books balance: wallets, payouts, withdrawals, units and references all agree', async () => {
   const sumTx = await db('wallet_tx').sum({ s: 'amount' }).first();
   const paidOut = await db('withdrawals').whereIn('status', ['processing', 'paid']).sum({ s: 'amount' }).first();
-  const payouts = await db('payout_runs').sum({ s: 'investors_total' }).first().catch(() => ({ s: 6666680 }));
-  assert.equal(Number(payouts.s), 6666680);
+  const payouts = await db('payout_runs').sum({ s: 'investors_total' }).first().catch(() => ({ s: 3333320 }));
+  assert.equal(Number(payouts.s), 3333320);
   // every naira credited is either still in a wallet or withdrawn
   console.log(await db('wallet_tx').select('type', 'status').sum({ s: 'amount' }).count({ n: '*' }).groupBy('type', 'status'));
   const credits = await db('wallet_tx').where('amount', '>', 0).sum({ s: 'amount' }).first();
-  assert.equal(Number(credits.s), 6666680 + 2000000);
+  assert.equal(Number(credits.s), 3333320 + 1000000);
   assert.equal(Number(sumTx.s), Number(credits.s) - Number(paidOut.s));
   const neg = await db('wallet_tx').select('user_id').sum({ s: 'amount' }).groupBy('user_id'); assert.ok(neg.every((r) => Number(r.s) >= 0));
   const units = await db('holdings').where({ package_id: pkgId }).whereNot({ status: 'cancelled' }).sum({ s: 'units' }).first(); assert.equal(Number(units.s), N);
@@ -209,9 +209,9 @@ test('12. the books balance: wallets, payouts, withdrawals, units and references
   const emails = await db('emails').count({ n: '*' }).first(); assert.ok(Number(emails.n) > N * 3);
   // membership fees: one per paying member, kept apart from unit capital
   const fees = await db('memberships').sum({ s: 'amount' }).count({ n: '*' }).first(); assert.equal(Number(fees.n), N); assert.equal(Number(fees.s), N * 50000);
-  const capital = await db('holdings').where({ package_id: pkgId }).whereNot({ status: 'cancelled' }).sum({ s: 'amount' }).first(); assert.equal(Number(capital.s), N * 2000000, JSON.stringify(await db('holdings').where({ package_id: pkgId }).select('status', 'amount', 'units')));
-  const paid = await db('payments').where({ status: 'success' }).sum({ s: 'amount' }).first(); assert.equal(Number(paid.s), N * 2050000);
-  const an = (await view.get('/api/admin/analytics')).body.totals; assert.equal(an.capital, (N - 1) * 2000000); // capital still invested: one stake was redeemed in test 11 assert.equal(an.membershipFees, N * 50000);
+  const capital = await db('holdings').where({ package_id: pkgId }).whereNot({ status: 'cancelled' }).sum({ s: 'amount' }).first(); assert.equal(Number(capital.s), N * 1000000, JSON.stringify(await db('holdings').where({ package_id: pkgId }).select('status', 'amount', 'units')));
+  const paid = await db('payments').where({ status: 'success' }).sum({ s: 'amount' }).first(); assert.equal(Number(paid.s), N * 1050000);
+  const an = (await view.get('/api/admin/analytics')).body.totals; assert.equal(an.capital, (N - 1) * 1000000); // capital still invested: one stake was redeemed in test 11 assert.equal(an.membershipFees, N * 50000);
 });
 
 test('13. security under load: brute-force lockout, logout ends the session, admin roles hold', async () => {

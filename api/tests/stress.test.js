@@ -43,7 +43,7 @@ test('40 people reserve at the same moment: units are never oversold', async () 
 
 test('the same Paystack payment reported 10 times at once is applied once', async () => {
   const w = global.__winners[0];
-  const pay = await w.a.post('/api/holdings/' + w.h.id + '/pay').send({ method: 'card' }); paid[pay.body.reference] = 200000000;
+  const pay = await w.a.post('/api/holdings/' + w.h.id + '/pay').send({ method: 'card' }); paid[pay.body.reference] = 100000000;
   const body = JSON.stringify({ event: 'charge.success', data: { reference: pay.body.reference } }); const sig = crypto.createHmac('sha512', 'sk_test_x').update(body).digest('hex');
   await Promise.all([...Array(6)].map(() => agent(app).raw.post('/webhooks/paystack').set('Content-Type', 'application/json').set('x-paystack-signature', sig).send(body)).concat([...Array(4)].map(() => w.a.get('/api/holdings/payments/' + pay.body.reference + '/verify'))));
   await new Promise((r) => setTimeout(r, 800));
@@ -58,7 +58,7 @@ test('a payment that lands after the reservation expired is not lost', async () 
   await db('holdings').where({ id: w.h.id }).update({ reserved_until: new Date(Date.now() - 1000) });
   await units.expireReservations(); // a checkout was just started, so the reservation must be kept
   assert.equal((await db('holdings').where({ id: w.h.id }).first()).status, 'unpaid');
-  paid[pay.body.reference] = 200000000;
+  paid[pay.body.reference] = 100000000;
   await w.a.get('/api/holdings/payments/' + pay.body.reference + '/verify');
   assert.equal((await db('holdings').where({ id: w.h.id }).first()).status, 'reserved');
 });
@@ -105,9 +105,9 @@ test('wallet: 10 withdrawals at once can never take more than the balance', asyn
 test('payout run clicked 3 times at once pays once', async () => {
   await db('packages').where({ id: global.__pkg.id }).update({ opened_at: new Date(Date.now() - 91 * 864e5) });
   const before = Number((await db('wallet_tx').where({ type: 'payout' }).sum({ s: 'amount' }).first()).s) || 0;
-  const rs = await Promise.all([...Array(3)].map(() => fin.post('/api/admin/payouts/' + global.__pkg.id).send({ profit: 12000000 })));
+  const rs = await Promise.all([...Array(3)].map(() => fin.post('/api/admin/payouts/' + global.__pkg.id).send({ profit: 6000000 })));
   assert.equal(rs.filter((r) => r.status === 201).length, 1); assert.equal(rs.filter((r) => r.status >= 500).length, 0);
-  const after = Number((await db('wallet_tx').where({ type: 'payout' }).sum({ s: 'amount' }).first()).s); assert.equal(after - before, 10 * 166667);
+  const after = Number((await db('wallet_tx').where({ type: 'payout' }).sum({ s: 'amount' }).first()).s); assert.equal(after - before, 10 * 83333);
 });
 
 test('remittance confirmed twice at once and restock approved four times at once', async () => {
@@ -181,7 +181,7 @@ test('a late payment for units that were taken by someone else is flagged for re
   await db('holdings').where({ id: hx.id }).update({ reserved_until: new Date(Date.now() - 1000) });
   await units.expireReservations();
   assert.equal((await y.a.post('/api/holdings').send({ packageId: p.id, units: 1, signedName: 'Inv Number36', agree: true })).status, 201);
-  paid[pay.body.reference] = 200000000;
+  paid[pay.body.reference] = 100000000;
   await x.a.get('/api/holdings/payments/' + pay.body.reference + '/verify');
   assert.equal((await db('payments').where({ reference: pay.body.reference }).first()).status, 'refund_due');
   assert.match((await db('emails').where({ to_email: 'fin@tafiki.com' }).orderBy('created_at', 'desc').first()).subject, /Refund needed/);

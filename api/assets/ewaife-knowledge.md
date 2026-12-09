@@ -1,6 +1,6 @@
 # Tafiki and FOODCORE: what Ewaife knows
 Taken from the public website and the Terms and Conditions (version 2.3, November 2026). Figures on the public pages
-(₦2M per unit, 40 units, 8.33% target every 90 days, ₦50,000 yearly membership fee) are the defaults; the live values
+(₦1M per unit, 40 units, 8.33% target every 90 days, ₦50,000 yearly membership fee) are the defaults; the live values
 come from the get_terms tool and win if they differ. Open-mart names in the sample list below are examples only;
 the live list comes from the list_open_marts tool.
 
@@ -12,7 +12,7 @@ Own a stake in a FOODCORE Mart. Your money buys the staples on its shelves and n
 See open marts
 How it works
 Open to cooperative members only. Creating an account makes you a member of FOODCORE Cooperative Limited. Create an account
-₦2M
+₦1M
 per unit
 40
 units per mart
@@ -58,50 +58,50 @@ INVESTMENT PACKAGES
 Pick your slice of the shelf.
 Any number of units from 1 to 40. Figures assume the 8.33% target is met every quarter.
 STARTER
-₦2M
+₦1M
 1
 unit of 40
 TARGET PER YEAR
-₦666.7K
-₦166.7K a quarter
-₦2.67M back after 1 year
+₦333.3K
+₦83.3K a quarter
+₦1.33M back after 1 year
 PARTNER
-₦10M
+₦5M
 5
+units of 40
+TARGET PER YEAR
+₦1.67M
+₦416.7K a quarter
+₦6.67M back after 1 year
+ANCHOR
+₦10M
+10
 units of 40
 TARGET PER YEAR
 ₦3.33M
 ₦833.3K a quarter
 ₦13.33M back after 1 year
-ANCHOR
+CORNERSTONE
 ₦20M
-10
+20
 units of 40
 TARGET PER YEAR
 ₦6.67M
 ₦1.67M a quarter
 ₦26.67M back after 1 year
-CORNERSTONE
+MART OWNER
 ₦40M
-20
+40
 units of 40
 TARGET PER YEAR
 ₦13.33M
 ₦3.33M a quarter
 ₦53.33M back after 1 year
-MART OWNER
-₦80M
-40
-units of 40
-TARGET PER YEAR
-₦26.67M
-₦6.67M a quarter
-₦106.67M back after 1 year
 WHERE THE RETURN COMES FROM
 Stock that turns every month.
 Marts buy staples, sell them at a 15% mark-up and restock every month.
 STOCK PER MART
-₦80M
+₦40M
 ×
 NET MARK-UP
 15%
@@ -110,21 +110,21 @@ TRADE CYCLE
 Monthly
 =
 PROFIT A MONTH
-₦12M
+₦6M
 PROFIT A QUARTER
-₦36M
+₦18M
 PAYOUT COVER, AFTER TAX
 3.6×
 Each quarter's profit covers what unit holders are owed 3.6 times over.
-WHERE EACH QUARTER'S ₦36M GOES
+WHERE EACH QUARTER'S ₦18M GOES
 Unit holders, paid first
-₦6.67M
+₦3.33M
 Tax and levies
-₦12.24M
+₦6.12M
 Reserve, growth and operations
-₦13.46M
+₦6.73M
 FOODCORE
-₦3.64M
+₦1.82M
 Model figures per mart. Targets, not guaranteed.
 OUR KEY STRENGTH
 Consignment, fully controlled by Tafiki.
@@ -157,7 +157,7 @@ Faster Stock Turnover
 Goods sell across many shelves at once, so stock moves quickly and stays fresh.
 FOOD SAFETY AND COLLATERAL
 Safe stock. Secured capital.
-Every stage of our logistics and processing is built to international food-safety standards, so the goods behind your unit are fresh, clean and traceable. Each ₦2M unit buys ₦2M of goods, and the mart keeps at least ₦2.2M of stock and cash against it at all times.
+Every stage of our logistics and processing is built to international food-safety standards, so the goods behind your unit are fresh, clean and traceable. Each ₦1M unit buys ₦1M of goods, and the mart keeps at least ₦1.1M of stock and cash against it at all times.
 HACCP-Certified Facility
 Hazard Analysis and Critical Control Point
 FDA
@@ -187,9 +187,9 @@ funded
 28 of 40 units taken
 12
 UNITS OPEN
-₦2M
+₦1M
 PER UNIT
-₦24M
+₦12M
 TO RAISE
 Buy Units
 ›
@@ -203,9 +203,9 @@ funded
 22 of 40 units taken
 18
 UNITS OPEN
-₦2M
+₦1M
 PER UNIT
-₦36M
+₦18M
 TO RAISE
 Buy Units
 ›
@@ -219,9 +219,9 @@ funded
 7 of 40 units taken
 33
 UNITS OPEN
-₦2M
+₦1M
 PER UNIT
-₦66M
+₦33M
 TO RAISE
 Buy Units
 ›
@@ -235,9 +235,9 @@ funded
 6 of 40 units taken
 34
 UNITS OPEN
-₦2M
+₦1M
 PER UNIT
-₦68M
+₦34M
 TO RAISE
 Buy Units
 ›
@@ -390,17 +390,17 @@ When all 40 units fill, FOODCORE fits out the mart and your capital stocks the s
 Get paid
 Every 90 days you get a payout to your Tafiki wallet and a sales report, then withdraw to your bank.
 YOUR RETURN, PER UNIT
-₦2M, paid every 90 days
+₦1M, paid every 90 days
 Paid each quarter
-₦166,667
+₦83,333
 Paid each year
-₦666,667 · 33.33%
+₦333,333 · 33.33%
 Term
 1 year · 4 payouts
 Capital back at term end
-₦2,000,000
+₦1,000,000
 Total you receive
-₦2,666,667
+₦1,333,333
 Assumes the 8.33% quarterly target is met every quarter. Capital is returned on exit under the unit terms.
 YOUR DASHBOARD
 See the stock behind your money
@@ -502,7 +502,7 @@ Control stays
 No management rights, no claim on the brand, Tafiki technology or fittings.
 Key terms
 Per unit
-₦2M · 40 per mart
+₦1M · 40 per mart
 Target return
 8.33% every 90 days
 Use of funds
@@ -530,7 +530,7 @@ Members only. The Tafiki portal, offers and partnerships are open only to member
 ## Open marts (sample of the public list)
 OPEN MARTS
 Choose a mart. Take a stake. Buy your units.
-Each mart needs 40 units of ₦2M to open. Buy in one step: sign on screen, then pay online with Flutterwave or by bank transfer to escrow.
+Each mart needs 40 units of ₦1M to open. Buy in one step: sign on screen, then pay online with Flutterwave or by bank transfer to escrow.
 OPEN FOR FUNDING
 Buy units in these marts
 Tap a mart to get started
@@ -589,19 +589,19 @@ View
 ›
 RETURN CALCULATOR
 What your units could pay
-Units: 5 · ₦10M
-₦833.3K
+Units: 5 · ₦5M
+₦416.7K
 a quarter
-₦3.33M
+₦1.67M
 a year
-₦13.33M
+₦6.67M
 back after 1 year, capital included
 Targets, not guaranteed. Payouts come from realised profit and are capped below 35% a year.
 WHERE THE RETURN COMES FROM
 Stock that turns every month.
 Marts buy staples, sell them at a 15% mark-up and restock every month.
 STOCK PER MART
-₦80M
+₦40M
 ×
 NET MARK-UP
 15%
@@ -610,21 +610,21 @@ TRADE CYCLE
 Monthly
 =
 PROFIT A MONTH
-₦12M
+₦6M
 PROFIT A QUARTER
-₦36M
+₦18M
 PAYOUT COVER, AFTER TAX
 3.6×
 Each quarter's profit covers what unit holders are owed 3.6 times over.
-WHERE EACH QUARTER'S ₦36M GOES
+WHERE EACH QUARTER'S ₦18M GOES
 Unit holders, paid first
-₦6.67M
+₦3.33M
 Tax and levies
-₦12.24M
+₦6.12M
 Reserve, growth and operations
-₦13.46M
+₦6.73M
 FOODCORE
-₦3.64M
+₦1.82M
 Model figures per mart. Targets, not guaranteed.
 Members only. The Tafiki portal, offers and partnerships are open only to members of FOODCORE Cooperative Limited. Creating an account makes you a member and binds you to its bye-laws. Create an account
 ## Contact details on the site
@@ -699,7 +699,7 @@ In these Terms, unless the context requires otherwise:
 "FOODCORE" means the FOODCORE brand, a product of the Cooperative, and "FOODCORE Mart" means a FOODCORE Partner Co-Branded Mart that receives stock under these Terms.
 "Platform" means the Tafiki website, web application, dashboards, portals and any related service through which these Terms are accepted.
 "Member" or "you" means any person or business that registers on the Platform, including a Unit Holder and a Mart Partner.
-"Unit" or "FOODCORE Mart Unit" means a participation of ₦2,000,000 in the stock of a single FOODCORE Mart package, issued by the Cooperative.
+"Unit" or "FOODCORE Mart Unit" means a participation of ₦1,000,000 in the stock of a single FOODCORE Mart package, issued by the Cooperative.
 "Package" means the 40 Units that together fund the opening stock of one FOODCORE Mart.
 "Unit Holder" means a Member who holds one or more Units.
 "Mart Partner" means the owner or occupier of premises (a shop or mart space) admitted as a FOODCORE Mart under Part C.
@@ -753,7 +753,7 @@ your Units relate only to the Package you buy into and not to any other FOODCORE
 Units do not give you any right to manage the FOODCORE Mart, the Cooperative or Tafiki, beyond your rights as a member under the bye-laws.
 8
 Subscription and Payment
-Each Unit costs ₦2,000,000. A Package has 40 Units. You may buy Units in any Package that is open for funding, subject to availability.
+Each Unit costs ₦1,000,000. A Package has 40 Units. You may buy Units in any Package that is open for funding, subject to availability.
 You buy Units by choosing a Package, reading the key terms and risks, signing the Agreement electronically and paying through a method offered on the Platform (card, bank debit or bank transfer).
 All Unit payments are made into the Escrow Account ([Trustee bank], [Escrow account no.]). Payments by card or debit are processed by our licensed payment service provider. We do not store your full card details.
 A purchase is confirmed only when your payment is received in full and matched to your reference. A checkout that is not paid lapses after the time shown at checkout and the Units are released.

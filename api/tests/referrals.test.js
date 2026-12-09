@@ -50,9 +50,9 @@ test('the first paid purchase credits 1.5% of unit capital (never the membership
   await buyAndConfirm(bola, 40);
   const pay = await db('payments').where({ status: 'success' }).first(); assert.equal(Number(pay.fee_amount), 50000); // the fee rode on this payment
   const s = (await ada.get('/api/me/referrals')).body;
-  assert.equal(s.referrals[0].status, 'locked'); assert.equal(s.referrals[0].purchase, 80000000); assert.equal(s.referrals[0].bonus, 1200000);
-  assert.equal(s.referrals[0].paidNow, 600000); assert.equal(s.totals.locked, 600000); assert.equal(s.totals.unlocked, 600000);
-  const w = (await ada.get('/api/me/wallet')).body; assert.equal(w.balance, 600000); assert.equal(w.locked, 600000);
+  assert.equal(s.referrals[0].status, 'locked'); assert.equal(s.referrals[0].purchase, 40000000); assert.equal(s.referrals[0].bonus, 600000);
+  assert.equal(s.referrals[0].paidNow, 300000); assert.equal(s.totals.locked, 300000); assert.equal(s.totals.unlocked, 300000);
+  const w = (await ada.get('/api/me/wallet')).body; assert.equal(w.balance, 300000); assert.equal(w.locked, 300000);
   assert.deepEqual(w.transactions.filter((t) => t.type === 'referral').map((t) => t.status).sort(), ['completed', 'locked']);
   assert.match((await lastEmail('ada@example.com')).subject, /referral bonus/);
   await db('users').where({ email: 'ada@example.com' }).update({ kyc_status: 'verified' });
@@ -62,17 +62,17 @@ test('the first paid purchase credits 1.5% of unit capital (never the membership
 test('the bonus unlocks at the first payout on that purchase, and only once', async () => {
   await sup.post('/api/admin/packages/' + pkgId + '/open').send({});
   await db('packages').where({ id: pkgId }).update({ opened_at: new Date(Date.now() - 91 * 864e5) });
-  const r = await fin.post('/api/admin/payouts/' + pkgId).send({ profit: 48000000 }); assert.equal(r.status, 201, JSON.stringify(r.body));
-  const w = (await ada.get('/api/me/wallet')).body; assert.equal(w.balance, 1200000); assert.equal(w.locked, 0);
-  const s = (await ada.get('/api/me/referrals')).body; assert.equal(s.referrals[0].status, 'released'); assert.equal(s.totals.unlocked, 1200000);
-  const wd = await ada.post('/api/me/wallet/withdrawals').send({ amount: 1200000 }); assert.equal(wd.status, 201, JSON.stringify(wd.body));
+  const r = await fin.post('/api/admin/payouts/' + pkgId).send({ profit: 24000000 }); assert.equal(r.status, 201, JSON.stringify(r.body));
+  const w = (await ada.get('/api/me/wallet')).body; assert.equal(w.balance, 600000); assert.equal(w.locked, 0);
+  const s = (await ada.get('/api/me/referrals')).body; assert.equal(s.referrals[0].status, 'released'); assert.equal(s.totals.unlocked, 600000);
+  const wd = await ada.post('/api/me/wallet/withdrawals').send({ amount: 600000 }); assert.equal(wd.status, 201, JSON.stringify(wd.body));
   assert.equal(Number((await db('wallet_tx').where({ type: 'referral' }).count({ n: '*' }).first()).n), 2);
 });
 
 test('the console lists every referral with both members, the purchase and the bonus', async () => {
   const view = agent(app); await addAdmin('Admin', 'view@tafiki.com'); await view.post('/api/admin/auth/login').send({ email: 'view@tafiki.com', password: 'Passw0rd!' });
   const r = await view.get('/api/admin/referrals'); assert.equal(r.status, 200);
-  assert.equal(r.body.totals.signups, 1); assert.equal(r.body.totals.bought, 1); assert.equal(r.body.totals.bonuses, 1200000); assert.equal(r.body.totals.unlocked, 1200000); assert.equal(r.body.totals.locked, 0); assert.equal(r.body.referrals[0].paidNow, 600000);
+  assert.equal(r.body.totals.signups, 1); assert.equal(r.body.totals.bought, 1); assert.equal(r.body.totals.bonuses, 600000); assert.equal(r.body.totals.unlocked, 600000); assert.equal(r.body.totals.locked, 0); assert.equal(r.body.referrals[0].paidNow, 300000);
   const x = r.body.referrals[0]; assert.equal(x.referrer.email, 'ada@example.com'); assert.equal(x.referred.email, 'bola@example.com'); assert.equal(x.packageName, 'FOODCORE Ojoo'); assert.equal(x.units, 40); assert.match(x.holdingRef, /^FC-/);
   assert.equal((await view.get('/api/admin/referrals?status=locked')).body.referrals.length, 0);
   assert.equal((await agent(app).get('/api/admin/referrals')).status, 401);

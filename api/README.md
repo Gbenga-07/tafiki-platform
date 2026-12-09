@@ -177,11 +177,11 @@ Background jobs (every few minutes): automatic delivery stages, restock release,
 
 **Payout formula** (per package, every 90 days, same as the website and console):
 1. Tax = profit × 34% (company income tax 30% + development levy 4%).
-2. Unit holders are paid first: target ₦166,667 per unit (8.33% of ₦2M), kept under the 35% annual cap.
+2. Unit holders are paid first: target ₦83,333 per unit (8.33% of ₦1M), kept under the 35% annual cap.
 3. If profit after tax is short of the target, the shortfall comes from the package's payout reserve (as far as it goes).
 4. Reserve top-up = up to 10% of profit; FOODCORE's share = up to 10.1% of profit; the remainder goes to operations.
 
-Example: ₦48M profit on 40 units: tax ₦16,320,000 · unit holders ₦6,666,680 · reserve ₦4,800,000 · FOODCORE ₦4,848,000 · operations ₦15,365,320.
+Example: ₦24M profit on 40 units: tax ₦8,160,000 · unit holders ₦3,333,320 · reserve ₦2,400,000 · FOODCORE ₦2,424,000 · operations ₦7,682,680.
 
 | Method | Path | Who | Purpose |
 |---|---|---|---|

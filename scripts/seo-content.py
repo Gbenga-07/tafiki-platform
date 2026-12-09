@@ -17,11 +17,11 @@ SOURCES = {
 }
 
 PKG_TABLE = ('table', ['Package', 'Units', 'You put in', 'Target each quarter', 'Target a year', 'Back after 1 year'], [
-  ['Starter', '1', '₦2,000,000', '₦166,667', '₦666,667', '₦2,666,667'],
-  ['Partner', '5', '₦10,000,000', '₦833,333', '₦3,333,333', '₦13,333,333'],
-  ['Anchor', '10', '₦20,000,000', '₦1,666,667', '₦6,666,667', '₦26,666,667'],
-  ['Cornerstone', '20', '₦40,000,000', '₦3,333,333', '₦13,333,333', '₦53,333,333'],
-  ['Mart Owner', '40', '₦80,000,000', '₦6,666,667', '₦26,666,667', '₦106,666,667'],
+  ['Starter', '1', '₦1,000,000', '₦83,333', '₦333,333', '₦1,333,333'],
+  ['Partner', '5', '₦5,000,000', '₦416,667', '₦1,666,667', '₦6,666,667'],
+  ['Anchor', '10', '₦10,000,000', '₦833,333', '₦3,333,333', '₦13,333,333'],
+  ['Cornerstone', '20', '₦20,000,000', '₦1,666,667', '₦6,666,667', '₦26,666,667'],
+  ['Mart Owner', '40', '₦40,000,000', '₦3,333,333', '₦13,333,333', '₦53,333,333'],
 ])
 PKG_NOTE = ('note', 'Figures assume the 8.33% quarterly target is met in every quarter. Returns are targets, not guaranteed, and are capped below 35% a year. "Back after 1 year" adds your capital, returned under the unit terms, to four payouts. The yearly ₦50,000 membership fee is not included and is never counted as capital.')
 
@@ -48,9 +48,9 @@ FAQ_GROUPS = [
   ('What is Tafiki?',
    'Tafiki is a food logistics and investment platform. It moves Made-in-Nigeria staples such as garri, rice, beans and yam flour from processors to supermarket shelves without warehouses or middlemen, and records every sale. Through Tafiki, members buy FOODCORE Mart Units: a stake in the stock on a FOODCORE supermarket\'s shelves in Ibadan or Lagos.'),
   ('What are FOODCORE Mart Units?',
-   'A FOODCORE Mart Unit is a ₦2 million stake in the stock of one FOODCORE Mart. Each mart has 40 units, so a fully funded mart holds ₦80 million of staples. FOODCORE owns and runs the shop; unit holders own a stake in the stock, receive a payout every 90 days and get a Certificate of Stake in their name.'),
+   'A FOODCORE Mart Unit is a ₦1 million stake in the stock of one FOODCORE Mart. Each mart has 40 units, so a fully funded mart holds ₦40 million of staples. FOODCORE owns and runs the shop; unit holders own a stake in the stock, receive a payout every 90 days and get a Certificate of Stake in their name.'),
   ('How much do I need to start investing?',
-   'One unit costs ₦2 million, and you can buy any number from 1 to 40 in a mart. Investing is open to members of FOODCORE Cooperative Limited: creating an account makes you a member. A yearly membership fee of ₦50,000 is added once to your first stake and then once a year. The fee is non-refundable and earns no returns.'),
+   'One unit costs ₦1 million, and you can buy any number from 1 to 40 in a mart. Investing is open to members of FOODCORE Cooperative Limited: creating an account makes you a member. A yearly membership fee of ₦50,000 is added once to your first stake and then once a year. The fee is non-refundable and earns no returns.'),
   ('How do I start?',
    'Create a Tafiki account and confirm your email, then verify your identity with your NIN or BVN. Choose a mart and a number of units, sign the unit subscription and security agreement on screen, and pay. Your units are confirmed and your Certificate of Stake is issued once your payment is matched and your identity is verified.'),
   ('Who can invest?',
@@ -58,9 +58,9 @@ FAQ_GROUPS = [
  ]),
  ('Returns and payouts', [
   ('What return can I expect?',
-   'The target is 8.33% of your unit capital every 90 days, which is 33.33% a year. On one ₦2M unit that is about ₦166,667 a quarter and ₦666,667 a year. Returns are targets, not guaranteed: payouts come from realised profit, a slow quarter can pay less, and payouts are capped below 35% a year.'),
+   'The target is 8.33% of your unit capital every 90 days, which is 33.33% a year. On one ₦1M unit that is about ₦83,333 a quarter and ₦333,333 a year. Returns are targets, not guaranteed: payouts come from realised profit, a slow quarter can pay less, and payouts are capped below 35% a year.'),
   ('Where does the return come from?',
-   'FOODCORE Marts buy staples at producer prices, sell them at a 15% mark-up and restock every month. On Tafiki\'s model figures a full mart with ₦80M of stock makes about ₦36M profit a quarter, which covers what unit holders are owed about 3.6 times after tax. Unit holders are paid first from each quarter\'s profit. These are model figures per mart, not guarantees.'),
+   'FOODCORE Marts buy staples at producer prices, sell them at a 15% mark-up and restock every month. On Tafiki\'s model figures a full mart with ₦40M of stock makes about ₦18M profit a quarter, which covers what unit holders are owed about 3.6 times after tax. Unit holders are paid first from each quarter\'s profit. These are model figures per mart, not guarantees.'),
   ('How are payouts made?',
    'Every 90 days you receive a payout to your Tafiki wallet together with a sales report for your mart. You can withdraw from the wallet to your bank account.'),
   ('When does my first payout arrive?',
@@ -99,9 +99,9 @@ FAQ = [qa for _, qs in FAQ_GROUPS for qa in qs]
 
 PAGES = [
  dict(slug='invest-in-nigeria', nav='Invest in Nigeria',
-  title='How to invest in Nigeria from ₦2M: co-own a food mart | Tafiki',
-  desc='A complete guide to investing in Nigeria\'s food retail: why food spending is so steady, how FOODCORE Mart Units work, packages from ₦2M, step-by-step investing, protection, fees and risks.',
-  h1='How to invest in Nigeria\'s food retail, from ₦2M',
+  title='How to invest in Nigeria from ₦1M: co-own a food mart | Tafiki',
+  desc='A complete guide to investing in Nigeria\'s food retail: why food spending is so steady, how FOODCORE Mart Units work, packages from ₦1M, step-by-step investing, protection, fees and risks.',
+  h1='How to invest in Nigeria\'s food retail, from ₦1M',
   lead='Food is the biggest part of what Nigerian households spend. FOODCORE Mart Units let you own a stake in the staples on a FOODCORE supermarket\'s shelves, earn from every bag sold, and receive a payout every 90 days.',
   sections=[
    ('Why food retail is a practical way to invest in Nigeria', [
@@ -111,7 +111,7 @@ PAGES = [
     'Prices are also less volatile than they were. Average food inflation over the 12 months to October 2026 was 15.98%, down from 26.47% a year earlier⁴. A mart that buys at producer prices and restocks every month can pass price changes through quickly, because its stock turns over about twelve times a year.',
    ]),
    ('How FOODCORE Mart Units work', [
-    'A FOODCORE Mart is a neighbourhood supermarket selling Made-in-Nigeria staples. Each mart is funded by 40 units of ₦2 million, so a full mart holds ₦80 million of stock. FOODCORE owns and runs the shop; unit holders own a stake in the stock on its shelves.',
+    'A FOODCORE Mart is a neighbourhood supermarket selling Made-in-Nigeria staples. Each mart is funded by 40 units of ₦1 million, so a full mart holds ₦40 million of stock. FOODCORE owns and runs the shop; unit holders own a stake in the stock on its shelves.',
     ('ul', [
      '**You own a stake in real stock.** Your capital buys staples on a named mart\'s shelves, not shares in an app.',
      '**You are paid from what sells.** Marts buy at producer prices, sell at a 15% mark-up and restock monthly. Unit holders are paid first from each quarter\'s profit.',
@@ -154,7 +154,7 @@ PAGES = [
 
  dict(slug='agritech-investment-nigeria', nav='Agritech investment',
   title='Agritech investment in Nigeria: farm-to-shelf food distribution | Tafiki',
-  desc='How Tafiki applies technology to Nigeria\'s food supply chain, where losses and middlemen eat into value, and how investors earn from the stock it moves through FOODCORE Mart Units from ₦2M.',
+  desc='How Tafiki applies technology to Nigeria\'s food supply chain, where losses and middlemen eat into value, and how investors earn from the stock it moves through FOODCORE Mart Units from ₦1M.',
   h1='Agritech investment in Nigeria, from farm to shelf',
   lead='A large share of Nigeria\'s food value is lost between the farm and the shop. Tafiki uses data and a warehouse-free distribution model to move staples straight from processors to FOODCORE shelves, and investors earn from the stock that sells.',
   sections=[
@@ -231,7 +231,7 @@ PAGES = [
    ('The safeguards behind the technology', [PROTECTION]),
    ('The terms', [
     ('ul', [
-     '**Unit price:** ₦2,000,000. Buy 1 to 40 units in a mart.',
+     '**Unit price:** ₦1,000,000. Buy 1 to 40 units in a mart.',
      '**Target payout:** 8.33% of capital every 90 days (33.33% a year). Targets, not guaranteed; capped below 35% a year.',
      '**Minimum hold:** 12 months, then 90 days\' notice to redeem at a cycle close.',
      '**Membership:** ₦50,000 a year, non-refundable, never counted as capital.',

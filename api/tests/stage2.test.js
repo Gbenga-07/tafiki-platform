@@ -27,7 +27,7 @@ test('admin creates a package; terms and unit package are public', async () => {
   assert.equal(p.status, 201, JSON.stringify(p.body)); packageId = p.body.package.id;
   const logi = agent(app); await logi.post('/api/admin/auth/login').send({ email: 'logi@tafiki.com', password: 'Passw0rd!' });
   assert.equal((await logi.post('/api/admin/packages').send({ name: 'FOODCORE X', area: 'Area', city: 'Lagos' })).status, 403);
-  const t = await agent(app).get('/api/terms'); assert.equal(t.body.terms.unitPrice, 2000000); assert.equal(t.body.unitPackage.value, 2000000);
+  const t = await agent(app).get('/api/terms'); assert.equal(t.body.terms.unitPrice, 1000000); assert.equal(t.body.unitPackage.value, 1000000);
   const bad = await sup.put('/api/admin/settings/unit-package').send({ items: [{ sku: 'a', name: 'Garri', brand: 'FOODCORE', size: '5 kg', bags: 10, cost: 100 }] }); assert.equal(bad.status, 400);
   const list = await agent(app).get('/api/packages'); assert.equal(list.body.packages[0].unitsOpen, 3);
 });
@@ -42,7 +42,7 @@ test('reserve requires signature and limits to open units', async () => {
 test('card payment through Paystack; units wait for identity check, then certificate', async () => {
   const h = (await inv.get('/api/holdings')).body.holdings[0];
   const pay = await inv.post('/api/holdings/' + h.id + '/pay').send({ method: 'card' }); assert.equal(pay.status, 200); assert.match(pay.body.authorizationUrl, /paystack/);
-  assert.equal(store[pay.body.reference].amount, 400000000); // kobo
+  assert.equal(store[pay.body.reference].amount, 200000000); // kobo
   let v = await inv.get('/api/holdings/payments/' + pay.body.reference + '/verify'); assert.equal(v.body.payment.status, 'failed');
   // new attempt that succeeds, via webhook
   const pay2 = await inv.post('/api/holdings/' + h.id + '/pay').send({ method: 'card' }); store[pay2.body.reference].paid = true;

@@ -30,7 +30,7 @@ after(async () => { await db.destroy(); });
 test('Flutterwave: checkout link for the full amount; a forged webhook is refused; a real one confirms with a receipt PDF', async () => {
   const r = await buy(2, 'flutterwave'); assert.equal(r.status, 201, JSON.stringify(r.body));
   const c = r.body.checkout; assert.equal(c.method, 'flutterwave'); assert.match(c.authorizationUrl, /checkout\.flutterwave\.com/);
-  assert.equal(txs[c.reference].amount, 4050000); assert.equal(txs[c.reference].options, 'card,banktransfer,ussd,account'); assert.match(txs[c.reference].redirect, /#pay-result\?ref=/);
+  assert.equal(txs[c.reference].amount, 2050000); assert.equal(txs[c.reference].options, 'card,banktransfer,ussd,account'); assert.match(txs[c.reference].redirect, /#pay-result\?ref=/);
   const h = await db('holdings').where({ id: r.body.holding.id }).first(); const mins = (new Date(h.reserved_until) - Date.now()) / 60000; assert.ok(mins > 25 && mins <= 31);
   assert.equal((await hook({ event: 'charge.completed', data: { tx_ref: c.reference } }, 'wrong')).status, 401);
   txs[c.reference].paid = true;
@@ -43,7 +43,7 @@ test('Flutterwave: checkout link for the full amount; a forged webhook is refuse
 
 test('bank transfer: units held 24 hours with escrow details emailed; reported transfer is confirmed by Finance with receipt and certificate', async () => {
   const r = await buy(3, 'transfer'); assert.equal(r.status, 201, JSON.stringify(r.body));
-  const c = r.body.checkout; assert.equal(c.method, 'transfer'); assert.equal(c.escrow.accountNumber, '1234567890'); assert.equal(c.holdHours, 24); assert.equal(c.amount, 6000000);
+  const c = r.body.checkout; assert.equal(c.method, 'transfer'); assert.equal(c.escrow.accountNumber, '1234567890'); assert.equal(c.holdHours, 24); assert.equal(c.amount, 3000000);
   const h = await db('holdings').where({ id: r.body.holding.id }).first(); const hrs = (new Date(h.reserved_until) - new Date(h.created_at)) / 3600000; assert.ok(hrs > 23.9 && hrs <= 24.01, 'hold ' + hrs);
   const ins = await db('emails').where({ to_email: 'ada@example.com' }).where('subject', 'like', 'How to pay for%by bank transfer').first(); assert.ok(ins); assert.match(ins.body_text, /1234567890/); assert.match(ins.body_text, new RegExp(c.reference));
   assert.equal((await a.post('/api/holdings/' + h.id + '/transfer-sent')).status, 200);

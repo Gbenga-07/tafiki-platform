@@ -45,41 +45,41 @@ test('Smile ID: unclear results go to manual review, never auto-reject', async (
   assert.match((await lastEmail('bayo@example.com')).subject, /reviewing/);
 });
 
-test('payout formula matches the website: ₦48M profit on 40 units', async () => {
+test('payout formula matches the website: ₦24M profit on 40 units', async () => {
   await sup.post('/api/admin/packages/' + pkgId + '/open').send({});
-  const pv = (await view.get('/api/admin/payouts/' + pkgId + '/preview?profit=48000000')).body.preview;
-  assert.equal(pv.tax, 16320000); assert.equal(pv.perUnit, 166667); assert.equal(pv.investorsTotal, 6666680);
-  assert.equal(pv.reserveAdded, 4800000); assert.equal(pv.company, 4848000); assert.equal(pv.operations, 15365320);
-  assert.equal(pv.tax + pv.investorsTotal + pv.reserveAdded + pv.company + pv.operations, 48000000);
+  const pv = (await view.get('/api/admin/payouts/' + pkgId + '/preview?profit=24000000')).body.preview;
+  assert.equal(pv.tax, 8160000); assert.equal(pv.perUnit, 83333); assert.equal(pv.investorsTotal, 3333320);
+  assert.equal(pv.reserveAdded, 2400000); assert.equal(pv.company, 2424000); assert.equal(pv.operations, 7682680);
+  assert.equal(pv.tax + pv.investorsTotal + pv.reserveAdded + pv.company + pv.operations, 24000000);
 });
 
 test('running a payout pays wallets; only after the cycle; view-only cannot run', async () => {
-  assert.equal((await view.post('/api/admin/payouts/' + pkgId).send({ profit: 48000000 })).status, 403);
-  assert.equal((await fin.post('/api/admin/payouts/' + pkgId).send({ profit: 48000000 })).status, 400); // too early
+  assert.equal((await view.post('/api/admin/payouts/' + pkgId).send({ profit: 24000000 })).status, 403);
+  assert.equal((await fin.post('/api/admin/payouts/' + pkgId).send({ profit: 24000000 })).status, 400); // too early
   await db('packages').where({ id: pkgId }).update({ opened_at: new Date(Date.now() - 91 * 864e5) });
-  const r = await fin.post('/api/admin/payouts/' + pkgId).send({ profit: 48000000 }); assert.equal(r.status, 201, JSON.stringify(r.body)); assert.equal(r.body.run.cycleNo, 1);
-  assert.equal((await inv.get('/api/me/wallet')).body.balance, 6666680);
+  const r = await fin.post('/api/admin/payouts/' + pkgId).send({ profit: 24000000 }); assert.equal(r.status, 201, JSON.stringify(r.body)); assert.equal(r.body.run.cycleNo, 1);
+  assert.equal((await inv.get('/api/me/wallet')).body.balance, 3333320);
   assert.match((await lastEmail('ada@example.com')).subject, /Payout 1/);
   assert.equal((await fin.post('/api/admin/payouts/' + pkgId).send({ profit: 1 })).status, 400); // next one not due
 });
 
 test('a weak quarter is topped up from the reserve', async () => {
   await db('payout_runs').update({ period_end: new Date(Date.now() - 91 * 864e5) });
-  const pv = (await view.get('/api/admin/payouts/' + pkgId + '/preview?profit=6000000')).body.preview;
+  const pv = (await view.get('/api/admin/payouts/' + pkgId + '/preview?profit=3000000')).body.preview;
   // after tax 3,960,000 < target 6,666,680 → shortfall 2,706,680 from the 4.8M reserve
-  assert.equal(pv.reserveUsed, 2706680); assert.equal(pv.perUnit, 166667); assert.equal(pv.reserveAfter, 4800000 - 2706680);
+  assert.equal(pv.reserveUsed, 1353320); assert.equal(pv.perUnit, 83333); assert.equal(pv.reserveAfter, 2400000 - 1353320);
   assert.equal(pv.company, 0); assert.equal(pv.operations, 0);
 });
 
 test('withdrawals: request, finance pays with a reference; rejection returns the money', async () => {
   assert.equal((await inv.post('/api/me/wallet/withdrawals').send({ amount: 99999999 })).status, 400);
-  const w = await inv.post('/api/me/wallet/withdrawals').send({ amount: 2000000 }); assert.equal(w.status, 201); assert.match(w.body.withdrawal.ref, /^WD-0000\d$/);
-  assert.equal((await inv.get('/api/me/wallet')).body.balance, 4666680);
+  const w = await inv.post('/api/me/wallet/withdrawals').send({ amount: 1000000 }); assert.equal(w.status, 201); assert.match(w.body.withdrawal.ref, /^WD-0000\d$/);
+  assert.equal((await inv.get('/api/me/wallet')).body.balance, 2333320);
   assert.equal((await fin.post('/api/admin/withdrawals/' + w.body.withdrawal.id + '/pay').send({})).status, 400);
   assert.equal((await fin.post('/api/admin/withdrawals/' + w.body.withdrawal.id + '/pay').send({ transferReference: 'NIP-778899' })).status, 200);
   const w2 = await inv.post('/api/me/wallet/withdrawals').send({ amount: 1000000 });
   await fin.post('/api/admin/withdrawals/' + w2.body.withdrawal.id + '/reject').send({ reason: 'Bank details mismatch' });
-  assert.equal((await inv.get('/api/me/wallet')).body.balance, 4666680);
+  assert.equal((await inv.get('/api/me/wallet')).body.balance, 2333320);
   assert.equal((await inv2.post('/api/me/wallet/withdrawals').send({ amount: 1000 })).status, 400); // not verified
 });
 
@@ -90,10 +90,10 @@ test('redemption only after the 12-month hold, settles after 90 days into the wa
   assert.equal((await fin.post('/api/admin/redemptions/' + r.body.redemption.id + '/settle')).status, 400); // notice period
   await db('redemptions').where({ id: r.body.redemption.id }).update({ settle_after: new Date(Date.now() - 1000) });
   assert.equal((await fin.post('/api/admin/redemptions/' + r.body.redemption.id + '/settle')).status, 200);
-  assert.equal((await inv.get('/api/me/wallet')).body.balance, 4666680 + 80000000);
+  assert.equal((await inv.get('/api/me/wallet')).body.balance, 2333320 + 40000000);
   assert.equal((await inv.get('/api/holdings/' + holdingId)).body.holding.status, 'closed');
 });
 
 test('analytics summarises capital, deliveries, payouts', async () => {
-  const a = (await view.get('/api/admin/analytics')).body; assert.equal(a.months.length, 10); assert.equal(a.totals.payouts, 6666680); assert.equal(a.capitalRaised[9], 0 + a.capitalRaised[9]);
+  const a = (await view.get('/api/admin/analytics')).body; assert.equal(a.months.length, 10); assert.equal(a.totals.payouts, 3333320); assert.equal(a.capitalRaised[9], 0 + a.capitalRaised[9]);
 });

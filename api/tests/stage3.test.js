@@ -23,8 +23,8 @@ after(async () => { await db.destroy(); });
 
 test('opening a package creates the stake delivery with stock for each unit', async () => {
   const list = (await logi.get('/api/admin/deliveries')).body.deliveries; assert.equal(list.length, 1); delivery = list[0];
-  assert.match(delivery.code, /^BD-\d+$/); assert.equal(delivery.bundle.count, 1); assert.match(delivery.bundle.orders[0].code, /^SO-\d+$/); assert.equal(delivery.value, 4000000); assert.equal(delivery.stageName, 'Order Received');
-  const full = (await logi.get('/api/admin/deliveries/' + delivery.id)).body.delivery; assert.equal(full.lines.find((l) => l.sku === 'garri-5').qty, 1000);
+  assert.match(delivery.code, /^BD-\d+$/); assert.equal(delivery.bundle.count, 1); assert.match(delivery.bundle.orders[0].code, /^SO-\d+$/); assert.equal(delivery.value, 2000000); assert.equal(delivery.stageName, 'Order Received');
+  const full = (await logi.get('/api/admin/deliveries/' + delivery.id)).body.delivery; assert.equal(full.lines.find((l) => l.sku === 'garri-5').qty, 500);
 });
 
 test('stages move automatically; In Transit asks the mart to confirm in its portal', async () => {
@@ -46,7 +46,7 @@ test('no delivery codes: the driver link only shows the drop; the mart confirms 
   assert.equal((await logi.post('/api/admin/deliveries/' + delivery.id + '/complete').send({ code: '123456' })).status, 410);
   const ok = await store.post('/api/store/deliveries/' + delivery.id + '/receive').send({ ok: true }); assert.equal(ok.status, 200);
   assert.equal((await agent(app).get('/api/driver/' + token)).body.delivery.store, undefined);
-  const acc = (await store.get('/api/store/account')).body.account; assert.equal(acc.stockReceived, 4000000); assert.equal(acc.onShelf, 4000000); assert.equal(acc.cycle.k, 1);
+  const acc = (await store.get('/api/store/account')).body.account; assert.equal(acc.stockReceived, 2000000); assert.equal(acc.onShelf, 2000000); assert.equal(acc.cycle.k, 1);
   assert.match((await lastEmail('ada@example.com')).subject, /Delivered/);
 });
 
@@ -57,7 +57,7 @@ test('day-28 audit, remittance, reconciliation, then restock', async () => {
   await db('store_cycles').where({ store_user_id: storeId, k: 1 }).update({ audit_at: new Date(Date.now() - 1000) });
   assert.equal((await aud.post('/api/admin/stores/' + storeId + '/audit').send({ auditedValue: 9000000 })).status, 400);
   assert.equal((await aud.post('/api/admin/stores/' + storeId + '/audit').send({ auditedValue: 1600000 })).status, 200);
-  let acc = (await store.get('/api/store/account')).body.account; assert.equal(acc.remittanceDue, 1600000); assert.equal(acc.onShelf, 2400000);
+  let acc = (await store.get('/api/store/account')).body.account; assert.equal(acc.remittanceDue, 1600000); assert.equal(acc.onShelf, 400000);
   assert.equal((await aud.post('/api/admin/stores/' + storeId + '/reconcile')).status, 400);
   assert.equal((await store.post('/api/store/remittances').send({ amount: 1700000 })).status, 400);
   const rm = await store.post('/api/store/remittances').send({ amount: 1600000, bankReference: 'GTB-123' });
@@ -78,7 +78,7 @@ test('day-28 audit, remittance, reconciliation, then restock', async () => {
   assert.equal((await logi.post('/api/admin/deliveries/' + ds[0].id + '/override').send({ reason: 'short' })).status, 400);
   assert.equal((await logi.post('/api/admin/deliveries/' + ds[0].id + '/override').send({ reason: 'Driver phone lost; store manager confirmed by call' })).status, 200);
   const cycles = (await store.get('/api/store/cycles')).body.cycles; assert.equal(cycles[0].k, 2);
-  acc = (await store.get('/api/store/account')).body.account; assert.equal(acc.stockReceived, 5600000); assert.equal(acc.onShelf, 4000000); // back to the original level
+  acc = (await store.get('/api/store/account')).body.account; assert.equal(acc.stockReceived, 3600000); assert.equal(acc.onShelf, 2000000); // back to the original level
 });
 
 test('manual store order; an admin can still complete it with a reason', async () => {

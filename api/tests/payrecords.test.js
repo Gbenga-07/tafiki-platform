@@ -58,5 +58,5 @@ test('a reservation that expires unpaid is kept as not completed', async () => {
   assert.equal(p[0].closed_source, 'expired'); assert.match(p[0].closed_reason, /Reservation expired/);
   const all = await rec(); assert.equal(all.body.payments.length, 3);
   assert.deepEqual([all.body.totals.rejected.count, all.body.totals.gateway.count, all.body.totals.lapsed.count], [1, 1, 1]);
-  assert.equal(all.body.totals.rejected.amount, 4000000);
+  assert.equal(all.body.totals.rejected.amount, 2000000);
 });

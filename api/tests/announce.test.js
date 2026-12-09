@@ -18,7 +18,7 @@ test('opening a new package emails every member once, and nobody else', async ()
   assert.equal(r.status, 201, JSON.stringify(r.body)); assert.equal(r.body.announced, 2, 'two active members; the closed account is left out');
   const mails = await sentFor('FOODCORE Mart Agege'); assert.deepEqual(mails.map((m) => m.to_email), ['ada@example.com', 'bola@example.com']);
   assert.ok(mails.every((m) => m.audience === 'member' && m.notify), 'also shown in each member\'s notifications');
-  assert.match(mails[0].body_text, /FOODCORE Mart Agege/); assert.match(mails[0].body_text, /Agege market, Lagos/); assert.match(mails[0].body_text, /40 units/); assert.match(mails[0].body_text, /₦2,000,000/); assert.match(mails[0].body_text, /March 2027/);
+  assert.match(mails[0].body_text, /FOODCORE Mart Agege/); assert.match(mails[0].body_text, /Agege market, Lagos/); assert.match(mails[0].body_text, /40 units/); assert.match(mails[0].body_text, /₦1,000,000/); assert.match(mails[0].body_text, /March 2027/);
   const marts = await db('users').where({ role: 'retailer' }).select('email'); assert.ok(marts.length >= 1, 'the package created its mart account');
   assert.equal(await db('emails').where('subject', 'like', 'Now open:%').whereIn('to_email', marts.map((m) => m.email).concat('ops@tafiki.com')).first(), undefined, 'marts and the team are not emailed');
   const pkg = await db('packages').where({ id: r.body.package.id }).first(); assert.ok(pkg.announced_at); assert.equal(pkg.announced_to, 2);

@@ -70,7 +70,7 @@ async function storeCycle(label, sold = 30000000) {
     assert.ok(ds.length >= 1, label + ': mart sees its restock');
     for (const d of ds) { const rr = await all([0, 1].map(() => p.store.post('/api/store/deliveries/' + d.id + '/receive').send({ ok: true }))); assert.equal(rr.filter((r) => r.status === 200).length, 1, label + ' receive ' + rr.map((r) => r.status).join(',')); }
     const acc = (await p.store.get('/api/store/account')).body.account;
-    assert.equal(acc.onShelf, PER * 2000000, label + ': shelf back to ₦80M after restock, got ' + acc.onShelf);
+    assert.equal(acc.onShelf, PER * 1000000, label + ': shelf back to ₦40M after restock, got ' + acc.onShelf);
     assert.equal(acc.remittanceDue, 0, label + ': nothing owed after remittance');
     restocked.push(acc);
   }
@@ -80,7 +80,7 @@ async function storeCycle(label, sold = 30000000) {
 async function quarterPayout(q) {
   if (q === 1) await db('packages').update({ opened_at: new Date(Date.now() - 91 * 864e5) });
   else await db('payout_runs').update({ period_end: db.raw('period_end') }).then(() => db('payout_runs').update({ period_end: new Date(Date.now() - 91 * 864e5) }));
-  const runs = await timed('Q' + q + ' payout: 15 clicks', () => all(P.flatMap((p) => [0, 1, 2].map(() => fin.post('/api/admin/payouts/' + p.id).send({ profit: 48000000 })))));
+  const runs = await timed('Q' + q + ' payout: 15 clicks', () => all(P.flatMap((p) => [0, 1, 2].map(() => fin.post('/api/admin/payouts/' + p.id).send({ profit: 24000000 })))));
   assert.equal(runs.filter((r) => r.status === 201).length, MARTS, 'Q' + q + ' ' + runs.map((r) => r.status + (r.status !== 201 ? JSON.stringify(r.body) : '')).join(','));
   runs.filter((r) => r.status === 201).forEach((r) => assert.equal(r.body.run ? r.body.run.cycleNo : (r.body.cycleNo || q), q));
   await settle();
@@ -140,7 +140,7 @@ test('4. payments: 100 by card (webhooks twice + verify racing), 100 by transfer
   const buyers = M.filter((m) => m.holdingId); assert.equal(buyers.length, U, 'every member holds a unit: ' + buyers.length);
   const card = buyers.slice(0, 100), tr = buyers.slice(100);
   const init = await timed('100 card checkouts', () => all(card.map((m) => m.a.post('/api/holdings/' + m.holdingId + '/pay').send({ method: 'card' }))));
-  init.forEach((r, i) => { assert.equal(r.status, 200, JSON.stringify(r.body)); card[i].ref = r.body.reference; assert.equal(r.body.breakdown.total, 2050000, 'first stake includes the ₦50,000 fee'); });
+  init.forEach((r, i) => { assert.equal(r.status, 200, JSON.stringify(r.body)); card[i].ref = r.body.reference; assert.equal(r.body.breakdown.total, 1050000, 'first stake includes the ₦50,000 fee'); });
   card.forEach((m) => { charges[m.ref].paid = true; });
   await timed('300 webhook/verify calls', () => inBatches(card.flatMap((m) => [() => sendHook(hook(m.ref)), () => sendHook(hook(m.ref)), () => m.a.get('/api/holdings/payments/' + m.ref + '/verify')]), 60, (f) => f()));
   await timed('100 transfers marked sent', () => all(tr.map(async (m) => { const t = await m.a.post('/api/holdings/' + m.holdingId + '/pay').send({ method: 'transfer' }); assert.equal(t.status, 200, JSON.stringify(t.body)); await m.a.post('/api/holdings/' + m.holdingId + '/transfer-sent'); })));
@@ -150,16 +150,16 @@ test('4. payments: 100 by card (webhooks twice + verify racing), 100 by transfer
   await settle(800);
   assert.equal(await n(db('payments').where({ status: 'success' }).count({ n: '*' }).first()), U, 'one successful payment per member');
   const fees = await db('memberships').count({ n: '*' }).sum({ s: 'amount' }).first(); assert.equal(Number(fees.n), U); assert.equal(Number(fees.s), U * 50000);
-  const capital = await db('holdings').whereNot({ status: 'cancelled' }).sum({ s: 'amount' }).first(); assert.equal(Number(capital.s), U * 2000000, 'the fee is never capital');
+  const capital = await db('holdings').whereNot({ status: 'cancelled' }).sum({ s: 'amount' }).first(); assert.equal(Number(capital.s), U * 1000000, 'the fee is never capital');
   const certs = await db('holdings').whereNotNull('cert_no').pluck('cert_no'); assert.equal(certs.length, U); assert.equal(new Set(certs).size, U, 'certificate numbers are unique');
 });
 
 test('5. referral bonuses: 160 referred first purchases → 1.5% each, half withdrawable now, half locked', async () => {
   const rows = await db('referrals'); assert.equal(rows.length, U - REFERRERS);
-  assert.ok(rows.every((r) => r.status === 'locked' && Number(r.bonus) === 30000 && Number(r.paid_now) === 15000), JSON.stringify(rows.slice(0, 3)));
+  assert.ok(rows.every((r) => r.status === 'locked' && Number(r.bonus) === 15000 && Number(r.paid_now) === 7500), JSON.stringify(rows.slice(0, 3)));
   const w = await timed('40 referrer wallets at once', () => all(M.slice(0, REFERRERS).map((m) => m.a.get('/api/me/wallet'))));
-  w.forEach((r) => { assert.equal(r.body.balance, 4 * 15000); assert.equal(r.body.locked, 4 * 15000); });
-  const ad = (await timed('admin referrals report', () => view.get('/api/admin/referrals'))).body; assert.equal(ad.totals.signups, 160); assert.equal(ad.totals.bonuses, 160 * 30000); assert.equal(ad.totals.locked, 160 * 15000);
+  w.forEach((r) => { assert.equal(r.body.balance, 4 * 7500); assert.equal(r.body.locked, 4 * 7500); });
+  const ad = (await timed('admin referrals report', () => view.get('/api/admin/referrals'))).body; assert.equal(ad.totals.signups, 160); assert.equal(ad.totals.bonuses, 160 * 15000); assert.equal(ad.totals.locked, 160 * 7500);
   // a second purchase by a referred member never pays a second bonus
   const m = M[REFERRERS]; const extra = await m.a.post('/api/holdings').send({ packageId: P[0].id, units: 1, signedName: m.name, agree: true });
   assert.ok([400, 409].includes(extra.status), 'full mart refuses more units: ' + extra.status);
@@ -178,13 +178,13 @@ test('7. quarter 1: three monthly store cycles (sales, audit, remittance, reconc
   for (const m of [1, 2, 3]) await timed('Q1 store cycle ' + m, () => storeCycle('Q1M' + m));
   await quarterPayout(1);
   const w = await timed('200 wallets at once', () => all(M.map((m) => m.a.get('/api/me/wallet'))));
-  w.forEach((r, i) => { const exp = 166667 + (i < REFERRERS ? 4 * 30000 : 0); assert.equal(r.body.balance, exp, 'member ' + i); assert.equal(r.body.locked, 0); });
+  w.forEach((r, i) => { const exp = 83333 + (i < REFERRERS ? 4 * 15000 : 0); assert.equal(r.body.balance, exp, 'member ' + i); assert.equal(r.body.locked, 0); });
   assert.equal(await n(db('referrals').where({ status: 'released' }).count({ n: '*' }).first()), U - REFERRERS, 'second halves unlock at the first payout');
   assert.equal(await n(db('store_cycles').count({ n: '*' }).first()), MARTS * 4, 'three cycles done and the fourth open at every mart');
 });
 
 test('8. all 200 withdraw at once (50 of them twice); Finance pays every request twice; nobody goes below zero', async () => {
-  const ws = await timed('250 withdrawal requests', () => all(M.flatMap((m, i) => { const amt = 166667 + (i < REFERRERS ? 120000 : 0); return i % 4 === 0 ? [m.a.post('/api/me/wallet/withdrawals').send({ amount: amt }), m.a.post('/api/me/wallet/withdrawals').send({ amount: amt })] : [m.a.post('/api/me/wallet/withdrawals').send({ amount: amt })]; })));
+  const ws = await timed('250 withdrawal requests', () => all(M.flatMap((m, i) => { const amt = 83333 + (i < REFERRERS ? 60000 : 0); return i % 4 === 0 ? [m.a.post('/api/me/wallet/withdrawals').send({ amount: amt }), m.a.post('/api/me/wallet/withdrawals').send({ amount: amt })] : [m.a.post('/api/me/wallet/withdrawals').send({ amount: amt })]; })));
   assert.equal(ws.filter((r) => r.status === 201).length, U, 'one withdrawal each: ' + JSON.stringify(ws.reduce((a, r) => ((a[r.status] = (a[r.status] || 0) + 1), a), {})));
   const pend = (await timed('withdrawals list', () => fin.get('/api/admin/withdrawals?status=processing'))).body.withdrawals; assert.equal(pend.length, U);
   const pays = await timed('400 pay clicks', () => inBatches(pend.flatMap((x) => [x, x]), 80, (x) => fin.post('/api/admin/withdrawals/' + x.id + '/pay').send({ transferReference: 'NIP-' + x.ref })));
@@ -194,27 +194,27 @@ test('8. all 200 withdraw at once (50 of them twice); Finance pays every request
 });
 
 
-test('8b. quarters 2, 3 and 4: three store cycles each, payouts 2 to 4; every unit ends with 4 payouts of ₦166,667', async () => {
+test('8b. quarters 2, 3 and 4: three store cycles each, payouts 2 to 4; every unit ends with 4 payouts of ₦83,333', async () => {
   for (const q of [2, 3, 4]) {
     for (const m of [1, 2, 3]) await timed('Q' + q + ' store cycle ' + m, () => storeCycle('Q' + q + 'M' + m));
     await quarterPayout(q);
     const w = await all(M.map((m) => m.a.get('/api/me/wallet')));
-    w.forEach((r, i) => assert.equal(r.body.balance, 166667 * (q - 1), 'Q' + q + ' member ' + i));
+    w.forEach((r, i) => assert.equal(r.body.balance, 83333 * (q - 1), 'Q' + q + ' member ' + i));
   }
   const perHolding = await db('wallet_tx').where({ type: 'payout' }).select('holding_id').count({ n: '*' }).sum({ s: 'amount' }).groupBy('holding_id');
-  assert.equal(perHolding.length, U); assert.ok(perHolding.every((h) => Number(h.n) === 4 && Number(h.s) === 4 * 166667), JSON.stringify(perHolding.slice(0, 2)));
+  assert.equal(perHolding.length, U); assert.ok(perHolding.every((h) => Number(h.n) === 4 && Number(h.s) === 4 * 83333), JSON.stringify(perHolding.slice(0, 2)));
   const runs = await db('payout_runs').select('package_id').max({ c: 'cycle_no' }).count({ n: '*' }).groupBy('package_id'); assert.ok(runs.every((r) => Number(r.c) === 4 && Number(r.n) === 4));
   assert.equal(await n(db('store_cycles').whereNotNull('reconciled_at').count({ n: '*' }).first()), MARTS * 12, '12 monthly cycles reconciled at each mart');
   const rem = await db('remittances').where({ status: 'confirmed' }).sum({ s: 'amount' }).count({ n: '*' }).first(); assert.equal(Number(rem.n), MARTS * 12); assert.equal(Number(rem.s), MARTS * 12 * 30000000);
   // a fifth payout cannot run early
-  const early = await fin.post('/api/admin/payouts/' + P[0].id).send({ profit: 48000000 }); assert.equal(early.status, 400, 'no early payout: ' + early.status);
+  const early = await fin.post('/api/admin/payouts/' + P[0].id).send({ profit: 24000000 }); assert.equal(early.status, 400, 'no early payout: ' + early.status);
   // member screens show 4 of 4 payouts
   const hs = (await M[0].a.get('/api/holdings')).body; const h = (hs.holdings || hs)[0]; assert.ok(h, 'holding listed');
   const pay = await M[0].a.get('/api/me/wallet'); assert.equal(pay.body.transactions.filter((t) => t.type === 'payout').length, 4);
   // the console and Command Centre see the whole delivery history: one stake delivery and 12 restocks per mart, grouped
   const dl = (await view.get('/api/admin/deliveries?full=1&limit=1000')).body.deliveries;
   assert.equal(dl.filter((d) => d.kind === 'stake').length, MARTS, 'opening deliveries'); assert.equal(dl.filter((d) => d.kind === 'restock').length, MARTS * 12, 'restocks');
-  assert.equal(dl.reduce((a, d) => a + Number(d.value), 0), MARTS * (80000000 + 12 * 30000000), 'delivered value');
+  assert.equal(dl.reduce((a, d) => a + Number(d.value), 0), MARTS * (40000000 + 12 * 30000000), 'delivered value');
   assert.equal((await view.get('/api/admin/deliveries?limit=7')).body.deliveries.length, 7, 'limit counts grouped deliveries');
 });
 
@@ -236,7 +236,7 @@ test('10. admin console under load: every list and report, each role, with 200 m
   }
   const users = (await sup.get('/api/admin/users?role=investor')).body.users; assert.ok(users.length >= U, 'all investors listed: ' + users.length);
   const one = await sup.get('/api/admin/users/' + M[0].id); assert.equal(one.status, 200);
-  const an = (await view.get('/api/admin/analytics')).body.totals; assert.equal(an.capital, U * 2000000); assert.equal(an.membershipFees, U * 50000);
+  const an = (await view.get('/api/admin/analytics')).body.totals; assert.equal(an.capital, U * 1000000); assert.equal(an.membershipFees, U * 50000);
   // Admin 2 cannot reach platform controls
   assert.equal((await adm2.get('/api/admin/settings/terms')).status, 404);
 });

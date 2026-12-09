@@ -70,10 +70,10 @@ ORG = {'@type':'Organization','@id':SITE+'/#org','name':'Tafiki','legalName':'Ta
        'knowsAbout':['investing in Nigeria','food retail investment','agritech investment in Nigeria','food tech in Nigeria','food logistics','farm-to-shelf distribution'],
        'sameAs':['https://foodhybrid.com']}
 PRODUCT = {'@type':'FinancialProduct','@id':SITE+'/#units','name':'FOODCORE Mart Units',
-  'description':'A ₦2M stake in the stock of a FOODCORE Mart in Nigeria. 40 units per mart, a target payout of 8.33% every 90 days (targets, not guaranteed), capital secured on mart stock and takings.',
+  'description':'A ₦1M stake in the stock of a FOODCORE Mart in Nigeria. 40 units per mart, a target payout of 8.33% every 90 days (targets, not guaranteed), capital secured on mart stock and takings.',
   'provider':{'@type':'Organization','name':'FOODCORE Cooperative Limited'},'broker':{'@id':SITE+'/#org'},
   'areaServed':{'@type':'Country','name':'Nigeria'},'category':'Food retail stock investment',
-  'offers':{'@type':'Offer','price':'2000000','priceCurrency':'NGN','description':'Price per unit. A ₦50,000 yearly cooperative membership fee is added to the first stake of each membership year.'},
+  'offers':{'@type':'Offer','price':'1000000','priceCurrency':'NGN','description':'Price per unit. A ₦50,000 yearly cooperative membership fee is added to the first stake of each membership year.'},
   'feesAndCommissionsSpecification':'Yearly FOODCORE Cooperative membership fee of ₦50,000, non-refundable, charged on the first stake of each membership year.'}
 
 def faq_ld(qs): return {'@type':'FAQPage','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':FAQD[q]}} for q in qs]}
@@ -102,7 +102,7 @@ def page(slug, title, desc, h1, lead, inner, ld):
 <header><a class="logo" href="/">tafiki</a><nav><a href="/#invest">Open marts</a><a href="/#how">How it works</a><a href="/faq/">FAQ</a></nav></header>
 <main>
 <section class="hero"><h1>{esc(h1)}</h1><p>{esc(lead)}</p>
-<ul class="facts"><li><b>₦2M</b><span>per unit</span></li><li><b>40</b><span>units per mart</span></li><li><b>8.33%</b><span>target / 90 days</span></li></ul></section>
+<ul class="facts"><li><b>₦1M</b><span>per unit</span></li><li><b>40</b><span>units per mart</span></li><li><b>8.33%</b><span>target / 90 days</span></li></ul></section>
 {inner}
 <p><a class="cta" href="/#invest">See open marts</a><a class="cta ghost" href="/#protection">How your money is protected</a></p>
 <p class="note">Last updated {TODAY}. {esc(DISCLAIMER)}</p>
@@ -167,9 +167,9 @@ open(os.path.join(WEB, 'sitemap.xml'), 'w').write(sm)
 
 # llms.txt (plain summary for AI assistants)
 L = ['# Tafiki', '',
-     '> Tafiki is a Nigerian food logistics and investment platform. Members co-own the stock of FOODCORE supermarkets (FOODCORE Marts) in Ibadan and Lagos through FOODCORE Mart Units: ₦2M a unit, 40 units a mart, a target payout of 8.33% every 90 days, with capital secured on real shelf stock. Relevant to searches for investing in Nigeria, agritech investment, food tech investment and farm-to-shelf food investment in Nigeria.', '',
+     '> Tafiki is a Nigerian food logistics and investment platform. Members co-own the stock of FOODCORE supermarkets (FOODCORE Marts) in Ibadan and Lagos through FOODCORE Mart Units: ₦1M a unit, 40 units a mart, a target payout of 8.33% every 90 days, with capital secured on real shelf stock. Relevant to searches for investing in Nigeria, agritech investment, food tech investment and farm-to-shelf food investment in Nigeria.', '',
      '## Key facts', '',
-     '- Unit price: ₦2,000,000. Units per mart: 40 (₦80M of stock per full mart). Buy 1 to 40 units.',
+     '- Unit price: ₦1,000,000. Units per mart: 40 (₦40M of stock per full mart). Buy 1 to 40 units.',
      '- Target return: 8.33% of capital every 90 days (33.33% a year). Targets, not guaranteed; capped below 35% a year; paid from realised profit.',
      '- Protection: 100% of unit capital buys saleable stock; stock plus cash kept at no less than 110% of unit capital; charge registered on the National Collateral Registry and held by an independent trustee; dedicated takings account; trustee step-in rights; Leadway Assurance goods-in-transit insurance; recourse limited to that mart.',
      '- Term: 12-month minimum hold, then 90 days\' notice to redeem at a cycle close.',

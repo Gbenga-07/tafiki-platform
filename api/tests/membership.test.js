@@ -15,7 +15,7 @@ paystack.setFetch(async (url, opts) => {
 });
 
 let app, db, sup, fin, view, pkgId, pkg2, pkg3;
-const FEE = 50000, UNIT = 2000000;
+const FEE = 50000, UNIT = 1000000;
 async function member(email, name = 'Test Member') {
   const a = agent(app); const [f, l] = name.split(' ');
   const r = await a.post('/api/auth/register').send({ role: 'investor', firstName: f, lastName: l, email, phone: '0803' + String(Math.floor(1e6 + Math.random() * 8e6)), password: 'Secret123', agreeTerms: true, bank: { name: 'GTBank', account: '0123456789', accountName: name } });
@@ -57,7 +57,7 @@ test('first stake: Paystack is charged units + ₦50,000; capital stays units on
   const months = (new Date(u.membershipUntil) - Date.now()) / (30.44 * 864e5); assert.ok(months > 11.8 && months < 12.2, String(months));
   const rows = await db('memberships').where({ user_id: m.id }); assert.equal(rows.length, 1); assert.equal(Number(rows[0].amount), FEE);
   const hold = await db('holdings').where({ id: h.id }).first(); assert.equal(Number(hold.amount), 2 * UNIT); assert.equal(hold.status, 'reserved');
-  const mails = await db('emails').where({ to_email: 'first@example.com' }).where('subject', 'like', 'Receipt%'); assert.equal(mails.length, 1); assert.match(mails[0].body_text, /₦4,050,000: ₦4,000,000 for 2 units/); assert.match(mails[0].body_text, /Units: 2 × ₦2,000,000/); assert.match(mails[0].body_text, /Total paid: ₦4,050,000/); assert.match(mails[0].body_text, /₦50,000 for your yearly cooperative membership/); assert.match(mails[0].body_text, /non-refundable and earns no returns/);
+  const mails = await db('emails').where({ to_email: 'first@example.com' }).where('subject', 'like', 'Receipt%'); assert.equal(mails.length, 1); assert.match(mails[0].body_text, /₦2,050,000: ₦2,000,000 for 2 units/); assert.match(mails[0].body_text, /Units: 2 × ₦1,000,000/); assert.match(mails[0].body_text, /Total paid: ₦2,050,000/); assert.match(mails[0].body_text, /₦50,000 for your yearly cooperative membership/); assert.match(mails[0].body_text, /non-refundable and earns no returns/);
 });
 
 test('second stake in the same year: no fee', async () => {
@@ -132,10 +132,10 @@ test('returns are on units only: the payout pays per unit, the fee earns nothing
   if (unitsHeld < 40) { const g = await reserve(filler, 40 - unitsHeld); const gp = await payCard(filler, g); await succeed(filler, gp.body.reference); }
   const op = await sup.post('/api/admin/packages/' + pkgId + '/open').send({}); assert.equal(op.status, 200, JSON.stringify(op.body));
   await db('packages').where({ id: pkgId }).update({ opened_at: new Date(Date.now() - 91 * 864e5) });
-  const run = await fin.post('/api/admin/payouts/' + pkgId).send({ profit: 48000000 }); assert.equal(run.status, 201, JSON.stringify(run.body));
+  const run = await fin.post('/api/admin/payouts/' + pkgId).send({ profit: 24000000 }); assert.equal(run.status, 201, JSON.stringify(run.body));
   const ada = await db('users').where({ email: 'first@example.com' }).first();
   const w = await db('wallet_tx').where({ user_id: ada.id, type: 'payout' }).sum({ s: 'amount' }).first();
-  assert.equal(Number(w.s), 2 * 166667); // Ada holds 2 units: 2 × ₦166,667, nothing on her ₦50,000 fee
+  assert.equal(Number(w.s), 2 * 83333); // Ada holds 2 units: 2 × ₦83,333, nothing on her ₦50,000 fee
 });
 
 test('redemption returns unit capital only; the fee is non-refundable', async () => {

@@ -10,7 +10,7 @@ const { martKey } = require('../src/lib/marts');
 
 const all = (xs) => Promise.all(xs);
 const settle = () => new Promise((r) => setTimeout(r, 300));
-const PRICE = 2000000, FEE = 50000;
+const PRICE = 1000000, FEE = 50000;
 
 // stage plan for the 20 marts
 const AREAS = ['Bodija', 'Ojoo', 'Dugbe', 'Mokola', 'Sango', 'Eleyele', 'Challenge', 'Ring Road', 'Apata', 'Oja-Oba', 'Ketu', 'Bariga', 'Surulere', 'Mushin', 'Agege', 'Egbeda', 'Ikotun', 'Oshodi', 'Ojota', 'Ajah'];
@@ -179,7 +179,7 @@ test('7. delivered, paid-out and redeemed marts receive their stock; stock value
 test('8. payouts after 90 days for paid-out and redeemed marts, run three times at once, pay once', async () => {
   const ms = marts.filter((x) => ['paid-out', 'redeemed'].includes(x.plan));
   await db('packages').whereIn('id', ms.map((m) => m.id)).update({ opened_at: new Date(Date.now() - 91 * 864e5) });
-  const runs = await all(ms.flatMap((m) => [0, 1, 2].map(() => fin.post('/api/admin/payouts/' + m.id).send({ profit: 48000000 }))));
+  const runs = await all(ms.flatMap((m) => [0, 1, 2].map(() => fin.post('/api/admin/payouts/' + m.id).send({ profit: 24000000 }))));
   assert.equal(runs.filter((r) => r.status === 201).length, ms.length, runs.map((r) => r.status).join(','));
   for (const m of ms) { const paid = await db('wallet_tx').where({ type: 'payout' }).whereIn('user_id', holdingsOf(m).map((h) => h.mem.id)).sum({ s: 'amount' }).first(); assert.ok(Number(paid.s) > 0, m.area); }
 });
