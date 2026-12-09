@@ -20,7 +20,7 @@ PKG_TABLE = ('table', ['Package', 'Units', 'You put in', 'Target each quarter', 
   ['Starter', '1', '₦1,000,000', '₦83,333', '₦333,333', '₦1,333,333'],
   ['Partner', '5', '₦5,000,000', '₦416,667', '₦1,666,667', '₦6,666,667'],
   ['Anchor', '10', '₦10,000,000', '₦833,333', '₦3,333,333', '₦13,333,333'],
-  ['Cornerstone', '20', '₦20,000,000', '₦1,666,667', '₦6,666,667', '₦26,666,667'],
+  ['Cornerstone', '25', '₦25,000,000', '₦2,083,333', '₦8,333,333', '₦33,333,333'],
   ['Mart Owner', '50', '₦50,000,000', '₦4,166,667', '₦16,666,667', '₦66,666,667'],
 ])
 PKG_NOTE = ('note', 'Figures assume the 8.33% quarterly target is met in every quarter. Returns are targets, not guaranteed, and are capped below 35% a year. "Back after 1 year" adds your capital, returned under the unit terms, to four payouts. The yearly ₦50,000 membership fee is not included and is never counted as capital.')

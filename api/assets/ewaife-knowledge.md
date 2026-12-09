@@ -82,13 +82,13 @@ TARGET PER YEAR
 ₦833.3K a quarter
 ₦13.33M back after 1 year
 CORNERSTONE
-₦20M
-20
+₦25M
+25
 units of 50
 TARGET PER YEAR
-₦6.67M
-₦1.67M a quarter
-₦26.67M back after 1 year
+₦8.33M
+₦2.08M a quarter
+₦33.33M back after 1 year
 MART OWNER
 ₦50M
 50
