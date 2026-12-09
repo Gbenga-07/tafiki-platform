@@ -2472,16 +2472,24 @@ button.btn[disabled]{opacity:.5;cursor:not-allowed}
 .p4.t4 .p4-dots i{background:rgba(255,255,255,.12)}.p4.t4 .p4-dots i.on{background:linear-gradient(180deg,#C7E0A8,#7DB043)}.p4.t4 .p4-foot{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 @media(max-width:760px){.pkg4{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pkg4 .p4.t4{grid-column:1/-1}.pkg4 .p4.t4 .p4-dots{grid-template-columns:repeat(10,1fr);max-width:260px}}
 .p4-price{font-size:19px!important;font-weight:700!important}@media(max-width:760px){.p4-price{font-size:17px!important}}
-.pkg4{gap:8px!important}
-.pkg4 .p4{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "n dots" "foot foot";align-items:center;gap:6px 8px;padding:10px;border-radius:16px}
-.pkg4 .p4-top{grid-area:top;flex-wrap:nowrap}.pkg4 .p4-n{grid-area:n;flex-direction:column;align-items:flex-start;gap:1px}.pkg4 .p4-dots{grid-area:dots}.pkg4 .p4-foot{grid-area:foot}
-.pkg4 .p4-tag{font-size:8.5px;padding:2px 7px;letter-spacing:.08em}
-.pkg4 .p4-price{font-size:14px!important}
-.pkg4 .p4-n b{font-size:24px}.pkg4 .p4-n span{font-size:10.5px;white-space:nowrap}
-.pkg4 .p4-dots,.pkg4 .p4.t4 .p4-dots{width:64px;max-width:64px;gap:2px}.pkg4 .p4-dots i{border-radius:1.5px}
-.pkg4 .p4-foot{margin-top:0;padding:7px 9px;border-radius:11px}
-.pkg4 .p4-foot span{font-size:8.5px}.pkg4 .p4-foot b{font-size:15px;margin:0 0 1px;line-height:1.15}.pkg4 .p4-foot small{font-size:9.5px;line-height:1.3}
-@media(max-width:760px){.pkg4 .p4.t4{grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"top top top" "n dots foot";gap:6px 12px}}
+.pkg4{gap:10px!important}
+.pkg4 .p4{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "n dots" "foot foot";align-items:center;gap:9px 10px;padding:13px;border-radius:18px;background:linear-gradient(180deg,#fff 0%,#F5FAEE 100%);border:1px solid #D6E5C3;box-shadow:inset 0 1px 0 #fff,0 16px 30px -22px rgba(20,40,10,.55);transition:transform .18s,box-shadow .18s}
+.pkg4 .p4:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 20px 34px -20px rgba(20,40,10,.6)}
+.pkg4 .p4-top{grid-area:top;flex-wrap:nowrap}.pkg4 .p4-n{grid-area:n;flex-direction:column;align-items:flex-start;gap:2px}.pkg4 .p4-dots{grid-area:dots}.pkg4 .p4-foot{grid-area:foot}
+.pkg4 .p4-tag{font-size:9.5px;padding:3px 9px;letter-spacing:.09em;background:linear-gradient(180deg,#F3F9EB,#E6F1D8);border-color:#CFE3B8}
+.pkg4 .p4-price{font-size:17px!important;letter-spacing:-.01em}
+.pkg4 .p4-n b{font-size:30px;letter-spacing:-.02em}.pkg4 .p4-n span{font-size:11.5px;white-space:nowrap}
+.pkg4 .p4-dots,.pkg4 .p4.t4 .p4-dots{width:88px;max-width:88px;gap:2.5px;padding:5px;border-radius:9px;background:#EEF5E4;box-shadow:inset 0 1px 2px rgba(29,65,7,.12)}
+.pkg4 .p4-dots i{border-radius:2px;background:#D9E6C8}
+.pkg4 .p4-dots i.on{background:linear-gradient(180deg,#5FA233,#2B5A12);box-shadow:0 0 4px rgba(95,162,51,.55)}
+.pkg4 .p4-foot{margin-top:0;padding:10px 12px;border-radius:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 16px -10px rgba(29,65,7,.6)}
+.pkg4 .p4-foot span{font-size:9px}.pkg4 .p4-foot b{font-size:18px;margin:1px 0 2px;line-height:1.15}.pkg4 .p4-foot small{font-size:10.5px;line-height:1.35}
+.pkg4 .p4.t4{background:radial-gradient(120% 90% at 85% -20%,rgba(159,216,115,.22) 0 35%,rgba(159,216,115,0) 60%),linear-gradient(165deg,#22480D,#0F2604);border-color:#2F5F14;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 32px -20px rgba(10,30,4,.8)}
+.pkg4 .p4.t4 .p4-tag{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
+.pkg4 .p4.t4 .p4-dots{background:rgba(0,0,0,.28);box-shadow:inset 0 2px 4px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.07)}
+.pkg4 .p4.t4 .p4-dots i{background:rgba(255,255,255,.12)}
+.pkg4 .p4.t4 .p4-dots i.on{background:linear-gradient(180deg,#D9F5BE,#8FCB5E);box-shadow:0 0 5px rgba(159,216,115,.6)}
+@media(max-width:760px){.pkg4 .p4{padding:11px;gap:8px 6px}.pkg4 .p4-dots,.pkg4 .p4.t4 .p4-dots{width:clamp(58px,17vw,78px);max-width:78px;padding:4px;gap:2px;border-radius:8px}.pkg4 .p4-n b{font-size:27px}.pkg4 .p4-n span{font-size:10.5px}.pkg4 .p4-tag{font-size:8.5px;padding:3px 7px;letter-spacing:.05em}.pkg4 .p4-price{font-size:15px!important}.pkg4 .p4-foot{padding:9px 10px}.pkg4 .p4-foot small{font-size:10px}.pkg4 .p4.t4{grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"top top top" "n dots foot";gap:8px 12px}}
 /* product collage */
 .pcol-wrap{background:#fff;border-radius:24px;padding:4% 5% 7%;box-shadow:0 18px 40px -20px rgba(0,0,0,.4)}
 .pcol{position:relative;width:100%;aspect-ratio:11/10}
@@ -3058,7 +3066,7 @@ window.needPdf=()=>window.jspdf?Promise.resolve(true):(window.__pdfP=window.__pd
 </script>
 <script>
 /* ============================== CONFIG & HELPERS ============================== */
-const KEY='tafiki-proto-v12';
+const KEY='tafiki-proto-v13';
 const HELD=['unpaid','confirming','reserved','active','redeem'];
 const DSTAT=['Requested','Packed at TDC','On route','Delivered'];
 const PACKS=[['Starter',1],['Partner',5],['Anchor',10],['Cornerstone',25],['Mart Owner',50]]; /* the last one is a whole new mart */
@@ -3121,10 +3129,10 @@ function seed(){
   users.push({id:'a1',name:'Tafiki Operations',email:'ops@tafiki.com',role:'admin',kyc:'verified'});
 
   const stockFor=(shelf)=>{const o={};SKUS.forEach(s=>o[s.id]=Math.round(shelf*s.w/s.cost));return o;};
-  const bodStock=stockFor(62000000); bodStock.plantain=96; bodStock.egusi=118;
+  const bodStock=stockFor(38750000); bodStock.plantain=96; bodStock.egusi=118;
   const stores=[
-   {id:'bodija',name:'FOODCORE Bodija',area:'Bodija Market junction',city:'Ibadan',state:'Oyo',route:'Ibadan North',stage:'trading',opened:'2026-08-01',target:'Aug 2026',cash:33000000,reserve:3120000,salesDay:2400000,margin:.1667,stock:bodStock,counted:'2026-11-01',shortfalls:0},
-   ...[['ojoo','FOODCORE Ojoo','Ojoo bus terminal','Ibadan','Oyo','Ibadan North','2026-09-01',2150000],['dugbe','FOODCORE Dugbe','Dugbe market roundabout','Ibadan','Oyo','Ibadan South','2026-09-15',1950000],['ketu','FOODCORE Ketu','Ketu–Mile 12 junction','Lagos','Lagos','Lagos Central','2026-10-01',2600000]].map(([id,name,area,city,state,route,opened,sd])=>({id,name,area,city,state,route,stage:'trading',opened,target:'',cash:35200000,reserve:0,salesDay:sd,margin:.1667,stock:stockFor(56000000),counted:'2026-11-01',shortfalls:0})),
+   {id:'bodija',name:'FOODCORE Bodija',area:'Bodija Market junction',city:'Ibadan',state:'Oyo',route:'Ibadan North',stage:'trading',opened:'2026-08-01',target:'Aug 2026',cash:20600000,reserve:1950000,salesDay:1500000,margin:.1667,stock:bodStock,counted:'2026-11-01',shortfalls:0},
+   ...[['ojoo','FOODCORE Ojoo','Ojoo bus terminal','Ibadan','Oyo','Ibadan North','2026-09-01',1340000],['dugbe','FOODCORE Dugbe','Dugbe market roundabout','Ibadan','Oyo','Ibadan South','2026-09-15',1220000],['ketu','FOODCORE Ketu','Ketu–Mile 12 junction','Lagos','Lagos','Lagos Central','2026-10-01',1630000]].map(([id,name,area,city,state,route,opened,sd])=>({id,name,area,city,state,route,stage:'trading',opened,target:'',cash:22000000,reserve:0,salesDay:sd,margin:.1667,stock:stockFor(35000000),counted:'2026-11-01',shortfalls:0})),
    {id:'iwo',name:'FOODCORE Iwo Road',area:'Iwo Road interchange',city:'Ibadan',state:'Oyo',route:'Ibadan South',stage:'funding',target:'Feb 2027',cash:0,reserve:0,salesDay:0,margin:.1667,stock:{},shortfalls:0},
    {id:'yaba',name:'FOODCORE Yaba',area:'Yaba–Sabo junction',city:'Lagos Mainland',state:'Lagos',route:'Lagos Central',stage:'funding',target:'Q2 2027',cash:0,reserve:0,salesDay:0,margin:.1667,stock:{},shortfalls:0},
    {id:'agbowo',name:'FOODCORE Agbowo',area:'Agbowo–UI gate',city:'Ibadan',state:'Oyo',route:'Ibadan North',stage:'funding',target:'Q2 2027',cash:0,reserve:0,salesDay:0,margin:.1667,stock:{},shortfalls:0},
@@ -3132,19 +3140,19 @@ function seed(){
 
   const holdings=[];let ref=1040;
   const H=(userId,storeId,slots,status,date,extra={})=>{const u=users.find(x=>x.id===userId);holdings.push(Object.assign({id:uid('h'),ref:'FC-'+(ref++),userId,storeId,slots,status,signedName:u.name,signedAt:date,paidAt:status==='unpaid'?null:date,issuedAt:['reserved','active'].includes(status)?date:null,activeSince:status==='active'?'2026-08-01':null,listed:false,method:'transfer',payRef:status==='unpaid'?null:'TRF-'+(ref-1)},extra));if(['reserved','active'].includes(status))holdings[holdings.length-1].certNo='FC-C-2026-'+String(holdings.filter(x=>x.certNo).length+1).padStart(4,'0');};
-  [['u1',5],['u2',10],['u3',5],['u4',5],['u5',1],['u6',1],['u7',2],['u9',3],['u10',4],['u13',4]].forEach(([u,n],i)=>H(u,'bodija',n,'active',iso(add('2026-03-04',i*11))));
+  [['u1',5],['u2',10],['u3',5],['u4',5],['u5',1],['u6',1],['u7',2],['u9',3],['u10',4],['u13',4],['u8',5],['u11',3],['u12',2]].forEach(([u,n],i)=>H(u,'bodija',n,'active',iso(add('2026-03-04',i*11))));
   [['u1',2],['u2',10],['u4',5],['u6',5],['u11',3],['u12',1],['u5',1]].forEach(([u,n],i)=>H(u,'iwo',n,'reserved',iso(add('2026-08-20',i*10))));
   H('u9','yaba',1,'reserved','2026-10-28');H('u12','yaba',2,'reserved','2026-11-06');H('u8','yaba',3,'confirming','2026-11-18');
   const pool=['u2','u3','u4','u5','u6','u7','u8','u9','u10','u11','u12','u13'];
-  [['ojoo','2026-09-01',[6,4,5,3,2,4,3,5,4,4]],['dugbe','2026-09-15',[5,5,4,6,3,2,5,4,6]],['ketu','2026-10-01',[8,4,6,5,7,2,4,4]]].forEach(([sid,dt,sizes],k)=>sizes.forEach((n,i)=>H(pool[(i*3+k*5)%pool.length],sid,n,'active',iso(add(dt,-40+i*3)),{activeSince:dt})));
+  [['ojoo','2026-09-01',[6,4,5,3,2,4,3,5,4,4,5,5]],['dugbe','2026-09-15',[5,5,4,6,3,2,5,4,6,5,5]],['ketu','2026-10-01',[8,4,6,5,7,2,4,4,5,5]]].forEach(([sid,dt,sizes],k)=>sizes.forEach((n,i)=>H(pool[(i*3+k*5)%pool.length],sid,n,'active',iso(add(dt,-40+i*3)),{activeSince:dt})));
   [['u3',4],['u7',5],['u10',3],['u13',6],['u11',4]].forEach(([u,n],i)=>H(u,'agbowo',n,'reserved',iso(add('2026-09-20',i*9))));
   [['u5',2],['u12',3],['u4',2]].forEach(([u,n],i)=>H(u,'ikeja',n,'reserved',iso(add('2026-10-15',i*8))));
 
-  const payouts=[{id:'p1',storeId:'bodija',cycle:1,date:'2026-10-30',profit:31200000,reserveAdd:3120000,reserveDraw:0,pool:Math.round(2000000/12)*40,perSlot:Math.round(2000000/12),target:Math.round(2000000/12),slots:40}];
+  const payouts=[{id:'p1',storeId:'bodija',cycle:1,date:'2026-10-30',profit:19500000,reserveAdd:1950000,reserveDraw:0,pool:Math.round(1000000/12)*50,perSlot:Math.round(1000000/12),target:Math.round(1000000/12),slots:50}];
   const tx=[];
-  holdings.filter(h=>h.storeId==='bodija').forEach(h=>tx.push({id:uid('t'),userId:h.userId,date:'2026-10-30',type:'payout',amount:h.slots*Math.round(2000000/12),memo:'FOODCORE Bodija · cycle 1',status:'paid'}));
-  tx.push({id:uid('t'),userId:'u1',date:'2026-11-04',type:'withdrawal',amount:-500000,memo:'To GTBank ••4417',status:'sent'});
-  tx.push({id:uid('t'),userId:'u2',date:'2026-11-18',type:'withdrawal',amount:-1666670,memo:'To Access ••4430',status:'processing'});
+  holdings.filter(h=>h.storeId==='bodija').forEach(h=>tx.push({id:uid('t'),userId:h.userId,date:'2026-10-30',type:'payout',amount:h.slots*Math.round(1000000/12),memo:'FOODCORE Bodija · cycle 1',status:'paid'}));
+  tx.push({id:uid('t'),userId:'u1',date:'2026-11-04',type:'withdrawal',amount:-250000,memo:'To GTBank ••4417',status:'sent'});
+  tx.push({id:uid('t'),userId:'u2',date:'2026-11-18',type:'withdrawal',amount:-833330,memo:'To Access ••4430',status:'processing'});
 
   const L=(...a)=>a.map(([s,q])=>({sku:s,qty:q}));
   const deliveries=[
@@ -4206,13 +4214,9 @@ const ic=(k,c='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const icb=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 
 /* ---------- data upkeep ---------- */
-/* One-time, sample data only (never on the live site, where each package's price comes from the server): the sample
-   marts that are already trading keep 40 units of ₦2,000,000, and the ones still funding show today's
-   50 units of ₦1,000,000, so the sample shows both kinds side by side. */
-function ensureUnitPrice(){if(window.LIVE||S.fxUnit1M)return;const st=S.st,oldP=st.slotPrice&&st.slotPrice!==1000000?st.slotPrice:2000000,oldU=st.slotsPerStore&&st.slotsPerStore!==50?st.slotsPerStore:40;
- S.stores.forEach(s=>{const old=s.stage==='trading';if(!(+s.unitPrice>0))s.unitPrice=old?oldP:1000000;if(!(+s.unitsTotal>0))s.unitsTotal=old?oldU:50;});st.slotPrice=1000000;st.slotsPerStore=50;
- const pk=S.unitPack;if(pk&&pk.items&&pk.items.reduce((a,i)=>a+(+i.bags||0)*(+i.cost||0),0)===2000000&&pk.items.every(i=>i.bags%2===0))pk.items.forEach(i=>{i.bags=i.bags/2;});
- S.fxUnit1M=1;save();}
+/* Sample data only (never on the live site, where each package's price comes from the server):
+   every sample mart is 50 units of ₦1,000,000. */
+function ensureUnitPrice(){if(window.LIVE||S.fxUnit1M)return;const st=S.st;st.slotPrice=1000000;st.slotsPerStore=50;S.stores.forEach(s=>{if(!(+s.unitPrice>0))s.unitPrice=1000000;if(!(+s.unitsTotal>0))s.unitsTotal=50;});S.fxUnit1M=1;save();}
 function ensureFx(){ensureUnitPrice();if(typeof ensureNoTf==='function')ensureNoTf();if(typeof ensureSup==='function')ensureSup();if(typeof ensureStake==='function')ensureStake();if(typeof ensureStake2==='function')ensureStake2();if(typeof restockTick==='function')restockTick();if(typeof ensureAuto==='function')ensureAuto();let ch=false;
  if(!S.fxDemo2){const u=S.users.find(x=>x.id==='u1');if(u){const h={id:uid('h'),ref:'FC-'+(S.nextRef++),userId:'u1',storeId:'iwo',slots:1,status:'reserved',signedName:u.name,signedAt:'2026-11-03',paidAt:'2026-11-03',issuedAt:'2026-11-04',activeSince:null,listed:false,method:'card',payRef:'PSK-'+Date.now().toString(36).toUpperCase()};issueCert(h);S.holdings.push(h);}S.fxDemo2=1;ch=true;}
  if(!S.remits){S.remits=[];const mk=(userId,date,amount,status)=>S.remits.push({id:uid('rm'),ref:nextRM(),userId,date,amount,status});
