@@ -2197,6 +2197,11 @@ p,.lead,.ticks li span{overflow-wrap:normal;word-break:normal}
 .upk-i span{color:#E3F0D4}
 .upk-plus{color:#3B7419}
 @media(max-width:600px){.upk{flex-direction:column;align-items:stretch}.upk-plus{display:none}.upk-i{min-width:0}}
+.f-tc-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:-8px}.f-tc-h b{font:700 14px "Poppins",sans-serif;color:#1D4107}
+.f-tc{max-height:34vh;min-height:150px;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid #D6E5C3;border-radius:14px;background:#FBFDF8;padding:12px 14px;font-size:12.5px;line-height:1.5;box-shadow:inset 0 2px 6px rgba(29,65,7,.06)}
+.f-tc h3{font-size:13.5px;margin:12px 0 4px}.f-tc h2{font-size:15px}.f-tc p,.f-tc li{font-size:12.5px}
+.f-tc-n{margin:-6px 0 0;font-size:12px;color:#9A5B00}.f-tc-n.ok{color:#2B5A12}
+.check input[disabled]+span{opacity:.5}
 .f1{display:flex;flex-direction:column;gap:10px}
 .f1 .pkgs{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px}
 .f1 .pkgs button{padding:7px 2px 6px;border-radius:12px;border-width:1px;transition:background .15s,border-color .15s,box-shadow .15s}
@@ -3907,8 +3912,11 @@ function investModal(){
     ft=`<span></span><button class="btn dark" data-a="fnext">Review terms</button>`;
   }else if(FLOW.step===2){
     b=`${termsGrid(s)}<div class="stack" style="gap:8px">${[['Returns are targets','Payouts come from mart performance. A slow quarter can pay less than 8.33%.'],['Stock can lose value','Spoilage, theft or price falls cut collateral. Insurance and 110% cover limit this.'],['Your money is held for 12 months','After that, redeem with 90 days\' notice at a cycle close.']].map(([t,d])=>`<div class="small"><b>${t}.</b> <span class="muted">${d}</span></div>`).join('')}</div>
-    <button type="button" class="link small" style="align-self:flex-start" data-a="tcView" data-mart="${s.id}">Read the full Terms and Conditions</button><label class="check"><input type="checkbox" id="f-ok" ${FLOW.ok?'checked':''}> <span>I have read the key terms and risks, and I can afford to hold this money for at least 12 months.</span></label>`;
-    ft=`<button class="btn ghost" data-a="fback">Back</button><button class="btn dark" data-a="fnext">Continue to sign</button>`;
+    <div class="f-tc-h"><b>Terms and Conditions</b><button type="button" class="link small" data-a="tcPrint">Print or save as PDF</button></div>
+    <div class="f-tc" id="f-tc" tabindex="0" role="region" aria-label="Full Terms and Conditions">${termsBody(s)}</div>
+    <p class="f-tc-n ${FLOW.read?'ok':''}" id="f-tc-n">${FLOW.read?'You have reached the end of the terms.':'Read the full Terms and Conditions to the end to continue.'}</p>
+    <label class="check"><input type="checkbox" id="f-ok" ${FLOW.ok&&FLOW.read?'checked':''} ${FLOW.read?'':'disabled'}> <span>I have read the full Terms and Conditions, the key terms and risks, and I can afford to hold this money for at least 12 months.</span></label>`;
+    ft=`<button class="btn ghost" data-a="fback">Back</button><button class="btn dark" data-a="fnext" id="f-go2">Continue to sign</button>`;setTimeout(()=>fTcScrolled(document.getElementById('f-tc')),80);
   }else if(FLOW.step===3){
     b=`<div class="card stack" style="background:#fff"><b>Unit Subscription and Security Agreement</b><p class="small muted">${n} unit${n>1?'s':''} in ${esc(s.name)} for ${N(n*sPrice(s))}${fee1?`, plus the ${N(fee1)} yearly cooperative membership fee, which is non-refundable and earns no returns`:''}. Your capital buys saleable stock only, secured by a registered charge over the mart's stock and takings, held for you by an independent trustee. Recourse is limited to that mart's collateral.</p><button class="link small" style="align-self:flex-start" data-a="previewDoc">Read the full agreement</button></div>
     <div class="field"><label for="f-sig">Type your full legal name to sign</label><input class="input" id="f-sig" value="${esc(FLOW.sig||'')}" placeholder="${esc(u.name)}" data-in="sig"></div><div class="sig" id="sigPrev">${esc(FLOW.sig||'')}</div><p class="note">Signed electronically on ${fd(today())}. A copy goes to your Documents.</p>`;
@@ -4054,11 +4062,11 @@ const A={
    const s=store(d.id);if(freeSlots(s)<1)return toast('This mart is fully funded.');FLOW={storeId:d.id,step:1,slots:Math.min(5,freeSlots(s)),ok:false,sig:''};investModal();},
  fpk:d=>{FLOW.slots=+d.v;investModal();},
  fstep:d=>{const f=freeSlots(store(FLOW.storeId));FLOW.slots=Math.max(1,Math.min(f,FLOW.slots+ +d.v));investModal();},
- fnext:()=>{if(FLOW.step===2){FLOW.ok=document.getElementById('f-ok').checked;if(!FLOW.ok)return toast('Tick the box to confirm you have read the terms and risks.');}FLOW.step++;investModal();},
+ fnext:()=>{if(FLOW.step===2){if(!FLOW.read)return toast('Read the full Terms and Conditions to the end first.');FLOW.ok=document.getElementById('f-ok').checked;if(!FLOW.ok)return toast('Tick the box to confirm you have read the terms and risks.');}FLOW.step++;investModal();},
  fback:()=>{if(FLOW.step===3)FLOW.sig=document.getElementById('f-sig').value;FLOW.step--;investModal();},
  previewDoc:()=>{const sig=document.getElementById('f-sig').value;FLOW.sig=sig;const h={storeId:FLOW.storeId,userId:me().id,slots:FLOW.slots};const back=FLOW;openModal(`${mh('Unit Subscription and Security Agreement','Draft for '+esc(me().name))}<div class="modal-b">${agreementText(h)}</div><div class="modal-f"><span></span><button class="btn dark" data-a="backToSign">Back to signing</button></div>`,true);FLOW=back;},
  backToSign:()=>investModal(),
- fsign:()=>{const sig=document.getElementById('f-sig').value.trim(),u=me();
+ fsign:()=>{if(!FLOW.read||!FLOW.ok){FLOW.step=2;investModal();return toast('Read the full Terms and Conditions to the end first.');}const sig=document.getElementById('f-sig').value.trim(),u=me();
    if(sig.toLowerCase().replace(/\s+/g,' ')!==u.name.toLowerCase())return toast('Type your name exactly as on your account: '+u.name+'.');
    const s=store(FLOW.storeId);if(FLOW.slots>freeSlots(s))return toast('Only '+freeSlots(s)+' units are still open. Choose fewer.');
    const h={id:uid('h'),ref:'FC-'+(S.nextRef++),userId:u.id,storeId:s.id,slots:FLOW.slots,status:'unpaid',signedName:u.name,signedAt:today(),paidAt:null,issuedAt:null,activeSince:null,listed:false};
@@ -5740,6 +5748,8 @@ A.regBank=()=>{const v=id=>document.getElementById(id).value.trim();const b=v('r
 window.TREAD=false;
 const TERMS_ERR='Please read the Terms and Conditions first.';
 document.addEventListener('click',e=>{const t=e.target;if(t&&(t.id==='r-ok'||t.id==='c-ok')&&!window.TREAD){e.preventDefault();toast(TERMS_ERR);const h=document.getElementById('r-okh');if(h){h.classList.add('err');h.textContent=TERMS_ERR+'. Open the Terms and Conditions and scroll to the end.';}}},true);
+function fTcScrolled(el){if(!el||!FLOW)return;if(el.scrollTop+el.clientHeight>=el.scrollHeight-12&&el.scrollHeight>0&&!FLOW.read){FLOW.read=true;const c=document.getElementById('f-ok');if(c)c.disabled=false;const n=document.getElementById('f-tc-n');if(n){n.textContent='You have reached the end of the terms.';n.classList.add('ok');}}}
+document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='f-tc')fTcScrolled(e.target);},true);
 function tcScrolled(el){if(!el)return;if(el.scrollTop+el.clientHeight>=el.scrollHeight-12){window.TREAD=true;const b=document.getElementById('tc-agree');if(b){b.disabled=false;b.textContent='I agree';}const n=document.getElementById('tc-left');if(n)n.textContent='You have reached the end of the terms.';}}
 document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='tc-scroll')tcScrolled(e.target);},true);
 A.termsModal=()=>{const back=document.getElementById('c-ok')?'coop':null;window.TBACK=back;
@@ -7045,7 +7055,7 @@ async function liveKyc(quiet){try{const k=await API('/api/me/kyc/start',{method:
 A.smSelfie=()=>liveKyc(false);A.smStart=()=>liveKyc(false);
 
 /* -------- buying units -------- */
-A.fsign=act(async()=>{const sig=val('f-sig');const r=await API('/api/holdings',{method:'POST',body:{packageId:FLOW.storeId,units:FLOW.slots,signedName:sig,agree:true}});if(r.checkout&&r.checkout.authorizationUrl){toast('Opening secure checkout…');location.href=r.checkout.authorizationUrl;return false;}
+A.fsign=act(async()=>{if(!FLOW.read||!FLOW.ok){FLOW.step=2;investModal();throw new Error('Read the full Terms and Conditions to the end first.');}const sig=val('f-sig');const r=await API('/api/holdings',{method:'POST',body:{packageId:FLOW.storeId,units:FLOW.slots,signedName:sig,agree:true}});if(r.checkout&&r.checkout.authorizationUrl){toast('Opening secure checkout…');location.href=r.checkout.authorizationUrl;return false;}
  const h=mapHold(r.holding);S.holdings.push(h);FLOW.holdId=h.id;FLOW.step=4;FLOW.method='flutterwave';FLOW.tr=null;investModal();return false;});
 A.checkout=act(async d=>{const r=await API('/api/holdings/'+d.id+'/pay',{method:'POST',body:{method:'flutterwave'}});toast('Opening Flutterwave secure checkout…');location.href=r.authorizationUrl;return false;});
 A.ftransfer=act(async d=>{const r=await API('/api/holdings/'+d.id+'/pay',{method:'POST',body:{method:'transfer'}});FLOW.tr=r;FLOW.uq=null;FLOW.method='transfer';investModal();return false;});
