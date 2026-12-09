@@ -15,7 +15,7 @@ r.use(requireAdmin);
 const me = (req) => ({ type: 'admin', id: req.admin.id });
 
 r.get('/packages', async (req, res) => { const ps = await getDb()('packages').orderBy('created_at'); res.json({ packages: await Promise.all(ps.map(async (p) => ({ ...(await shape(p)), storeUserId: p.store_user_id }))) }); });
-const Pkg = z.object({ name: z.string().trim().regex(/^FOODCORE\s+\S/i, 'Package names start with FOODCORE.').max(120), area: z.string().trim().min(3).max(160), city: z.string().trim().min(2).max(80), state: z.string().trim().max(40).optional(), route: z.string().trim().max(80).optional(), targetOpen: z.string().trim().max(40).optional(), unitsTotal: z.number().int().optional(), storeUserId: z.string().max(36).optional() });
+const Pkg = z.object({ name: z.string().trim().regex(/^FOODCORE\s+\S/i, 'Package names start with FOODCORE.').max(120), area: z.string().trim().min(3).max(160), city: z.string().trim().min(2).max(80), state: z.string().trim().max(40).optional(), route: z.string().trim().max(80).optional(), targetOpen: z.string().trim().max(40).optional(), unitsTotal: z.number().int().optional(), announce: z.boolean().optional(), storeUserId: z.string().max(36).optional() });
 r.post('/packages', requirePerm('packages'), async (req, res) => {
   const d = Pkg.parse(req.body); const t = await getTerms(); const id = uuid();
   if (d.unitsTotal !== undefined && d.unitsTotal !== t.unitsPerPackage) throw bad(`Every package has ${t.unitsPerPackage} units.`);
@@ -29,8 +29,10 @@ r.post('/packages', requirePerm('packages'), async (req, res) => {
   await activity.log(me(req), 'package.created', { type: 'package', id }, { name: d.name });
   const made = await require('../lib/marts').ensureMart(getDb(), await getDb()('packages').where({ id }).first());
   if (made.created) await activity.log(me(req), 'mart.auto_created', { type: 'user', id: made.store.id }, { package: id, shop: made.store.shop });
+  // a new package is open for funding straight away: tell every member once, unless the admin unticked it
+  const announced = req.body && req.body.announce === false ? 0 : await require('../lib/announce').announcePackage(id, me(req));
   const pkg = await getDb()('packages').where({ id }).first();
-  res.status(201).json({ package: { ...(await shape(pkg)), storeUserId: pkg.store_user_id }, mart: { id: made.store.id, name: made.store.shop, created: made.created } });
+  res.status(201).json({ package: { ...(await shape(pkg)), storeUserId: pkg.store_user_id }, mart: { id: made.store.id, name: made.store.shop, created: made.created }, announced });
 });
 r.patch('/packages/:id', requirePerm('packages'), async (req, res) => {
   const d = Pkg.partial().parse(req.body); const db = getDb(); const p = await db('packages').where({ id: req.params.id }).first(); if (!p) throw new HttpError(404, 'Package not found.');
