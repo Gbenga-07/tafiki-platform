@@ -720,6 +720,11 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
   .u-tabbar { background: rgba(255, 255, 255, 0.92) !important; backdrop-filter: blur(16px) saturate(180%) !important; border: 1px solid #D9E6CA !important; box-shadow: 0 14px 34px rgba(19, 45, 4, 0.18) !important; }
   .fx-t tr.click:hover td, .ut-row:hover, .sd-row:hover, .u-buy:hover { background-color: #F4F9EE !important; }
 </style>
+<style id="tafiki-desk-css">
+.desk-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 14px;font:600 11px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6B7A60}
+.desk-seg{display:inline-flex;padding:3px;border-radius:999px;background:#E9F2DF;border:1px solid #D3E4C2}.desk-seg button{height:30px;padding:0 14px;border:0;border-radius:999px;background:none;font:600 12.5px/1 system-ui,sans-serif;color:#3D5230;cursor:pointer}.desk-seg button.on{background:linear-gradient(180deg,#2F7A22,#1C5416);color:#fff;box-shadow:0 2px 6px rgba(23,61,20,.25)}
+#desk-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#060A07;display:none}html.desk-on{overflow:hidden}html.desk-on #desk-frame{display:block}
+</style>
 </head>
 <body>
 <div id="app"><div class="boot-splash" role="status" aria-label="Loading Tafiki" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#fff;z-index:5"><img src="img/app/icon-192.png" alt="Tafiki" width="132" height="132" style="width:132px;height:132px;border-radius:30px;box-shadow:0 10px 30px rgba(29,65,7,.15)"><span style="width:26px;height:26px;border-radius:50%;border:3px solid #DCEBC8;border-top-color:#2B5A12;animation:bootspin .8s linear infinite"></span><style>@keyframes bootspin{to{transform:rotate(360deg)}}</style></div><div class="seo-static" style="max-width:820px;margin:0 auto;padding:24px 20px;font:16px/1.6 system-ui,sans-serif;color:#1E2A17">
@@ -8270,6 +8275,46 @@ if(document.readyState!=='loading')scan();else document.addEventListener('DOMCon
   const late=document.querySelectorAll('img[data-ls]');if(late.length)setTimeout(()=>late.forEach(i=>{if(i.dataset.ls){i.src=i.dataset.ls;delete i.dataset.ls;}}),900);};
  new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});watch();
  full=true;ask();
+})();
+</script>
+<script id="tafiki-desk">
+/* INTERACTIVE CONSOLE. A second, live view of this console (web/interactive/index.html), shown over it when the admin
+   chooses "Interactive". It has no data and no session of its own: this page sends it a copy of what the console
+   already holds, and it sends its actions (confirm a payment, verify a member) back here, where the console's own
+   handlers run them with the admin's own permissions. Both views therefore always show the same thing. */
+(function(){const KEY='tafiki-console-mode';let el=null,loading=false,want=false,tm=null;try{want=localStorage.getItem(KEY)==='live';}catch(e){}
+ const inConsole=()=>{try{const u=me();return (/^(admin|console)/.test(route())||/^\/(console|control)/.test(location.pathname))&&!!document.querySelector('.fx-main')&&!!u&&u.role==='admin';}catch(e){return false;}};
+ const num=f=>{try{const v=f();return isFinite(v)?v:0;}catch(e){return 0;}};
+ function snap(){const shops=S.users.filter(u=>u.role==='retailer'),adm=S.users.find(u=>u.role==='admin')||me(),OK=['reserved','active','redeem'];let feed=[];try{feed=fxTxList(adm).slice(0,400).map(x=>({id:x.id,ts:x.ts,dir:x.dir,title:x.title,sub:x.sub,amount:x.amount,st:x.status}));}catch(e){}
+  return {day:new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
+   st:{slotPrice:S.st.slotPrice,slots:S.st.slotsPerStore,qRate:S.st.qRate,cycleDays:S.st.cycleDays,memberFee:S.st.memberFee,markup:S.st.markup},
+   kpi:{cap:S.stores.reduce((a,s)=>a+num(()=>confirmedSlots(s)),0)*S.st.slotPrice,holders:new Set(S.holdings.filter(h=>OK.includes(h.status)).map(h=>h.userId)).size,trading:S.stores.filter(s=>s.stage==='trading').length,stores:S.stores.length,
+    shopsActive:shops.filter(u=>u.kyc==='verified').length,shops:shops.length,shelf:num(()=>shops.reduce((a,u)=>a+(+u.consigned||0)-(+u.sold||0),0)),due:num(()=>shops.reduce((a,u)=>a+dueFx(u),0)),wallets:num(()=>S.users.filter(x=>x.role==='investor').reduce((a,x)=>a+balance(x.id),0))},
+   stores:S.stores.map(s=>({id:s.id,name:s.name,city:s.city||s.area||'',stage:s.stage,opened:s.opened||null,target:s.target||'',salesDay:+s.salesDay||0,stockValue:num(()=>stockValue(s)),confirmed:num(()=>confirmedSlots(s)),next:num(()=>{const d=nextCycle(s);return d?+d:0;}),shopId:s.shopId||null})),
+   holdings:S.holdings.map(h=>({id:h.id,ref:h.ref,userId:h.userId,storeId:h.storeId,slots:h.slots,status:h.status,method:h.method,paidAt:h.paidAt||null,signedAt:h.signedAt||null,fee:num(()=>feeOf(h)),usdt:h._usdt||null,gv:!!h.gatewayVerified})),
+   users:S.users.map(u=>({id:u.id,name:u.name,role:u.role,kyc:u.kyc,city:u.city||u.area||'',shop:u.shop||'',joined:u.joined||'',consigned:+u.consigned||0,sold:+u.sold||0,remitted:+u.remitted||0})),
+   tx:(S.tx||[]).map(x=>({id:x.id,userId:x.userId,date:x.date,type:x.type,amount:x.amount,status:x.status})),remits:(S.remits||[]).map(r=>({id:r.id,ref:r.ref,userId:r.userId,date:r.date,amount:r.amount,status:r.status})),payouts:(S.payouts||[]).map(p=>({id:p.id,storeId:p.storeId,date:p.date,pool:p.pool,cycle:p.cycle})),
+   deliveries:(S.deliveries||[]).filter(d=>d.status<3).map(d=>({code:d.code,toType:d.toType,toId:d.toId,status:d.status,driver:d.driver||'',lines:(d.lines||[]).length,qty:(d.lines||[]).reduce((a,l)=>a+(+l.qty||0),0),start:(d.log&&d.log[0]&&d.log[0][1])||''})),feed};}
+ const tell=o=>{try{if(el&&el.contentWindow)el.contentWindow.postMessage(o,'*');}catch(e){}};
+ const post=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!el||!shown())return;try{tell({tafiki:'snap',data:snap()});}catch(e){tell({tafiki:'err',msg:'Could not read the console data.'});}},40);};
+ const shown=()=>document.documentElement.classList.contains('desk-on');
+ function show(on){document.documentElement.classList.toggle('desk-on',!!on&&!!el);tell({tafiki:'vis',on:!!on});if(on)post();}
+ function open(){if(el)return show(true);if(loading)return;loading=true;
+  fetch('interactive/index.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text();}).then(h=>{el=document.createElement('iframe');el.id='desk-frame';el.title='Interactive console';el.srcdoc=h;document.body.appendChild(el);loading=false;if(want&&inConsole())show(true);})
+   .catch(()=>{loading=false;want=false;try{localStorage.setItem(KEY,'static');}catch(e){}toast('The interactive console could not be loaded. Staying on the static console.');sync();});}
+ function mode(v){want=v==='live';try{localStorage.setItem(KEY,want?'live':'static');}catch(e){}if(want)open();else show(false);bar();}
+ function bar(){const m=document.querySelector('.fx-main');if(!m)return;let b=document.getElementById('desk-bar');if(!b||!m.contains(b)){if(b)b.remove();b=document.createElement('div');b.id='desk-bar';b.className='desk-bar';b.innerHTML='<span>Console</span><div class="desk-seg" role="group" aria-label="Console view"><button type="button" data-m="live">Interactive</button><button type="button" data-m="static">Static</button></div>';b.addEventListener('click',e=>{const t=e.target.closest('[data-m]');if(t)mode(t.dataset.m);});m.insertBefore(b,m.firstChild);}
+  b.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',(x.dataset.m==='live')===(want&&shown())));}
+ function sync(){if(!inConsole()){if(shown())show(false);return;}bar();if(want){if(!el)open();else if(!shown())show(true);else post();bar();}}
+ addEventListener('message',e=>{if(!el||e.source!==el.contentWindow)return;const m=e.data||{};
+  if(m.tafiki==='get')post();
+  else if(m.tafiki==='mode')mode(m.v==='live'?'live':'static');
+  else if(m.tafiki==='go'){const h=String(m.hash||'admin').replace(/[^a-z0-9-]/gi,'');if(/^admin/.test(h))location.hash='#'+h;}
+  else if(m.tafiki==='act'&&['confirmPay','kyc'].includes(m.name)&&inConsole()){const d=m.d||{};try{if(m.name==='kyc')A.kyc({id:String(d.id),v:'verified'});else A.confirmPay({id:String(d.id)});}catch(err){tell({tafiki:'err',msg:String(err&&err.message||err)});}post();}
+  else if(m.tafiki==='act'&&m.name==='rejectPay'&&inConsole()){mode('static');location.hash='#admin-slots';try{A.rejectPay({id:String((m.d||{}).id)});}catch(err){}}});
+ const _render=render;render=function(){const r=_render.apply(this,arguments);try{sync();}catch(e){}return r;};
+ const _toast=toast;toast=function(msg){if(shown()&&msg)tell({tafiki:'toast',msg:String(msg)});return _toast.apply(this,arguments);};
+ try{sync();}catch(e){}
 })();
 </script>
 </body>
