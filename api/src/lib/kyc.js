@@ -39,7 +39,7 @@ const linkIdTypes = () => { const v = (process.env.SMILE_LINK_ID_TYPES || 'NIN_V
   return out.length ? out : null; };
 // ID types with no face match: their result never verifies a member on its own
 const NO_FACE = ['BANK_ACCOUNT', 'PHONE_NUMBER'];
-async function startLink(user) {
+async function startLink(user, only) {
   const e = env(); const shared = linkUrl(); const ref = shared.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop();
   const jobId = 'tf-' + uuid(); let link = shared; let own = false;
   try {
@@ -47,7 +47,7 @@ async function startLink(user) {
     const t = linkTpl.v || {};
     const base = (id_types) => ({ name: ('Tafiki ' + (user.coop_no || user.id)).slice(0, 60), id_types, callback_url: e.callback, company_name: t.company_name || 'Tafiki', data_privacy_policy_url: t.data_privacy_policy_url || config.appUrl + '/privacy', ...(t.logo_url ? { logo_url: t.logo_url } : {}),
       is_single_use: true, user_id: user.id, partner_params: { job_id: jobId, user_id: user.id }, redirect_url: config.appUrl + '/?kyc-done', expires_at: new Date(Date.now() + 48 * 3600e3).toISOString() });
-    const want = linkIdTypes(); let made = null;
+    let want = linkIdTypes(); if (only) want = (want || []).filter((x) => only.includes(x.id_type)); if (want && !want.length) want = only.map((t) => ({ country: 'NG', id_type: t, verification_method: 'enhanced_kyc' })); let made = null;
     // ask for our own ID options first; if Smile ID refuses them (a type not enabled on the account), fall back to the portal link's own
     if (want) { try { made = await linkCall('', base(want)); } catch (err) { console.error('smile link (own ID options refused, using the portal link settings)', err.message); } }
     if (!made || !made.link) made = await linkCall('', base(t.id_types));
@@ -56,10 +56,87 @@ async function startLink(user) {
   await getDb()('kyc_checks').insert({ id: uuid(), user_id: user.id, job_id: jobId, product: 'smile_link', status: 'pending' });
   return { link, jobId, personal: own, environment: e.server ? 'live' : 'sandbox' };
 }
-async function start(user, product = 'biometric_kyc', idType) {
+// ---- Smile ID v3 (SMILE_API=v3): Biometric KYC sent straight to Smile ID's /v3/biometric_kyc ----
+// The member types the NIN and takes a selfie on our own camera screen; the server gets a short-lived token (/v3/token),
+// sends the NIN, the selfie and the liveness frames, and Smile ID answers later on our callback. A result is never taken
+// from the callback alone: the server asks Smile ID itself (/v3/status/{job}) and acts on that answer only.
+const v3On = () => /^(v3|3)$/i.test((process.env.SMILE_API || '').trim());
+const v3Base = () => (env().server ? 'https://api.smileidentity.com' : 'https://testapi.smileidentity.com') + '/v3';
+let v3Impl = null; const setV3Impl = (f) => { v3Impl = f; };
+const v3Err = (j, r) => Object.assign(new Error((j && (j.message || j.error)) || 'Smile ID ' + r.status), { smile: r.status });
+async function v3Token(userId) {
+  if (v3Impl) return v3Impl('token', { user_id: userId });
+  const e = env(); const f = new FormData(); f.append('user_id', userId); f.append('product', 'biometric_kyc');
+  const r = await fetch(v3Base() + '/token', { method: 'POST', headers: { 'smileid-partner-id': e.partnerId, 'smileid-api-key': e.apiKey, accept: 'application/json' }, body: f, signal: AbortSignal.timeout(15000) });
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j.token) throw v3Err(j, r); return j.token;
+}
+async function v3Status(userId, smileJob) {
+  if (v3Impl) return v3Impl('status', { user_id: userId, job_id: smileJob });
+  const r = await fetch(v3Base() + '/status/' + encodeURIComponent(smileJob), { headers: { 'SmileID-Token': await v3Token(userId), 'SmileID-Partner-ID': env().partnerId, accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+  const j = await r.json().catch(() => ({})); if (!r.ok && r.status !== 202) throw v3Err(j, r); return j;
+}
+const jpeg = (d) => { const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(d || '')); if (!m) return null; const b = Buffer.from(m[1], 'base64'); return b.length > 2000 && b.length < 900000 && b[0] === 0xff && b[1] === 0xd8 ? b : null; };
+const bad = (m, status = 400) => Object.assign(new Error(m), { status, expose: true });
+async function submitV3(user, body = {}) {
+  const e = env(); const db = getDb();
+  if (!v3On()) throw bad('This identity check is not switched on.', 404);
+  if (paused()) throw bad('Our team verifies your identity for now. You do not need to do anything.', 503);
+  if (!e.partnerId || !e.apiKey) throw bad('Identity verification is not configured yet. Add the Smile ID keys to .env.', 503);
+  if (user.kyc_status === 'verified') throw bad('Your identity is already verified.', 409);
+  const nin = String(body.nin || '').replace(/\D/g, ''); if (nin.length !== 11) throw bad('Enter your 11-digit NIN.');
+  if (body.consent !== true) throw bad('Tick the box to allow Smile ID to check your NIN.');
+  const selfie = jpeg(body.selfie); const live = (Array.isArray(body.liveness) ? body.liveness : []).map(jpeg);
+  if (!selfie || live.length < 6 || live.length > 8 || live.some((x) => !x)) throw bad('The camera pictures did not come through. Please take them again.');
+  // each try is billed by Smile ID: at most 3 in a day for one member
+  const since = new Date(Date.now() - 24 * 3600e3); const tries = await db('kyc_checks').where({ user_id: user.id, product: 'biometric_kyc_v3' }).where('created_at', '>', since).count({ n: '*' }).first();
+  if (Number(tries.n) >= 3) throw bad('You have tried three times today. Our team will check your identity by hand, or you can try again tomorrow.', 429);
+  const jobId = 'tf-' + uuid(); const names = String(user.name || '').trim().split(/\s+/);
+  const fields = { country: 'NG', id_type: 'NIN', id_number: nin, user_id: user.id, callback_url: e.callback,
+    consent: JSON.stringify({ granted: true, granted_at: new Date().toISOString(), notice_language: 'EN', notice_privacy_policy_url: config.appUrl.replace(/^http:/, 'https:') + '/privacy' }),
+    user_details: JSON.stringify({ given_names: names.slice(0, -1).join(' ') || names[0] || 'Member', last_name: names.length > 1 ? names[names.length - 1] : names[0] || 'Member', email: user.email }),
+    partner_params: JSON.stringify({ job_id: jobId, user_id: user.id }) };
+  let out;
+  try {
+    if (v3Impl) out = await v3Impl('biometric_kyc', { fields, selfie, live });
+    else {
+      const f = new FormData(); for (const [k, v] of Object.entries(fields)) f.append(k, v);
+      f.append('selfie_image', new Blob([selfie], { type: 'image/jpeg' }), 'selfie.jpg'); live.forEach((b, i) => f.append('liveness_images', new Blob([b], { type: 'image/jpeg' }), `live${i + 1}.jpg`));
+      const r = await fetch(v3Base() + '/biometric_kyc', { method: 'POST', headers: { 'SmileID-Token': await v3Token(user.id), 'SmileID-Partner-ID': e.partnerId, accept: 'application/json' }, body: f, signal: AbortSignal.timeout(45000) });
+      out = await r.json().catch(() => ({})); if (r.status !== 202 && !(r.ok && out.job_id)) throw v3Err(out, r);
+    }
+  } catch (err) {
+    console.error('smile v3 biometric_kyc', err.smile || '', err.message); // never the NIN or the pictures
+    const m = err.smile === 400 ? 'Smile ID could not read those details. Check your NIN and take the pictures again in good light.' : err.smile === 429 ? 'This NIN has been tried too many times. Our team will check your identity by hand.' : 'The identity check could not be sent just now. Please try again in a few minutes.';
+    throw bad(m, err.smile === 400 ? 400 : 502);
+  }
+  await db('kyc_checks').insert({ id: uuid(), user_id: user.id, job_id: jobId, smile_job_id: String(out.job_id || '').slice(0, 80) || null, product: 'biometric_kyc_v3', id_type: 'NIN', status: 'pending' });
+  return { ok: true, status: 'pending' };
+}
+// Ask Smile ID for the result of a v3 job and act on it. Safe to call any number of times.
+async function settleV3(chk, hint = {}) {
+  if (!chk || chk.status !== 'pending' || chk.product !== 'biometric_kyc_v3' || !chk.smile_job_id) return chk;
+  const st = await v3Status(chk.user_id, chk.smile_job_id); const status = String((st && st.status) || '').toLowerCase();
+  if (!['clear', 'attention', 'block', 'error'].includes(status)) return chk; // still processing
+  return handleResult({ partner_params: { job_id: chk.job_id, user_id: chk.user_id }, status, id_type: 'NIN', smile_job_id: chk.smile_job_id, reason: String(hint.reason || st.message || '').slice(0, 160) });
+}
+// A v3 callback only tells us which job to look up
+async function handleV3(body) {
+  const id = String((body && (body.job_id || (body.partner_params && body.partner_params.smile_job_id))) || ''); if (!/^job_[0-9a-z]{20,40}$/.test(id)) return null;
+  return settleV3(await getDb()('kyc_checks').where({ smile_job_id: id, product: 'biometric_kyc_v3' }).first(), { reason: body.reason });
+}
+// When the callback is late or lost, the member's own dashboard picks the result up
+async function refreshV3(user) {
+  if (!v3On()) return; const chk = await getDb()('kyc_checks').where({ user_id: user.id, product: 'biometric_kyc_v3', status: 'pending' }).orderBy('created_at', 'desc').first();
+  if (!chk || Date.now() - new Date(chk.created_at).getTime() < 10000) return;
+  try { await settleV3(chk); } catch (err) { console.error('smile v3 status', err.smile || '', err.message); }
+}
+async function start(user, product = 'biometric_kyc', idType, via) {
   const e = env();
   if (paused()) throw Object.assign(new Error('Our team verifies your identity for now. You do not need to do anything.'), { status: 503 });
   if (!e.partnerId || !e.apiKey) throw Object.assign(new Error('Identity verification is not configured yet. Add the Smile ID keys to .env.'), { status: 503 });
+  // v3: NIN is checked on our own camera screen; a bank account (number only, confirmed by the team) still goes through the Smile Link
+  if (v3On() && via === 'bank' && linkUrl()) return startLink(user, ['BANK_ACCOUNT']);
+  if (v3On()) return { v3: true, idType: 'NIN', bank: !!linkUrl(), environment: e.server ? 'live' : 'sandbox', privacyUrl: config.appUrl + '/privacy' };
   if (linkUrl()) return startLink(user);
   const jobId = 'tf-' + uuid();
   const tok = tokenImpl ? await tokenImpl({ user_id: user.id, job_id: jobId, product }) : await new smile.WebApi(e.partnerId, e.callback, e.apiKey, e.server).get_web_token({ user_id: user.id, job_id: jobId, product, callback_url: e.callback });
@@ -129,4 +206,4 @@ async function handleResult(body) {
   }
   return db('kyc_checks').where({ id: chk.id }).first();
 }
-module.exports = { paused, sendVerified, start, validCallback, handleResult, setTokenImpl, setLinkImpl };
+module.exports = { paused, sendVerified, start, validCallback, handleResult, setTokenImpl, setLinkImpl, v3On, submitV3, handleV3, refreshV3, setV3Impl };

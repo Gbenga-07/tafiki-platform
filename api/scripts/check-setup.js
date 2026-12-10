@@ -57,6 +57,7 @@ const mask = (v) => (v ? v.slice(0, 8) + '…' : '(empty)');
       t && t.token ? ok('Smile ID issued a web token') : bad('Smile ID did not return a token');
     } catch (err) { bad('Smile ID: ' + (err.message || err)); }
     if (/^(off|0|false|paused|manual)$/i.test((e.IDENTITY_CHECKS || '').trim())) warn('IDENTITY_CHECKS=off: Smile ID is paused. Members see no ID step; verify them in the console');
+    if (/^(v3|3)$/i.test((e.SMILE_API || '').trim())) ok('SMILE_API=v3: NIN is checked by Biometric KYC on the Tafiki camera screen (NIN + selfie)' + ((e.SMILE_LINK_URL || '').trim() ? '; bank account goes through your Smile Link' : ''));
     if ((e.SMILE_LINK_URL || '').trim()) ok('Smile Link in use: members verify through their own copy of your link');
     if ((e.SMILE_LINK_URL || '').trim()) { const v = (e.SMILE_LINK_ID_TYPES || 'NIN_V2:biometric_kyc,BANK_ACCOUNT:enhanced_kyc').trim(); ok(/^(link|portal|template)$/i.test(v) ? 'Members are offered whatever the portal link is set to' : 'Members are offered: ' + v.split(',').map((x) => x.trim().replace(':', ' by ').replace(/_/g, ' ')).join(', ') + ' (a bank-account result is confirmed by the team, not automatically)'); }
     console.log('    Register this callback URL in the Smile ID portal: ' + (e.API_URL || 'https://api.tafiki.com') + '/webhooks/smileid');

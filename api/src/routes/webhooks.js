@@ -50,7 +50,13 @@ r.post('/whatsapp', express.raw({ type: '*/*', limit: '2mb' }), async (req, res)
 // Smile ID posts identity results here. The signature and timestamp prove they came from Smile ID.
 r.post('/smileid', express.json({ limit: '2mb' }), async (req, res) => {
   const kyc = require('../lib/kyc');
-  if (!kyc.validCallback(req.body)) return res.status(401).end();
+  if (!kyc.validCallback(req.body)) {
+    // v3 results carry no signature we can check, so the callback is only a nudge: the server asks Smile ID for the result itself
+    if (!kyc.v3On()) return res.status(401).end();
+    res.status(200).json({ ok: true });
+    try { await kyc.handleV3(req.body || {}); } catch (e) { console.error('smileid v3 webhook', e.message); }
+    return;
+  }
   res.status(200).json({ ok: true });
   try { await kyc.handleResult(req.body); } catch (e) { console.error('smileid webhook', e.message); }
 });
