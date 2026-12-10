@@ -86,3 +86,13 @@ test('choosing later: a stake bought without a method can then pay by either opt
   const r = await buy(1); assert.equal(r.status, 201); assert.equal(r.body.checkout, null);
   const p = await a.post('/api/holdings/' + r.body.holding.id + '/pay').send({ method: 'flutterwave' }); assert.equal(p.status, 200, JSON.stringify(p.body)); assert.match(p.body.authorizationUrl, /flutterwave/);
 });
+
+test('escrow account: a bank logo is saved from the console and reaches the member; anything that is not a small picture is refused', async () => {
+  const logo = 'data:image/png;base64,' + Buffer.alloc(600, 3).toString('base64');
+  const ok = await fin.put('/api/admin/settings/terms').send({ terms: {}, escrow: { logo } }); assert.equal(ok.status, 200, JSON.stringify(ok.body));
+  const pub = (await agent(app).get('/api/terms')).body.escrow; assert.equal(pub.logo, logo); assert.equal(pub.bank, 'Zenith Bank', 'the other details are kept');
+  assert.equal((await fin.put('/api/admin/settings/terms').send({ terms: {}, escrow: { logo: 'javascript:alert(1)' } })).status, 400);
+  assert.equal((await fin.put('/api/admin/settings/terms').send({ terms: {}, escrow: { logo: 'data:image/svg+xml;base64,AAAA' } })).status, 400);
+  assert.equal((await fin.put('/api/admin/settings/terms').send({ terms: {}, escrow: { logo: '' } })).status, 200);
+  assert.equal((await agent(app).get('/api/terms')).body.escrow.logo, '');
+});
