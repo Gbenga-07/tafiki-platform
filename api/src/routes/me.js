@@ -11,6 +11,8 @@ const otp = require('../lib/otp');
 const r = express.Router();
 r.use(requireUser);
 r.get('/', (req, res) => res.json({ user: present.user(req.user) }));
+// the member's own passport photograph, for their profile
+r.get('/photo', async (req, res) => res.json({ photo: await require('../lib/photos').get(req.user.id) }));
 // Notifications: the member's or mart's important account updates (the same ones they are emailed), newest first
 r.get('/notifications', async (req, res) => {
   const rows = await getDb()('emails').where({ to_email: req.user.email, notify: true }).orderBy('created_at', 'desc').limit(150).select('id', 'category', 'subject', 'lead', 'created_at', 'receipt_no', 'ref');

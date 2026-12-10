@@ -72,6 +72,9 @@ test('passport photograph: required at sign-up, stored, and shown to the member 
     const m = agent(app); const ok = await m.post('/api/auth/register').send({ ...base, email: 'p1@example.com', photo: jpeg }); assert.equal(ok.status, 201, JSON.stringify(ok.body));
     assert.equal((await a.get('/api/admin/users/' + ok.body.user.id + '/photo')).body.photo, jpeg);
     assert.equal((await agent(app).get('/api/admin/users/' + ok.body.user.id + '/photo')).status, 401);
+    await db('users').where({ id: ok.body.user.id }).update({ email_verified: true }); await m.post('/api/auth/login').send({ email: 'p1@example.com', password: 'Secret123' });
+    assert.equal((await m.get('/api/me/photo')).body.photo, jpeg, 'the member sees their own photograph on their profile');
+    assert.equal((await agent(app).get('/api/me/photo')).status, 401);
     const mart = await agent(app).post('/api/auth/register').send({ ...base, role: 'retailer', shop: 'FOODCORE Test', area: 'Ikeja', email: 'p2@example.com' }); assert.equal(mart.status, 400);
   } finally { delete process.env.REGISTER_PHOTO; await db.destroy(); }
 });
