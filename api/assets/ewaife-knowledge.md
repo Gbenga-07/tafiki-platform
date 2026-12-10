@@ -705,7 +705,7 @@ In these Terms, unless the context requires otherwise:
 "Mart Partner" means the owner or occupier of premises (a shop or mart space) admitted as a FOODCORE Mart under Part C.
 "Unit Subscription and Security Agreement" or "Agreement" means the agreement a Unit Holder signs electronically for each purchase of Units.
 "Cycle" means a trading cycle of a FOODCORE Mart as set out in Part C, and "Payout Period" means each period of 90 days for which returns are calculated.
-"Escrow Account" means the account held with [Trustee bank] into which Unit payments are made, and "Collections Account" means the Tafiki account into which FOODCORE Mart remittances are paid.
+"Escrow Account" means the account held with United Bank for Africa (UBA) into which Unit payments are made, and "Collections Account" means the Tafiki account into which FOODCORE Mart remittances are paid.
 "Trustee" means the independent trustee appointed to hold security for Unit Holders.
 "Business Day" means a day other than a Saturday, Sunday or public holiday in Lagos State.
 Headings are for convenience only. Words in the singular include the plural and the reverse. "Including" means "including without limitation". A reference to a law includes that law as amended, re-enacted or replaced, and any regulation made under it.
@@ -755,7 +755,7 @@ Units do not give you any right to manage the FOODCORE Mart, the Cooperative or 
 Subscription and Payment
 Each Unit costs ₦1,000,000. A Package has 50 Units. You may buy Units in any Package that is open for funding, subject to availability.
 You buy Units by choosing a Package, reading the key terms and risks, signing the Agreement electronically and paying through a method offered on the Platform (card, bank debit or bank transfer).
-All Unit payments are made into the Escrow Account ([Trustee bank], [Escrow account no.]). Payments by card or debit are processed by our licensed payment service provider. We do not store your full card details.
+All Unit payments are made into the Escrow Account (United Bank for Africa (UBA), 1032072926). Payments by card or debit are processed by our licensed payment service provider. We do not store your full card details.
 A purchase is confirmed only when your payment is received in full and matched to your reference. A checkout that is not paid lapses after the time shown at checkout and the Units are released.
 Your Units become active when the Package is fully subscribed and opened. Until then, your money remains in the Escrow Account.
 If a Package is not fully subscribed within its funding window, or is cancelled before opening, we will refund the amount you paid for your Units in full, without deduction other than any bank charge levied by your own bank, within fourteen (14) Business Days.

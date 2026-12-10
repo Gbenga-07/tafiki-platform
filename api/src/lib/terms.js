@@ -9,7 +9,7 @@ DEFAULTS.unit_package = { items: [
   { sku: 'garri-5', name: 'Garri', brand: 'FOODCORE', size: '5 kg', bags: 250, cost: 2000 },
   { sku: 'elubo-5', name: 'Elubo (yam flour)', brand: 'FOODCORE', size: '5 kg', bags: 100, cost: 5000 },
 ] };
-DEFAULTS.escrow = { bank: '[Trustee bank]', accountNumber: '[Escrow account no.]', accountName: 'Tafiki Escrow · FOODCORE Units' };
+DEFAULTS.escrow = { bank: 'United Bank for Africa (UBA)', accountNumber: '1032072926', accountName: 'FOODCORE MARTS LIMITED' };
 const getTerms = () => getSetting('terms');
 const getUnitPackage = () => getSetting('unit_package');
 const packValue = (p) => p.items.reduce((a, i) => a + i.bags * i.cost, 0);
