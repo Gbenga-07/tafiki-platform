@@ -36,6 +36,12 @@ test('v3 biometric KYC', async (t) => {
   const k = await m2.get('/api/me/kyc'); assert.equal(k.body.checks[0].status, 'review'); assert.notEqual(k.body.status, 'verified');
   assert.equal((await m2.post('/api/me/kyc/biometric').send(good)).status, 200); assert.equal((await m2.post('/api/me/kyc/biometric').send(good)).status, 200);
   assert.equal((await m2.post('/api/me/kyc/biometric').send(good)).status, 429);
+  // an ID name that is not enabled on the account is skipped for the next one; if none is enabled the member is told plainly
+  const [m3, u3] = await reg('v3c@example.com'); const tried = [];
+  kyc.setV3Impl(async (what, a) => { if (what !== 'biometric_kyc') return 'tok'; tried.push(a.fields.id_type); if (a.fields.id_type === 'NIN') throw Object.assign(new Error('ID type not enabled for this partner.'), { smile: 403 }); return { status: 'accepted', job_id: 'job_01h8x9y2z3a4b5c6d7e8f9g0zz' }; });
+  assert.equal((await m3.post('/api/me/kyc/biometric').send(good)).status, 200); assert.deepEqual(tried, ['NIN', 'NIN_V2']); assert.equal((await db('kyc_checks').where({ user_id: u3 }).first()).id_type, 'NIN_V2');
+  const [m4] = await reg('v3d@example.com'); kyc.setV3Impl(async (what) => { if (what !== 'biometric_kyc') return 'tok'; throw Object.assign(new Error('ID type not enabled for this partner.'), { smile: 403 }); });
+  const no = await m4.post('/api/me/kyc/biometric').send(good); assert.equal(no.status, 503); assert.match(no.body.error, /not switched on/);
   // without v3 the unsigned callback is refused as before
   process.env.SMILE_API = ''; assert.equal((await hook({ status: 'clear', job_id: chk.smile_job_id })).status, 401);
   assert.equal((await m2.post('/api/me/kyc/biometric').send(good)).status, 404);

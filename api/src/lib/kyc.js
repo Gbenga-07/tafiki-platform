@@ -95,21 +95,30 @@ async function submitV3(user, body = {}) {
     consent: JSON.stringify({ granted: true, granted_at: new Date().toISOString(), notice_language: 'EN', notice_privacy_policy_url: config.appUrl.replace(/^http:/, 'https:') + '/privacy' }),
     user_details: JSON.stringify({ given_names: names.slice(0, -1).join(' ') || names[0] || 'Member', last_name: names.length > 1 ? names[names.length - 1] : names[0] || 'Member', email: user.email }),
     partner_params: JSON.stringify({ job_id: jobId, user_id: user.id }) };
-  let out;
+  // Smile ID names the NIN check differently from account to account: if one name is not enabled (403), the next is tried.
+  // A refused request is not a check, so nothing is billed for it.
+  const send = async (idType) => {
+    const fl = { ...fields, id_type: idType };
+    if (v3Impl) return v3Impl('biometric_kyc', { fields: fl, selfie, live });
+    const f = new FormData(); for (const [k, v] of Object.entries(fl)) f.append(k, v);
+    f.append('selfie_image', new Blob([selfie], { type: 'image/jpeg' }), 'selfie.jpg'); live.forEach((b, i) => f.append('liveness_images', new Blob([b], { type: 'image/jpeg' }), `live${i + 1}.jpg`));
+    const r = await fetch(v3Base() + '/biometric_kyc', { method: 'POST', headers: { 'SmileID-Token': await v3Token(user.id), 'SmileID-Partner-ID': e.partnerId, accept: 'application/json' }, body: f, signal: AbortSignal.timeout(45000) });
+    const j = await r.json().catch(() => ({})); if (r.status !== 202 && !(r.ok && j.job_id)) throw v3Err(j, r); return j;
+  };
+  const kinds = (process.env.SMILE_V3_ID_TYPES || 'NIN,NIN_V2,NIN_SLIP').split(',').map((x) => x.trim().toUpperCase()).filter(Boolean);
+  let out; let used = kinds[0];
   try {
-    if (v3Impl) out = await v3Impl('biometric_kyc', { fields, selfie, live });
-    else {
-      const f = new FormData(); for (const [k, v] of Object.entries(fields)) f.append(k, v);
-      f.append('selfie_image', new Blob([selfie], { type: 'image/jpeg' }), 'selfie.jpg'); live.forEach((b, i) => f.append('liveness_images', new Blob([b], { type: 'image/jpeg' }), `live${i + 1}.jpg`));
-      const r = await fetch(v3Base() + '/biometric_kyc', { method: 'POST', headers: { 'SmileID-Token': await v3Token(user.id), 'SmileID-Partner-ID': e.partnerId, accept: 'application/json' }, body: f, signal: AbortSignal.timeout(45000) });
-      out = await r.json().catch(() => ({})); if (r.status !== 202 && !(r.ok && out.job_id)) throw v3Err(out, r);
+    for (let i = 0; i < kinds.length; i++) {
+      try { used = kinds[i]; out = await send(used); break; } catch (err) {
+        console.error('smile v3 biometric_kyc', used, err.smile || '', err.message); // never the NIN or the pictures
+        if (!(err.smile === 403 && /not enabled/i.test(err.message) && i < kinds.length - 1)) throw err;
+      }
     }
   } catch (err) {
-    console.error('smile v3 biometric_kyc', err.smile || '', err.message); // never the NIN or the pictures
-    const m = err.smile === 400 ? 'Smile ID could not read those details. Check your NIN and take the pictures again in good light.' : err.smile === 429 ? 'This NIN has been tried too many times. Our team will check your identity by hand.' : 'The identity check could not be sent just now. Please try again in a few minutes.';
-    throw bad(m, err.smile === 400 ? 400 : 502);
+    const m = err.smile === 403 ? 'NIN checks are not switched on for Tafiki yet. You do not need to do anything: our team will verify your identity.' : err.smile === 400 ? 'Smile ID could not read those details. Check your NIN and take the pictures again in good light.' : err.smile === 429 ? 'This NIN has been tried too many times. Our team will check your identity by hand.' : 'The identity check could not be sent just now. Please try again in a few minutes.';
+    throw bad(m, err.smile === 400 ? 400 : err.smile === 403 ? 503 : 502);
   }
-  await db('kyc_checks').insert({ id: uuid(), user_id: user.id, job_id: jobId, smile_job_id: String(out.job_id || '').slice(0, 80) || null, product: 'biometric_kyc_v3', id_type: 'NIN', status: 'pending' });
+  await db('kyc_checks').insert({ id: uuid(), user_id: user.id, job_id: jobId, smile_job_id: String(out.job_id || '').slice(0, 80) || null, product: 'biometric_kyc_v3', id_type: used, status: 'pending' });
   return { ok: true, status: 'pending' };
 }
 // Ask Smile ID for the result of a v3 job and act on it. Safe to call any number of times.
