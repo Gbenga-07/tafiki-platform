@@ -49,7 +49,7 @@ const mask = (v) => (v ? v.slice(0, 8) + '…' : '(empty)');
   if (!e.SMILE_PARTNER_ID || !e.SMILE_API_KEY) warn('Smile ID keys are empty: identity checks are off (admins can verify members by hand)');
   else {
     e.SMILE_ENV === 'production' ? warn('SMILE_ENV=production: real ID checks, billed') : ok('SMILE_ENV=sandbox (simulation: use Smile ID test ID numbers)');
-    { const t = (e.SMILE_ID_TYPES || 'NIN_V2,BVN,VOTER_ID').trim(); ok(/^all$/i.test(t) ? 'ID types: every type your Smile ID account allows' : 'ID types offered: ' + t.split(',').map((x) => x.trim()).join(', ') + ' (NIN and BVN must be switched on for your Smile ID account)'); }
+    { const t = (e.SMILE_ID_TYPES || 'NIN_V2').trim(); ok(/^all$/i.test(t) ? 'ID types: every type your Smile ID account allows' : 'ID types offered: ' + t.split(',').map((x) => x.trim()).join(', ') + ' (NIN and BVN must be switched on for your Smile ID account)'); }
     try {
       const smile = require('smile-identity-core');
       const conn = new smile.WebApi(e.SMILE_PARTNER_ID, e.SMILE_CALLBACK_URL || (e.API_URL || '') + '/webhooks/smileid', e.SMILE_API_KEY, e.SMILE_ENV === 'production' ? 1 : 0);
@@ -58,6 +58,7 @@ const mask = (v) => (v ? v.slice(0, 8) + '…' : '(empty)');
     } catch (err) { bad('Smile ID: ' + (err.message || err)); }
     if (/^(off|0|false|paused|manual)$/i.test((e.IDENTITY_CHECKS || '').trim())) warn('IDENTITY_CHECKS=off: Smile ID is paused. Members see no ID step; verify them in the console');
     if ((e.SMILE_LINK_URL || '').trim()) ok('Smile Link in use: members verify through their own copy of your link');
+    if ((e.SMILE_LINK_URL || '').trim()) { const v = (e.SMILE_LINK_ID_TYPES || 'NIN_V2:biometric_kyc,BANK_ACCOUNT:enhanced_kyc').trim(); ok(/^(link|portal|template)$/i.test(v) ? 'Members are offered whatever the portal link is set to' : 'Members are offered: ' + v.split(',').map((x) => x.trim().replace(':', ' by ').replace(/_/g, ' ')).join(', ') + ' (a bank-account result is confirmed by the team, not automatically)'); }
     console.log('    Register this callback URL in the Smile ID portal: ' + (e.API_URL || 'https://api.tafiki.com') + '/webhooks/smileid');
   }
 

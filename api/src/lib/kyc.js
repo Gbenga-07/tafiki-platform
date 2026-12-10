@@ -13,7 +13,7 @@ const env = () => ({ partnerId: process.env.SMILE_PARTNER_ID || '', apiKey: proc
 // Nigerian ID types offered in Smile ID's screen (SMILE_ID_TYPES, comma separated; "all" = whatever the Smile ID account allows).
 // NIN and BVN also show Smile ID's consent screen, which the ID authorities require.
 const CONSENT = ['BVN', 'BVN_MFA', 'NIN', 'NIN_V2', 'NIN_SLIP', 'V_NIN'];
-const idTypes = () => { const v = (process.env.SMILE_ID_TYPES || 'NIN_V2,BVN,VOTER_ID').trim(); return /^all$/i.test(v) ? [] : v.split(',').map((x) => x.trim().toUpperCase()).filter(Boolean); };
+const idTypes = () => { const v = (process.env.SMILE_ID_TYPES || 'NIN_V2').trim(); return /^all$/i.test(v) ? [] : v.split(',').map((x) => x.trim().toUpperCase()).filter(Boolean); };
 // Smile Links: when SMILE_LINK_URL holds a link made in the Smile ID portal, each member gets their own single-use copy of it
 // (same ID types and checks) tied to their Tafiki account, so the result comes back to our callback and updates them.
 // If Smile ID will not create the copy, the member is sent to the shared link and the console approves them by hand.
@@ -28,14 +28,29 @@ const linkCall = async (path, body) => {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('Smile ID link: ' + (j.error || j.message || r.status)); return j;
 };
 let linkTpl = null;
+// What each member's own link asks for (SMILE_LINK_ID_TYPES, "TYPE:method" pairs). By default:
+//   NIN          -> Biometric KYC: the member types the NIN and takes a selfie, matched to the NIMC photo. No card photo.
+//   Bank account -> Enhanced KYC: the member gives the account number and bank. Smile ID has no Biometric KYC for bank accounts
+//                   (there is no photo on file to match), so a bank-account result is checked by the Tafiki team, not approved automatically.
+// Set SMILE_LINK_ID_TYPES=link to use exactly what the link in the Smile ID portal is set to.
+const METHODS = ['biometric_kyc', 'enhanced_kyc', 'doc_verification', 'enhanced_document_verification'];
+const linkIdTypes = () => { const v = (process.env.SMILE_LINK_ID_TYPES || 'NIN_V2:biometric_kyc,BANK_ACCOUNT:enhanced_kyc').trim(); if (/^(link|portal|template)$/i.test(v)) return null;
+  const out = v.split(',').map((x) => x.trim()).filter(Boolean).map((x) => { const [t, m] = x.split(':').map((y) => y.trim()); return { country: 'NG', id_type: t.toUpperCase(), verification_method: METHODS.includes((m || '').toLowerCase()) ? m.toLowerCase() : 'biometric_kyc' }; });
+  return out.length ? out : null; };
+// ID types with no face match: their result never verifies a member on its own
+const NO_FACE = ['BANK_ACCOUNT', 'PHONE_NUMBER'];
 async function startLink(user) {
   const e = env(); const shared = linkUrl(); const ref = shared.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop();
   const jobId = 'tf-' + uuid(); let link = shared; let own = false;
   try {
     if (!linkTpl || Date.now() - linkTpl.at > 600000) linkTpl = { at: Date.now(), v: await linkCall('/' + ref, {}) };
     const t = linkTpl.v || {};
-    const made = await linkCall('', { name: ('Tafiki ' + (user.coop_no || user.id)).slice(0, 60), id_types: t.id_types, callback_url: e.callback, company_name: t.company_name || 'Tafiki', data_privacy_policy_url: t.data_privacy_policy_url || config.appUrl + '/privacy', ...(t.logo_url ? { logo_url: t.logo_url } : {}),
+    const base = (id_types) => ({ name: ('Tafiki ' + (user.coop_no || user.id)).slice(0, 60), id_types, callback_url: e.callback, company_name: t.company_name || 'Tafiki', data_privacy_policy_url: t.data_privacy_policy_url || config.appUrl + '/privacy', ...(t.logo_url ? { logo_url: t.logo_url } : {}),
       is_single_use: true, user_id: user.id, partner_params: { job_id: jobId, user_id: user.id }, redirect_url: config.appUrl + '/?kyc-done', expires_at: new Date(Date.now() + 48 * 3600e3).toISOString() });
+    const want = linkIdTypes(); let made = null;
+    // ask for our own ID options first; if Smile ID refuses them (a type not enabled on the account), fall back to the portal link's own
+    if (want) { try { made = await linkCall('', base(want)); } catch (err) { console.error('smile link (own ID options refused, using the portal link settings)', err.message); } }
+    if (!made || !made.link) made = await linkCall('', base(t.id_types));
     if (made && made.link) { link = made.link; own = true; }
   } catch (err) { console.error('smile link', err.message); }
   await getDb()('kyc_checks').insert({ id: uuid(), user_id: user.id, job_id: jobId, product: 'smile_link', status: 'pending' });
@@ -87,13 +102,16 @@ async function sendVerified(u, by, certs = []) {
 }
 async function handleResult(body) {
   const db = getDb(); const e = env();
-  const pp = body.PartnerParams || {}; const jobId = pp.job_id;
+  // Smile ID's newer (v3) results use lower-case names and a status word instead of a result code: both shapes are read
+  const pp = body.PartnerParams || body.partner_params || {}; const jobId = pp.job_id || body.job_id; if (!pp.user_id && body.user_id) pp.user_id = body.user_id;
   let chk = jobId ? await db('kyc_checks').where({ job_id: jobId }).first() : null;
   // a Smile Link job carries Smile ID's own job id: match it to the member's open link check by their user id
   if (!chk && pp.user_id) chk = await db('kyc_checks').where({ user_id: pp.user_id, product: 'smile_link' }).whereIn('status', ['pending', 'review']).orderBy('created_at', 'desc').first();
   if (!chk || chk.status === 'verified') return chk;
-  const code = String(body.ResultCode || ''); const ok = e.approved.includes(code);
-  await db('kyc_checks').where({ id: chk.id }).update({ status: ok ? 'verified' : 'review', smile_job_id: body.SmileJobID || null, result_code: code, result_text: String(body.ResultText || '').slice(0, 160), confidence: Number.isFinite(+body.ConfidenceValue) ? Math.round(+body.ConfidenceValue) : null, actions: JSON.stringify(body.Actions || {}), raw: JSON.stringify(body).slice(0, 60000), completed_at: now(), id_type: (body.IDType || chk.id_type || null) });
+  const status = String(body.status || '').toLowerCase(); const code = String(body.ResultCode || body.result_code || (status ? status : '')); const idType = String(body.IDType || body.id_type || (body.id_info && body.id_info.id_type) || '').toUpperCase();
+  // a bank-account (or phone) check has no selfie match, so it goes to the team even when the number is confirmed
+  const ok = (e.approved.includes(code) || (!body.ResultCode && status === 'clear')) && !NO_FACE.includes(idType);
+  await db('kyc_checks').where({ id: chk.id }).update({ status: ok ? 'verified' : 'review', smile_job_id: body.SmileJobID || body.smile_job_id || null, result_code: code, result_text: String(body.ResultText || body.result_text || (Array.isArray(body.reasons) ? body.reasons.join(', ') : body.reason) || '').slice(0, 160), confidence: Number.isFinite(+body.ConfidenceValue) ? Math.round(+body.ConfidenceValue) : null, actions: JSON.stringify(body.Actions || {}), raw: JSON.stringify(body).slice(0, 60000), completed_at: now(), id_type: (body.IDType || chk.id_type || null) });
   const u = await db('users').where({ id: chk.user_id }).first();
   if (ok && u.kyc_status !== 'verified') {
     await db('users').where({ id: u.id }).update({ kyc_status: 'verified', updated_at: new Date() });

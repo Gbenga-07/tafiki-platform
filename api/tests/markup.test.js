@@ -32,12 +32,29 @@ test('Smile Link: personal link is issued and its callback verifies the member',
     assert.equal((await agent(app).get('/api/health')).body.modes.identityLink, true);
     const st = await m.post('/api/me/kyc/start').send({}); assert.equal(st.status, 200, JSON.stringify(st.body));
     assert.equal(st.body.link, 'https://links.usesmileid.com/0000/personal-1'); assert.equal(st.body.personal, true);
-    assert.equal(calls[0][0], '/abc-ref'); assert.equal(calls[1][1].user_id, uid); assert.equal(calls[1][1].is_single_use, true); assert.deepEqual(calls[1][1].id_types, [{ country: 'NG', id_type: 'VOTER_ID', verification_method: 'biometric_kyc' }]);
+    assert.equal(calls[0][0], '/abc-ref'); assert.equal(calls[1][1].user_id, uid); assert.equal(calls[1][1].is_single_use, true); assert.deepEqual(calls[1][1].id_types, [{ country: 'NG', id_type: 'NIN_V2', verification_method: 'biometric_kyc' }, { country: 'NG', id_type: 'BANK_ACCOUNT', verification_method: 'enhanced_kyc' }], 'the member is offered NIN by Biometric KYC and bank account');
     // Smile ID answers with its own job id: the member is found by user id
     const sig = new smile.Signature(process.env.SMILE_PARTNER_ID, process.env.SMILE_API_KEY).generate_signature();
     const cb = await agent(app).raw.post('/webhooks/smileid').send({ ...sig, ResultCode: '0810', ResultText: 'Enroll User', SmileJobID: '0000999', PartnerParams: { job_id: 'smile-made-this', user_id: uid, job_type: 1 }, Actions: {} });
     assert.equal(cb.status, 200); await new Promise((r) => setTimeout(r, 300));
     assert.equal((await db('users').where({ id: uid }).first()).kyc_status, 'verified');
+    // a bank-account check has no selfie, so a confirmed number goes to the team instead of verifying the member
+    const mb = agent(app); const rb = await mb.post('/api/auth/register').send({ role: 'investor', firstName: 'Bank', lastName: 'Member', email: 'bank@example.com', phone: '08061234569', password: 'Secret123', agreeTerms: true }); await mb.post('/api/me/kyc/start').send({});
+    const sig2 = new smile.Signature(process.env.SMILE_PARTNER_ID, process.env.SMILE_API_KEY).generate_signature();
+    await agent(app).raw.post('/webhooks/smileid').send({ ...sig2, ResultCode: '1012', ResultText: 'ID Number Validated', IDType: 'BANK_ACCOUNT', SmileJobID: '0001000', PartnerParams: { job_id: 'x', user_id: rb.body.user.id, job_type: 5 }, Actions: {} }); await new Promise((r) => setTimeout(r, 300));
+    assert.notEqual((await db('users').where({ id: rb.body.user.id }).first()).kyc_status, 'verified'); assert.equal((await db('kyc_checks').where({ user_id: rb.body.user.id }).first()).status, 'review');
+    // Smile ID's newer result shape: a status word. "clear" verifies, "block" goes to the team
+    for (const [em, ph, stt, want] of [['v3a@example.com', '08061234571', 'clear', 'verified'], ['v3b@example.com', '08061234572', 'block', 'review']]) {
+      const mv = agent(app); const rv = await mv.post('/api/auth/register').send({ role: 'investor', firstName: 'New', lastName: 'Shape', email: em, phone: ph, password: 'Secret123', agreeTerms: true }); await mv.post('/api/me/kyc/start').send({});
+      const sg = new smile.Signature(process.env.SMILE_PARTNER_ID, process.env.SMILE_API_KEY).generate_signature();
+      await agent(app).raw.post('/webhooks/smileid').send({ ...sg, status: stt, reasons: stt === 'block' ? ['face_verification_failed'] : [], id_type: 'NIN_V2', user_id: rv.body.user.id, partner_params: { user_id: rv.body.user.id } }); await new Promise((r) => setTimeout(r, 300));
+      assert.equal((await db('kyc_checks').where({ user_id: rv.body.user.id }).first()).status, want, stt);
+    }
+    // if Smile ID refuses our ID options (a type not enabled on the account), the portal link's own settings are used
+    calls.length = 0; kyc.setLinkImpl(async (path, body) => { calls.push([path, body]); if (!path && body.id_types.some((i) => i.id_type === 'BANK_ACCOUNT')) throw new Error('id type not enabled'); return path ? { id_types: [{ country: 'NG', id_type: 'VOTER_ID', verification_method: 'biometric_kyc' }] } : { link: 'https://links.usesmileid.com/0000/personal-2' }; });
+    const mf = agent(app); await mf.post('/api/auth/register').send({ role: 'investor', firstName: 'Fall', lastName: 'Back', email: 'fall@example.com', phone: '08061234570', password: 'Secret123', agreeTerms: true });
+    const sf = await mf.post('/api/me/kyc/start').send({}); assert.equal(sf.body.link, 'https://links.usesmileid.com/0000/personal-2'); assert.equal(sf.body.personal, true);
+    assert.deepEqual(calls[calls.length - 1][1].id_types, [{ country: 'NG', id_type: 'VOTER_ID', verification_method: 'biometric_kyc' }]);
     // if Smile ID refuses to make the copy, the member still gets the shared link
     kyc.setLinkImpl(async () => { throw new Error('nope'); });
     const m2 = agent(app); await m2.post('/api/auth/register').send({ role: 'investor', firstName: 'Other', lastName: 'Member', email: 'other@example.com', phone: '08061234568', password: 'Secret123', agreeTerms: true });
