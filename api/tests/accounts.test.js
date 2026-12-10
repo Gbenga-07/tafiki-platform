@@ -22,7 +22,7 @@ test('sign-up sends ONE email: welcome, account details, membership number and t
 });
 test('the confirmation link confirms the email and signs the member in once; "account is active" is shown in the app, not emailed', async () => {
   const m = await mails('bola@example.com', 'Welcome to Tafiki: confirm your email'); assert.equal(m.length, 1);
-  const t = m[0].body_text.match(/#confirm\?t=([\w-]+)/)[1]; assert.ok(t.length > 20); assert.doesNotMatch(m[0].body_text, /CONFIRMATION CODE/);
+  const t = m[0].body_text.match(/#confirm\?t=([\w-]+)/)[1]; assert.ok(t.length > 20); assert.doesNotMatch(m[0].body_text, /CONFIRMATION CODE/); assert.match(m[0].body_text, /#terms/, 'the welcome email links to the Terms the member accepted');
   assert.equal((await a.get('/api/me')).status, 401, 'signing up does not sign in');
   const blocked = await agent(app).post('/api/auth/login').send({ email: 'bola@example.com', password: 'Secret123' });
   assert.equal(blocked.status, 403); assert.equal(blocked.body.code, 'email_unconfirmed');
