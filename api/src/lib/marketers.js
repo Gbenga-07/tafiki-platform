@@ -121,7 +121,7 @@ const stageCounts = (members, stakes) => { const by = (id) => stakes.filter((h) 
   return { stagePaid: paid, stageSelected: selected, stageJoined: members.length - paid - selected }; };
 const viewMarketer = (m) => m && ({ id: m.id, name: m.name, email: m.email, phone: m.phone, city: m.city, state: m.state, code: m.code, status: m.status, link: linkFor(m.code),
   bank: m.bank_name ? { name: m.bank_name, accountLast4: String(m.bank_account || '').slice(-4), accountName: m.bank_account_name } : null,
-  hasPhoto: !!m.photo, idCheck: m.kyc_status || 'none', createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
+  hasPhoto: !!m.photo, idCheck: m.kyc_status || 'none', termsVersion: m.terms_version || null, agreedAt: m.agreed_at || null, createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
 
 // One referred member as the CME sees them, with full contact details and every stake, for follow-up.
 // stage: paid (at least one paid stake) · selected (units chosen, payment not made or not yet confirmed) · joined (no units chosen yet)

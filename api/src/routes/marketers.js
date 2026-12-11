@@ -14,7 +14,7 @@ const activity = require('../lib/activity');
 const M = require('../lib/marketers');
 const r = express.Router();
 const SESSION_MIN = 7 * 24 * 60;
-const MARKETER_TERMS = 'CME terms 1.0 · December 2026';
+const MARKETER_TERMS = 'CME Terms 2.0 · December 2026'; // the full text is in web/cme/index.html (cmeTerms); change both together
 
 // Public: the earning rules for the sign-up page, and a check that a CME code is live.
 r.get('/config', async (req, res) => { const R = await M.rules(); res.json({ rules: R, termsVersion: MARKETER_TERMS }); });
@@ -26,7 +26,7 @@ const Register = z.object({
   city: z.string().trim().max(80).optional(), state: z.string().trim().max(60).optional(), how: z.string().trim().max(600).optional(),
   photo: z.string().max(300000).optional(),
   bank: z.object({ name: z.string().trim().min(2).max(80), account: z.string().regex(/^\d{10}$/), accountName: z.string().trim().min(3).max(120) }).optional(),
-  agreeTerms: z.literal(true, { errorMap: () => ({ message: 'Tick the box to agree to the CME terms.' }) }),
+  agreeTerms: z.literal(true, { errorMap: () => ({ message: 'Read and agree to the Company Marketing Executive Terms and Conditions.' }) }),
 });
 r.post('/auth/register', async (req, res) => {
   const d = Register.parse(req.body);
