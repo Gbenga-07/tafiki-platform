@@ -319,45 +319,127 @@ select.input{cursor:pointer}
 @media (max-width:900px){.pub{grid-template-columns:1fr}.hero{padding-bottom:36px}.nav{max-width:none;flex-basis:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}.nav .logo{margin:4px 10px}.nav a{padding:9px 10px;font-size:14px}.nav .me{display:none}.nav .out{margin-left:auto}}
 @media (max-width:620px){.earn{gap:8px}.earn div{padding:10px 10px;border-radius:12px}.earn b{font-size:19px}.earn span{font-size:11.5px}.calc .res,.calc2,.bal{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.linkc{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:24px}.authc{padding:22px}}
 
-/* ===== 3D theme: reflective dark-green cards with rounded, shimmering edges ===== */
-.card,.authc,.calc,.bcard,.mrow,.rf-how>div{position:relative;isolation:isolate;border-radius:22px;border:1px solid rgba(190,235,150,.2);color:#fff;
- background:radial-gradient(130% 90% at 0% 0%,rgba(196,244,150,.22),rgba(196,244,150,0) 46%),radial-gradient(90% 70% at 100% 100%,rgba(120,190,32,.14),rgba(120,190,32,0) 55%),linear-gradient(158deg,#31701A 0%,#1F470A 42%,#0F2A05 100%);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -14px 26px rgba(0,0,0,.26),0 2px 0 #0A1F03,0 3px 0 rgba(10,31,3,.6),0 22px 38px -16px rgba(13,36,4,.62);
- --ink:#FFFFFF;--ink2:#DDEBD0;--ink3:#B6CAA5;--line:rgba(255,255,255,.16);--gx:rgba(255,255,255,.075);--gl:rgba(255,255,255,.13);--g2:#CFF3AE;--card:transparent}
-/* the shimmering edge */
-.card::before,.authc::before,.calc::before,.bcard::before,.mrow::before,.rf-how>div::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;z-index:2;
- background:linear-gradient(115deg,rgba(255,255,255,0) 32%,rgba(214,255,176,.95) 47%,rgba(255,255,255,.9) 50%,rgba(214,255,176,.95) 53%,rgba(255,255,255,0) 68%);background-size:260% 260%;animation:edgeShim 6s linear infinite;
+/* ===== Lacquer theme =====
+   One dark canvas. Cards are deep bottle-green lacquer: a fine champagne rim that catches light at the top-left,
+   one soft diagonal sheen, and real depth from layered shadows. Things you type into or read from are recessed
+   wells cut into the card. Only the lead card on each screen has a glint that travels round its edge. */
+@property --glint{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{--bg:#06140A;--ink:#F1F5EA;--ink2:#C6D3BC;--ink3:#8FA287;--line:rgba(255,255,255,.085);--gx:rgba(0,0,0,.26);--gl:rgba(255,255,255,.07);--g1:#0D2612;--g2:#BFE6A6;--card:#0F2A14;--r:20px;
+ --lac:linear-gradient(112deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.05) 45%,rgba(255,255,255,.012) 55%,rgba(255,255,255,0) 64%),linear-gradient(180deg,#18401F 0%,#102D16 48%,#0B2110 100%);
+ --rim:linear-gradient(140deg,rgba(240,226,184,.85) 0%,rgba(196,232,170,.38) 16%,rgba(255,255,255,.07) 42%,rgba(255,255,255,.03) 70%,rgba(196,232,170,.3) 100%);
+ --lift:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.45),0 1px 0 rgba(0,0,0,.55),0 14px 26px -14px rgba(0,0,0,.75),0 34px 60px -34px rgba(0,0,0,.7);
+ --well:inset 0 2px 5px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.07);
+ --amber:#F3C58B;--mint:#C6EDA9}
+html,body{background:#06140A}
+body{color:var(--ink);background:radial-gradient(1200px 620px at 12% -8%,rgba(47,112,48,.35),rgba(47,112,48,0) 60%),radial-gradient(900px 600px at 105% 20%,rgba(24,70,34,.35),rgba(24,70,34,0) 62%),#06140A;background-attachment:fixed}
+.side,.main,.pend{background:transparent}
+.hero{background:radial-gradient(900px 520px at 0% 0%,rgba(58,128,52,.5),rgba(58,128,52,0) 62%),linear-gradient(180deg,#0B2210,#07180B)}
+.nav{background:linear-gradient(180deg,#0C2411,#081A0C);box-shadow:inset -1px 0 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(255,255,255,.06)}
+.nav a{color:#AFC3A4}.nav a:hover{color:#fff}
+.nav a.on{background:linear-gradient(180deg,#235A2A,#163D1B);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 0 rgba(0,0,0,.6),0 8px 16px -10px rgba(0,0,0,.8)}
+.demo{background:rgba(243,197,139,.1);color:var(--amber);border-bottom:1px solid rgba(243,197,139,.18)}.demo a{color:#FFE3BF}
+.head p,.sec-h p{color:var(--ink3)}
+.toast{background:#0E2A13;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px -12px rgba(0,0,0,.8)}
+
+/* --- lacquer cards --- */
+.card,.authc,.calc,.bcard,.mrow,.rf-how>div,.linkc,.rf-hero,.rf-promo,.rf-stats>div,.modal .box{position:relative;border:0!important;border-radius:var(--r);color:var(--ink);background:var(--lac)!important;box-shadow:var(--lift)!important;overflow:visible}
+.card::before,.authc::before,.calc::before,.bcard::before,.mrow::before,.rf-how>div::before,.linkc::before,.rf-hero::before,.rf-promo::before,.rf-stats>div::before,.modal .box::before{content:"";position:absolute;inset:0;right:auto;top:0;width:100%;height:100%;border-radius:inherit;padding:1px;background:var(--rim);pointer-events:none;z-index:2;
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-/* the glass reflection across the top */
-.card::after,.authc::after,.calc::after,.bcard::after,.mrow::after{content:"";position:absolute;left:0;right:0;top:0;height:46%;border-radius:inherit;border-bottom-left-radius:60% 30%;border-bottom-right-radius:60% 30%;pointer-events:none;z-index:0;
- background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 60%,rgba(255,255,255,0))}
-.card>*,.authc>*,.calc>*,.bcard>*,.mrow>*,.rf-how>div>*{position:relative;z-index:1}
-@keyframes edgeShim{0%{background-position:130% 0}100%{background-position:-130% 0}}
-@media (prefers-reduced-motion:reduce){.card::before,.authc::before,.calc::before,.bcard::before,.mrow::before,.rf-how>div::before{animation:none;background-position:40% 0}}
-/* light things that sit on the dark cards keep dark text */
-.input,.pill,.btn.lt,.tabs a.on,.codeb,.mile .dot{color:#17210F}
-.card .btn.dk,.authc .btn.dk,.bcard .btn.dk{background:linear-gradient(180deg,#D5F5B2,#93D45C);color:#0B2410;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 18px -8px rgba(147,212,92,.7)}
-.card a:not(.btn),.mrow a:not(.btn),.authc a:not(.btn):not(.on),.bcard a:not(.btn),.card .btn.gh{color:#CFF3AE}
-.authc .tabs{background:rgba(0,0,0,.24);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}.authc .tabs a{color:#C5D8B5}.authc .tabs a.on{color:#17210F}
-.authc .field label,.authc .field>span{color:#CFE0C1!important}
-.authc .steps span{background:rgba(255,255,255,.18)}.authc .steps span.on{background:linear-gradient(90deg,#F7B777,#EC7C27)}
-.input{box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
-.kpi.hl{background:radial-gradient(130% 90% at 0% 0%,rgba(255,200,140,.3),rgba(255,200,140,0) 48%),linear-gradient(158deg,#3A6B14 0%,#27500C 45%,#122D06 100%);border-color:rgba(247,183,119,.5)}
-.mile.next{background:rgba(236,124,39,.2);border-color:rgba(247,183,119,.45)}
-.bcard.new{border-color:rgba(247,183,119,.55)}
-.kpi .k i,.feed .it .ic{background:rgba(255,255,255,.14);color:#D5F5B2}
-.bank{border-radius:16px}.bank .ic{color:#2B5A12}
-.calc .res .tot,.calc2 .tot{background:linear-gradient(160deg,#0C2204,#061402);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
-.photo .ph{border-color:rgba(255,255,255,.35)}
-.t tfoot td{border-top-color:rgba(255,255,255,.22)}
-/* reading surfaces stay light, with their own dark text */
-.tcbox,.modal .box,.qr{--ink:#17210F;--ink2:#46523D;--ink3:#6B7563;--line:#E1E7DA;--gx:#F6F8F2;--gl:#EEF4E6;--g2:#2B5A12;color:#17210F}
-.modal .box{border-radius:24px}
-.pend .card{color:#fff}
-.rf-how>div b{color:#fff}.rf-how>div span{color:#C9DABA}
-.card .rf-who b{color:#fff}.card .rf-who small{color:#BFD2AE}.card .rf-amt b{color:#D5F5B2}
-.mrow .btn.dk{background:linear-gradient(180deg,#D5F5B2,#93D45C);color:#0B2410}
-.mrow{padding:18px 18px 20px}
+/* older sheen layers are retired: the sheen now lives in the card background */
+.kpi::after,.linkc::after,.bal .card::after,.bcard::after,.calc2>div::after,.earn>div::after{background:none!important}
+/* the lead card: larger radius and a glint that travels round the rim */
+.authc,.calc,.linkc,.rf-hero,.pend>.card{border-radius:26px}
+.authc::after,.calc::after,.linkc::after,.rf-hero::after,.pend>.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.25px;pointer-events:none;z-index:3;
+ background:conic-gradient(from var(--glint),rgba(255,255,255,0) 0deg,rgba(255,255,255,0) 300deg,rgba(255,240,200,.0) 318deg,rgba(255,244,214,.95) 338deg,rgba(214,255,190,.5) 348deg,rgba(255,255,255,0) 360deg)!important;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:glint 7s linear infinite}
+@keyframes glint{to{--glint:360deg}}
+@media (prefers-reduced-motion:reduce){.authc::after,.calc::after,.linkc::after,.rf-hero::after,.pend>.card::after{animation:none;--glint:200deg}}
+
+/* --- wells: recessed surfaces inside cards --- */
+.input,.tabs,.mfacts div,.calc .res div,.calc2>div,.mile,.bank,.lbox .url,.rf-link,.earn div,.photo .ph,.t thead th,.t tfoot td{background:rgba(0,0,0,.27)!important;border:1px solid rgba(255,255,255,.055)!important;box-shadow:var(--well)!important}
+.input{color:var(--ink);border-radius:13px!important;caret-color:var(--amber)}
+.input::placeholder{color:#6F8368!important}
+.input:focus{border-color:rgba(243,197,139,.6)!important;box-shadow:var(--well),0 0 0 3px rgba(243,197,139,.16)!important;background:rgba(0,0,0,.34)!important}
+.input:-webkit-autofill{-webkit-text-fill-color:#F1F5EA;box-shadow:0 0 0 40px #0A1D0D inset!important}
+select.input{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23C6D3BC' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important;padding-right:34px}
+select.input option{color:#17210F;background:#fff}
+.field label,.authc .field label,.authc .field>span{color:var(--ink2)!important;letter-spacing:0}
+.hint{color:var(--ink3)!important}
+.tabs{border-radius:13px}.tabs a{color:var(--ink3)}
+.tabs a.on{background:linear-gradient(180deg,#245C2B,#173F1C);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 0 rgba(0,0,0,.6),0 6px 12px -8px rgba(0,0,0,.8)}
+.steps span,.authc .steps span{background:rgba(255,255,255,.1)}.steps span.on,.authc .steps span.on{background:linear-gradient(90deg,#F6D7A8,#F08A2E);box-shadow:0 0 10px rgba(240,138,46,.45)}
+.calc .res .tot,.calc2 .tot{background:linear-gradient(180deg,rgba(243,197,139,.14),rgba(243,197,139,.05))!important;border-color:rgba(243,197,139,.28)!important}
+.mile.next{background:linear-gradient(180deg,rgba(243,197,139,.13),rgba(243,197,139,.05))!important;border-color:rgba(243,197,139,.3)!important}
+.mile .dot{background:#0A1D0D;border-color:rgba(255,255,255,.16);color:var(--ink2)}.mile.done .dot{background:linear-gradient(180deg,#3F8A35,#256023);border-color:transparent;color:#fff}.mile.next .dot{border-color:var(--amber);color:var(--amber)}
+.bank .ic,.feed .it .ic,.kpi .k i{background:linear-gradient(180deg,#235A2A,#163D1B)!important;color:var(--mint)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 0 rgba(0,0,0,.5)}
+.codeb{background:linear-gradient(180deg,rgba(243,197,139,.16),rgba(243,197,139,.06));color:#FFE9CC;border:1px solid rgba(243,197,139,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.av,.mtop .av,.who .av,.rf-av{background:linear-gradient(160deg,#2E7034,#153B1A)!important;color:#EAF6DF!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 rgba(0,0,0,.5)}
+
+/* --- type on lacquer --- */
+.kpi .k,.bal small,.calc2 small,.bcard .m,.m{color:var(--ink3)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:600!important}
+.kpi .v,.bal b,.calc2 b,.bcard .u{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--ink)!important;letter-spacing:-.01em}
+.kpi.hl,.bcard.new{background:linear-gradient(112deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.05) 45%,rgba(255,255,255,0) 64%),linear-gradient(180deg,#2B3D1A 0%,#1B2C12 55%,#10200C 100%)!important}
+.kpi.hl .v,.calc2 .tot b,.calc .res .tot b{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--amber)!important}
+.kpi.hl .k i{color:var(--amber)!important}
+.kpi .s,.bcard .hint{color:var(--ink3)!important}
+.card a:not(.btn),.authc a:not(.btn):not(.on),.mrow a:not(.btn),.bcard a:not(.btn),.btn.gh,.mst summary{color:var(--mint)}
+.feed .it .amt,.rf-amt b,.card .rf-amt b{color:var(--mint)}
+.rf-who b,.card .rf-who b{color:var(--ink)}.rf-who small,.card .rf-who small,.rf-fine{color:var(--ink3)}
+.rf-how>div b{color:var(--ink)}.rf-how>div span{color:var(--ink3)}
+.rf-big b{background:none;-webkit-text-fill-color:currentColor;color:#fff}
+.rf-top span,.rf-stats span,.rf-pc{color:var(--ink3)}
+.t td,.t th{border-color:rgba(255,255,255,.07)!important}.t tbody th{color:var(--ink)}.t thead th{color:var(--ink3);box-shadow:none!important;border-width:0 0 1px!important}
+.t tfoot td{box-shadow:none!important;border-width:1px 0 0!important}
+.check{color:var(--ink2)}.check input{accent-color:#F08A2E}
+
+/* --- buttons: raised keys --- */
+.btn{border-radius:13px}
+.btn.pri,.lbox .btn.pri{background:linear-gradient(180deg,#F7A04F,#E2711C);color:#fff;border-color:transparent;text-shadow:0 1px 0 rgba(120,50,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(120,50,0,.35),0 1px 0 #9C480C,0 10px 20px -10px rgba(226,113,28,.85)}
+.btn.dk,.card .btn.dk,.authc .btn.dk,.bcard .btn.dk,.mrow .btn.dk{background:linear-gradient(180deg,#2A6A31,#184320);color:#F1F5EA;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.4),0 1px 0 rgba(0,0,0,.7),0 10px 18px -12px rgba(0,0,0,.9)}
+.btn.lt,.pill,.share .btn,.rf-btn{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));color:var(--ink);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 rgba(0,0,0,.5)}
+.pill.on{background:linear-gradient(180deg,#F6D7A8,#EBAE66);color:#2A1802;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #8A5416}
+.rf-cp{background:linear-gradient(180deg,#F6D7A8,#EBAE66);color:#2A1802;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #8A5416}
+.btn:active,.pill:active{transform:translateY(1px)}
+.btn:focus-visible,.pill:focus-visible,.nav a:focus-visible,.tabs a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* --- status colours as tinted glass --- */
+.chip{border:1px solid transparent}
+.chip.ok,.mnext.ok,.okmsg{background:rgba(159,216,115,.13)!important;color:#C9EFAE!important;border-color:rgba(159,216,115,.22)}
+.chip.wait,.chip.warn,.mnext.wait,.pend .badge{background:rgba(243,197,139,.13)!important;color:var(--amber)!important;border-color:rgba(243,197,139,.24)}
+.chip.paid,.mnext.paid{background:rgba(140,190,255,.12)!important;color:#BBD8FF!important;border-color:rgba(140,190,255,.22)}
+.chip.bad,.mnext.bad,.err{background:rgba(255,120,110,.12)!important;color:#FFB9B0!important;border-color:rgba(255,120,110,.24)}
+.chip.off,.mnext.off,.chip{background:rgba(255,255,255,.07);color:var(--ink2)}
+.mnext{border:1px solid transparent}
+.tl i{background:rgba(255,255,255,.12)}.tl div.ok i{background:linear-gradient(180deg,#3F8A35,#256023)}.tl div.now i{background:linear-gradient(180deg,#F7A04F,#E2711C)}.tl div:before{background:rgba(255,255,255,.1)}
+
+/* --- reading surfaces: paper set into the card --- */
+.tcbox{background:#F4F1E6;border:0;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),inset 0 2px 6px rgba(0,0,0,.18),0 1px 0 rgba(255,255,255,.08);--ink:#17210F;--ink2:#3F4A37;--ink3:#6B7563;color:#17210F}
+.qr{background:#fff;border:0;border-radius:16px}
+.modal{background:rgba(2,8,3,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal .box{border-radius:24px}.modal .box h3{color:var(--ink)}
+.tagc{box-shadow:var(--lift);background:var(--lac);border:0;position:relative}
+.tagc small{color:var(--amber)}
+.tagc .tg-ic{background:linear-gradient(180deg,#F6D7A8,#EBAE66);color:#2A1802;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #8A5416}
+.hero h1 em,.hero h1 span{color:var(--amber)}
+
+/* --- remaining tiles brought into the lacquer set --- */
+.ftile,.bal .card,.kpi{position:relative;border:0!important;background:var(--lac)!important;box-shadow:var(--lift)!important;border-radius:18px;overflow:visible}
+.ftile::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--rim);pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.ftile small{color:var(--ink3);text-transform:none;letter-spacing:0;font-size:13px;font-weight:600}
+.ftile b{background:none;-webkit-text-fill-color:currentColor;color:var(--ink);font-family:var(--num)}
+.ftile span{color:var(--ink3)}
+.ftile.on{outline:0;background:linear-gradient(112deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.05) 45%,rgba(255,255,255,0) 64%),linear-gradient(180deg,#2B3D1A 0%,#1B2C12 55%,#10200C 100%)!important;box-shadow:var(--lift),0 0 0 1.5px rgba(243,197,139,.75)!important}
+.ftile.on b{color:var(--amber)}
+.ftile:hover{transform:none}
+.rf-top span,.rf-stats span,.t thead th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:var(--ink3)}
+.rf-amt em{border:1px solid transparent}
+.rf-amt em.s0{color:var(--ink2);background:rgba(255,255,255,.07)}
+.rf-amt em.s1{color:var(--amber);background:rgba(243,197,139,.13);border-color:rgba(243,197,139,.24)}
+.rf-amt em.s2{color:#C9EFAE;background:rgba(159,216,115,.13);border-color:rgba(159,216,115,.22)}
+.rf-pi{color:#2A1802;background:linear-gradient(180deg,#F6D7A8,#EBAE66);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #8A5416}
+.ring svg circle:first-child{stroke:rgba(255,255,255,.09)}
+.bcard .m{font-size:13px!important}
+.codeb small,.codeb span{color:#D9B98A!important;text-transform:none;letter-spacing:0;font-weight:600}
 </style>
 <script>if(window.top!==window.self&&/[?#&]kyc-done/.test(location.href)){try{parent.postMessage('tfk-kyc-done',location.origin);}catch(e){}document.documentElement.innerHTML='';window.stop&&window.stop();}</script>
 </head>
