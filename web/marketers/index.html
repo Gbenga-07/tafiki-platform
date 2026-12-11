@@ -263,6 +263,32 @@ textarea.input{min-height:92px;resize:vertical}
 .bcard .btn.lt{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}.bcard .btn.gh{color:#BFE59A}.bcard .btn.gh:hover{background:rgba(255,255,255,.08)}
 .codeb{background:linear-gradient(180deg,#E2F7CC,#9FD873 55%,#6FB63F);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 16px rgba(143,209,92,.35);color:#0B2410}.codeb small{color:#2F6418}
 .earn b{background:linear-gradient(180deg,#fff,#CFEFB0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+.ftiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ftile{position:relative;overflow:hidden;text-align:left;cursor:pointer;border-radius:18px;padding:16px 18px;color:#fff;font:inherit;display:flex;flex-direction:column;gap:4px;border:1px solid rgba(207,227,184,.32);background:radial-gradient(90% 120% at 0% 0%,#3C7A1C 0%,rgba(60,122,28,0) 60%),radial-gradient(80% 100% at 100% 100%,#0B1E02 0%,rgba(11,30,2,0) 60%),linear-gradient(135deg,#25520D,#173A06);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.25),0 14px 30px -12px rgba(19,45,4,.45);transition:transform .12s ease}
+.ftile:hover{transform:translateY(-1px)}
+.ftile small{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BFE59A}
+.ftile b{font-size:30px;line-height:1.1;background:linear-gradient(180deg,#fff,#CFEFB0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ftile span{font-size:13px;color:rgba(255,255,255,.7)}
+.ftile.on{outline:3px solid #F6B37A;outline-offset:2px}
+.msearch{position:relative}.msearch svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--ink3)}.msearch .input{padding-left:42px}
+.mlist{display:flex;flex-direction:column;gap:14px}
+.mrow{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.mrow[hidden]{display:none}
+.mtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mtop .av{width:44px;height:44px;border-radius:14px;background:linear-gradient(160deg,#4F8A2A,#1B3A0C);font-size:14px}
+.mwho{flex:1;min-width:200px}.mwho b{display:block;font-size:16px}.mwho small{display:block;color:var(--ink3);font-size:13.5px;overflow-wrap:anywhere}
+.mfacts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.mfacts div{background:var(--gx);border-radius:12px;padding:10px 12px}
+.mfacts small{display:block;font-size:12px;color:var(--ink3);font-weight:600}.mfacts b{display:block;font-size:14px;margin-top:2px}
+.mnext{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600}
+.mnext svg{width:18px;height:18px;flex:none;margin-top:1px}
+.mnext.wait{background:var(--warnl);color:var(--warn)}.mnext.ok{background:#E3F1D8;color:#24520C}.mnext.paid{background:#E6EEF9;color:#1F4E8C}.mnext.bad{background:var(--badl);color:var(--bad)}.mnext.off{background:#EEF0EC;color:#46523D}
+.macts{display:flex;gap:8px;flex-wrap:wrap}
+.mst summary{cursor:pointer;font-weight:700;color:var(--g2);font-size:14px;padding:4px 0}
+.mst .tw{margin-top:8px;border:1px solid var(--line);border-radius:12px}
+@media (max-width:1100px){.ftiles{grid-template-columns:repeat(2,minmax(0,1fr))}.mfacts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.mfacts{grid-template-columns:repeat(2,minmax(0,1fr))}.ftile b{font-size:24px}}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
 @media (max-width:900px){.pub{grid-template-columns:1fr}.hero{padding-bottom:36px}.nav{max-width:none;flex-basis:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}.nav .logo{margin:4px 10px}.nav a{padding:9px 10px;font-size:14px}.nav .me{display:none}.nav .out{margin-left:auto}}
 @media (max-width:620px){.earn,.calc .res,.calc2,.bal{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.linkc{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:24px}.authc{padding:22px}}
@@ -306,14 +332,27 @@ async function api(path,opts={}){
 const DEMO_RULES={commissionPct:4,bonusEvery:50,bonusUnits:.5,extraAt100:0,minPayout:10000,open:true,unitPrice:1000000};
 function demoData(status){
  const D0=Date.now(),dd=n=>new Date(D0-n*864e5).toISOString();
- const sales=[['Adaeze O.',dd(2),5,'FC-1188','earned'],['Femi B.',dd(6),10,'FC-1174','earned'],['Kemi A.',dd(9),1,'FC-1166','earned'],['Tunde I.',dd(18),25,'FC-1131','paid'],['Ola M.',dd(25),23,'FC-1119','paid']];
+ const sales=[['Adaeze Okafor',dd(2),5,'FC-1188','earned'],['Femi Bello',dd(6),10,'FC-1174','earned'],['Kemi Adebayo',dd(9),1,'FC-1166','earned'],['Tunde Ibrahim',dd(18),25,'FC-1131','paid'],['Ola Martins',dd(25),23,'FC-1119','paid']];
  const commissions=sales.map(([m,at,u,ref,st],i)=>({id:'c'+i,at,member:m,holdingRef:ref,units:u,purchase:u*1e6,pct:4,amount:u*40000,status:st,payoutId:st==='paid'?'p1':null}));
- const mem=[['Adaeze O.',dd(4),5],['Femi B.',dd(8),10],['Kemi A.',dd(12),1],['Ngozi E.',dd(14),0],['Tunde I.',dd(21),25],['Ola M.',dd(28),23],['Bayo K.',dd(30),0],['Halima S.',dd(33),0],['Ifeoma N.',dd(40),0]];
+ const fut=n=>new Date(D0+n*864e5).toISOString(),P=(ref,mart,u,st,sel,paid,payBy)=>({ref,mart:'FOODCORE '+mart,units:u,amount:u*1e6,status:st,selectedAt:dd(sel),paidAt:paid==null?null:dd(paid),payBy:payBy==null?null:fut(payBy)});
+ const mem=[
+  ['Adaeze Okafor','0803 412 7788','adaeze.okafor@example.com','Ibadan',4,'verified',[P('FC-1188','Bodija',5,'paid',3,2)]],
+  ['Femi Bello','0805 220 9134','femi.bello@example.com','Lagos',8,'verified',[P('FC-1174','Ojoo',10,'paid',7,6)]],
+  ['Kemi Adebayo','0816 703 4421','kemi.adebayo@example.com','Ibadan',12,'verified',[P('FC-1192','Bodija',4,'awaiting',1,null,1),P('FC-1166','Iwo Road',1,'paid',10,9)]],
+  ['Ngozi Eze','0809 551 0072','ngozi.eze@example.com','Enugu',14,'verified',[P('FC-1190','Ojoo',3,'review',2)]],
+  ['Tunde Ibrahim','0802 118 6650','tunde.ibrahim@example.com','Abuja',21,'verified',[P('FC-1131','Iwo Road',25,'paid',19,18)]],
+  ['Ola Martins','0807 330 2215','ola.martins@example.com','Lagos',28,'verified',[P('FC-1119','Bodija',23,'paid',26,25)]],
+  ['Bayo Kareem','0813 904 1187','bayo.kareem@example.com','Ibadan',30,'pending',[P('FC-1185','Ojoo',2,'awaiting',0,null,2)]],
+  ['Halima Sule','0806 245 9900','halima.sule@example.com','Kano',33,'pending',[P('FC-1150','Bodija',5,'lapsed',12)]],
+  ['Ifeoma Nwosu','0818 667 3301','ifeoma.nwosu@example.com','Port Harcourt',40,'pending',[]],
+  ['Musa Danjuma','0803 776 1209','musa.danjuma@example.com','Kaduna',3,'pending',[]]];
  return {demo:true,marketer:{id:'mk1',name:'Tolu Adeyemi',email:'tolu@example.com',phone:'0803 111 2222',city:'Ibadan',state:'Oyo',code:'MK7K2QMX',status,link:'https://tafiki.com/?m=MK7K2QMX',bank:{name:'GTBank',accountLast4:'6789',accountName:'Tolu Adeyemi'},createdAt:dd(45)},
-  rules:{...DEMO_RULES},members:mem.map(([name,j,u])=>({name,joinedAt:j,verified:u>0,units:u,purchase:u*1e6,commission:u*40000})),commissions,
+  rules:{...DEMO_RULES},members:mem.map(([name,phone,email,city,j,kyc,stakes],i)=>{const paid=stakes.filter(x=>x.status==='paid'),open=stakes.filter(x=>x.status==='awaiting'||x.status==='review'),u=paid.reduce((a,x)=>a+x.units,0),last=[dd(j),...stakes.map(x=>x.paidAt||x.selectedAt)].sort().pop();
+   return {id:'m'+i,name,phone,email,city,joinedAt:dd(j),emailConfirmed:true,verified:kyc==='verified',idCheck:kyc,stage:paid.length?'paid':stakes.length?'selected':'joined',unitsPaid:u,amountPaid:u*1e6,unitsOpen:open.reduce((a,x)=>a+x.units,0),amountOpen:open.reduce((a,x)=>a+x.amount,0),inReview:stakes.some(x=>x.status==='review'),lastActivity:last,stakes,units:u,purchase:u*1e6,commission:u*40000};}),commissions,
   bonuses:[{id:'b1',milestone:50,units:.5,value:500000,choice:null,status:'earned',at:dd(18)}],payouts:[{id:'p1',amount:1920000,status:'paid',reference:'GTB-778812',at:dd(15),decidedAt:dd(14)}],photo:null};}
 function totals(d){const live=d.commissions.filter(c=>c.status!=='void'),s=st=>live.filter(c=>!st||st.includes(c.status)).reduce((a,c)=>a+c.amount,0),sold=live.reduce((a,c)=>a+c.units,0),step=d.rules.bonusEvery||50,next=(Math.floor(sold/step)+1)*step;
- return {members:d.members.length,buyers:new Set(live.map(c=>c.member)).size,units:sold,commission:s(),available:s(['earned']),requested:s(['requested']),paid:s(['paid']),bonusUnits:d.bonuses.reduce((a,b)=>a+b.units,0),bonusValue:d.bonuses.reduce((a,b)=>a+b.value,0),nextMilestone:next,toNext:next-sold};}
+ const sg=k=>d.members.filter(m=>m.stage===k).length;
+ return {members:d.members.length,buyers:new Set(live.map(c=>c.member)).size,stagePaid:sg('paid'),stageSelected:sg('selected'),stageJoined:sg('joined'),units:sold,commission:s(),available:s(['earned']),requested:s(['requested']),paid:s(['paid']),bonusUnits:d.bonuses.reduce((a,b)=>a+b.units,0),bonusValue:d.bonuses.reduce((a,b)=>a+b.value,0),nextMilestone:next,toNext:next-sold};}
 
 const ST={view:'loading',D:null,rules:{...DEMO_RULES},reg:{step:1,d:{}},err:'',busy:false,calcU:50,heroU:50,photo:null};
 const route=()=>(location.hash||'').replace(/^#/,'');
@@ -404,7 +443,7 @@ function kpis(){const t=ST.D.totals;
  return `<div class="kpis"><div class="card kpi"><span class="k"><i>${ic('trend')}</i>Units sold</span><span class="v">${t.units}</span><span class="s">by ${t.buyers} buyer${t.buyers===1?'':'s'}</span></div>
  <div class="card kpi"><span class="k"><i>${ic('coins')}</i>Commission earned</span><span class="v">${N(t.commission)}</span><span class="s">${ST.D.rules.commissionPct}% of unit capital</span></div>
  <div class="card kpi hl"><span class="k"><i>${ic('wallet')}</i>Available to pay out</span><span class="v">${N(t.available)}</span><span class="s">${t.requested?N(t.requested)+' requested · ':''}${N(t.paid)} paid</span></div>
- <div class="card kpi"><span class="k"><i>${ic('users')}</i>My members</span><span class="v">${t.members}</span><span class="s">${t.buyers} have bought units</span></div></div>`;}
+ <div class="card kpi"><span class="k"><i>${ic('users')}</i>My members</span><span class="v">${t.members}</span><span class="s">${t.stageSelected||0} selected, not paid · ${t.stageJoined||0} not selected</span></div></div>`;}
 function ring(){const t=ST.D.totals,R=ST.D.rules,step=R.bonusEvery,into=t.units%step,pct=into/step,C=2*Math.PI*62;
  return `<div class="ring" role="img" aria-label="${into} of ${step} units toward the next bonus"><svg viewBox="0 0 148 148"><circle cx="74" cy="74" r="62" fill="none" stroke="#E7EDE0" stroke-width="14"/><circle cx="74" cy="74" r="62" fill="none" stroke="#EC7C27" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg><div class="c"><b>${into}</b><small>of ${step} units</small></div></div>`;}
 function milestones(n=3){const t=ST.D.totals,R=ST.D.rules,step=R.bonusEvery,out=[];const done=ST.D.bonuses.slice(-1);
@@ -439,11 +478,41 @@ function pRefer(){const D=ST.D,m=D.marketer,t=D.totals,R=D.rules,L=D.members;
  <h2 class="rf-h">Referral history</h2>
  ${L.length?`<div class="card rf-list">${L.map(x=>{const s=x.units?['s2','Bought '+NU(x.units)]:['s0','Signed up'];return `<div class="rf-row"><i class="rf-av">${esc(ini(x.name))}</i><div class="rf-who"><b>${esc(x.name)}</b><small>Joined ${fd(x.joinedAt)}</small><small>${x.purchase?'Bought '+N(x.purchase)+' in units':'No purchase yet'}</small></div><div class="rf-amt"><b class="num">${x.commission?'+'+N(x.commission):'—'}</b><em class="${s[0]}">${s[1]}</em></div></div>`;}).join('')}</div>`:`<div class="card">${empty('users','No referrals yet','Share your link. People who sign up with it show here.')}</div>`}
  <p class="rf-fine">Your commission is ${R.commissionPct}% of the unit capital in every confirmed purchase by a member who joined through your link. The yearly ₦50,000 membership fee is not counted. Commission is available to pay out as soon as the member’s payment is confirmed. Unit bonuses are taken as units or as their cash value from Bonuses.</p></div>`);}
-function pReferrals(){const L=ST.D.members,t=ST.D.totals;
- return shell('referrals',`${head('My members',`${t.members} people joined Tafiki through your link · ${t.buyers} have bought units`)}
- <section class="card">${L.length?`<div class="tw"><table class="t"><thead><tr><th scope="col" style="width:34%">Member</th><th scope="col" style="width:18%">Joined</th><th scope="col" class="r" style="width:12%">Units</th><th scope="col" class="r" style="width:18%">Bought</th><th scope="col" class="r" style="width:18%">Your commission</th></tr></thead>
- <tbody>${L.map(x=>`<tr><th scope="row" style="text-align:left;font-weight:600"><span class="who"><span class="av">${esc(ini(x.name))}</span>${esc(x.name)}${x.units?'':' <span class="chip off">No purchase yet</span>'}</span></th><td>${fd(x.joinedAt)}</td><td class="r num">${x.units||'—'}</td><td class="r num">${x.purchase?N(x.purchase):'—'}</td><td class="r num" style="color:var(--g2)">${x.commission?N(x.commission):'—'}</td></tr>`).join('')}</tbody></table></div>`:empty('users','No members yet','People who register through your link show here.')}</section>
- <p class="hint">Names are shortened to protect members’ privacy. Tafiki contacts members directly about their accounts.</p>`);}
+/* My members: every member who joined through the link, with full contact details and where each one is,
+   so the marketer can follow up: paid · selected units but not paid · not selected units yet */
+const STG={paid:['ok','Bought and paid'],selected:['wait','Selected, not paid'],joined:['off','Not selected units yet']};
+const SKS={paid:['ok','Paid'],awaiting:['wait','Awaiting payment'],review:['paid','Payment being confirmed'],lapsed:['bad','Checkout expired'],cancelled:['off','Cancelled']};
+const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='234'+d.slice(1);return d;};
+const telNum=p=>String(p||'').replace(/[^\d+]/g,'');
+function nextStep(x){const s=x.stakes||[],aw=s.find(k=>k.status==='awaiting'),rv=s.find(k=>k.status==='review'),lp=s.find(k=>k.status==='lapsed');
+ if(aw)return ['wait',`Remind ${esc(x.name.split(' ')[0])} to pay ${N(aw.amount)} for ${esc(aw.ref)}${aw.payBy?' before '+fd(aw.payBy):''}.`];
+ if(rv)return ['paid',`Payment for ${esc(rv.ref)} is with Tafiki Finance. Nothing to do yet.`];
+ if(x.stage==='paid')return ['ok',`Thank ${esc(x.name.split(' ')[0])} and ask about adding units in another mart.`];
+ if(lp)return ['bad',`The checkout for ${esc(lp.ref)} expired. Help them select units again.`];
+ return ['off',`Help ${esc(x.name.split(' ')[0])} choose units. One unit is ${N(ST.D.rules.unitPrice)}.`+(x.verified?'':' Their identity check is not finished yet.')];}
+function waText(x){const me=ST.D.marketer.name.split(' ')[0],f=x.name.split(' ')[0],s=x.stakes||[],aw=s.find(k=>k.status==='awaiting'),lp=s.find(k=>k.status==='lapsed');
+ if(aw)return `Hello ${f}, it's ${me} from Tafiki. Your FOODCORE stake ${aw.ref} for ${NU(aw.units)} (${N(aw.amount)}) is reserved${aw.payBy?' until '+fd(aw.payBy):''}. Do you need any help completing the payment?`;
+ if(x.stage==='paid')return `Hello ${f}, it's ${me} from Tafiki. Thank you for co-owning a FOODCORE Mart. Let me know if you would like to add units in another mart.`;
+ if(lp)return `Hello ${f}, it's ${me} from Tafiki. Your reservation for ${lp.ref} expired before payment. Would you like me to help you select units again?`;
+ return `Hello ${f}, it's ${me} from Tafiki. Thank you for joining FOODCORE. Can I help you choose your FOODCORE Mart Units? You can start from one unit (${N(ST.D.rules.unitPrice)}).`;}
+function mRow(x){const st=STG[x.stage]||STG.joined,ns=nextStep(x),q=[x.name,x.phone,x.email,x.city].join(' ').toLowerCase();
+ return `<article class="mrow" data-stage="${x.stage}" data-q="${esc(q)}">
+  <div class="mtop"><span class="av">${esc(ini(x.name))}</span><div class="mwho"><b>${esc(x.name)}</b><small>${esc(x.phone||'')} · ${esc(x.email||'')}${x.city?' · '+esc(x.city):''}</small></div><span class="chip ${st[0]}">${st[1]}</span></div>
+  <div class="mfacts"><div><small>Joined</small><b>${fd(x.joinedAt)}</b></div><div><small>Paid</small><b class="num">${x.unitsPaid?NU(x.unitsPaid)+' · '+N(x.amountPaid):'—'}</b></div><div><small>Waiting to be paid</small><b class="num">${x.unitsOpen?NU(x.unitsOpen)+' · '+N(x.amountOpen):'—'}</b></div><div><small>Identity check</small><b>${x.verified?'Verified':x.idCheck==='rejected'?'Not passed':'Not finished'}</b></div><div><small>Last activity</small><b>${fd(x.lastActivity)}</b></div><div><small>Your commission</small><b class="num" style="color:var(--g2)">${x.commission?N(x.commission):'—'}</b></div></div>
+  <div class="mnext ${ns[0]}">${ic('clock')}<span>${ns[1]}</span></div>
+  <div class="macts"><a class="btn dk sm" href="tel:${esc(telNum(x.phone))}">Call ${esc(x.phone||'')}</a><a class="btn lt sm" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(x.phone))}?text=${encodeURIComponent(waText(x))}">${ic('wa')}WhatsApp</a><a class="btn lt sm" href="mailto:${esc(x.email)}">${ic('mail')}Email</a></div>
+  ${x.stakes&&x.stakes.length?`<details class="mst"><summary>${x.stakes.length} stake${x.stakes.length===1?'':'s'}</summary><div class="tw"><table class="t" style="min-width:600px"><thead><tr><th scope="col" style="width:14%">Stake</th><th scope="col" style="width:22%">FOODCORE Mart</th><th scope="col" class="r" style="width:10%">Units</th><th scope="col" class="r" style="width:16%">Amount</th><th scope="col" style="width:20%">Status</th><th scope="col" style="width:18%">Dates</th></tr></thead><tbody>${x.stakes.map(k=>{const c=SKS[k.status]||['off',k.status];return `<tr><td class="num">${esc(k.ref)}</td><td>${esc(k.mart)}</td><td class="r num">${k.units}</td><td class="r num">${N(k.amount)}</td><td><span class="chip ${c[0]}">${c[1]}</span></td><td><span class="hint">Selected ${fd(k.selectedAt)}${k.paidAt?'<br>Paid '+fd(k.paidAt):k.payBy?'<br>Pay by '+fd(k.payBy):''}</span></td></tr>`;}).join('')}</tbody></table></div></details>`:''}</article>`;}
+function pReferrals(){const L=ST.D.members,t=ST.D.totals,f=ST.mf||'all';
+ const cnt={all:L.length,paid:t.stagePaid||0,selected:t.stageSelected||0,joined:t.stageJoined||0};
+ const owed=L.filter(x=>x.stage==='selected').reduce((a,x)=>a+x.amountOpen,0);
+ const tile=(k,label,v,sub)=>`<button class="ftile ${f===k?'on':''}" data-a="mfilter" data-v="${k}" aria-pressed="${f===k}"><small>${label}</small><b class="num">${v}</b><span>${sub}</span></button>`;
+ return shell('referrals',`${head('My members','Everyone who joined Tafiki through your link. Follow up and track each one.',L.length?`<button class="btn lt" data-a="csv">${ic('copy')}Download list (CSV)</button>`:'')}
+ ${L.length?`<div class="ftiles">${tile('all','All members',cnt.all,'joined through your link')}${tile('paid','Bought and paid',cnt.paid,N(L.reduce((a,x)=>a+x.amountPaid,0))+' paid')}${tile('selected','Selected, not paid',cnt.selected,N(owed)+' waiting')}${tile('joined','Not selected units yet',cnt.joined,'need help choosing')}</div>
+ <div class="msearch"><label class="sr" for="mq">Search members</label>${ic('users')}<input class="input" id="mq" placeholder="Search by name, phone, email or city" data-in="mq" autocomplete="off"></div>
+ <div class="mlist" id="mlist">${L.map(mRow).join('')}<div class="empty" id="mnone" hidden>${ic('users')}<b>No members match</b>Try another filter or search.</div></div>`
+ :`<section class="card">${empty('users','No members yet','People who register through your link show here, with their contact details and progress.')}</section>`}
+ <p class="hint">Keep members’ details private. Use them only to help members with their FOODCORE units, and never share them.</p>`);}
+function mApply(){const f=ST.mf||'all',q=(ST.mq||'').trim().toLowerCase();let n=0;document.querySelectorAll('.mrow').forEach(r=>{const ok=(f==='all'||r.dataset.stage===f)&&(!q||r.dataset.q.includes(q));r.hidden=!ok;if(ok)n++;});const e=document.getElementById('mnone');if(e)e.hidden=n>0;}
 function pCommissions(){const L=ST.D.commissions,t=ST.D.totals;
  return shell('commissions',`${head('Commissions',`${ST.D.rules.commissionPct}% of the unit capital of every confirmed purchase. The yearly membership fee never counts.`,`<button class="btn dk" data-a="payout" ${t.available?'':'disabled'}>${ic('wallet')}Request payout${t.available?' · '+N(t.available):''}</button>`)}
  <section class="card">${L.length?`<div class="tw"><table class="t"><thead><tr><th scope="col" style="width:15%">Date</th><th scope="col" style="width:22%">Member</th><th scope="col" style="width:13%">Stake</th><th scope="col" class="r" style="width:9%">Units</th><th scope="col" class="r" style="width:15%">Unit capital</th><th scope="col" class="r" style="width:13%">Commission</th><th scope="col" style="width:13%">Status</th></tr></thead>
@@ -487,7 +556,7 @@ function render(){const r=route().split('?')[0];
   if(st==='pending')h=pPending();
   else h=({refer:pRefer,referrals:pReferrals,commissions:pCommissions,bonuses:pBonuses,payouts:pPayouts,profile:pProfile}[r]||pOverview)();}
  else h=({signin:pSignin,forgot:pForgot,reset:pReset}[r]||pApply)();
- $('#app').innerHTML=h;}
+ $('#app').innerHTML=h;if(document.getElementById('mlist')){const i=document.getElementById('mq');if(i&&ST.mq)i.value=ST.mq;mApply();}}
 
 /* ---------- actions ---------- */
 async function photoFrom(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const W=360,H=440,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(url);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>250000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q);}res(d);};img.onerror=()=>rej(new Error('That picture could not be read. Please choose another.'));img.src=url;});}
@@ -516,6 +585,10 @@ const A={
   const draw=()=>{const b=document.getElementById('qrbox');b.innerHTML='';new window.QRCode(b,{text:m.link,width:440,height:440,colorDark:'#1D4107',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});};
   if(window.QRCode)draw();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=draw;s.onerror=()=>{document.getElementById('qrbox').textContent='The QR code could not load. Check your connection.';};document.head.appendChild(s);}},
  share:()=>{const l=ST.D.marketer.link;if(navigator.share)navigator.share({title:'Join me on Tafiki',text:'Co-own a FOODCORE Mart and earn every quarter. Join with my link:',url:l}).catch(()=>{});else A.copy();},
+ mfilter:(el)=>{ST.mf=el.dataset.v;document.querySelectorAll('.ftile').forEach(b=>{const on=b.dataset.v===ST.mf;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});mApply();},
+ csv:()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',rows=[['Name','Phone','Email','City','Joined','Stage','Identity check','Units paid','Amount paid','Units waiting','Amount waiting','Last activity','Your commission','Stakes']];
+  ST.D.members.forEach(x=>rows.push([x.name,x.phone,x.email,x.city,fd(x.joinedAt),(STG[x.stage]||STG.joined)[1],x.verified?'Verified':'Not finished',x.unitsPaid,x.amountPaid,x.unitsOpen,x.amountOpen,fd(x.lastActivity),x.commission,(x.stakes||[]).map(k=>k.ref+' '+k.units+' units '+(SKS[k.status]||[0,k.status])[1]).join('; ')]));
+  const csv=rows.map(r=>r.map(q).join(',')).join('\n');try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='tafiki-members-'+ST.D.marketer.code+'.csv';document.body.appendChild(a);a.click();a.remove();toast('Member list downloaded.');}catch(e){navigator.clipboard.writeText(csv).then(()=>toast('Member list copied.'),()=>toast('Could not download the list.'));}},
  qrclose:()=>{const m=document.querySelector('.modal');if(m)m.remove();},
  qrsave:()=>{const c=document.querySelector('#qrbox canvas'),i=document.querySelector('#qrbox img');const src=c?c.toDataURL('image/png'):i&&i.src;if(!src)return;const a=document.createElement('a');a.href=src;a.download='tafiki-'+ST.D.marketer.code+'-qr.png';a.click();},
  calc:(el)=>{ST.calcU=+el.dataset.v;render();},
@@ -527,7 +600,7 @@ const A={
 };
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;e.preventDefault();const f=A[a.dataset.a];if(f)f(a);});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();F[f.dataset.f]&&F[f.dataset.f]();});
-document.addEventListener('input',e=>{if(e.target.dataset.in==='heroU'){ST.heroU=+e.target.value;const R=ST.rules,u=ST.heroU,c=u*R.unitPrice*R.commissionPct/100,b=Math.floor(u/R.bonusEvery)*R.bonusUnits+Math.floor(u/100)*(R.extraAt100||0);
+document.addEventListener('input',e=>{if(e.target.dataset.in==='mq'){ST.mq=e.target.value;mApply();return;}if(e.target.dataset.in==='heroU'){ST.heroU=+e.target.value;const R=ST.rules,u=ST.heroU,c=u*R.unitPrice*R.commissionPct/100,b=Math.floor(u/R.bonusEvery)*R.bonusUnits+Math.floor(u/100)*(R.extraAt100||0);
  $('#hu-l').textContent=u+' units sold';$('#hu-c').textContent=N(c);$('#hu-b').textContent=b?NU(b):'—';$('#hu-t').textContent=N(c+b*R.unitPrice);}});
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.photo||!t.files[0])return;try{const d=await photoFrom(t.files[0]);if(t.dataset.photo==='reg'){ST.reg.photo=d;render();}else{if(LIVE)setD(await api('/api/marketers/me',{method:'PATCH',body:{photo:d}}));ST.photo=d;render();toast('Photo updated.');}}catch(x){toast(x.message);}});
 window.addEventListener('hashchange',()=>{ST.err='';ST.errOk=false;render();window.scrollTo(0,0);});

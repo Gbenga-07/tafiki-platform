@@ -52,7 +52,9 @@ test('members who join through the link are tied to the marketer and see them on
   assert.equal((await db('referrals').count({ n: '*' }).first()).n, 0); // a marketer code is not a member referral
   const me = (await b.get('/api/me/marketer')).body; assert.equal(me.marketer.name, 'Tolu Ade'); assert.equal(me.marketer.code, code);
   assert.equal((await d.get('/api/me/marketer')).body.marketer, null);
-  const s = (await mk.get('/api/marketers/me')).body; assert.equal(s.totals.members, 2); assert.equal(s.members[0].name.split(' ').length, 2); assert.match(s.members[0].name, /\.$/); // names shortened for the marketer
+  const s = (await mk.get('/api/marketers/me')).body; assert.equal(s.totals.members, 2);
+  const chukaRow = s.members.find((x) => x.email === 'chuka@example.com'); assert.equal(chukaRow.name, 'Chuka Buyer'); assert.ok(chukaRow.phone); // full contact details, for follow-up
+  assert.equal(chukaRow.stage, 'joined'); assert.equal(s.totals.stageJoined, 2);
 });
 
 test('every confirmed purchase earns 4% of unit capital (never the membership fee), and 50 units earns a 0.5 unit bonus', async () => {
@@ -62,6 +64,17 @@ test('every confirmed purchase earns 4% of unit capital (never the membership fe
   let s = (await mk.get('/api/marketers/me')).body;
   assert.equal(s.totals.units, 30); assert.equal(s.totals.commission, 1200000); assert.equal(s.commissions[0].purchase, 30000000); assert.equal(s.bonuses.length, 0); assert.equal(s.totals.toNext, 20);
   assert.match((await lastEmail('tolu@example.com')).subject, /Commission earned/);
+  { // follow-up stages: Bisi paid; Chuka selected units but has not paid yet
+    const chuka = agent(app); await chuka.post('/api/auth/login').send({ email: 'chuka@example.com', password: 'Secret123' });
+    const h = await chuka.post('/api/holdings').send({ packageId: pkgId, units: 3, signedName: 'Chuka Buyer', agree: true }); assert.equal(h.status, 201);
+    let t = (await mk.get('/api/marketers/me')).body; let c = t.members.find((x) => x.email === 'chuka@example.com'), b = t.members.find((x) => x.email === 'bisi@example.com');
+    assert.equal(b.stage, 'paid'); assert.equal(b.unitsPaid, 30); assert.equal(b.stakes[0].status, 'paid');
+    assert.equal(c.stage, 'selected'); assert.equal(c.unitsOpen, 3); assert.equal(c.stakes[0].status, 'awaiting'); assert.ok(c.stakes[0].payBy);
+    await chuka.post('/api/holdings/' + h.body.holding.id + '/pay').send({ method: 'transfer' }); await chuka.post('/api/holdings/' + h.body.holding.id + '/transfer-sent');
+    t = (await mk.get('/api/marketers/me')).body; c = t.members.find((x) => x.email === 'chuka@example.com');
+    assert.equal(c.stakes[0].status, 'review'); assert.equal(c.inReview, true); assert.deepEqual([t.totals.stagePaid, t.totals.stageSelected, t.totals.stageJoined], [1, 1, 0]);
+    await db('holdings').where({ id: h.body.holding.id }).update({ status: 'cancelled' }); await db('payments').where({ holding_id: h.body.holding.id }).update({ status: 'rejected' }); // leave Chuka's real purchases below clean
+  }
   const chuka = agent(app); await chuka.post('/api/auth/login').send({ email: 'chuka@example.com', password: 'Secret123' });
   await buy(chuka, 20, pkgId, 'Chuka Buyer'); await buy(bisi, 25, pkg2, 'Bisi Buyer'); await buy(bisi, 25, pkg2, 'Bisi Buyer'); // a second purchase by the same member earns again
   s = (await mk.get('/api/marketers/me')).body;

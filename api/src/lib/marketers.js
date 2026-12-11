@@ -115,14 +115,44 @@ async function onPaid(buyer, holding, payment, stakePart) {
 }
 
 const n = (v) => (v == null ? null : Number(v));
+const stageCounts = (members, stakes) => { const by = (id) => stakes.filter((h) => h.user_id === id);
+  const paid = members.filter((x) => by(x.id).some((h) => PAID.includes(h.status) || h.payment_verified)).length;
+  const selected = members.filter((x) => { const hs = by(x.id); return hs.length && !hs.some((h) => PAID.includes(h.status) || h.payment_verified); }).length;
+  return { stagePaid: paid, stageSelected: selected, stageJoined: members.length - paid - selected }; };
 const viewMarketer = (m) => m && ({ id: m.id, name: m.name, email: m.email, phone: m.phone, city: m.city, state: m.state, code: m.code, status: m.status, link: linkFor(m.code),
   bank: m.bank_name ? { name: m.bank_name, accountLast4: String(m.bank_account || '').slice(-4), accountName: m.bank_account_name } : null,
   hasPhoto: !!m.photo, createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
 
+// One referred member as the marketer sees them, with full contact details and every stake, for follow-up.
+// stage: paid (at least one paid stake) · selected (units chosen, payment not made or not yet confirmed) · joined (no units chosen yet)
+const PAID = ['reserved', 'active', 'redeem', 'closed']; // or any stake whose payment is verified ('confirming' alone means a transfer waiting for Finance)
+function memberView(x, hs, inReview, earned, R) {
+  const stakeOf = (h) => {
+    const paid = PAID.includes(h.status) || !!h.payment_verified;
+    const st = paid ? 'paid' : h.status === 'confirming' || inReview.has(h.id) ? 'review' : h.status === 'unpaid' ? ( h.reserved_until && new Date(h.reserved_until) < new Date() ? 'lapsed' : 'awaiting') : h.status === 'cancelled' ? 'cancelled' : h.status;
+    const price = Number(h.unit_price) > 0 ? Number(h.unit_price) : R.unitPrice;
+    return { ref: h.ref, mart: h.package_name || 'FOODCORE', units: Number(h.units), amount: Number(h.amount) || Number(h.units) * price, status: st, selectedAt: h.created_at, paidAt: h.paid_at || null, payBy: st === 'awaiting' ? h.reserved_until : null };
+  };
+  const stakes = hs.map(stakeOf);
+  const paid = stakes.filter((s) => s.status === 'paid'), open = stakes.filter((s) => ['awaiting', 'review'].includes(s.status));
+  const stage = paid.length ? 'paid' : open.length || stakes.some((s) => ['lapsed', 'cancelled'].includes(s.status)) ? 'selected' : 'joined';
+  const last = [x.created_at, ...hs.map((h) => h.paid_at || h.created_at)].filter(Boolean).map((d) => new Date(d)).sort((a, b) => b - a)[0];
+  return { id: x.id, name: x.name, email: x.email, phone: x.phone, city: x.city || null, joinedAt: x.created_at, emailConfirmed: !!x.email_verified, verified: x.kyc_status === 'verified', idCheck: x.kyc_status,
+    stage, unitsPaid: paid.reduce((a, s) => a + s.units, 0), amountPaid: paid.reduce((a, s) => a + s.amount, 0), unitsOpen: open.reduce((a, s) => a + s.units, 0), amountOpen: open.reduce((a, s) => a + s.amount, 0),
+    inReview: stakes.some((s) => s.status === 'review'), lastActivity: last || null, stakes,
+    units: earned ? earned.units : 0, purchase: earned ? earned.purchase : 0, commission: earned ? earned.commission : 0 };
+}
+
 // Everything one marketer's portal shows.
 async function summary(m, opts = {}) {
   const db = getDb(); const R = await rules();
-  const members = await db('users').where({ marketer_id: m.id }).orderBy('created_at', 'desc').select('id', 'name', 'email', 'phone', 'created_at', 'kyc_status', 'status');
+  const members = await db('users').where({ marketer_id: m.id }).orderBy('created_at', 'desc').select('id', 'name', 'email', 'phone', 'city', 'created_at', 'kyc_status', 'email_verified', 'status');
+  // every stake each member has started, so the marketer can follow up: selected but not paid, paid, or never selected
+  const ids = members.map((x) => x.id);
+  const stakes = ids.length ? await db('holdings as h').leftJoin('packages as p', 'p.id', 'h.package_id').whereIn('h.user_id', ids).orderBy('h.created_at', 'desc')
+    .select('h.id', 'h.user_id', 'h.ref', 'h.units', 'h.amount', 'h.status', 'h.payment_verified', 'h.reserved_until', 'h.paid_at', 'h.created_at', 'p.name as package_name', 'p.unit_price') : [];
+  const review = ids.length ? await db('payments').whereIn('holding_id', stakes.map((h) => h.id)).where({ status: 'pending_review' }).select('holding_id') : [];
+  const inReview = new Set(review.map((x) => x.holding_id));
   const comms = await db('marketer_commissions').where({ marketer_id: m.id }).orderBy('created_at', 'desc');
   const bonuses = await db('marketer_bonuses').where({ marketer_id: m.id }).orderBy('milestone', 'asc');
   const payouts = await db('marketer_payouts').where({ marketer_id: m.id }).orderBy('created_at', 'desc');
@@ -133,10 +163,10 @@ async function summary(m, opts = {}) {
   const step = R.bonusEvery || 50, next = (Math.floor(sold / step) + 1) * step;
   return {
     marketer: viewMarketer(m), rules: R,
-    totals: { members: members.length, buyers: Object.keys(byMember).length, units: sold, commission: sum(), available: sum(['earned']), requested: sum(['requested']), paid: sum(['paid']),
+    totals: { members: members.length, buyers: Object.keys(byMember).length, ...stageCounts(members, stakes), units: sold, commission: sum(), available: sum(['earned']), requested: sum(['requested']), paid: sum(['paid']),
       bonusUnits: bonuses.reduce((a, b) => a + Number(b.bonus_units), 0), bonusValue: bonuses.reduce((a, b) => a + Number(b.value), 0), nextMilestone: next, toNext: next - sold },
-    members: members.map((x) => ({ id: opts.full ? x.id : undefined, name: opts.full ? x.name : shortName(x.name), email: opts.full ? x.email : undefined, phone: opts.full ? x.phone : undefined, joinedAt: x.created_at, verified: x.kyc_status === 'verified', ...(byMember[x.id] || { units: 0, purchase: 0, commission: 0 }) })),
-    commissions: comms.map((c) => { const who = members.find((x) => x.id === c.user_id); return { id: c.id, at: c.created_at, member: who ? (opts.full ? who.name : shortName(who.name)) : 'Member', holdingRef: c.holding_ref, units: Number(c.units), purchase: Number(c.purchase), pct: Number(c.pct), amount: Number(c.amount), status: c.status, payoutId: c.payout_id }; }),
+    members: members.map((x) => memberView(x, stakes.filter((h) => h.user_id === x.id), inReview, byMember[x.id], R)),
+    commissions: comms.map((c) => { const who = members.find((x) => x.id === c.user_id); return { id: c.id, at: c.created_at, member: who ? who.name : 'Member', holdingRef: c.holding_ref, units: Number(c.units), purchase: Number(c.purchase), pct: Number(c.pct), amount: Number(c.amount), status: c.status, payoutId: c.payout_id }; }),
     bonuses: bonuses.map((b) => ({ id: b.id, milestone: b.milestone, units: Number(b.bonus_units), value: Number(b.value), choice: b.choice, status: b.status, at: b.created_at, chosenAt: b.chosen_at, fulfilledAt: b.fulfilled_at, note: b.note })),
     payouts: payouts.map((p) => ({ id: p.id, amount: Number(p.amount), status: p.status, reference: p.reference, reason: p.reason, at: p.created_at, decidedAt: p.decided_at })),
   };
