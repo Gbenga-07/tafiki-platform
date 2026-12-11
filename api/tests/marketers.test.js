@@ -30,7 +30,7 @@ test('a marketer signs up on their own portal and waits for approval', async () 
   assert.equal(r.status, 201, JSON.stringify(r.body)); assert.equal(r.body.marketer.status, 'pending'); assert.match(r.body.marketer.code, /^MK[A-Z0-9]{6}$/);
   code = r.body.marketer.code; mkId = r.body.marketer.id; assert.match(r.body.marketer.link, /\?m=MK/);
   assert.equal((await mk.get('/api/marketers/me')).status, 200); // signed in while under review
-  assert.match((await lastEmail('tolu@example.com')).subject, /received your Tafiki marketer application/);
+  assert.match((await lastEmail('tolu@example.com')).subject, /received your Company Marketing Executive application/);
   assert.equal((await agent(app).get('/api/marketers/check?code=' + code)).body.valid, false); // not live until approved
   assert.equal((await agent(app).post('/api/marketers/auth/register').send({ firstName: 'T', lastName: 'A', email: 'tolu@example.com', phone: '08031112222', password: 'Secret123', agreeTerms: true })).status, 409);
 });
@@ -38,7 +38,7 @@ test('a marketer signs up on their own portal and waits for approval', async () 
 test('only Member Services (or Super Admin) can approve; approval makes the link live', async () => {
   assert.equal((await fin.post('/api/admin/marketers/' + mkId + '/approve')).status, 403);
   const a = await ms.post('/api/admin/marketers/' + mkId + '/approve'); assert.equal(a.status, 200); assert.equal(a.body.marketer.status, 'active');
-  assert.match((await lastEmail('tolu@example.com')).subject, /You are now a Tafiki marketer/);
+  assert.match((await lastEmail('tolu@example.com')).subject, /You are now a Tafiki Company Marketing Executive/);
   const c = (await agent(app).get('/api/marketers/check?code=' + code.toLowerCase())).body; assert.equal(c.valid, true); assert.equal(c.name, 'Tolu A.');
   assert.equal((await agent(app).get('/api/auth/referral?code=' + code)).body.marketer, true); // the member sign-up box knows marketer codes too
 });
@@ -55,6 +55,11 @@ test('members who join through the link are tied to the marketer and see them on
   const s = (await mk.get('/api/marketers/me')).body; assert.equal(s.totals.members, 2);
   const chukaRow = s.members.find((x) => x.email === 'chuka@example.com'); assert.equal(chukaRow.name, 'Chuka Buyer'); assert.ok(chukaRow.phone); // full contact details, for follow-up
   assert.equal(chukaRow.stage, 'joined'); assert.equal(s.totals.stageJoined, 2);
+});
+
+test('a CME sees only name, phone, email and unit details for their members', async () => {
+  const d = (await mk.get('/api/marketers/me')).body; assert.ok(d.members.length > 0);
+  for (const x of d.members) { for (const k of ['city', 'idCheck', 'verified', 'emailConfirmed', 'address', 'kyc_status', 'dob', 'bank']) assert.equal(x[k], undefined, k + ' is not shown to a CME'); assert.ok(x.name && x.email && x.phone); assert.ok(Array.isArray(x.stakes)); }
 });
 
 test('every confirmed purchase earns 3% of unit capital (never the membership fee), and 50 units earns a 0.5 unit bonus', async () => {
@@ -96,7 +101,17 @@ test('the marketer chooses units or cash; Finance fulfils', async () => {
 
 test('payouts: needs a bank account, then all earned commission is requested and paid with a reference', async () => {
   assert.equal((await mk.post('/api/marketers/me/payouts')).status, 400); // no bank yet
-  assert.equal((await mk.patch('/api/marketers/me').send({ bank: { name: 'GTBank', account: '0123456789', accountName: 'Tolu Ade' } })).status, 200);
+  // the bank account is saved only with the 6-digit code emailed to the CME
+  const bank = { name: 'GTBank', account: '0123456789', accountName: 'Tolu Ade' };
+  assert.equal((await mk.patch('/api/marketers/me').send({ bank })).status, 400);
+  assert.equal((await mk.post('/api/marketers/me/bank/code').send({})).status, 200);
+  const codeMail = await db('emails').where({ to_email: 'tolu@example.com', subject: 'Your code to change your bank account' }).orderBy('created_at', 'desc').first();
+  const emailed = codeMail.body_text.match(/\b(\d{6})\b/)[1];
+  assert.equal((await mk.patch('/api/marketers/me').send({ bank, code: emailed === '000000' ? '111111' : '000000' })).status, 400);
+  assert.equal((await mk.patch('/api/marketers/me').send({ bank, code: emailed })).status, 200);
+  assert.equal((await mk.patch('/api/marketers/me').send({ bank, code: emailed })).status, 400, 'a code works once');
+  assert.match((await lastEmail('tolu@example.com')).subject, /bank account was changed/);
+  assert.equal((await mk.patch('/api/marketers/me').send({ phone: '08030001111' })).status, 200, 'other details need no code');
   const r = await mk.post('/api/marketers/me/payouts'); assert.equal(r.status, 201, JSON.stringify(r.body));
   assert.equal(r.body.totals.available, 0); assert.equal(r.body.totals.requested, 3000000); assert.equal(r.body.payouts[0].status, 'requested');
   assert.equal((await mk.post('/api/marketers/me/payouts')).status, 400); // nothing left to request
@@ -132,4 +147,39 @@ test('a marketer can sign up with a full-size passport photograph (150 KB), and 
   const a = agent(app); const r = await a.post('/api/marketers/auth/register').send({ firstName: 'Bola', lastName: 'Photo', email: 'photo-cme@example.com', phone: '08035559911', password: 'Secret123', photo, agreeTerms: true });
   assert.equal(r.status, 201, JSON.stringify(r.body).slice(0, 300));
   assert.equal((await a.get('/api/marketers/me/photo')).body.photo.length, photo.length);
+});
+
+test('identity: a marketer takes the same Smile ID check (NIN and selfie); a pass verifies them, a doubt goes to the team, the team can confirm by hand', async () => {
+  const kyc = require('../src/lib/kyc'); const smile = require('smile-identity-core');
+  const keys = ['SMILE_PARTNER_ID', 'SMILE_API_KEY', 'IDENTITY_CHECKS', 'SMILE_LINK_URL', 'SMILE_LINK_ID_TYPES', 'SMILE_API']; const old = {}; keys.forEach((k) => { old[k] = process.env[k]; });
+  Object.assign(process.env, { SMILE_PARTNER_ID: '9663', SMILE_API_KEY: 'k', IDENTITY_CHECKS: 'on', SMILE_LINK_URL: 'https://links.usesmileid.com/9663/ref-x', SMILE_API: '' }); delete process.env.SMILE_LINK_ID_TYPES;
+  try {
+    const asked = []; let n = 0;
+    kyc.setLinkImpl(async (path, body) => { if (path) return { id_types: [] }; asked.push(body); return { link: 'https://links.usesmileid.com/9663/own-' + (++n) }; });
+    const signed = (b) => { const s = new smile.Signature('9663', 'k').generate_signature(); return agent(app).raw.post('/webhooks/smileid').send({ ...b, signature: s.signature, timestamp: s.timestamp }); };
+    const apply = async (email) => { const a = agent(app); const r = await a.post('/api/marketers/auth/register').send({ firstName: 'Ngozi', lastName: 'Check', email, phone: '08035550' + String(Math.random()).slice(2, 5), password: 'Secret123', agreeTerms: true }); assert.equal(r.status, 201); return [a, r.body.marketer]; };
+    const [a, m] = await apply('id1-cme@example.com'); assert.equal(m.idCheck, 'none');
+    assert.equal((await agent(app).post('/api/marketers/me/kyc/start').send({})).status, 401);
+    const st = await a.post('/api/marketers/me/kyc/start').send({}); assert.equal(st.status, 200, JSON.stringify(st.body)); assert.match(st.body.link, /own-1$/);
+    const sent = asked[0]; assert.deepEqual(sent.id_types.map((i) => i.id_type + ':' + i.verification_method), ['NIN_V2:biometric_kyc'], 'a selfie check only, never the bank-account lookup');
+    assert.match(sent.redirect_url, /\/cme\/\?kyc-done$/); assert.equal(sent.user_id, m.id);
+    assert.equal((await a.get('/api/marketers/me')).body.marketer.idCheck, 'pending');
+    // an unsigned callback is refused; a signed pass verifies the marketer and no member record is touched
+    assert.equal((await agent(app).raw.post('/webhooks/smileid').send({ PartnerParams: { job_id: st.body.jobId, user_id: m.id }, ResultCode: '1012' })).status, 401);
+    await signed({ PartnerParams: { job_id: 'smile-own-id', user_id: m.id }, ResultCode: '1012', ResultText: 'Enroll User', IDType: 'NIN_V2', SmileJobID: '0000001' }); await new Promise((r) => setTimeout(r, 300));
+    assert.equal((await a.get('/api/marketers/me')).body.marketer.idCheck, 'verified'); assert.match((await lastEmail('id1-cme@example.com')).subject, /identity is verified/i);
+    assert.equal(await db('kyc_checks').where({ user_id: m.id }).first(), undefined);
+    assert.equal((await a.post('/api/marketers/me/kyc/start').send({})).status, 409);
+    // a result Smile ID is not sure of goes to the team, who can confirm it in the console (Member Services, not Finance)
+    const [b, m2] = await apply('id2-cme@example.com'); const s2 = await b.post('/api/marketers/me/kyc/start').send({});
+    await signed({ PartnerParams: { job_id: s2.body.jobId, user_id: m2.id }, ResultCode: '1013', ResultText: 'Partial match' }); await new Promise((r) => setTimeout(r, 300));
+    assert.equal((await b.get('/api/marketers/me')).body.marketer.idCheck, 'review');
+    assert.equal((await fin.post('/api/admin/marketers/' + m2.id + '/verify-id')).status, 403);
+    assert.equal((await ms.post('/api/admin/marketers/' + m2.id + '/verify-id')).body.marketer.idCheck, 'verified');
+    // a bank-account result never verifies by itself; with checks paused the marketer is told the team does it
+    const [c, m3] = await apply('id3-cme@example.com'); const s3 = await c.post('/api/marketers/me/kyc/start').send({});
+    await signed({ PartnerParams: { job_id: s3.body.jobId, user_id: m3.id }, ResultCode: '1012', IDType: 'BANK_ACCOUNT' }); await new Promise((r) => setTimeout(r, 300));
+    assert.equal((await c.get('/api/marketers/me')).body.marketer.idCheck, 'review');
+    process.env.IDENTITY_CHECKS = 'off'; assert.equal((await c.post('/api/marketers/me/kyc/start').send({})).status, 503);
+  } finally { keys.forEach((k) => { if (old[k] === undefined) delete process.env[k]; else process.env[k] = old[k]; }); kyc.setLinkImpl(null); }
 });

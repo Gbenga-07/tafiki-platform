@@ -39,20 +39,26 @@ const linkIdTypes = () => { const v = (process.env.SMILE_LINK_ID_TYPES || 'NIN_V
   return out.length ? out : null; };
 // ID types with no face match: their result never verifies a member on its own
 const NO_FACE = ['BANK_ACCOUNT', 'PHONE_NUMBER'];
-async function startLink(user, only) {
+async function startLink(user, only, as) {
   const e = env(); const shared = linkUrl(); const ref = shared.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop();
   const jobId = 'tf-' + uuid(); let link = shared; let own = false;
   try {
     if (!linkTpl || Date.now() - linkTpl.at > 600000) linkTpl = { at: Date.now(), v: await linkCall('/' + ref, {}) };
     const t = linkTpl.v || {};
-    const base = (id_types) => ({ name: ('Tafiki ' + (user.coop_no || user.id)).slice(0, 60), id_types, callback_url: e.callback, company_name: t.company_name || 'Tafiki', data_privacy_policy_url: t.data_privacy_policy_url || config.appUrl + '/privacy', ...(t.logo_url ? { logo_url: t.logo_url } : {}),
-      is_single_use: true, user_id: user.id, partner_params: { job_id: jobId, user_id: user.id }, redirect_url: config.appUrl + '/?kyc-done', expires_at: new Date(Date.now() + 48 * 3600e3).toISOString() });
+    const base = (id_types) => ({ name: ('Tafiki ' + ((as && as.label) || user.coop_no || user.id)).slice(0, 60), id_types, callback_url: e.callback, company_name: t.company_name || 'Tafiki', data_privacy_policy_url: t.data_privacy_policy_url || config.appUrl + '/privacy', ...(t.logo_url ? { logo_url: t.logo_url } : {}),
+      is_single_use: true, user_id: user.id, partner_params: { job_id: jobId, user_id: user.id }, redirect_url: (as && as.redirect) || config.appUrl + '/?kyc-done', expires_at: new Date(Date.now() + 48 * 3600e3).toISOString() });
     let want = linkIdTypes(); if (only) want = (want || []).filter((x) => only.includes(x.id_type)); if (want && !want.length) want = only.map((t) => ({ country: 'NG', id_type: t, verification_method: 'enhanced_kyc' })); let made = null;
     // ask for our own ID options first; if Smile ID refuses them (a type not enabled on the account), fall back to the portal link's own
     if (want) { try { made = await linkCall('', base(want)); } catch (err) { console.error('smile link (own ID options refused, using the portal link settings)', err.message); } }
     if (!made || !made.link) made = await linkCall('', base(t.id_types));
     if (made && made.link) { link = made.link; own = true; }
   } catch (err) { console.error('smile link', err.message); }
+  if (as && as.marketer) { // a CME's check: kept apart from the members' records
+    if (!own) throw Object.assign(new Error('The identity check could not be opened just now. Please try again in a few minutes.'), { status: 502, expose: true });
+    await getDb()('marketer_kyc_checks').insert({ id: uuid(), marketer_id: user.id, job_id: jobId, status: 'pending' });
+    await getDb()('marketers').where({ id: user.id }).whereNot({ kyc_status: 'verified' }).update({ kyc_status: 'pending' });
+    return { link, jobId, personal: true, environment: e.server ? 'live' : 'sandbox' };
+  }
   await getDb()('kyc_checks').insert({ id: uuid(), user_id: user.id, job_id: jobId, product: 'smile_link', status: 'pending' });
   return { link, jobId, personal: own, environment: e.server ? 'live' : 'sandbox' };
 }
@@ -152,6 +158,33 @@ async function start(user, product = 'biometric_kyc', idType, via) {
   await getDb()('kyc_checks').insert({ id: uuid(), user_id: user.id, job_id: jobId, product, id_type: idType || null, status: 'pending' });
   return { token: tok.token, partnerId: e.partnerId, jobId, product, environment: e.server ? 'live' : 'sandbox', callbackUrl: e.callback, idTypes: idTypes(), consentTypes: idTypes().filter((t) => CONSENT.includes(t)) };
 }
+// ---- CMEs (the CME portal): the same Smile ID check, NIN and selfie, through each CME's own copy of the Smile Link ----
+async function startMarketer(m) {
+  const e = env(); const bad = (msg, status) => Object.assign(new Error(msg), { status, expose: true });
+  if (m.kyc_status === 'verified') throw bad('Your identity is already verified.', 409);
+  if (paused()) throw bad('Our team verifies your identity for now. You do not need to do anything.', 503);
+  if (!e.partnerId || !e.apiKey || !linkUrl()) throw bad('Identity verification is not switched on yet. Our team will verify you by phone.', 503);
+  const since = new Date(Date.now() - 24 * 3600e3); const tries = await getDb()('marketer_kyc_checks').where({ marketer_id: m.id }).where('created_at', '>', since).count({ n: '*' }).first();
+  if (Number(tries.n) >= 5) throw bad('You have opened the identity check several times today. Please try again tomorrow, or write to info@tafiki.com.', 429);
+  const M = require('./marketers');
+  // a selfie check only: a bank-account lookup proves no face, so it is not offered to CMEs
+  return startLink(m, ['NIN_V2', 'NIN_SLIP', 'NIN', 'V_NIN', 'BVN'], { marketer: true, label: 'CME ' + m.code, redirect: M.portalUrl() + '?kyc-done' });
+}
+async function marketerResult(chk, body) {
+  const db = getDb(); const e = env(); if (chk.status === 'verified') return chk;
+  const status = String(body.status || '').toLowerCase(); const code = String(body.ResultCode || body.result_code || status || ''); const idType = String(body.IDType || body.id_type || (body.id_info && body.id_info.id_type) || '').toUpperCase();
+  const ok = (e.approved.includes(code) || (!body.ResultCode && status === 'clear')) && !NO_FACE.includes(idType);
+  await db('marketer_kyc_checks').where({ id: chk.id }).update({ status: ok ? 'verified' : 'review', smile_job_id: String(body.SmileJobID || body.smile_job_id || '').slice(0, 60) || null, id_type: idType.slice(0, 30) || null, result_code: code.slice(0, 20),
+    result_text: String(body.ResultText || body.result_text || (Array.isArray(body.reasons) ? body.reasons.join(', ') : body.reason) || '').slice(0, 160), completed_at: new Date() });
+  const m = await db('marketers').where({ id: chk.marketer_id }).first(); if (!m || m.kyc_status === 'verified') return db('marketer_kyc_checks').where({ id: chk.id }).first();
+  await db('marketers').where({ id: m.id }).update({ kyc_status: ok ? 'verified' : 'review', updated_at: new Date() });
+  await activity.log({ type: 'system' }, ok ? 'marketer.kyc_verified' : 'marketer.kyc_review', { type: 'marketer', id: m.id }, { provider: 'Smile ID', code });
+  const M = require('./marketers');
+  if (ok) await sendEmail({ to: m.email, name: m.name.split(' ')[0], category: 'account', team: 'Tafiki Marketing', ref: m.code, subject: 'Your identity is verified', title: 'Your identity is verified',
+    lead: 'Smile ID has confirmed your identity. Thank you.', blocks: [{ type: 'kv', title: 'Identity check', rows: [['Name', m.name], ['CME code', m.code], ['Checked by', 'Smile ID'], ['Result', 'Verified']] }],
+    next: [m.status === 'active' ? 'Nothing more is needed. Keep sharing your link.' : 'Our team completes the review of your application and emails you once you are approved.'], cta: { label: 'Open my portal', url: M.portalUrl() } });
+  return db('marketer_kyc_checks').where({ id: chk.id }).first();
+}
 function validCallback(body) {
   const e = env(); if (!e.apiKey || !body || !body.signature || !body.timestamp) return false;
   try { return new smile.Signature(e.partnerId, e.apiKey).confirm_signature(body.timestamp, body.signature); } catch { return false; }
@@ -193,6 +226,11 @@ async function handleResult(body) {
   let chk = jobId ? await db('kyc_checks').where({ job_id: jobId }).first() : null;
   // a Smile Link job carries Smile ID's own job id: match it to the member's open link check by their user id
   if (!chk && pp.user_id) chk = await db('kyc_checks').where({ user_id: pp.user_id, product: 'smile_link' }).whereIn('status', ['pending', 'review']).orderBy('created_at', 'desc').first();
+  if (!chk) { // not a member's check: a CME's, by our job id or by their id on an open check
+    let mk = jobId ? await db('marketer_kyc_checks').where({ job_id: jobId }).first() : null;
+    if (!mk && pp.user_id) mk = await db('marketer_kyc_checks').where({ marketer_id: pp.user_id }).whereIn('status', ['pending', 'review']).orderBy('created_at', 'desc').first();
+    if (mk) return marketerResult(mk, body);
+  }
   if (!chk || chk.status === 'verified') return chk;
   const status = String(body.status || '').toLowerCase(); const code = String(body.ResultCode || body.result_code || (status ? status : '')); const idType = String(body.IDType || body.id_type || (body.id_info && body.id_info.id_type) || '').toUpperCase();
   // a bank-account (or phone) check has no selfie match, so it goes to the team even when the number is confirmed
@@ -215,4 +253,4 @@ async function handleResult(body) {
   }
   return db('kyc_checks').where({ id: chk.id }).first();
 }
-module.exports = { paused, sendVerified, start, validCallback, handleResult, setTokenImpl, setLinkImpl, v3On, submitV3, handleV3, refreshV3, setV3Impl };
+module.exports = { paused, sendVerified, start, startMarketer, validCallback, handleResult, setTokenImpl, setLinkImpl, v3On, submitV3, handleV3, refreshV3, setV3Impl };

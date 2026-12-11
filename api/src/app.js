@@ -43,7 +43,7 @@ function createApp() {
   app.get('/api/health', (req, res) => res.json({ ok: true, service: 'tafiki-api', time: new Date().toISOString(), modes: modes() }));
   app.use('/api/auth', authLimit, wrap(require('./routes/auth')));
   app.use('/api/me', wrap(require('./routes/me')));
-  app.use('/api/marketers/auth', authLimit); // the marketer portal (marketers.tafiki.com)
+  app.use('/api/marketers/auth', authLimit); // the CME portal (marketers.tafiki.com)
   app.use('/api/marketers', wrap(require('./routes/marketers')));
   const testLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: config.isProd ? 300 : 5000, standardHeaders: true, legacyHeaders: false });
   app.use('/api/testing', testLimit, wrap(require('./routes/testing')));

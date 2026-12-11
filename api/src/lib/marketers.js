@@ -1,13 +1,13 @@
-// Marketers sell FOODCORE Mart Units for Tafiki. Each one is approved in the console and gets a personal link
-// (tafiki.com/?m=MKXXXXXX). Members who join through it are tied to that marketer for good (users.marketer_id).
+// CMEs sell FOODCORE Mart Units for Tafiki. Each one is approved in the console and gets a personal link
+// (tafiki.com/?m=MKXXXXXX). Members who join through it are tied to that CME for good (users.marketer_id).
 //
-// Earnings, set in Console > Terms and Settings > Marketers (key 'marketers'):
+// Earnings, set in Console > Terms and Settings > CMEs (key 'marketers'):
 // - commission: commissionPct (default 3%) of the UNIT CAPITAL of every confirmed purchase by those members.
 //   The yearly membership fee is never counted.
 // - unit bonus: every bonusEvery units sold (default 50) earns bonusUnits (default 0.5 unit), so 100 units sold has
 //   earned 1 unit in all. extraAt100 adds more at each multiple of 100 if the owner wants the 100-unit bonus to stack.
-//   The marketer chooses to take each bonus as units or as its cash value; Finance fulfils it in the console.
-// Commissions are paid out on request: the marketer asks for everything earned, Finance pays and records the reference.
+//   The CME chooses to take each bonus as units or as its cash value; Finance fulfils it in the console.
+// Commissions are paid out on request: the CME asks for everything earned, Finance pays and records the reference.
 const crypto = require('crypto');
 const { getDb } = require('../db');
 const { uuid, now, HttpError, bad } = require('./util');
@@ -40,16 +40,16 @@ async function newCode() {
     const code = 'MK' + Array.from(crypto.randomBytes(6), (b) => ALPHABET[b % ALPHABET.length]).join('');
     if (!(await db('marketers').where({ code }).first('id'))) return code;
   }
-  throw new Error('Could not create a marketer code.');
+  throw new Error('Could not create a CME code.');
 }
 
-// An active marketer by link code (MKXXXXXX). Pending, suspended or rejected marketers' links do nothing.
+// An active CME by link code (MKXXXXXX). Pending, suspended or rejected CMEs' links do nothing.
 async function findActive(raw) {
   const c = cleanCode(raw); if (!isCode(c)) return null;
   return getDb()('marketers').where({ code: c, status: 'active' }).first();
 }
 
-// At member sign-up: tie the new member to the marketer whose link they came with. Unknown codes are ignored.
+// At member sign-up: tie the new member to the CME whose link they came with. Unknown codes are ignored.
 async function attach(user, code) {
   if (!user || user.role !== 'investor') return null;
   const m = await findActive(code); if (!m) return null;
@@ -58,7 +58,7 @@ async function attach(user, code) {
   return m;
 }
 
-// Units sold so far by a marketer (every confirmed purchase that is not void).
+// Units sold so far by a CME (every confirmed purchase that is not void).
 async function unitsSold(marketerId, trx) {
   const r = await (trx || getDb())('marketer_commissions').where({ marketer_id: marketerId }).whereNot({ status: 'void' }).sum({ s: 'units' }).first();
   return Number(r.s) || 0;
@@ -82,19 +82,19 @@ async function awardBonuses(m, R) {
     await sendEmail({ to: m.email, name: first(m), category: 'payouts', team: TEAM, ref: m.code, subject: `You reached ${b.milestone} units: ${Number(b.bonus_units)} unit bonus`,
       title: `You reached ${b.milestone} units sold`, lead: `Well done. Your referrals have now bought **${b.milestone} FOODCORE Mart Units**, so you have earned a bonus.`,
       hero: { label: 'Unit bonus', value: `${Number(b.bonus_units)} unit${Number(b.bonus_units) === 1 ? '' : 's'}`, sub: `Worth ${K.N(b.value)} · take it as units or cash`, tone: 'in' },
-      next: ['Open your marketer portal and choose **units** or **cash** for this bonus.', 'Tafiki Finance then issues the units or pays the cash to your bank account.'],
+      next: ['Open your CME portal and choose **units** or **cash** for this bonus.', 'Tafiki Finance then issues the units or pays the cash to your bank account.'],
       cta: { label: 'Choose my bonus', url: portalUrl() + '#bonuses' } });
   }
   return made;
 }
 
-// When a payment is confirmed: if the buyer came through a marketer, record the commission and check bonuses.
+// When a payment is confirmed: if the buyer came through a CME, record the commission and check bonuses.
 async function onPaid(buyer, holding, payment, stakePart) {
   const db = getDb();
   const u = await db('users').where({ id: buyer.id }).first('marketer_id');
   if (!u || !u.marketer_id || !(stakePart > 0)) return null;
   const m = await db('marketers').where({ id: u.marketer_id }).first();
-  if (!m || m.status !== 'active') return null; // a suspended marketer earns nothing while suspended
+  if (!m || m.status !== 'active') return null; // a suspended CME earns nothing while suspended
   const R = await rules();
   const amount = Math.round(stakePart * R.commissionPct / 100);
   const units = Math.max(1, Math.round(Number(holding.units) || 0));
@@ -106,7 +106,7 @@ async function onPaid(buyer, holding, payment, stakePart) {
   const pkg = await db('packages').where({ id: holding.package_id }).first();
   await sendEmail({ to: m.email, name: first(m), category: 'payouts', team: TEAM, ref: holding.ref, subject: `Commission earned: ${K.N(amount)}`,
     title: 'You earned a commission', preheader: `${shortName(buyer.name)} bought ${K.units(units)}`,
-    lead: `**${shortName(buyer.name)}**, who joined with your marketer link, has paid for **${K.units(units)}**.`,
+    lead: `**${shortName(buyer.name)}**, who joined with your CME link, has paid for **${K.units(units)}**.`,
     hero: { label: 'Commission', value: K.N(amount), sub: `${R.commissionPct}% of ${K.N(stakePart)} unit capital`, tone: 'in' },
     blocks: [{ type: 'kv', title: 'Sale', rows: [['Member', shortName(buyer.name)], ['FOODCORE Mart', pkg ? pkg.name : ''], ['Units', K.units(units)], ['Unit capital', K.N(stakePart)], ['Your commission', K.N(amount)]].filter((r) => r[1]) }],
     next: ['The commission is in your portal now. Request a payout whenever you are ready.'], cta: { label: 'Open my portal', url: portalUrl() } });
@@ -121,9 +121,9 @@ const stageCounts = (members, stakes) => { const by = (id) => stakes.filter((h) 
   return { stagePaid: paid, stageSelected: selected, stageJoined: members.length - paid - selected }; };
 const viewMarketer = (m) => m && ({ id: m.id, name: m.name, email: m.email, phone: m.phone, city: m.city, state: m.state, code: m.code, status: m.status, link: linkFor(m.code),
   bank: m.bank_name ? { name: m.bank_name, accountLast4: String(m.bank_account || '').slice(-4), accountName: m.bank_account_name } : null,
-  hasPhoto: !!m.photo, createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
+  hasPhoto: !!m.photo, idCheck: m.kyc_status || 'none', createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
 
-// One referred member as the marketer sees them, with full contact details and every stake, for follow-up.
+// One referred member as the CME sees them, with full contact details and every stake, for follow-up.
 // stage: paid (at least one paid stake) · selected (units chosen, payment not made or not yet confirmed) · joined (no units chosen yet)
 const PAID = ['reserved', 'active', 'redeem', 'closed']; // or any stake whose payment is verified ('confirming' alone means a transfer waiting for Finance)
 function memberView(x, hs, inReview, earned, R) {
@@ -137,17 +137,18 @@ function memberView(x, hs, inReview, earned, R) {
   const paid = stakes.filter((s) => s.status === 'paid'), open = stakes.filter((s) => ['awaiting', 'review'].includes(s.status));
   const stage = paid.length ? 'paid' : open.length || stakes.some((s) => ['lapsed', 'cancelled'].includes(s.status)) ? 'selected' : 'joined';
   const last = [x.created_at, ...hs.map((h) => h.paid_at || h.created_at)].filter(Boolean).map((d) => new Date(d)).sort((a, b) => b - a)[0];
-  return { id: x.id, name: x.name, email: x.email, phone: x.phone, city: x.city || null, joinedAt: x.created_at, emailConfirmed: !!x.email_verified, verified: x.kyc_status === 'verified', idCheck: x.kyc_status,
+  // a CME sees only a member's name, phone, email and unit details: no address, city or identity-check status
+  return { id: x.id, name: x.name, email: x.email, phone: x.phone, joinedAt: x.created_at,
     stage, unitsPaid: paid.reduce((a, s) => a + s.units, 0), amountPaid: paid.reduce((a, s) => a + s.amount, 0), unitsOpen: open.reduce((a, s) => a + s.units, 0), amountOpen: open.reduce((a, s) => a + s.amount, 0),
     inReview: stakes.some((s) => s.status === 'review'), lastActivity: last || null, stakes,
     units: earned ? earned.units : 0, purchase: earned ? earned.purchase : 0, commission: earned ? earned.commission : 0 };
 }
 
-// Everything one marketer's portal shows.
+// Everything one CME's portal shows.
 async function summary(m, opts = {}) {
   const db = getDb(); const R = await rules();
-  const members = await db('users').where({ marketer_id: m.id }).orderBy('created_at', 'desc').select('id', 'name', 'email', 'phone', 'city', 'created_at', 'kyc_status', 'email_verified', 'status');
-  // every stake each member has started, so the marketer can follow up: selected but not paid, paid, or never selected
+  const members = await db('users').where({ marketer_id: m.id }).orderBy('created_at', 'desc').select('id', 'name', 'email', 'phone', 'created_at', 'status');
+  // every stake each member has started, so the CME can follow up: selected but not paid, paid, or never selected
   const ids = members.map((x) => x.id);
   const stakes = ids.length ? await db('holdings as h').leftJoin('packages as p', 'p.id', 'h.package_id').whereIn('h.user_id', ids).orderBy('h.created_at', 'desc')
     .select('h.id', 'h.user_id', 'h.ref', 'h.units', 'h.amount', 'h.status', 'h.payment_verified', 'h.reserved_until', 'h.paid_at', 'h.created_at', 'p.name as package_name', 'p.unit_price') : [];
@@ -182,7 +183,7 @@ async function chooseBonus(m, id, choice) {
 }
 
 async function requestPayout(m) {
-  if (m.status !== 'active') throw new HttpError(403, 'Your marketer account is not active yet.');
+  if (m.status !== 'active') throw new HttpError(403, 'Your CME account is not active yet.');
   if (!m.bank_account) throw bad('Add your bank account in Profile before requesting a payout.');
   const db = getDb(); const R = await rules(); const id = uuid();
   const amount = await db.transaction(async (trx) => {
@@ -196,7 +197,7 @@ async function requestPayout(m) {
     return total;
   });
   await activity.log({ type: 'marketer', id: m.id }, 'marketer.payout_requested', { type: 'marketer', id: m.id }, { payout: id, amount });
-  await require('./alerts').send('purchases', { ref: m.code, subject: `Marketer payout requested: ${m.name} · ${K.N(amount)}`, title: 'A marketer asked for a payout',
+  await require('./alerts').send('purchases', { ref: m.code, subject: `CME payout requested: ${m.name} · ${K.N(amount)}`, title: 'A CME asked for a payout',
     lead: `**${m.name}** (${m.code}) has asked for their commission of **${K.N(amount)}**.`, next: ['Pay it to their bank account, then mark it paid in Console > Marketers.'] });
   return db('marketer_payouts').where({ id }).first();
 }
@@ -204,24 +205,24 @@ async function requestPayout(m) {
 // Console decisions --------------------------------------------------------------------------------------------
 async function decide(id, action, admin, note) {
   const db = getDb(); const m = await db('marketers').where({ id }).first();
-  if (!m) throw new HttpError(404, 'Marketer not found.');
+  if (!m) throw new HttpError(404, 'CME not found.');
   const to = { approve: 'active', reactivate: 'active', suspend: 'suspended', reject: 'rejected' }[action];
   const from = { approve: ['pending', 'rejected'], reactivate: ['suspended'], suspend: ['active', 'pending'], reject: ['pending'] }[action];
   if (!to) throw bad('Unknown action.');
-  if (!from.includes(m.status)) throw bad(`This marketer is ${m.status}.`);
+  if (!from.includes(m.status)) throw bad(`This CME is ${m.status}.`);
   await db('marketers').where({ id }).update({ status: to, decided_by: admin.id, decided_at: now(), decision_note: note ? String(note).slice(0, 200) : null, updated_at: now() });
   if (to !== 'active') await db('sessions').where({ actor_type: 'marketer', actor_id: id }).whereNull('revoked_at').update({ revoked_at: now() });
   await activity.log({ type: 'admin', id: admin.id }, 'marketer.' + action, { type: 'marketer', id }, note ? { note } : null);
   const fresh = await db('marketers').where({ id }).first();
-  if (action === 'approve') await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'You are now a Tafiki marketer', title: 'Welcome to the Tafiki marketing team',
+  if (action === 'approve') await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'You are now a Tafiki Company Marketing Executive', title: 'Welcome to the Tafiki marketing team',
     lead: 'Your application has been approved. Your personal link is ready to share.',
-    blocks: [{ type: 'link', title: 'Your marketer link', label: linkFor(m.code), url: linkFor(m.code), sub: `Code ${m.code}` }],
+    blocks: [{ type: 'link', title: 'Your CME link', label: linkFor(m.code), url: linkFor(m.code), sub: `Code ${m.code}` }],
     next: ['Share your link with people who want to co-own a FOODCORE Mart.', 'Everyone who joins through it is tied to you, and every unit they buy earns you commission.', 'Track your sales, bonuses and payouts in your portal.'],
     cta: { label: 'Open my portal', url: portalUrl() } });
-  if (action === 'reject') await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'Your Tafiki marketer application', title: 'About your application',
+  if (action === 'reject') await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'Your Company Marketing Executive application', title: 'About your application',
     lead: 'Thank you for applying to market FOODCORE Mart Units. We are not able to approve your application at this time.', next: note ? [String(note)] : ['Write to info@tafiki.com if you have any questions.'] });
-  if (action === 'suspend') await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'Your Tafiki marketer account is suspended', title: 'Your marketer account is suspended',
-    lead: 'Your marketer link is paused and new sales do not earn commission while the account is suspended.', next: ['Write to info@tafiki.com to discuss it.'] });
+  if (action === 'suspend') await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'Your Tafiki CME account is suspended', title: 'Your CME account is suspended',
+    lead: 'Your CME link is paused and new sales do not earn commission while the account is suspended.', next: ['Write to info@tafiki.com to discuss it.'] });
   return fresh;
 }
 
@@ -246,7 +247,7 @@ async function decidePayout(id, pay, admin, info = {}) {
 async function fulfilBonus(id, admin, note) {
   const db = getDb();
   const b = await db('marketer_bonuses').where({ id }).first(); if (!b) throw new HttpError(404, 'Bonus not found.');
-  if (b.status !== 'chosen') throw bad(b.status === 'fulfilled' ? 'This bonus has already been fulfilled.' : 'The marketer has not chosen units or cash yet.');
+  if (b.status !== 'chosen') throw bad(b.status === 'fulfilled' ? 'This bonus has already been fulfilled.' : 'The CME has not chosen units or cash yet.');
   await db('marketer_bonuses').where({ id, status: 'chosen' }).update({ status: 'fulfilled', fulfilled_by: admin.id, fulfilled_at: now(), note: note ? String(note).slice(0, 200) : null });
   await activity.log({ type: 'admin', id: admin.id }, 'marketer.bonus_fulfilled', { type: 'marketer', id: b.marketer_id }, { bonus: id, choice: b.choice });
   const m = await db('marketers').where({ id: b.marketer_id }).first();
@@ -265,7 +266,7 @@ async function voidCommission(id, admin, reason) {
   return db('marketer_commissions').where({ id }).first();
 }
 
-// The member's own marketer, for the member dashboard.
+// The member's own CME, for the member dashboard.
 async function forMember(userId) {
   const db = getDb(); const u = await db('users').where({ id: userId }).first('marketer_id');
   if (!u || !u.marketer_id) return null;

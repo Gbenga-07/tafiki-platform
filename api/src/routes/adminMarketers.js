@@ -1,5 +1,5 @@
-// Console > Marketers: applications, every marketer's sales, commissions, unit bonuses and payout requests.
-// Every admin role can view. Approving or suspending marketers needs Member Services; paying commissions, fulfilling
+// Console > CMEs: applications, every CME's sales, commissions, unit bonuses and payout requests.
+// Every admin role can view. Approving or suspending CMEs needs Member Services; paying commissions, fulfilling
 // bonuses and voiding a commission need Payouts; the commission rate and bonus rules need Settings.
 const express = require('express');
 const { z } = require('zod');
@@ -39,12 +39,19 @@ r.get('/marketers', async (req, res) => {
 });
 r.get('/marketers/:id', async (req, res) => {
   const db = getDb(); const m = await db('marketers').where({ id: req.params.id }).first();
-  if (!m) return res.status(404).json({ error: 'Marketer not found.' });
+  if (!m) return res.status(404).json({ error: 'CME not found.' });
   const s = await M.summary(m, { full: true });
   res.json({ ...s, marketer: { ...s.marketer, how: m.how, photo: m.photo || null, bank: m.bank_name ? { name: m.bank_name, account: m.bank_account, accountName: m.bank_account_name } : null } });
 });
 const note = (req) => String((req.body && (req.body.note || req.body.reason)) || '').slice(0, 200);
 for (const a of ['approve', 'reject', 'suspend', 'reactivate']) r.post('/marketers/:id/' + a, requirePerm('members'), async (req, res) => res.json({ marketer: M.viewMarketer(await M.decide(req.params.id, a, req.admin, note(req))) }));
+// the team confirms a CME's identity by hand (after a call, or when Smile ID sent the check for review)
+r.post('/marketers/:id/verify-id', requirePerm('members'), async (req, res) => {
+  const db = require('../db').getDb(); const m = await db('marketers').where({ id: req.params.id }).first(); if (!m) return res.status(404).json({ error: 'CME not found.' });
+  await db('marketers').where({ id: m.id }).update({ kyc_status: 'verified', updated_at: new Date() });
+  await require('../lib/activity').log({ type: 'admin', id: req.admin.id }, 'marketer.kyc_verified', { type: 'marketer', id: m.id }, { provider: 'Tafiki team' });
+  res.json({ marketer: M.viewMarketer(await db('marketers').where({ id: m.id }).first()) });
+});
 r.post('/marketer-payouts/:id/pay', requirePerm('payouts'), async (req, res) => res.json({ payout: await M.decidePayout(req.params.id, true, req.admin, { reference: req.body && req.body.reference }) }));
 r.post('/marketer-payouts/:id/reject', requirePerm('payouts'), async (req, res) => res.json({ payout: await M.decidePayout(req.params.id, false, req.admin, { reason: note(req) }) }));
 r.post('/marketer-bonuses/:id/fulfil', requirePerm('payouts'), async (req, res) => res.json({ bonus: await M.fulfilBonus(req.params.id, req.admin, note(req)) }));

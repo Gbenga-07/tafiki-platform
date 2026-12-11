@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tafiki Marketers · Earn selling FOODCORE Mart Units</title>
-<meta name="description" content="The Tafiki marketers portal. Share your personal link, earn 3% commission on every FOODCORE Mart Unit sold and unit bonuses at every 50 units.">
+<title>Tafiki Company Marketing Executives · Earn selling FOODCORE Mart Units</title>
+<meta name="description" content="The Tafiki Company Marketing Executive (CME) portal. Share your personal link, earn 3% commission on every FOODCORE Mart Unit sold and unit bonuses at every 50 units.">
 <!-- Live mode: set content to the API address (https://api.tafiki.com). Empty = preview with sample data. -->
 <meta name="tafiki-api" content="">
 <meta name="theme-color" content="#1D4107">
@@ -348,7 +348,7 @@ function demoData(status){
   ['Musa Danjuma','0803 776 1209','musa.danjuma@example.com','Kaduna',3,'pending',[]]];
  return {demo:true,marketer:{id:'mk1',name:'Tolu Adeyemi',email:'tolu@example.com',phone:'0803 111 2222',city:'Ibadan',state:'Oyo',code:'MK7K2QMX',status,link:'https://tafiki.com/?m=MK7K2QMX',bank:{name:'GTBank',accountLast4:'6789',accountName:'Tolu Adeyemi'},createdAt:dd(45)},
   rules:{...DEMO_RULES},members:mem.map(([name,phone,email,city,j,kyc,stakes],i)=>{const paid=stakes.filter(x=>x.status==='paid'),open=stakes.filter(x=>x.status==='awaiting'||x.status==='review'),u=paid.reduce((a,x)=>a+x.units,0),last=[dd(j),...stakes.map(x=>x.paidAt||x.selectedAt)].sort().pop();
-   return {id:'m'+i,name,phone,email,city,joinedAt:dd(j),emailConfirmed:true,verified:kyc==='verified',idCheck:kyc,stage:paid.length?'paid':stakes.length?'selected':'joined',unitsPaid:u,amountPaid:u*1e6,unitsOpen:open.reduce((a,x)=>a+x.units,0),amountOpen:open.reduce((a,x)=>a+x.amount,0),inReview:stakes.some(x=>x.status==='review'),lastActivity:last,stakes,units:u,purchase:u*1e6,commission:u*30000};}),commissions,
+   return {id:'m'+i,name,phone,email,joinedAt:dd(j),stage:paid.length?'paid':stakes.length?'selected':'joined',unitsPaid:u,amountPaid:u*1e6,unitsOpen:open.reduce((a,x)=>a+x.units,0),amountOpen:open.reduce((a,x)=>a+x.amount,0),inReview:stakes.some(x=>x.status==='review'),lastActivity:last,stakes,units:u,purchase:u*1e6,commission:u*30000};}),commissions,
   bonuses:[{id:'b1',milestone:50,units:.5,value:500000,choice:null,status:'earned',at:dd(18)}],payouts:[{id:'p1',amount:1440000,status:'paid',reference:'GTB-778812',at:dd(15),decidedAt:dd(14)}],photo:null};}
 function totals(d){const live=d.commissions.filter(c=>c.status!=='void'),s=st=>live.filter(c=>!st||st.includes(c.status)).reduce((a,c)=>a+c.amount,0),sold=live.reduce((a,c)=>a+c.units,0),step=d.rules.bonusEvery||50,next=(Math.floor(sold/step)+1)*step;
  const sg=k=>d.members.filter(m=>m.stage===k).length;
@@ -369,8 +369,8 @@ function heroCalc(){const R=ST.rules,u=ST.heroU,c=u*R.unitPrice*R.commissionPct/
  <div class="res"><div><small>Commission (${R.commissionPct}%)</small><b class="num" id="hu-c">${N(c)}</b></div><div><small>Unit bonus</small><b class="num" id="hu-b">${b?NU(b):'—'}</b></div><div class="tot"><small>Total value</small><b class="num" id="hu-t">${N(c+b*R.unitPrice)}</b></div></div></div>`;}
 function pubShell(inner){const R=ST.rules;
  return `${LIVE?'':'<div class="demo"><b>Preview</b> · sample data. Any email and password signs you in.</div>'}<div class="pub">
- <section class="hero" aria-label="About the Tafiki marketer programme"><img class="logo" src="${LOGO_LIGHT}" alt="Tafiki">
-  <span class="tag"><i></i>FOODCORE MARTS · MARKETER PROGRAMME</span>
+ <section class="hero" aria-label="About the Company Marketing Executive programme"><img class="logo" src="${LOGO_LIGHT}" alt="Tafiki">
+  <span class="tag"><i></i>FOODCORE MARTS · COMPANY MARKETING EXECUTIVE PROGRAMME</span>
   <div style="display:flex;flex-direction:column;gap:16px"><h1>Earn on every <em>FOODCORE Mart Unit</em> you sell.</h1>
   <p class="lead">Get your own referral link. Everyone who joins Tafiki through it stays yours, and every unit they buy, now or later, pays you commission.</p></div>
   <div class="earn"><div><b>${R.commissionPct}%</b><span>commission on every unit</span></div><div><b>${NU(R.bonusUnits)}</b><span>bonus every ${R.bonusEvery} units</span></div><div><b>${NU(R.bonusUnits*2+(R.extraAt100||0))}</b><span>in bonuses per 100 units</span></div></div>
@@ -393,7 +393,7 @@ function pReset(){return pubShell(`<div class="authc"><h2>Choose a new password<
 function pApply(){const s=ST.reg.step,d=ST.reg.d,v=k=>esc(d[k]||'');
  const bar=`<div class="steps" aria-label="Step ${s} of 3">${[1,2,3].map(i=>`<span class="${i<=s?'on':''}"></span>`).join('')}</div>`;
  let body='';
- if(s===1)body=`<h2>Become a Tafiki marketer</h2><p class="sub">Step 1 of 3 · About you</p>
+ if(s===1)body=`<h2>Become a Company Marketing Executive</h2><p class="sub">Step 1 of 3 · About you</p>
   <div class="row2"><div class="field"><label for="a-f">First name</label><input class="input" id="a-f" value="${v('firstName')}" autocomplete="given-name" required></div><div class="field"><label for="a-l">Last name</label><input class="input" id="a-l" value="${v('lastName')}" autocomplete="family-name" required></div></div>
   <div class="field"><label for="a-e">Email</label><input class="input" id="a-e" type="email" value="${v('email')}" autocomplete="email" required></div>
   <div class="field"><label for="a-p">Phone (WhatsApp)</label><input class="input" id="a-p" type="tel" value="${v('phone')}" autocomplete="tel" required></div>
@@ -408,11 +408,16 @@ function pApply(){const s=ST.reg.step,d=ST.reg.d,v=k=>esc(d[k]||'');
   <div style="display:flex;gap:10px"><button type="button" class="btn lt" data-a="back">Back</button><button class="btn pri" style="flex:1">Continue</button></div>`;
  if(s===3)body=`<h2>Secure your account</h2><p class="sub">Step 3 of 3 · Password and terms</p>
   <div class="field"><label for="a-pw">Password</label><input class="input" id="a-pw" type="password" autocomplete="new-password" required><span class="hint">At least 8 characters, with letters and a number.</span></div>
-  <div class="card" style="padding:14px 16px;box-shadow:none;background:var(--gx);font-size:14px;color:var(--ink2)"><b style="color:var(--ink)">Marketer terms in brief</b><br>You earn ${ST.rules.commissionPct}% of the unit capital of every confirmed purchase by members who join through your link (never the ₦50,000 membership fee), plus ${NU(ST.rules.bonusUnits)} for every ${ST.rules.bonusEvery} units sold, as units or cash. You must describe FOODCORE honestly, never promise returns beyond the published terms, and never collect money from buyers: they pay Tafiki directly.</div>
-  <label class="check"><input type="checkbox" id="a-ok"><span>I agree to the marketer terms and will represent FOODCORE honestly.</span></label>
+  <div class="card" style="padding:14px 16px;box-shadow:none;background:var(--gx);font-size:14px;color:var(--ink2)"><b style="color:var(--ink)">CME terms in brief</b><br>You earn ${ST.rules.commissionPct}% of the unit capital of every confirmed purchase by members who join through your link (never the ₦50,000 membership fee), plus ${NU(ST.rules.bonusUnits)} for every ${ST.rules.bonusEvery} units sold, as units or cash. You must describe FOODCORE honestly, never promise returns beyond the published terms, and never collect money from buyers: they pay Tafiki directly.</div>
+  <label class="check"><input type="checkbox" id="a-ok"><span>I agree to the CME terms and will represent FOODCORE honestly.</span></label>
   <div style="display:flex;gap:10px"><button type="button" class="btn lt" data-a="back">Back</button><button class="btn pri" style="flex:1" ${ST.busy?'disabled':''}>Submit application</button></div>`;
  return pubShell(`<div class="authc"><div class="tabs" role="tablist"><a href="#apply" class="on" role="tab" aria-selected="true">Apply</a><a href="#signin" role="tab">Sign in</a></div>${bar}<form class="stack" data-f="apply">${ST.err?`<div class="err">${esc(ST.err)}</div>`:''}${body}</form></div>`);}
 
+/* ---------- identity (Smile ID): the same NIN and selfie check members take ---------- */
+function idCard(m,tight){const st=m.idCheck||'none';
+ if(st==='verified')return `<div class="bank" style="margin-top:${tight?12:18}px"><div class="ic" style="background:#E4F2D6;color:#1D4107">${ic('check')||'✓'}</div><div><b>Identity verified</b><div class="hint">Checked by Smile ID. Nothing more is needed.</div></div></div>`;
+ const txt=st==='review'?['Your identity check is being reviewed','Smile ID could not confirm every detail automatically, so our team is checking it by hand. You can also try again.','Try again']:st==='pending'?['Finish your identity check','You opened the check but we have no result yet. If you completed it, the result arrives within a minute or two.','Open the check again']:['Verify your identity','Type your NIN and take a selfie. It takes about two minutes and is checked securely by Smile ID. No card photo is needed.','Verify my identity'];
+ return `<section class="card pad" style="margin-top:${tight?12:18}px;text-align:left"><div class="sec-h" style="margin:0 0 6px"><h2>${txt[0]}</h2></div><p style="color:var(--ink3);margin:0 0 14px">${txt[1]}</p><button class="btn dk" data-a="kyc">${txt[2]}</button><div class="hint" style="margin-top:10px">Tafiki does not keep your NIN.</div></section>`;}
 /* ---------- pending ---------- */
 function pPending(){const m=ST.D.marketer;
  return `${LIVE?'':'<div class="demo"><b>Preview</b> · this is what an applicant sees before approval. <a href="#" data-a="demoApprove">See the approved portal</a></div>'}
@@ -420,7 +425,7 @@ function pPending(){const m=ST.D.marketer;
  <div class="pend"><div class="card"><div class="badge">${ic('clock')}</div><h1 style="font-size:28px">Thanks, ${esc(m.name.split(' ')[0])}. Your application is under review.</h1>
  <p style="color:var(--ink3);margin:8px 0 0">A member of our team will call you on <b style="color:var(--ink)">${esc(m.phone)}</b>, then approve your account. This usually takes up to 2 working days.</p>
  <div class="tl"><div class="ok"><i>✓</i><span><b>Application received</b><small>${fd(m.createdAt)}</small></span></div><div class="now"><i>2</i><span><b>Call with the Tafiki team</b><small>We confirm your details and walk you through FOODCORE Mart Units.</small></span></div><div><i>3</i><span><b>Your link goes live</b><small>Your code <b class="num" style="color:var(--ink)">${esc(m.code)}</b> is reserved for you.</small></span></div></div>
- <div class="bank"><div class="ic">${ic('mail')}</div><div><b>We email you the moment you are approved.</b><div class="hint">Questions? Write to info@tafiki.com</div></div></div></div></div>`;}
+ ${idCard(m,true)}<div class="bank"><div class="ic">${ic('mail')}</div><div><b>We email you the moment you are approved.</b><div class="hint">Questions? Write to info@tafiki.com</div></div></div></div></div>`;}
 
 /* ---------- signed-in app ---------- */
 const PAGES=[['overview','Overview','home'],['refer','Refer and earn','share'],['referrals','My members','users'],['commissions','Commissions','coins'],['bonuses','Bonuses','gift'],['payouts','Payouts','wallet'],['profile','Profile','user']];
@@ -462,13 +467,13 @@ function pOverview(){const m=ST.D.marketer,t=ST.D.totals;
  ${linkCard()}${kpis()}${rfPromo()}
  <div class="grid2"><section class="card pad"><div class="sec-h"><div><h2>Bonus progress</h2><p>${NU(ST.D.rules.bonusUnits)} for every ${ST.D.rules.bonusEvery} units sold, as units or cash</p></div><a href="#bonuses" style="font-weight:700;font-size:14px">Bonuses</a></div><div class="prog">${ring()}<div class="miles">${milestones(3)}</div></div></section>
  ${calcCard()}</div>${feed()}`);}
-/* Refer and earn: the member portal's referral template, with the marketer's commission and unit bonus */
+/* Refer and earn: the member portal's referral template, with the CME's commission and unit bonus */
 function rfPromo(){const t=ST.D.totals,R=ST.D.rules;
  return `<a class="rf-promo" href="#refer"><span class="rf-pi">${ic('gift')}</span><span class="rf-pt"><b>Invite people, earn ${R.commissionPct}% on every unit</b><small>${t.available?N(t.available)+' ready to pay out · ':''}Plus ${NU(R.bonusUnits)} for every ${R.bonusEvery} units sold</small></span><span class="rf-pc">${ic('chev')}</span></a>`;}
 function pRefer(){const D=ST.D,m=D.marketer,t=D.totals,R=D.rules,L=D.members;
  const shareTxt='Co-own a FOODCORE Mart with me. Buy FOODCORE Mart Units on Tafiki and share in the profits every 90 days. Join here: '+m.link;
  return shell('refer',`${head('Refer and earn','Share your link. Every unit your members buy earns you commission.')}
- <div class="rfw"><div class="rf-hero"><div class="rf-top"><span>Your marketer commission</span><img src="${LOGO_LIGHT}" alt="Tafiki"></div>
+ <div class="rfw"><div class="rf-hero"><div class="rf-top"><span>Your CME commission</span><img src="${LOGO_LIGHT}" alt="Tafiki"></div>
   <div class="rf-big"><b>${R.commissionPct}%</b><p>of every unit your members buy, now or later, plus ${NU(R.bonusUnits)} for every ${R.bonusEvery} units sold.</p></div>
   <div class="rf-link"><div class="rf-lt"><small>Your referral link</small><b>${esc(m.link.replace(/^https?:\/\//,''))}</b></div><button class="rf-cp" data-a="copy" aria-label="Copy your referral link">${ic('copy')}<span>Copy</span></button></div>
   <div class="rf-acts"><span class="rf-btns"><button class="rf-btn" data-a="share">${ic('share')}Share link</button><a class="rf-btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareTxt)}">${ic('wa')}WhatsApp</a><button class="rf-btn" data-a="qr">${ic('qr')}QR code</button></span><span class="rf-code">Code <b>${esc(m.code)}</b></span></div></div>
@@ -479,7 +484,7 @@ function pRefer(){const D=ST.D,m=D.marketer,t=D.totals,R=D.rules,L=D.members;
  ${L.length?`<div class="card rf-list">${L.map(x=>{const s=x.units?['s2','Bought '+NU(x.units)]:['s0','Signed up'];return `<div class="rf-row"><i class="rf-av">${esc(ini(x.name))}</i><div class="rf-who"><b>${esc(x.name)}</b><small>Joined ${fd(x.joinedAt)}</small><small>${x.purchase?'Bought '+N(x.purchase)+' in units':'No purchase yet'}</small></div><div class="rf-amt"><b class="num">${x.commission?'+'+N(x.commission):'—'}</b><em class="${s[0]}">${s[1]}</em></div></div>`;}).join('')}</div>`:`<div class="card">${empty('users','No referrals yet','Share your link. People who sign up with it show here.')}</div>`}
  <p class="rf-fine">Your commission is ${R.commissionPct}% of the unit capital in every confirmed purchase by a member who joined through your link. The yearly ₦50,000 membership fee is not counted. Commission is available to pay out as soon as the member’s payment is confirmed. Unit bonuses are taken as units or as their cash value from Bonuses.</p></div>`);}
 /* My members: every member who joined through the link, with full contact details and where each one is,
-   so the marketer can follow up: paid · selected units but not paid · not selected units yet */
+   so the CME can follow up: paid · selected units but not paid · not selected units yet */
 const STG={paid:['ok','Bought and paid'],selected:['wait','Selected, not paid'],joined:['off','Not selected units yet']};
 const SKS={paid:['ok','Paid'],awaiting:['wait','Awaiting payment'],review:['paid','Payment being confirmed'],lapsed:['bad','Checkout expired'],cancelled:['off','Cancelled']};
 const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='234'+d.slice(1);return d;};
@@ -489,16 +494,16 @@ function nextStep(x){const s=x.stakes||[],aw=s.find(k=>k.status==='awaiting'),rv
  if(rv)return ['paid',`Payment for ${esc(rv.ref)} is with Tafiki Finance. Nothing to do yet.`];
  if(x.stage==='paid')return ['ok',`Thank ${esc(x.name.split(' ')[0])} and ask about adding units in another mart.`];
  if(lp)return ['bad',`The checkout for ${esc(lp.ref)} expired. Help them select units again.`];
- return ['off',`Help ${esc(x.name.split(' ')[0])} choose units. One unit is ${N(ST.D.rules.unitPrice)}.`+(x.verified?'':' Their identity check is not finished yet.')];}
+ return ['off',`Help ${esc(x.name.split(' ')[0])} choose units. One unit is ${N(ST.D.rules.unitPrice)}.`];}
 function waText(x){const me=ST.D.marketer.name.split(' ')[0],f=x.name.split(' ')[0],s=x.stakes||[],aw=s.find(k=>k.status==='awaiting'),lp=s.find(k=>k.status==='lapsed');
  if(aw)return `Hello ${f}, it's ${me} from Tafiki. Your FOODCORE stake ${aw.ref} for ${NU(aw.units)} (${N(aw.amount)}) is reserved${aw.payBy?' until '+fd(aw.payBy):''}. Do you need any help completing the payment?`;
  if(x.stage==='paid')return `Hello ${f}, it's ${me} from Tafiki. Thank you for co-owning a FOODCORE Mart. Let me know if you would like to add units in another mart.`;
  if(lp)return `Hello ${f}, it's ${me} from Tafiki. Your reservation for ${lp.ref} expired before payment. Would you like me to help you select units again?`;
  return `Hello ${f}, it's ${me} from Tafiki. Thank you for joining FOODCORE. Can I help you choose your FOODCORE Mart Units? You can start from one unit (${N(ST.D.rules.unitPrice)}).`;}
-function mRow(x){const st=STG[x.stage]||STG.joined,ns=nextStep(x),q=[x.name,x.phone,x.email,x.city].join(' ').toLowerCase();
+function mRow(x){const st=STG[x.stage]||STG.joined,ns=nextStep(x),q=[x.name,x.phone,x.email].join(' ').toLowerCase();
  return `<article class="mrow" data-stage="${x.stage}" data-q="${esc(q)}">
-  <div class="mtop"><span class="av">${esc(ini(x.name))}</span><div class="mwho"><b>${esc(x.name)}</b><small>${esc(x.phone||'')} · ${esc(x.email||'')}${x.city?' · '+esc(x.city):''}</small></div><span class="chip ${st[0]}">${st[1]}</span></div>
-  <div class="mfacts"><div><small>Joined</small><b>${fd(x.joinedAt)}</b></div><div><small>Paid</small><b class="num">${x.unitsPaid?NU(x.unitsPaid)+' · '+N(x.amountPaid):'—'}</b></div><div><small>Waiting to be paid</small><b class="num">${x.unitsOpen?NU(x.unitsOpen)+' · '+N(x.amountOpen):'—'}</b></div><div><small>Identity check</small><b>${x.verified?'Verified':x.idCheck==='rejected'?'Not passed':'Not finished'}</b></div><div><small>Last activity</small><b>${fd(x.lastActivity)}</b></div><div><small>Your commission</small><b class="num" style="color:var(--g2)">${x.commission?N(x.commission):'—'}</b></div></div>
+  <div class="mtop"><span class="av">${esc(ini(x.name))}</span><div class="mwho"><b>${esc(x.name)}</b><small>${esc(x.phone||'')} · ${esc(x.email||'')}</small></div><span class="chip ${st[0]}">${st[1]}</span></div>
+  <div class="mfacts"><div><small>Joined</small><b>${fd(x.joinedAt)}</b></div><div><small>Paid</small><b class="num">${x.unitsPaid?NU(x.unitsPaid)+' · '+N(x.amountPaid):'—'}</b></div><div><small>Waiting to be paid</small><b class="num">${x.unitsOpen?NU(x.unitsOpen)+' · '+N(x.amountOpen):'—'}</b></div><div><small>Last activity</small><b>${fd(x.lastActivity)}</b></div><div><small>Your commission</small><b class="num" style="color:var(--g2)">${x.commission?N(x.commission):'—'}</b></div></div>
   <div class="mnext ${ns[0]}">${ic('clock')}<span>${ns[1]}</span></div>
   <div class="macts"><a class="btn dk sm" href="tel:${esc(telNum(x.phone))}">Call ${esc(x.phone||'')}</a><a class="btn lt sm" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(x.phone))}?text=${encodeURIComponent(waText(x))}">${ic('wa')}WhatsApp</a><a class="btn lt sm" href="mailto:${esc(x.email)}">${ic('mail')}Email</a></div>
   ${x.stakes&&x.stakes.length?`<details class="mst"><summary>${x.stakes.length} stake${x.stakes.length===1?'':'s'}</summary><div class="tw"><table class="t" style="min-width:600px"><thead><tr><th scope="col" style="width:14%">Stake</th><th scope="col" style="width:22%">FOODCORE Mart</th><th scope="col" class="r" style="width:10%">Units</th><th scope="col" class="r" style="width:16%">Amount</th><th scope="col" style="width:20%">Status</th><th scope="col" style="width:18%">Dates</th></tr></thead><tbody>${x.stakes.map(k=>{const c=SKS[k.status]||['off',k.status];return `<tr><td class="num">${esc(k.ref)}</td><td>${esc(k.mart)}</td><td class="r num">${k.units}</td><td class="r num">${N(k.amount)}</td><td><span class="chip ${c[0]}">${c[1]}</span></td><td><span class="hint">Selected ${fd(k.selectedAt)}${k.paidAt?'<br>Paid '+fd(k.paidAt):k.payBy?'<br>Pay by '+fd(k.payBy):''}</span></td></tr>`;}).join('')}</tbody></table></div></details>`:''}</article>`;}
@@ -508,7 +513,7 @@ function pReferrals(){const L=ST.D.members,t=ST.D.totals,f=ST.mf||'all';
  const tile=(k,label,v,sub)=>`<button class="ftile ${f===k?'on':''}" data-a="mfilter" data-v="${k}" aria-pressed="${f===k}"><small>${label}</small><b class="num">${v}</b><span>${sub}</span></button>`;
  return shell('referrals',`${head('My members','Everyone who joined Tafiki through your link. Follow up and track each one.',L.length?`<button class="btn lt" data-a="csv">${ic('copy')}Download list (CSV)</button>`:'')}
  ${L.length?`<div class="ftiles">${tile('all','All members',cnt.all,'joined through your link')}${tile('paid','Bought and paid',cnt.paid,N(L.reduce((a,x)=>a+x.amountPaid,0))+' paid')}${tile('selected','Selected, not paid',cnt.selected,N(owed)+' waiting')}${tile('joined','Not selected units yet',cnt.joined,'need help choosing')}</div>
- <div class="msearch"><label class="sr" for="mq">Search members</label>${ic('users')}<input class="input" id="mq" placeholder="Search by name, phone, email or city" data-in="mq" autocomplete="off"></div>
+ <div class="msearch"><label class="sr" for="mq">Search members</label>${ic('users')}<input class="input" id="mq" placeholder="Search by name, phone or email" data-in="mq" autocomplete="off"></div>
  <div class="mlist" id="mlist">${L.map(mRow).join('')}<div class="empty" id="mnone" hidden>${ic('users')}<b>No members match</b>Try another filter or search.</div></div>`
  :`<section class="card">${empty('users','No members yet','People who register through your link show here, with their contact details and progress.')}</section>`}
  <p class="hint">Keep members’ details private. Use them only to help members with their FOODCORE units, and never share them.</p>`);}
@@ -542,13 +547,13 @@ function pProfile(){const m=ST.D.marketer;
  <div class="sec-h" style="margin:8px 0 0"><h2>Bank account</h2></div>
  <div class="field"><label for="p-bn">Bank</label><input class="input" id="p-bn" value="${esc(m.bank?m.bank.name:'')}"></div>
  <div class="row2"><div class="field"><label for="p-ba">Account number</label><input class="input" id="p-ba" inputmode="numeric" maxlength="10" placeholder="${m.bank?'···· '+esc(m.bank.accountLast4):''}"></div><div class="field"><label for="p-bm">Account name</label><input class="input" id="p-bm" value="${esc(m.bank?m.bank.accountName:'')}"></div></div>
- <span class="hint">Leave the account number empty to keep your current bank account.</span>
+ <span class="hint">Leave the account number empty to keep your current bank account. To change it, we email you a 6-digit code first.</span>
  <button class="btn dk">Save changes</button></form></section>
- <section class="card pad"><form class="stack" data-f="password"><div class="sec-h" style="margin:0"><h2>Change password</h2></div>
+ <div>${idCard(m,true).replace('margin-top:12px','margin-top:0;margin-bottom:16px')}<section class="card pad"><form class="stack" data-f="password"><div class="sec-h" style="margin:0"><h2>Change password</h2></div>
  <div class="field"><label for="pw-c">Current password</label><input class="input" id="pw-c" type="password" autocomplete="current-password"></div>
  <div class="field"><label for="pw-n">New password</label><input class="input" id="pw-n" type="password" autocomplete="new-password"></div>
  <button class="btn lt">Update password</button>
- <div class="bank" style="margin-top:8px"><div class="ic">${ic('lock')}</div><div><b>Marketer code ${esc(m.code)}</b><div class="hint">Joined ${fd(m.createdAt)}. Questions: info@tafiki.com</div></div></div></form></section></div>`);}
+ <div class="bank" style="margin-top:8px"><div class="ic">${ic('lock')}</div><div><b>CME code ${esc(m.code)}</b><div class="hint">Joined ${fd(m.createdAt)}. Questions: info@tafiki.com</div></div></div></form></section></div></div>`);}
 
 function render(){const r=route().split('?')[0];
  let h;
@@ -564,17 +569,18 @@ const val=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
 async function act(fn,okMsg){if(ST.busy)return;ST.busy=true;ST.err='';try{await fn();if(okMsg)toast(okMsg);}catch(e){ST.err=e.message;if(ST.D)toast(e.message);}ST.busy=false;render();}
 const F={
  signin:()=>act(async()=>{const e=val('si-e'),p=val('si-p');if(LIVE)setD(await api('/api/marketers/auth/login',{method:'POST',body:{email:e,password:p}}));else{if(!e||!p)throw new Error('Enter your email and password.');setD(demoData('active'));}location.hash='#overview';}),
- forgot:()=>act(async()=>{if(LIVE)await api('/api/marketers/auth/password/forgot',{method:'POST',body:{email:val('fg-e')}});ST.errOk=true;throw new Error('If that email has a marketer account, a reset link is on its way.');}),
+ forgot:()=>act(async()=>{if(LIVE)await api('/api/marketers/auth/password/forgot',{method:'POST',body:{email:val('fg-e')}});ST.errOk=true;throw new Error('If that email has a CME account, a reset link is on its way.');}),
  reset:()=>act(async()=>{if(val('rs-1')!==val('rs-2'))throw new Error('The passwords do not match.');const t=(route().split('token=')[1]||'').split('&')[0];if(LIVE)await api('/api/marketers/auth/password/reset',{method:'POST',body:{token:t,password:val('rs-1')}});location.hash='#signin';},'Password saved. You can sign in now.'),
  apply:()=>act(async()=>{const d=ST.reg.d,s=ST.reg.step;
   if(s===1){Object.assign(d,{firstName:val('a-f'),lastName:val('a-l'),email:val('a-e'),phone:val('a-p'),city:val('a-c'),state:val('a-s'),how:val('a-h')});if(!d.firstName||!d.lastName)throw new Error('Enter your first and last name.');if(!/^\S+@\S+\.\S+$/.test(d.email))throw new Error('Enter a valid email address.');if(d.phone.replace(/\D/g,'').length<10)throw new Error('Enter a valid phone number.');ST.reg.step=2;return;}
   if(s===2){Object.assign(d,{bankName:val('a-bn'),bankAccount:val('a-ba'),bankAccountName:val('a-bm')});if(d.bankAccount&&!/^\d{10}$/.test(d.bankAccount))throw new Error('Enter the 10-digit account number, or leave the bank details empty for now.');ST.reg.step=3;return;}
-  const pw=val('a-pw');if(pw.length<8||!/\d/.test(pw)||!/[A-Za-z]/.test(pw))throw new Error('Choose a password of at least 8 characters with letters and a number.');if(!document.getElementById('a-ok').checked)throw new Error('Tick the box to agree to the marketer terms.');
+  const pw=val('a-pw');if(pw.length<8||!/\d/.test(pw)||!/[A-Za-z]/.test(pw))throw new Error('Choose a password of at least 8 characters with letters and a number.');if(!document.getElementById('a-ok').checked)throw new Error('Tick the box to agree to the CME terms.');
   const body={firstName:d.firstName,lastName:d.lastName,email:d.email,phone:d.phone,city:d.city||undefined,state:d.state||undefined,how:d.how||undefined,password:pw,agreeTerms:true,photo:ST.reg.photo||undefined};
   if(d.bankName&&d.bankAccount&&d.bankAccountName)body.bank={name:d.bankName,account:d.bankAccount,accountName:d.bankAccountName};
   if(LIVE)setD(await api('/api/marketers/auth/register',{method:'POST',body}));else{const x=demoData('pending');x.marketer.name=d.firstName+' '+d.lastName;x.marketer.phone=d.phone;x.marketer.createdAt=new Date().toISOString();setD(x);}
   ST.photo=ST.reg.photo;ST.reg={step:1,d:{}};location.hash='#overview';}),
- profile:()=>act(async()=>{const body={phone:val('p-p'),city:val('p-c'),state:val('p-s')};if(val('p-ba')){if(!/^\d{10}$/.test(val('p-ba')))throw new Error('Enter the 10-digit account number.');body.bank={name:val('p-bn'),account:val('p-ba'),accountName:val('p-bm')};}
+ profile:()=>act(async()=>{const body={phone:val('p-p'),city:val('p-c'),state:val('p-s')};if(val('p-ba')){if(!/^\d{10}$/.test(val('p-ba')))throw new Error('Enter the 10-digit account number.');body.bank={name:val('p-bn'),account:val('p-ba'),accountName:val('p-bm')};if(body.bank.name.length<2||body.bank.accountName.length<3)throw new Error('Enter the bank and the account name.');
+   if(LIVE){const r=await api('/api/marketers/me/bank/code',{method:'POST'});const code=prompt('To protect your payouts, we emailed a 6-digit code to '+r.sentTo+'. Enter it here to save the new bank account:');if(!code)throw new Error('Bank account not changed. Your other details were not saved either; save again when you have the code.');body.code=code.trim();}}
   if(LIVE)setD(await api('/api/marketers/me',{method:'PATCH',body}));else{const m=ST.D.marketer;Object.assign(m,{phone:body.phone,city:body.city,state:body.state});if(body.bank)m.bank={name:body.bank.name,accountLast4:body.bank.account.slice(-4),accountName:body.bank.accountName};}},'Profile saved.'),
  password:()=>act(async()=>{if(LIVE)await api('/api/marketers/me/password',{method:'POST',body:{current:val('pw-c'),password:val('pw-n')}});else if(val('pw-n').length<8)throw new Error('Use at least 8 characters with letters and a number.');},'Password updated.'),
 };
@@ -586,8 +592,8 @@ const A={
   if(window.QRCode)draw();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=draw;s.onerror=()=>{document.getElementById('qrbox').textContent='The QR code could not load. Check your connection.';};document.head.appendChild(s);}},
  share:()=>{const l=ST.D.marketer.link;if(navigator.share)navigator.share({title:'Join me on Tafiki',text:'Co-own a FOODCORE Mart and earn every quarter. Join with my link:',url:l}).catch(()=>{});else A.copy();},
  mfilter:(el)=>{ST.mf=el.dataset.v;document.querySelectorAll('.ftile').forEach(b=>{const on=b.dataset.v===ST.mf;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});mApply();},
- csv:()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',rows=[['Name','Phone','Email','City','Joined','Stage','Identity check','Units paid','Amount paid','Units waiting','Amount waiting','Last activity','Your commission','Stakes']];
-  ST.D.members.forEach(x=>rows.push([x.name,x.phone,x.email,x.city,fd(x.joinedAt),(STG[x.stage]||STG.joined)[1],x.verified?'Verified':'Not finished',x.unitsPaid,x.amountPaid,x.unitsOpen,x.amountOpen,fd(x.lastActivity),x.commission,(x.stakes||[]).map(k=>k.ref+' '+k.units+' units '+(SKS[k.status]||[0,k.status])[1]).join('; ')]));
+ csv:()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',rows=[['Name','Phone','Email','Joined','Stage','Units paid','Amount paid','Units waiting','Amount waiting','Last activity','Your commission','Stakes']];
+  ST.D.members.forEach(x=>rows.push([x.name,x.phone,x.email,fd(x.joinedAt),(STG[x.stage]||STG.joined)[1],x.unitsPaid,x.amountPaid,x.unitsOpen,x.amountOpen,fd(x.lastActivity),x.commission,(x.stakes||[]).map(k=>k.ref+' '+k.units+' units '+(SKS[k.status]||[0,k.status])[1]).join('; ')]));
   const csv=rows.map(r=>r.map(q).join(',')).join('\n');try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='tafiki-members-'+ST.D.marketer.code+'.csv';document.body.appendChild(a);a.click();a.remove();toast('Member list downloaded.');}catch(e){navigator.clipboard.writeText(csv).then(()=>toast('Member list copied.'),()=>toast('Could not download the list.'));}},
  qrclose:()=>{const m=document.querySelector('.modal');if(m)m.remove();},
  qrsave:()=>{const c=document.querySelector('#qrbox canvas'),i=document.querySelector('#qrbox img');const src=c?c.toDataURL('image/png'):i&&i.src;if(!src)return;const a=document.createElement('a');a.href=src;a.download='tafiki-'+ST.D.marketer.code+'-qr.png';a.click();},
@@ -597,6 +603,7 @@ const A={
  logout:()=>act(async()=>{if(LIVE)await api('/api/marketers/auth/logout',{method:'POST'});ST.D=null;ST.photo=null;location.hash='#signin';}),
  demoApprove:()=>{ST.D.marketer.status='active';location.hash='#overview';render();},
  demoPending:()=>{ST.D.marketer.status='pending';render();},
+ kyc:()=>act(async()=>{if(LIVE){const r=await api('/api/marketers/me/kyc/start',{method:'POST'});location.href=r.link;}else ST.D.marketer.idCheck='verified';},LIVE?'Opening the secure check…':'Identity verified (preview).'),
 };
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;e.preventDefault();const f=A[a.dataset.a];if(f)f(a);});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();F[f.dataset.f]&&F[f.dataset.f]();});
@@ -605,6 +612,10 @@ document.addEventListener('input',e=>{if(e.target.dataset.in==='mq'){ST.mq=e.tar
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.photo||!t.files[0])return;try{const d=await photoFrom(t.files[0]);if(t.dataset.photo==='reg'){ST.reg.photo=d;render();}else{if(LIVE)setD(await api('/api/marketers/me',{method:'PATCH',body:{photo:d}}));ST.photo=d;render();toast('Photo updated.');}}catch(x){toast(x.message);}});
 window.addEventListener('hashchange',()=>{ST.err='';ST.errOk=false;render();window.scrollTo(0,0);});
 boot();
+/* back from the Smile ID check: thank them, tidy the address, and pick the result up when it arrives */
+if(/[?&]kyc-done/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
+ setTimeout(()=>toast('Thank you. Smile ID is checking your details now.'),900);
+ if(LIVE)[6000,20000,45000].forEach(ms=>setTimeout(async()=>{try{if(ST.D&&ST.D.marketer.idCheck!=='verified'){setD(await api('/api/marketers/me'));render();}}catch(e){}},ms));}
 })();
 </script>
 </body>

@@ -131,7 +131,7 @@ async function markPaymentSuccess(payment, { channel, raw, by, mustWin } = {}) {
     cta: certNo ? { label: 'Download my certificate', url: K.link('me-slots') } : { label: 'View my stake', url: K.link('me-slots') } });
   await require('./alerts').purchased(u, h, pkg, payment);
   try { await require('./referrals').onPaid(u, h, payment, stakePart); } catch (e) { console.error(e); } // referral bonus on a referred member's first purchase
-  try { await require('./marketers').onPaid(u, h, payment, stakePart); } catch (e) { console.error(e); } // marketer commission on every purchase by a member who joined through a marketer
+  try { await require('./marketers').onPaid(u, h, payment, stakePart); } catch (e) { console.error(e); } // marketer commission on every purchase by a member who joined through a CME
   const res = after || await settle(h.id, actor);
   if (Number(payment.fee_amount) > 0) await onKycVerified(u.id, actor); // stakes that were waiting for this year's membership fee
   return res;
