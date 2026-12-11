@@ -161,7 +161,7 @@ test('identity: a marketer takes the same Smile ID check (NIN and selfie); a pas
     const [a, m] = await apply('id1-cme@example.com'); assert.equal(m.idCheck, 'none');
     assert.equal((await agent(app).post('/api/marketers/me/kyc/start').send({})).status, 401);
     const st = await a.post('/api/marketers/me/kyc/start').send({}); assert.equal(st.status, 200, JSON.stringify(st.body)); assert.match(st.body.link, /own-1$/);
-    const sent = asked[0]; assert.deepEqual(sent.id_types.map((i) => i.id_type + ':' + i.verification_method), ['NIN_V2:biometric_kyc'], 'a selfie check only, never the bank-account lookup');
+    const sent = asked[0]; assert.deepEqual(sent.id_types.map((i) => i.id_type + ':' + i.verification_method), ['NIN_V2:biometric_kyc', 'BANK_ACCOUNT:enhanced_kyc'], 'the same two options members get');
     assert.match(sent.redirect_url, /\/cme\/\?kyc-done$/); assert.equal(sent.user_id, m.id);
     assert.equal((await a.get('/api/marketers/me')).body.marketer.idCheck, 'pending');
     // an unsigned callback is refused; a signed pass verifies the marketer and no member record is touched

@@ -293,6 +293,7 @@ textarea.input{min-height:92px;resize:vertical}
 @media (max-width:900px){.pub{grid-template-columns:1fr}.hero{padding-bottom:36px}.nav{max-width:none;flex-basis:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}.nav .logo{margin:4px 10px}.nav a{padding:9px 10px;font-size:14px}.nav .me{display:none}.nav .out{margin-left:auto}}
 @media (max-width:620px){.earn{gap:8px}.earn div{padding:10px 10px;border-radius:12px}.earn b{font-size:19px}.earn span{font-size:11.5px}.calc .res,.calc2,.bal{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.linkc{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:24px}.authc{padding:22px}}
 </style>
+<script>if(window.top!==window.self&&/[?#&]kyc-done/.test(location.href)){try{parent.postMessage('tfk-kyc-done',location.origin);}catch(e){}document.documentElement.innerHTML='';window.stop&&window.stop();}</script>
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
@@ -413,11 +414,19 @@ function pApply(){const s=ST.reg.step,d=ST.reg.d,v=k=>esc(d[k]||'');
   <div style="display:flex;gap:10px"><button type="button" class="btn lt" data-a="back">Back</button><button class="btn pri" style="flex:1" ${ST.busy?'disabled':''}>Submit application</button></div>`;
  return pubShell(`<div class="authc"><div class="tabs" role="tablist"><a href="#apply" class="on" role="tab" aria-selected="true">Apply</a><a href="#signin" role="tab">Sign in</a></div>${bar}<form class="stack" data-f="apply">${ST.err?`<div class="err">${esc(ST.err)}</div>`:''}${body}</form></div>`);}
 
-/* ---------- identity (Smile ID): the same NIN and selfie check members take ---------- */
+/* The Smile ID screen, the same code the member portal uses: the check opens in a panel over the page */
+function kycFrame(url){kycFrameClose(true);const d=document.createElement('div');d.id='kyc-fr';d.setAttribute('role','dialog');d.setAttribute('aria-label','Identity check');
+ d.innerHTML='<div class="kf-box"><div class="kf-h"><div><b>Verify your identity</b><small>Secure check by Smile ID</small></div><button type="button" class="kf-x" aria-label="Close">×</button></div><div class="kf-b"><div class="kf-load">Opening Smile ID…</div><iframe title="Smile ID identity check" allow="camera *; microphone *; fullscreen *; clipboard-write *; geolocation *" referrerpolicy="origin"></iframe></div><div class="kf-f">Nothing showing, or the camera will not start? <a target="_blank" rel="noopener">Open the check in a new tab</a></div></div>';
+ d.querySelector('iframe').src=url;d.querySelector('a').href=url;d.querySelector('.kf-x').onclick=()=>kycFrameClose();document.body.appendChild(d);document.documentElement.style.overflow='hidden';
+ if(!document.getElementById('kyc-fr-css')){const st=document.createElement('style');st.id='kyc-fr-css';st.textContent='#kyc-fr{position:fixed;inset:0;z-index:10050;background:rgba(15,30,8,.55);display:flex;align-items:center;justify-content:center;padding:18px}#kyc-fr .kf-box{background:#fff;border-radius:20px;width:min(560px,100%);height:min(860px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px -20px rgba(0,0,0,.5)}#kyc-fr .kf-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #E6EDDD}#kyc-fr .kf-h b{display:block;font:700 17px/1.2 Poppins,sans-serif;color:#1D4107}#kyc-fr .kf-h small{color:#6B7A62;font-size:13px}#kyc-fr .kf-x{width:38px;height:38px;border-radius:50%;border:1px solid #DCE6D2;background:#F6F9F1;font-size:22px;line-height:1;color:#1D4107;cursor:pointer}#kyc-fr .kf-b{position:relative;flex:1;min-height:0;background:#F6F9F1}#kyc-fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}#kyc-fr .kf-load{position:absolute;inset:0;display:grid;place-items:center;color:#6B7A62;font-size:15px}#kyc-fr .kf-f{padding:10px 18px;border-top:1px solid #E6EDDD;font-size:13px;color:#6B7A62;text-align:center}#kyc-fr .kf-f a{color:#1D4107;font-weight:600}@media(max-width:600px){#kyc-fr{padding:0}#kyc-fr .kf-box{border-radius:0;width:100%;height:100%}}';document.head.appendChild(st);}}
+function kycFrameClose(quiet){const d=document.getElementById('kyc-fr');if(!d)return;d.remove();document.documentElement.style.overflow='';if(!quiet)kycPoll();}
+function kycPoll(){if(!LIVE)return;[3000,12000,30000,60000].forEach(ms=>setTimeout(async()=>{try{if(ST.D&&ST.D.marketer.idCheck!=='verified'){setD(await api('/api/marketers/me'));if(!document.getElementById('kyc-fr'))render();}}catch(e){}},ms));}
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='tfk-kyc-done'&&document.getElementById('kyc-fr')){kycFrameClose(true);toast('Thank you. Your identity check has been submitted.');kycPoll();}});
+/* ---------- identity (Smile ID): the same check members take, NIN or bank account ---------- */
 function idCard(m,tight){const st=m.idCheck||'none';
  if(st==='verified')return `<div class="bank" style="margin-top:${tight?12:18}px"><div class="ic" style="background:#E4F2D6;color:#1D4107">${ic('check')||'✓'}</div><div><b>Identity verified</b><div class="hint">Checked by Smile ID. Nothing more is needed.</div></div></div>`;
- const txt=st==='review'?['Your identity check is being reviewed','Smile ID could not confirm every detail automatically, so our team is checking it by hand. You can also try again.','Try again']:st==='pending'?['Finish your identity check','You opened the check but we have no result yet. If you completed it, the result arrives within a minute or two.','Open the check again']:['Verify your identity','Type your NIN and take a selfie. It takes about two minutes and is checked securely by Smile ID. No card photo is needed.','Verify my identity'];
- return `<section class="card pad" style="margin-top:${tight?12:18}px;text-align:left"><div class="sec-h" style="margin:0 0 6px"><h2>${txt[0]}</h2></div><p style="color:var(--ink3);margin:0 0 14px">${txt[1]}</p><button class="btn dk" data-a="kyc">${txt[2]}</button><div class="hint" style="margin-top:10px">Tafiki does not keep your NIN.</div></section>`;}
+ const txt=st==='review'?['Your identity check is being reviewed','Smile ID could not confirm every detail automatically, so our team is checking it by hand. You can also try again.','Try again']:st==='pending'?['Finish your identity check','You opened the check but we have no result yet. If you completed it, the result arrives within a minute or two.','Open the check again']:['Verify your identity','Choose your NIN (number and selfie, no card photo) or your bank account number. It takes about two minutes and is checked securely by Smile ID.','Verify my identity'];
+ return `<section class="card pad" style="margin-top:${tight?12:18}px;text-align:left"><div class="sec-h" style="margin:0 0 6px"><h2>${txt[0]}</h2></div><p style="color:var(--ink3);margin:0 0 14px">${txt[1]}</p><button class="btn dk" data-a="kyc">${txt[2]}</button><div class="hint" style="margin-top:10px">Tafiki does not keep your NIN. A bank account check is confirmed by our team.</div></section>`;}
 /* ---------- pending ---------- */
 function pPending(){const m=ST.D.marketer;
  return `${LIVE?'':'<div class="demo"><b>Preview</b> · this is what an applicant sees before approval. <a href="#" data-a="demoApprove">See the approved portal</a></div>'}
@@ -603,7 +612,7 @@ const A={
  logout:()=>act(async()=>{if(LIVE)await api('/api/marketers/auth/logout',{method:'POST'});ST.D=null;ST.photo=null;location.hash='#signin';}),
  demoApprove:()=>{ST.D.marketer.status='active';location.hash='#overview';render();},
  demoPending:()=>{ST.D.marketer.status='pending';render();},
- kyc:()=>act(async()=>{if(LIVE){const r=await api('/api/marketers/me/kyc/start',{method:'POST'});location.href=r.link;}else ST.D.marketer.idCheck='verified';},LIVE?'Opening the secure check…':'Identity verified (preview).'),
+ kyc:()=>act(async()=>{if(LIVE){const r=await api('/api/marketers/me/kyc/start',{method:'POST'});kycFrame(r.link);}else ST.D.marketer.idCheck='verified';},LIVE?'':'Identity verified (preview).'),
 };
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;e.preventDefault();const f=A[a.dataset.a];if(f)f(a);});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();F[f.dataset.f]&&F[f.dataset.f]();});
@@ -612,10 +621,9 @@ document.addEventListener('input',e=>{if(e.target.dataset.in==='mq'){ST.mq=e.tar
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.photo||!t.files[0])return;try{const d=await photoFrom(t.files[0]);if(t.dataset.photo==='reg'){ST.reg.photo=d;render();}else{if(LIVE)setD(await api('/api/marketers/me',{method:'PATCH',body:{photo:d}}));ST.photo=d;render();toast('Photo updated.');}}catch(x){toast(x.message);}});
 window.addEventListener('hashchange',()=>{ST.err='';ST.errOk=false;render();window.scrollTo(0,0);});
 boot();
-/* back from the Smile ID check: thank them, tidy the address, and pick the result up when it arrives */
+/* back from the Smile ID check in this tab (the "open in a new tab" route): thank them, tidy the address, pick the result up */
 if(/[?&]kyc-done/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
- setTimeout(()=>toast('Thank you. Smile ID is checking your details now.'),900);
- if(LIVE)[6000,20000,45000].forEach(ms=>setTimeout(async()=>{try{if(ST.D&&ST.D.marketer.idCheck!=='verified'){setD(await api('/api/marketers/me'));render();}}catch(e){}},ms));}
+ setTimeout(()=>toast('Thank you. Your identity check has been submitted.'),900);kycPoll();}
 })();
 </script>
 </body>

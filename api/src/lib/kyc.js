@@ -167,8 +167,9 @@ async function startMarketer(m) {
   const since = new Date(Date.now() - 24 * 3600e3); const tries = await getDb()('marketer_kyc_checks').where({ marketer_id: m.id }).where('created_at', '>', since).count({ n: '*' }).first();
   if (Number(tries.n) >= 5) throw bad('You have opened the identity check several times today. Please try again tomorrow, or write to info@tafiki.com.', 429);
   const M = require('./marketers');
-  // a selfie check only: a bank-account lookup proves no face, so it is not offered to CMEs
-  return startLink(m, ['NIN_V2', 'NIN_SLIP', 'NIN', 'V_NIN', 'BVN'], { marketer: true, label: 'CME ' + m.code, redirect: M.portalUrl() + '?kyc-done' });
+  // exactly the options members get (SMILE_LINK_ID_TYPES): NIN by Biometric KYC, or a bank account by Enhanced KYC.
+  // As for members, a bank-account result has no face match, so it goes to the team to confirm.
+  return startLink(m, null, { marketer: true, label: 'CME ' + m.code, redirect: M.portalUrl() + '?kyc-done' });
 }
 async function marketerResult(chk, body) {
   const db = getDb(); const e = env(); if (chk.status === 'verified') return chk;
