@@ -131,7 +131,7 @@ async function startCheckout(user, h, method, network) {
           return { type: 'kv', title: 'Your identity check', rows: [['Status', st[0]], ['What it means', st[1]]] }; })()],
       next: ['Transfer the exact amount and use the reference as the narration.', `Tap **I've sent the transfer** on your dashboard within ${hours} hours, or the units are released.`, 'Finance matches it in the escrow account, usually within one working day, and you get a numbered receipt with a PDF copy.'],
       cta: { label: 'Open my stake', url: K.link('me-slots') } });
-    return { method: 'transfer', reference, amount: total, breakdown, escrow, holdUntil: until, holdHours: hours, note: 'Use the reference as the transfer narration, then tap "I have sent the transfer".' };
+    return { method: 'transfer', reference, amount: total, breakdown, escrow: require('../lib/terms').escrowView(escrow), holdUntil: until, holdHours: hours, note: 'Use the reference as the transfer narration, then tap "I have sent the transfer".' };
   }
   await db('holdings').where({ id: h.id }).update({ method: provider === 'flutterwave' ? 'flutterwave' : method === 'any' ? 'card' : method });
   const callbackUrl = `${config.appUrl}/#pay-result?ref=${encodeURIComponent(reference)}`;

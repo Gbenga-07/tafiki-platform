@@ -95,4 +95,9 @@ test('escrow account: a bank logo is saved from the console and reaches the memb
   assert.equal((await fin.put('/api/admin/settings/terms').send({ terms: {}, escrow: { logo: 'data:image/svg+xml;base64,AAAA' } })).status, 400);
   assert.equal((await fin.put('/api/admin/settings/terms').send({ terms: {}, escrow: { logo: '' } })).status, 200);
   assert.equal((await agent(app).get('/api/terms')).body.escrow.logo, '');
+  // the supplied UBA logo shows only while the bank is UBA and nothing else was chosen in the console
+  const S = require('../src/lib/settings'); await S.putSetting('escrow', { bank: 'United Bank for Africa (UBA)', accountNumber: '1032072926', accountName: 'FOODCORE MARTS LIMITED' });
+  assert.match((await agent(app).get('/api/terms')).body.escrow.logo, /^data:image\/jpeg;base64,/);
+  await S.putSetting('escrow', { bank: 'Zenith Bank', accountNumber: '1234567890', accountName: 'X' }); assert.equal((await agent(app).get('/api/terms')).body.escrow.logo, undefined);
+  await S.putSetting('escrow', { bank: 'UBA', accountNumber: '1', accountName: 'X', logo: '' }); assert.equal((await agent(app).get('/api/terms')).body.escrow.logo, '', 'a removed logo stays removed');
 });
