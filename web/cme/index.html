@@ -193,6 +193,31 @@ textarea.input{min-height:92px;resize:vertical}
 .tl i{width:28px;height:28px;border-radius:50%;background:var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:13px;font-weight:800}
 .tl div.ok i{background:var(--g3)}.tl div.now i{background:var(--or)}
 .tl span>b{display:block}.tl small{color:var(--ink3);font-size:14px}
+.tagc{display:inline-flex;align-items:center;gap:11px;align-self:flex-start;padding:8px 16px 8px 8px;border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.2);box-shadow:0 10px 26px -14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tagc .tg-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;color:#1C3D0A;background:linear-gradient(135deg,#F7C08A,#EE8B3A);box-shadow:0 6px 14px -6px rgba(238,139,58,.9)}
+.tagc .tg-ic svg{width:18px;height:18px}
+.tagc .tg-t{display:flex;flex-direction:column;line-height:1.2;text-align:left}
+.tagc small{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#F5B57A}
+.tagc b{font-size:14px;font-weight:600;color:#fff;letter-spacing:.005em}
+.authc{max-width:430px;padding:22px 22px 24px;border-radius:22px}
+.authc .tabs{padding:3px;margin-bottom:16px;border-radius:11px}.authc .tabs a{padding:8px;font-size:14px;border-radius:9px}
+.authc .steps{gap:6px;margin:0 0 14px}.authc .steps span{height:4px}
+.authc h2{font-size:20px;line-height:1.2;margin-bottom:2px;letter-spacing:-.01em}
+.authc .sub{margin:0 0 14px;font-size:13.5px}
+.authc .stack{gap:10px}
+.authc .field{gap:4px}
+.authc .field label,.authc .field>span{font-size:12.5px!important;font-weight:600;color:var(--ink3)!important;letter-spacing:.01em}
+.authc .input{min-height:42px;padding:8px 12px;border-radius:11px;background:#F8FAF5;border-color:#DFE6D7;font-size:16px}
+.authc .input:focus{background:#fff;border-color:#3E7A16;box-shadow:0 0 0 3px rgba(120,190,32,.2)}
+.authc select.input{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%234F5E47' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+.authc textarea.input{min-height:68px}.authc .input::placeholder{font-size:14px;color:#9AA694}
+.authc .row2{grid-template-columns:1fr 1fr!important;gap:10px}
+.authc .btn{min-height:44px;border-radius:12px;font-size:15px}
+.authc .hint{font-size:12.5px}
+.authc .photo .ph{width:54px;height:66px}
+.authc .tcbox{max-height:230px;padding:14px 15px}.authc .tcx{font-size:13.5px}
+.authc .check{font-size:13.5px}
+select.input{cursor:pointer}
 .tcbox{border:1px solid #DCE4D2;border-radius:14px;background:#fff;max-height:300px;overflow:auto;padding:16px 18px;margin-top:8px;-webkit-overflow-scrolling:touch}.tcbox:focus{outline:2px solid #78BE20;outline-offset:2px}.tcx{font-size:14px;line-height:1.6;color:var(--ink2,#3A4633);text-align:left}.tcx h3{font-size:18px;margin:0 0 2px;color:var(--ink,#14210C)}.tcx h4{font-size:15px;margin:18px 0 4px;color:var(--ink,#14210C)}.tcx p{margin:6px 0}.tcx .tcv,.tcx .tcend{color:#6B7A62;font-size:13px}.tcx .tcend{margin-top:18px;text-align:center}.check input:disabled+span{opacity:.55}
 .modal{position:fixed;inset:0;background:rgba(15,25,8,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
 .modal .box{background:#fff;border-radius:22px;padding:26px;max-width:420px;width:100%;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.3)}
@@ -372,7 +397,7 @@ function heroCalc(){const R=ST.rules,u=ST.heroU,c=u*R.unitPrice*R.commissionPct/
 function pubShell(inner){const R=ST.rules;
  return `${LIVE?'':'<div class="demo"><b>Preview</b> · sample data. Any email and password signs you in.</div>'}<div class="pub">
  <section class="hero" aria-label="About the Company Marketing Executive programme"><img class="logo" src="${LOGO_LIGHT}" alt="Tafiki">
-  <span class="tag"><i></i>FOODCORE MARTS · COMPANY MARKETING EXECUTIVE PROGRAMME</span>
+  <div class="tagc"><span class="tg-ic">${ic('users')}</span><span class="tg-t"><small>FOODCORE MARTS</small><b>Company Marketing Executive Programme</b></span></div>
   <div style="display:flex;flex-direction:column;gap:16px"><h1>Earn on every <em>FOODCORE Mart Unit</em> you sell.</h1>
   <p class="lead">Get your own referral link. Everyone who joins Tafiki through it stays yours, and every unit they buy, now or later, pays you commission.</p></div>
   <div class="earn"><div><b>${R.commissionPct}%</b><span>commission on every unit</span></div><div><b>${NU(R.bonusUnits)}</b><span>bonus every ${R.bonusEvery} units</span></div><div><b>${NU(R.bonusUnits*2+(R.extraAt100||0))}</b><span>in bonuses per 100 units</span></div></div>
@@ -403,7 +428,7 @@ function pApply(){const s=ST.reg.step,d=ST.reg.d,v=k=>esc(d[k]||'');
   <div class="field"><label for="a-h">How will you find buyers?</label><textarea class="input" id="a-h" placeholder="For example: my church, office colleagues, market associations, WhatsApp groups">${v('how')}</textarea></div>
   <button class="btn pri">Continue</button>`;
  if(s===2)body=`<h2>Payment details</h2><p class="sub">Step 2 of 3 · Where we pay your commission</p>
-  <div class="field"><label for="a-bn">Bank</label><input class="input" id="a-bn" value="${v('bankName')}" placeholder="e.g. GTBank"></div>
+  <div class="field"><label for="a-bn">Bank</label>${bankSelect('a-bn',d.bankName)}</div>
   <div class="row2"><div class="field"><label for="a-ba">Account number</label><input class="input" id="a-ba" inputmode="numeric" maxlength="10" value="${v('bankAccount')}"></div><div class="field"><label for="a-bm">Account name</label><input class="input" id="a-bm" value="${v('bankAccountName')}"></div></div>
   <p class="hint" style="margin:-4px 0 0">You can add these later from your profile. They are needed before your first payout.</p>
   <div class="field"><span style="font-size:14px;font-weight:600;color:var(--ink2)">Passport photograph</span><div class="photo"><div class="ph">${ST.reg.photo?`<img src="${ST.reg.photo}" alt="Your photograph">`:'No photo'}</div><div><label class="btn lt sm" for="a-ph">${ic('cam')}Choose photo</label><input class="sr" id="a-ph" type="file" accept="image/*" data-photo="reg"><p class="hint" style="margin:6px 0 0">A clear photo of your face helps us verify you.</p></div></div></div>
@@ -416,6 +441,11 @@ function pApply(){const s=ST.reg.step,d=ST.reg.d,v=k=>esc(d[k]||'');
   <div style="display:flex;gap:10px"><button type="button" class="btn lt" data-a="back">Back</button><button class="btn pri" style="flex:1" ${ST.busy?'disabled':''}>Submit application</button></div>`;
  return pubShell(`<div class="authc"><div class="tabs" role="tablist"><a href="#apply" class="on" role="tab" aria-selected="true">Apply</a><a href="#signin" role="tab">Sign in</a></div>${bar}<form class="stack" data-f="apply">${ST.err?`<div class="err">${esc(ST.err)}</div>`:''}${body}</form></div>`);}
 
+const BANKS=['Access Bank','Citibank Nigeria','Ecobank Nigeria','FCMB','Fidelity Bank','First Bank of Nigeria','Globus Bank','GTBank','Jaiz Bank','Keystone Bank','Kuda Microfinance Bank','Lotus Bank','Moniepoint Microfinance Bank','OPay','PalmPay','Parallex Bank','Polaris Bank','PremiumTrust Bank','Providus Bank','Stanbic IBTC Bank','Standard Chartered Bank','Sterling Bank','SunTrust Bank','TAJBank','Titan Trust Bank','Union Bank of Nigeria','United Bank for Africa (UBA)','Unity Bank','VFD Microfinance Bank','Wema Bank','Zenith Bank'];
+/* the bank is chosen from a list; "My bank is not listed" swaps in a box to type it */
+function bankSelect(id,cur){cur=String(cur||'');const known=BANKS.includes(cur);
+ if(cur&&!known)return `<input class="input" id="${id}" value="${esc(cur)}" placeholder="Type your bank's name" autocomplete="off">`;
+ return `<select class="input" id="${id}" data-bank="1"><option value="">Choose your bank</option>${BANKS.map(b=>`<option${b===cur?' selected':''}>${esc(b)}</option>`).join('')}<option value="__other">My bank is not listed</option></select>`;}
 /* ---------- Company Marketing Executive Terms and Conditions (version below; the server records the version agreed) ---------- */
 const CME_TERMS_V='CME Terms 2.0 · December 2026';
 function cmeTerms(){const R=ST.rules||DEMO_RULES,pct=R.commissionPct,ev=R.bonusEvery,bu=NU(R.bonusUnits),minP=N(R.minPayout||0),x100=Number(R.extraAt100)||0;
@@ -586,7 +616,7 @@ function pProfile(){const m=ST.D.marketer;
  <div class="field"><label for="p-p">Phone</label><input class="input" id="p-p" value="${esc(m.phone)}"></div>
  <div class="row2"><div class="field"><label for="p-c">City</label><input class="input" id="p-c" value="${esc(m.city||'')}"></div><div class="field"><label for="p-s">State</label><input class="input" id="p-s" value="${esc(m.state||'')}"></div></div>
  <div class="sec-h" style="margin:8px 0 0"><h2>Bank account</h2></div>
- <div class="field"><label for="p-bn">Bank</label><input class="input" id="p-bn" value="${esc(m.bank?m.bank.name:'')}"></div>
+ <div class="field"><label for="p-bn">Bank</label>${bankSelect('p-bn',m.bank?m.bank.name:'')}</div>
  <div class="row2"><div class="field"><label for="p-ba">Account number</label><input class="input" id="p-ba" inputmode="numeric" maxlength="10" placeholder="${m.bank?'···· '+esc(m.bank.accountLast4):''}"></div><div class="field"><label for="p-bm">Account name</label><input class="input" id="p-bm" value="${esc(m.bank?m.bank.accountName:'')}"></div></div>
  <span class="hint">Leave the account number empty to keep your current bank account. To change it, we email you a 6-digit code first.</span>
  <button class="btn dk">Save changes</button></form></section>
@@ -652,7 +682,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();F[f.dataset.f]&&F[f.dataset.f]();});
 document.addEventListener('input',e=>{if(e.target.id==='a-pw'){ST.reg.pw=e.target.value;return;}if(e.target.dataset.in==='mq'){ST.mq=e.target.value;mApply();return;}if(e.target.dataset.in==='heroU'){ST.heroU=+e.target.value;const R=ST.rules,u=ST.heroU,c=u*R.unitPrice*R.commissionPct/100,b=Math.floor(u/R.bonusEvery)*R.bonusUnits+Math.floor(u/100)*(R.extraAt100||0);
  $('#hu-l').textContent=u+' units sold';$('#hu-c').textContent=N(c);$('#hu-b').textContent=b?NU(b):'—';$('#hu-t').textContent=N(c+b*R.unitPrice);}});
-document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.photo||!t.files[0])return;try{const d=await photoFrom(t.files[0]);if(t.dataset.photo==='reg'){ST.reg.photo=d;render();}else{if(LIVE)setD(await api('/api/marketers/me',{method:'PATCH',body:{photo:d}}));ST.photo=d;render();toast('Photo updated.');}}catch(x){toast(x.message);}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.bank&&t.value==='__other'){const i=document.createElement('input');i.className='input';i.id=t.id;i.placeholder="Type your bank's name";i.autocomplete='off';t.replaceWith(i);i.focus();return;}if(!t.dataset.photo||!t.files[0])return;try{const d=await photoFrom(t.files[0]);if(t.dataset.photo==='reg'){ST.reg.photo=d;render();}else{if(LIVE)setD(await api('/api/marketers/me',{method:'PATCH',body:{photo:d}}));ST.photo=d;render();toast('Photo updated.');}}catch(x){toast(x.message);}});
 document.addEventListener('scroll',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tc||ST.reg.read)return;if(t.scrollTop+t.clientHeight>=t.scrollHeight-24){ST.reg.read=true;const c=document.getElementById('a-ok');if(c)c.disabled=false;const h=document.getElementById('tc-hint');if(h)h.textContent='Thank you. You have read the terms. Tick the box to agree.';}},true);
 window.addEventListener('hashchange',()=>{ST.err='';ST.errOk=false;render();window.scrollTo(0,0);});
 boot();
