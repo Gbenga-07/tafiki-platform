@@ -562,6 +562,43 @@ select.input option{color:#17210F;background:#fff}
 .pills{gap:8px}
 
 @media (max-width:620px){.bank{flex-wrap:wrap}.bank .btn{margin-left:0!important;width:100%}.bal{gap:10px}.bal .card{padding:16px 18px}.bal b{font-size:24px}}
+
+/* ===== Signed-in portal: a lighter green, a little white, and the member dashboard's glossy buttons ===== */
+body:has(.app),body:has(.pend){background:radial-gradient(1200px 620px at 12% -8%,rgba(86,160,70,.34),rgba(86,160,70,0) 60%),radial-gradient(900px 600px at 105% 20%,rgba(52,118,58,.32),rgba(52,118,58,0) 62%),#123219!important;background-attachment:fixed!important}
+html:has(.app),html:has(.pend){background:#123219}
+.app .card,.app .mrow,.app .bcard,.app .rf-how>div,.app .ftile,.app .bal .card,.app .kpi,.app .rf-stats>div,.app .rf-promo,.pend .card{background:linear-gradient(180deg,#25592B 0%,#1D4A23 60%,#19411F 100%)!important}
+.app .xcard{background:radial-gradient(520px 260px at 100% 0%,rgba(243,197,139,.16),rgba(243,197,139,0) 62%),linear-gradient(112deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.07) 46%,rgba(255,255,255,.015) 56%,rgba(255,255,255,0) 66%),linear-gradient(165deg,#34722F 0%,#225225 46%,#183F1C 100%)}
+.app .calc,.app .linkc,.app .rf-hero{background:linear-gradient(165deg,#2C6530 0%,#1F4D24 50%,#193F1D 100%)!important}
+.app .side{background:linear-gradient(180deg,#17401D,#12331A)!important}
+.app .lg-row{background:rgba(0,0,0,.1)}
+.app .input,.app .tabs,.app .mile,.app .bank,.app .lbox .url,.app .rf-link,.app .xc-link,.app .tk-bar,.app .photo .ph,.app .t thead th,.app .t tfoot td,.pend .input{background:rgba(6,30,12,.42)!important}
+.app{--ink3:#A9BDA0}
+/* glossy buttons, as on the member dashboard: green gloss for the main action, white for the rest */
+.app .btn,.pend .btn,.modal .btn{border-radius:16px;position:relative}
+.app .btn.dk,.pend .btn.dk,.modal .btn.dk,.app .card .btn.dk,.app .bcard .btn.dk{background:radial-gradient(120% 80% at 50% -18%,rgba(255,255,255,.5),rgba(255,255,255,0) 58%),linear-gradient(180deg,#4F9A30 0%,#2A6B16 55%,#1D4F0E 100%)!important;color:#fff!important;border:1.5px solid #A8D88A!important;text-shadow:0 1px 0 rgba(0,40,0,.4);box-shadow:0 2px 0 #123A08,0 10px 18px -10px rgba(0,0,0,.6)!important}
+.app .btn.lt,.pend .btn.lt,.modal .btn.lt,.app .share .btn,.app .rf-btn{background:linear-gradient(180deg,#FFFFFF 0%,#F3F8EC 60%,#E4EFD8 100%)!important;color:#1D4107!important;border:1.5px solid #CFE6BD!important;box-shadow:inset 0 1px 0 #fff,0 2px 0 #A9C596,0 10px 18px -10px rgba(0,0,0,.55)!important}
+.app .btn.lt svg,.app .share .btn svg,.app .rf-btn svg{color:#2B5A12}
+.app .btn.pri,.pend .btn.pri,.modal .btn.pri{background:radial-gradient(120% 80% at 50% -18%,rgba(255,255,255,.5),rgba(255,255,255,0) 58%),linear-gradient(180deg,#F9A85A 0%,#EC7C27 55%,#D9661A 100%)!important;border:1.5px solid #FFD2A6!important;box-shadow:0 2px 0 #9C480C,0 10px 18px -10px rgba(226,113,28,.8)!important}
+.app .btn:active,.pend .btn:active{transform:translateY(1px)}
+.app .pill{background:linear-gradient(180deg,#FFFFFF,#EAF3DF)!important;color:#1D4107!important;border:1.5px solid #CFE6BD!important;box-shadow:0 2px 0 #A9C596!important}
+.app .pill.on,.app .pill[aria-pressed="true"]{background:radial-gradient(120% 80% at 50% -18%,rgba(255,255,255,.5),rgba(255,255,255,0) 58%),linear-gradient(180deg,#4F9A30,#1D4F0E)!important;color:#fff!important;border-color:#A8D88A!important;box-shadow:0 2px 0 #123A08!important}
+.xc-copy{border-radius:14px;border:1.5px solid #FFD2A6;background:radial-gradient(120% 80% at 50% -18%,rgba(255,255,255,.5),rgba(255,255,255,0) 58%),linear-gradient(180deg,#F9A85A,#EC7C27 55%,#D9661A)}
+.xc-acts i{width:48px;height:48px;border-radius:17px;background:linear-gradient(180deg,#FFFFFF 0%,#F3F8EC 60%,#E1EDD4 100%);border:1.5px solid #CFE6BD;color:#1D4107;box-shadow:inset 0 1px 0 #fff,0 2px 0 #A9C596,0 10px 16px -10px rgba(0,0,0,.6)}
+.xc-acts a:first-child i{background:radial-gradient(120% 80% at 50% -18%,rgba(255,255,255,.5),rgba(255,255,255,0) 58%),linear-gradient(180deg,#4F9A30,#2A6B16 55%,#1D4F0E);border-color:#A8D88A;color:#fff;box-shadow:0 2px 0 #123A08,0 10px 16px -10px rgba(0,0,0,.6)}
+@media (max-width:900px){.app .navb{background:linear-gradient(180deg,#FFFFFF,#EAF3DF);color:#1D4107;border:1.5px solid #CFE6BD;box-shadow:0 2px 0 #A9C596,0 8px 16px -10px rgba(0,0,0,.6)}.app .navb svg,.app .navb span{color:#1D4107}.app .navb-i i{background:#1D4107}.app .navb-d{box-shadow:0 0 0 2px #fff}.app .nav{background:rgba(18,50,25,.88)!important}.app .navl{background:linear-gradient(180deg,#25592B,#1A4320)!important}}
+/* compact member card */
+.app .mrow{padding:14px 16px;gap:10px;border-radius:18px}
+.app .mtop{flex-wrap:nowrap;gap:11px}.app .mtop .av{width:38px;height:38px;border-radius:12px;font-size:13px}
+.app .mwho{min-width:0}.app .mwho b{font-size:15px;line-height:1.25}.app .mwho small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .mtop .chip{flex:none;font-size:11.5px;padding:4px 9px;white-space:nowrap}
+.mline{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;color:var(--ink3)}.mline b{color:var(--ink);font-weight:600}.mline .mcom{color:var(--amber)}
+.mfoot{display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.09)}
+.mnx{flex:1;min-width:0;margin:0;font-size:13px;line-height:1.35;font-weight:500;color:var(--ink2)}.mnx.wait{color:var(--amber)}.mnx.ok{color:#C9EFAE}.mnx.bad{color:#FFB9B0}
+.mfoot .macts{flex:none;flex-wrap:nowrap;gap:8px}
+.ibtn{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;text-decoration:none;background:linear-gradient(180deg,#FFFFFF 0%,#F3F8EC 60%,#E1EDD4 100%);border:1.5px solid #CFE6BD;color:#1D4107!important;box-shadow:inset 0 1px 0 #fff,0 2px 0 #A9C596}
+.ibtn.dk{background:radial-gradient(120% 80% at 50% -18%,rgba(255,255,255,.5),rgba(255,255,255,0) 58%),linear-gradient(180deg,#4F9A30,#2A6B16 55%,#1D4F0E);border-color:#A8D88A;color:#fff!important;box-shadow:0 2px 0 #123A08}
+.ibtn svg{width:18px;height:18px}.ibtn:active{transform:translateY(1px)}.ibtn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.app .mst summary{font-size:13px}
 </style>
 <script>/* tafiki.com/cme/eyiolawi.g is a CME's personal link: send the visitor to the member website with that CME's code */
 (function(){try{if(!/\/cme\//i.test(location.pathname))return;var seg=decodeURIComponent(location.pathname.replace(/^.*\/cme\/?/i,'').replace(/\/+$/,''));if(!seg||/^index\.html?$/i.test(seg)||/[\/]/.test(seg))return;var code=seg.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(code.length<3)return;document.documentElement.style.visibility='hidden';location.replace(location.origin+'/?m='+code);}catch(e){}})();</script>
@@ -588,6 +625,7 @@ const IC={
  gift:'<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-1.5-3.5-6-4-6-1.5S9.5 8 12 8Zm0 0c1.5-3.5 6-4 6-1.5S14.5 8 12 8Z"/>',
  wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/>',
  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+ phone:'<path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5V18a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
  wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8.4 19L4 20Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2L9 9.5Z"/>',
  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 17h4v4h-4"/>',
  trend:'<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bank:'<path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
@@ -836,9 +874,8 @@ function waText(x){const me=ST.D.marketer.name.split(' ')[0],f=x.name.split(' ')
 function mRow(x){const st=STG[x.stage]||STG.joined,ns=nextStep(x),q=[x.name,x.phone,x.email].join(' ').toLowerCase();
  return `<article class="mrow" data-stage="${x.stage}" data-q="${esc(q)}">
   <div class="mtop"><span class="av">${esc(ini(x.name))}</span><div class="mwho"><b>${esc(x.name)}</b><small>${esc(x.phone||'')} · ${esc(x.email||'')}</small></div><span class="chip ${st[0]}">${st[1]}</span></div>
-  <div class="mfacts"><div><small>Joined</small><b>${fd(x.joinedAt)}</b></div><div><small>Paid</small><b class="num">${x.unitsPaid?NU(x.unitsPaid)+' · '+N(x.amountPaid):'—'}</b></div><div><small>Waiting to be paid</small><b class="num">${x.unitsOpen?NU(x.unitsOpen)+' · '+N(x.amountOpen):'—'}</b></div><div><small>Last activity</small><b>${fd(x.lastActivity)}</b></div><div><small>Your commission</small><b class="num" style="color:var(--g2)">${x.commission?N(x.commission):'—'}</b></div></div>
-  <div class="mnext ${ns[0]}">${ic('clock')}<span>${ns[1]}</span></div>
-  <div class="macts"><a class="btn dk sm" href="tel:${esc(telNum(x.phone))}">Call ${esc(x.phone||'')}</a><a class="btn lt sm" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(x.phone))}?text=${encodeURIComponent(waText(x))}">${ic('wa')}WhatsApp</a><a class="btn lt sm" href="mailto:${esc(x.email)}">${ic('mail')}Email</a></div>
+  <div class="mline"><span>Joined <b>${fd(x.joinedAt)}</b></span>${x.unitsPaid?`<span>Paid <b class="num">${NU(x.unitsPaid)} · ${N(x.amountPaid)}</b></span>`:''}${x.unitsOpen?`<span>Waiting <b class="num">${NU(x.unitsOpen)} · ${N(x.amountOpen)}</b></span>`:''}${x.commission?`<span>Your commission <b class="num mcom">${N(x.commission)}</b></span>`:''}${x.lastActivity&&fd(x.lastActivity)!==fd(x.joinedAt)?`<span>Last active <b>${fd(x.lastActivity)}</b></span>`:''}</div>
+  <div class="mfoot"><p class="mnx ${ns[0]}">${ns[1]}</p><div class="macts"><a class="ibtn dk" href="tel:${esc(telNum(x.phone))}" aria-label="Call ${esc(x.name)}" title="Call ${esc(x.phone||'')}">${ic('phone')}</a><a class="ibtn" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(x.phone))}?text=${encodeURIComponent(waText(x))}" aria-label="WhatsApp ${esc(x.name)}" title="WhatsApp">${ic('wa')}</a><a class="ibtn" href="mailto:${esc(x.email)}" aria-label="Email ${esc(x.name)}" title="Email">${ic('mail')}</a></div></div>
   ${x.stakes&&x.stakes.length?`<details class="mst"><summary>${x.stakes.length} stake${x.stakes.length===1?'':'s'}</summary><div class="tw"><table class="t" style="min-width:600px"><thead><tr><th scope="col" style="width:14%">Stake</th><th scope="col" style="width:22%">FOODCORE Mart</th><th scope="col" class="r" style="width:10%">Units</th><th scope="col" class="r" style="width:16%">Amount</th><th scope="col" style="width:20%">Status</th><th scope="col" style="width:18%">Dates</th></tr></thead><tbody>${x.stakes.map(k=>{const c=SKS[k.status]||['off',k.status];return `<tr><td class="num">${esc(k.ref)}</td><td>${esc(k.mart)}</td><td class="r num">${k.units}</td><td class="r num">${N(k.amount)}</td><td><span class="chip ${c[0]}">${c[1]}</span></td><td><span class="hint">Selected ${fd(k.selectedAt)}${k.paidAt?'<br>Paid '+fd(k.paidAt):k.payBy?'<br>Pay by '+fd(k.payBy):''}</span></td></tr>`;}).join('')}</tbody></table></div></details>`:''}</article>`;}
 function pReferrals(){const L=ST.D.members,t=ST.D.totals,f=ST.mf||'all';
  const cnt={all:L.length,paid:t.stagePaid||0,selected:t.stageSelected||0,joined:t.stageJoined||0};

@@ -135,6 +135,18 @@ test('payouts: needs a bank account, then all earned commission is requested and
   assert.equal((await fin.post('/api/admin/marketer-payouts/' + pid + '/pay').send({ reference: 'again' })).status, 400);
 });
 
+test('the console opens one CME in full: details, bank, terms and every member with their units', async () => {
+  const r = await ms.get('/api/admin/marketers/' + mkId); assert.equal(r.status, 200);
+  assert.equal(r.body.marketer.id, mkId); assert.ok(r.body.marketer.code); assert.ok(r.body.marketer.link.includes('/cme/'));
+  assert.ok(r.body.marketer.bank && r.body.marketer.bank.account, 'the team sees the full bank account to pay');
+  assert.ok(r.body.marketer.termsVersion);
+  assert.ok(r.body.members.length >= 1); const m = r.body.members[0];
+  for (const k of ['name', 'email', 'phone', 'joinedAt', 'stage']) assert.ok(k in m, k);
+  assert.ok(r.body.members.some((x) => x.unitsPaid > 0 && x.commission > 0));
+  assert.ok(r.body.commissions.length >= 1); assert.ok(Array.isArray(r.body.payouts));
+  assert.equal((await ms.get('/api/admin/marketers/nope')).status, 404);
+  assert.equal((await agent(app).get('/api/admin/marketers/' + mkId)).status, 401);
+});
 test('a suspended CME cannot sign in and their link stops tying new members, but earnings continue and unlock when the suspension is lifted', async () => {
   assert.equal((await ms.post('/api/admin/marketers/' + mkId + '/suspend').send({ note: 'Review' })).status, 200);
   assert.equal((await mk.get('/api/marketers/me')).status, 401);
