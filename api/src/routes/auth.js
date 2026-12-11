@@ -24,6 +24,7 @@ const Register = z.object({
   shop: z.string().trim().max(120).optional(), area: z.string().trim().max(160).optional(),
   dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   ref: z.string().trim().max(64).optional(), // a referral link name (okafor.a) or code from someone's invite
+  mref: z.string().trim().max(20).optional(), // a marketer code (MKXXXXXX) from a marketer's link, tafiki.com/?m=CODE
   bank: z.object({ name: z.string().trim().min(2).max(80), account: z.string().regex(/^\d{10}$/), accountName: z.string().trim().min(3).max(120) }).optional(),
   agreeTerms: z.literal(true, { errorMap: () => ({ message: 'You must agree to the Terms and Conditions, including cooperative membership.' }) }),
   termsVersion: z.string().max(40).optional(),
@@ -41,7 +42,9 @@ async function nextCoopNo(db) {
 
 // Check a referral code typed at sign-up. Returns only the referrer's first name and initial.
 r.get('/referral', async (req, res) => {
-  const R = require('../lib/referrals'); const u = await R.findReferrer(req.query.code);
+  const R = require('../lib/referrals'); const MK = require('../lib/marketers');
+  if (MK.isCode(req.query.code)) { const m = await MK.findActive(req.query.code); return res.json(m ? { valid: true, by: MK.shortName(m.name), marketer: true } : { valid: false }); }
+  const u = await R.findReferrer(req.query.code);
   res.json(u ? { valid: true, by: R.shortName(u.name) } : { valid: false });
 });
 r.post('/register', async (req, res) => {
@@ -61,7 +64,11 @@ r.post('/register', async (req, res) => {
     coop_no: coopNo, coop_agreed_at: new Date(), terms_version: d.termsVersion || config.termsVersion });
   if (d.photo) await photos.save(id, d.photo);
   await activity.log({ type: 'user', id }, 'member.registered', { type: 'user', id }, { role: d.role, coopNo });
-  if (d.ref) { try { await require('../lib/referrals').attach(await db('users').where({ id }).first(), d.ref); } catch (e) { console.error(e); } }
+  { // a marketer's link (mref, or a marketer code typed in the referral box) ties the member to that marketer; a member's link credits the member
+    const MK = require('../lib/marketers'); const mk = d.mref || (MK.isCode(d.ref) ? d.ref : null);
+    if (mk) { try { await MK.attach(await db('users').where({ id }).first(), mk); } catch (e) { console.error(e); } }
+    if (d.ref && !MK.isCode(d.ref)) { try { await require('../lib/referrals').attach(await db('users').where({ id }).first(), d.ref); } catch (e) { console.error(e); } }
+  }
   // one email at sign-up: welcome, account details and the confirm-email button together
   const confirmUrl = await confirmLink(id);
   try { await require('../lib/accounts').welcome(await db('users').where({ id }).first(), confirmUrl); } catch (e) { console.error(e); }

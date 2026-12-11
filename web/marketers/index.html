@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tafiki Marketers · Earn selling FOODCORE Mart Units</title>
+<meta name="description" content="The Tafiki marketers portal. Share your personal link, earn 4% commission on every FOODCORE Mart Unit sold and unit bonuses at every 50 units.">
+<!-- Live mode: set content to the API address (https://api.tafiki.com). Empty = preview with sample data. -->
+<meta name="tafiki-api" content="">
+<meta name="theme-color" content="#1D4107">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g1:#1D4107;--g2:#2B5A12;--g3:#3E7A1E;--g4:#5E9A3A;--gl:#EEF4E6;--gx:#F6F8F2;--or:#EC7C27;--or2:#D9661A;--orl:#FDEEE2;--ink:#17210F;--ink2:#46523D;--ink3:#6B7563;--line:#E1E7DA;--card:#FFFFFF;--bg:#F4F6EF;--warn:#9A5B0B;--warnl:#FFF4E0;--bad:#B42318;--badl:#FDECEA;--r:18px;--sh:0 1px 2px rgba(23,33,15,.05),0 8px 24px rgba(23,33,15,.06);--num:"Space Grotesk","Helvetica Neue",Arial,sans-serif;--head:Poppins,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--head);margin:0;letter-spacing:-.01em;line-height:1.15}
+a{color:var(--g3)}a:hover{color:var(--g1)}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid transparent;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;transition:transform .12s ease,background .15s ease,box-shadow .15s ease;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--or);color:#fff;box-shadow:0 6px 16px rgba(236,124,39,.28)}.btn.pri:hover{background:var(--or2);color:#fff}
+.btn.dk{background:var(--g1);color:#fff}.btn.dk:hover{background:var(--g2);color:#fff}
+.btn.lt{background:#fff;border-color:var(--line);color:var(--ink)}.btn.lt:hover{border-color:#C9D3BF;color:var(--ink)}
+.btn.gh{background:transparent;color:var(--g2);padding:0 12px}.btn.gh:hover{background:var(--gl)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:10px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn svg{width:18px;height:18px;flex:none}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;font-weight:600;color:var(--ink2)}
+.input{width:100%;min-height:48px;border:1px solid #D3DBCB;background:#fff;border-radius:12px;padding:10px 14px;font-size:16px;outline:none;transition:border .15s,box-shadow .15s}
+.input:focus{border-color:var(--g3);box-shadow:0 0 0 4px rgba(62,122,30,.14)}
+textarea.input{min-height:92px;resize:vertical}
+.hint{font-size:13px;color:var(--ink3)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:#E3F1D8;color:#24520C}.chip.wait{background:var(--warnl);color:var(--warn)}.chip.paid{background:#E6EEF9;color:#1F4E8C}.chip.off{background:#EEF0EC;color:#59614F}.chip.bad{background:var(--badl);color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.2);transition:all .25s ease;z-index:60;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.demo{background:var(--orl);color:#8A4210;font-size:13.5px;font-weight:600;text-align:center;padding:8px 16px}
+.demo b{font-weight:800}
+
+/* ---------- public: landing + apply/sign in ---------- */
+.pub{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+.hero{position:relative;background:var(--g1);color:#fff;padding:40px clamp(24px,5vw,72px) 48px;display:flex;flex-direction:column;gap:36px;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.4px);background-size:22px 22px;pointer-events:none}
+.hero>*{position:relative}
+.hero .logo{height:34px;width:auto;align-self:flex-start}
+.hero .tag{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.03em}
+.hero .tag i{width:8px;height:8px;border-radius:50%;background:var(--or);display:block}
+.hero h1{font-size:clamp(34px,4.2vw,56px);font-weight:800;max-width:640px}
+.hero h1 em{font-style:normal;color:#F6B37A}
+.hero p.lead{font-size:18px;color:#CFE0C3;max-width:560px;margin:0}
+.earn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:680px}
+.earn div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px}
+.earn b{display:block;font-family:var(--num);font-size:34px;font-weight:700;color:#fff;line-height:1.05}
+.earn span{display:block;font-size:14px;color:#CFE0C3;margin-top:6px}
+.calc{background:#fff;color:var(--ink);border-radius:20px;padding:22px;max-width:680px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.calc h3{font-size:17px}
+.calc .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.calc .units{font-family:var(--num);font-weight:700;font-size:15px;color:var(--g2)}
+.calc input[type=range]{width:100%;margin:16px 0 6px;accent-color:var(--or)}
+.calc .res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.calc .res div{background:var(--gx);border-radius:12px;padding:12px}
+.calc .res small{display:block;font-size:12.5px;color:var(--ink3);font-weight:600}
+.calc .res b{font-family:var(--num);font-size:20px}
+.calc .res .tot{background:var(--g1);color:#fff}.calc .res .tot small{color:#CFE0C3}.calc .res .tot b{color:#F6B37A}
+.hero .foot{margin-top:auto;font-size:13px;color:#A9C49A}
+.side{display:flex;align-items:center;justify-content:center;padding:40px clamp(20px,4vw,56px);background:var(--bg)}
+.authc{width:100%;max-width:470px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:var(--sh)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--gx);border-radius:12px;padding:4px;margin-bottom:22px}
+.tabs a{text-align:center;padding:10px;border-radius:9px;font-weight:700;text-decoration:none;color:var(--ink3)}
+.tabs a.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.steps{display:flex;gap:8px;margin:0 0 18px}
+.steps span{flex:1;height:5px;border-radius:9px;background:var(--line)}.steps span.on{background:var(--or)}
+.authc h2{font-size:24px;margin-bottom:4px}
+.authc .sub{color:var(--ink3);margin:0 0 20px;font-size:15px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.photo{display:flex;align-items:center;gap:14px}
+.photo .ph{width:72px;height:88px;border-radius:12px;background:var(--gx);border:1.5px dashed #C3CEB7;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--ink3);font-size:12px;text-align:center;flex:none}
+.photo .ph img{width:100%;height:100%;object-fit:cover}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink2)}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--g2);flex:none}
+.err{background:var(--badl);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
+.okmsg{background:#E3F1D8;color:#24520C;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
+
+/* ---------- signed in ---------- */
+.app{display:flex;flex-wrap:wrap;min-height:100vh}
+.nav{flex:1 1 248px;max-width:280px;background:var(--g1);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:6px}
+.nav .logo{height:28px;width:auto;margin:4px 10px 22px;align-self:flex-start}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#CFE0C3;text-decoration:none;font-weight:600}
+.nav a svg{width:20px;height:20px;flex:none;opacity:.9}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a.on{background:#fff;color:var(--g1)}
+.nav .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:14px 10px 4px;border-top:1px solid rgba(255,255,255,.12)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--g3);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.nav .me b{display:block;font-size:14px}.nav .me small{display:block;font-size:12px;color:#A9C49A}
+.nav .out{background:none;border:0;color:#CFE0C3;cursor:pointer;padding:8px 12px;text-align:left;font-weight:600;border-radius:10px}.nav .out:hover{color:#fff;background:rgba(255,255,255,.07)}
+.main{flex:999 1 560px;min-width:0;padding:28px clamp(16px,3.4vw,44px) 56px;display:flex;flex-direction:column;gap:22px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.head h1{font-size:28px}
+.head p{margin:4px 0 0;color:var(--ink3)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.pad{padding:22px}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.sec-h h2{font-size:18px}
+.sec-h p{margin:2px 0 0;color:var(--ink3);font-size:14px}
+.linkc{position:relative;background:var(--g1);color:#fff;border-radius:22px;padding:26px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center}
+.linkc:before{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.05)}
+.linkc>*{position:relative}
+.linkc h2{font-size:20px;margin-bottom:4px}.linkc p{margin:0;color:#CFE0C3;font-size:14.5px}
+.lbox{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.lbox .url{flex:1 1 260px;min-width:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 14px;font-family:var(--num);font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.share{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.share .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}.share .btn:hover{background:rgba(255,255,255,.16);color:#fff}
+.codeb{background:#fff;color:var(--g1);border-radius:16px;padding:14px 18px;text-align:center;min-width:150px}
+.codeb small{display:block;font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.06em}
+.codeb b{font-family:var(--num);font-size:24px;letter-spacing:.04em}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{padding:20px;display:flex;flex-direction:column;gap:6px}
+.kpi .k{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink3);font-weight:600}
+.kpi .k i{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--gl);color:var(--g2)}
+.kpi .k i svg{width:17px;height:17px}
+.kpi .v{font-family:var(--num);font-size:30px;font-weight:700;line-height:1.1}
+.kpi .s{font-size:13px;color:var(--ink3)}
+.kpi.hl{background:var(--orl);border-color:#F6D3B5}.kpi.hl .k i{background:#fff;color:var(--or2)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}
+.prog{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.ring{width:148px;height:148px;flex:none;position:relative}
+.ring svg{width:148px;height:148px;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .c b{font-family:var(--num);font-size:34px;line-height:1}.ring .c small{font-size:12.5px;color:var(--ink3);font-weight:600}
+.miles{display:flex;flex-direction:column;gap:10px;flex:1;min-width:220px}
+.mile{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--gx);border:1px solid var(--line)}
+.mile .dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid var(--line);font-family:var(--num);font-weight:700;font-size:12px;color:var(--ink3);flex:none}
+.mile.done .dot{background:var(--g3);border-color:var(--g3);color:#fff}
+.mile.next{background:var(--orl);border-color:#F6D3B5}.mile.next .dot{border-color:var(--or);color:var(--or2)}
+.mile b{display:block;font-size:14.5px}.mile small{display:block;font-size:13px;color:var(--ink3)}
+.mile .r{margin-left:auto;text-align:right}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.pill{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.pill.on{background:var(--g1);border-color:var(--g1);color:#fff}
+.calc2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.calc2 div{background:var(--gx);border-radius:12px;padding:14px}
+.calc2 small{display:block;font-size:12.5px;color:var(--ink3);font-weight:600}
+.calc2 b{font-family:var(--num);font-size:19px}
+.calc2 .tot{background:var(--g1);color:#fff}.calc2 .tot small{color:#CFE0C3}.calc2 .tot b{color:#F6B37A}
+.feed{display:flex;flex-direction:column}
+.feed .it{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.feed .it:last-child{border-bottom:0}
+.feed .it .ic{width:38px;height:38px;border-radius:12px;background:var(--gl);color:var(--g2);display:flex;align-items:center;justify-content:center;flex:none}
+.feed .it .ic svg{width:18px;height:18px}
+.feed .it b{display:block;font-size:14.5px}.feed .it small{display:block;font-size:13px;color:var(--ink3)}
+.feed .it .amt{margin-left:auto;font-family:var(--num);font-weight:700;color:var(--g2);white-space:nowrap}
+.tw{overflow-x:auto}
+.t{width:100%;min-width:640px;border-collapse:separate;border-spacing:0;font-size:14.5px}
+.t th{text-align:left;font-size:12.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;padding:12px 16px;background:var(--gx);border-bottom:1px solid var(--line)}
+.t td,.t tbody th{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.t tbody th{text-transform:none;letter-spacing:0;font-size:14.5px;color:var(--ink);background:none;text-align:left}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t .r{text-align:right}.t .num{font-weight:600}
+.t tfoot td{font-weight:800;border-top:1px solid #CFD8C5;border-bottom:0;background:var(--gx)}
+.who{display:flex;align-items:center;gap:10px}.who .av{width:34px;height:34px;font-size:12px;background:var(--gl);color:var(--g2)}
+.empty{text-align:center;padding:40px 20px;color:var(--ink3)}
+.empty svg{width:42px;height:42px;color:#B8C4AC;margin-bottom:8px}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.bon{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.bcard{border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.bcard .m{font-size:12.5px;font-weight:800;letter-spacing:.05em;color:var(--ink3)}
+.bcard .u{font-family:var(--num);font-size:28px;font-weight:700}
+.bcard .acts{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.bcard.new{border-color:#F6D3B5;background:linear-gradient(#FFF9F3,#FFF)}
+.bal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.bal .card{padding:20px}
+.bal small{display:block;font-size:13.5px;color:var(--ink3);font-weight:600}
+.bal b{display:block;font-family:var(--num);font-size:28px;margin-top:4px}
+.bank{display:flex;align-items:center;gap:14px;padding:16px;border-radius:14px;background:var(--gx);border:1px solid var(--line)}
+.bank .ic{width:42px;height:42px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--g2);flex:none}
+.bank .ic svg{width:22px;height:22px}
+.pend{max-width:760px;margin:0 auto;padding:48px 20px}
+.pend .card{padding:34px}
+.pend .badge{width:64px;height:64px;border-radius:18px;background:var(--warnl);color:var(--warn);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.pend .badge svg{width:30px;height:30px}
+.tl{display:flex;flex-direction:column;gap:0;margin:22px 0}
+.tl div{display:flex;gap:14px;padding:0 0 18px;position:relative}
+.tl div:before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.tl div:last-child:before{display:none}
+.tl i{width:28px;height:28px;border-radius:50%;background:var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:13px;font-weight:800}
+.tl div.ok i{background:var(--g3)}.tl div.now i{background:var(--or)}
+.tl span>b{display:block}.tl small{color:var(--ink3);font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(15,25,8,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal .box{background:#fff;border-radius:22px;padding:26px;max-width:420px;width:100%;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+.modal .box h3{font-size:20px;margin-bottom:6px}
+.qr{display:flex;justify-content:center;margin:16px 0;padding:14px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.qr img,.qr canvas{width:220px!important;height:220px!important}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media (max-width:900px){.pub{grid-template-columns:1fr}.hero{padding-bottom:36px}.nav{max-width:none;flex-basis:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}.nav .logo{margin:4px 10px}.nav a{padding:9px 10px;font-size:14px}.nav .me{display:none}.nav .out{margin-left:auto}}
+@media (max-width:620px){.earn,.calc .res,.calc2,.bal{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.linkc{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:24px}.authc{padding:22px}}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(()=>{
+const LOGO_DARK='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVAAAABgCAYAAABL5SrAAAAaXElEQVR42u2dd5gcxZnGf9Ozq5WEQEJIQkgILSKbpCXDgiU4MDn7SAYMDsQzcJhgg8GEE+FIZ5J9JhhEPM4E+4gmGLAWRDjWRJFZkBBoAUVWWq12ZvzHV4OKdvdMh+qZnpl6n6cf7NVMT3d11dtffeH9MuN2bMHCwgfDgNHACGBdYDzQCqyk/jdARvv8LOAL4BXgaWAGkAvxewPUuUcDQ4BeYCnwpTqvRTRkgNWAVdW4Llbj+ikwzw5PjIG1BGrhQjOwE3A0sCmwiiJSx+fzWY+/5YGFwK+A6wL+bmtne+sVwGbAGEWmOWAZMKeto+se4L+A2SHvZxNgN2CC9rc31HkB3lUk8hbQV4fPsx24EFgHWBkYpMizD/gKeBY4O8K4WlgCtdCwHrCfIs61XNZLKfgRKGqRTgTeKfH9lYBTOttbT1KLu8XnnAD9bR1dRwO3B7ifccBvFXlmAny+ADwEnFHmemsFY4ALgMPUmDolPvuluu876vQlYgnUIlGL82zg58DAgGQTlEAdZf2c6/Pd4Z3trc8AG6nv5BSRNfks+DzgtHV0nQFcVuKaBioSXL0McXjhfWUFL6rx59qluVmCoB84XVn5FgHh2CFoaHwXeAr4NeIba1KEqB8ZD8LUj7Jbc5+/tyirZyNtLjar33NKzdfO9tZLgCPKbFtXizi/11ZWeK1iCPC4Rp457chrhxtNwKXA8XZZWAK1KB9UaAfuBbYL+PmghFmcVwW1aFdVi9ONvTvbW8/0WMxZ10LPeyx8p7O99SZFwl7YOOb47BPiXtOGA4GdfV54jnbgE8Q7j2/7iy0sgVq4sJ+yPEeUmAN+looJDOhsbz1KO38+wu81A+eXsXpzPgRcDqsDK9Tosz0r5vdHAAfYJWIJ1MIb3wFuUNYGZYIqxSMO+j3OMQzYImSK0z+hs731CGC4z7zOuNwPYe5laIDxSSO2QdLN4nLCT+wyqTyBjkDSXtYhfCDCojIYjkRaV6mQmwAkVcZNlBMUSUWZJ7o1ORBJzfH7fSfiHB/o43ZIO3bHXEbGGLtcyqMpRKR1S+BgJMl5HDAYcVQPcb3hB6hJ+wJwJfAokhNoUX0cDGxQwZez37Z5oCH3wABgRftY0QNIpjASmxtqjEC/CzyA5OwVrYBCGat2a2AqcCPwb3aoq44VgXPwD7wEtf7C7GocYI6PdTjQ4/NhSLWA5CwWfK4ha11VFmnZwh+okac+Qb0OXKkqxwCb26GuOs4ERhmYL+UON+G+4HGepeqzvTFdBM2Ij9WCbxLiTWGBHU5zBDokZqL2yXaoq4oRwN5V8E1/CNzn8ff3gLkxrWFHWaCzErjuQo0+51cNnWcmkohvYWgLv2HI87qDBlvboa4qxqojDqEU3TYLgOcUceW0tJ9BiF98sfpcB/4ll4uR2vPN1ffcL/R8wOj+k3hXDGUalECfQCqp1o55nqvtkjFLoBhQ9bGoHtZCotVOSBIpaO6afiQgeAQwP+b19LR1dN3c2d66VYSdUpFcF7Z1dB2bYK5qLZJoH/A74PIY55gD3G+XTLryQLN2qKuKTUM+az13s/jf+5EE6/mGrulu4E8+v71E/dfxIU+nraPrAoPXUi8WKMCtwGs+aV95RIVqWQnf8ZWI68UiRQTaTO1WdtQDWmOSSB9wPcsl4ExgSVtH10nAmxHm7DTglgTHq1DjgaR9KO/D9Fr7U4H/rPH7TyWBrmHgd2y+XvWwDuEj3FmtoqcX+P8Eruvzto6uycAfNXJuUi9br0ogp62j6/y2jq5dsFHiUvgY2BF42SNLolkdjusF+SvgBDt0yRDosIiVIsXDpppUFysR3uWiqzHNJDl5ty/bOroObevo2hP4KyJunHMt7reB+9o6unZAxC567SMliJzdlsCPkKDfXNc67FfP9S5gEjAF6LHDRiqDSBbVRdz66PcTvr5+4PG2jq6nlXU0Hql4ywEfIOWgy+LWzjco/oCU77YgFYSt6u8vK8JcbLfsyRNoUew2G0LKzP39r+1wVwUtipTi7FIqtcCKAY4Z6qCKcn/1hD51vKUOiwoTqBMz6t5fBwSa0e5Ljw4XNMsol8K3+Xo0dlDFEqhFVQl0kIc0WL1PyNGI0PAaiLL5KCSwUQyE6f+7D/Ev5RH/3WeI/+lF4HWq769bh2g17wXthTGfxhSdtrCITaCbxtwCFi3SoaQzcuog8m5rIg24die+z7CIeUhg5G7EkT+nCgG13dw9hRISEUkTCpY8LdIQhR8DXGzgd4Yi6uFDSF+J4w2K5J5EVKPWjaFPqWcd9Kv73RPJr5sG3IO00qgU1gR2jeCKcSev70ljCcJYArUI1ZVzGLCVsjbHKYtsIqJejuEgwYcsr5RYighLePkOixHYLqSPd6/Bl8ZE4CjgOG3BeLkpnIhWWaGENdSLCGxch+RWxo0sr66e2xosV2ffBNFz3I7ogh160LBfPbv3PMboHddY9CO91r9CmpuVahE8GNgWaEMi7yP5tnI+SJT4Y82VMAOYDrxSogXvNTElFOcjuqmfG5xzYxF/9HfUfaPGaI7Pd1ZG3EcgxQazEJdQkB3MBESdvlW5cAZrAcUJmqBLv5Zl8TziduousYv8GZIvunJCRtxi4CNtPs1AXGLvqDHoAj5JG4GOAh5EGnE1q4HKpaj88mtFNLsjJX5xcRXSebDS/ZxzLqX0HjXuP46Rf9emSCoJhfl8jEq1nLrPHmAXvCXtQFroHufhSsqUeYn1IfmgF5cQwzghRimxaQK9CGmTMSyGO2wR8BtE07UUJgKPIH77sM9vNrCDTynn99R5q6WtulTNpxeBY9NCpA7SYKzN9WCzKVPZ3gE4KeZ5NgOeBU6pAnl6YQVEIf45RLA6yrO7IMH2HE7IFDf9KGjVZyf5bInHIjKHTRGV6M8xlGFAwiW0TyBarCNjxhJWBA4KUNQyCQmCOhF83GOQWvqBeAdWnSqn4w1HfPofA3eyvCV2VQm0vUZ8PrsSrwvl8wFa+OY8jnIdK4NswUt9ZhPgGeDQkPc0WLlb0o4NfV5YcVuLDELEuv18mBmf50oFq7+eBCYbJJ7hPuSmY9uYv7E20oo67ThUuTSOtl05g70hx0f87kHAbcpqyUZo4esVJCpo+Z8FzESpbwXODmGRDUSEktOOAT4v6JEGzr1jSu95BcTPPd7wbu45JLODAAGwXAzpyVHUDv4buETz81aFQP2CKKQsN5OQkdT9FDEN8dhyegWDMh4HAdJkCgGupdz4Nqst+TEETw0bRHqi1vrhuIIh2RitQ8pZZGGuK1Mhl9NdyvI0SZ4zgRMRXyARhc2DGFIDUzSvCKj0dqYam4obhI6r/auTckuGkCk812p+p7yrGV4uRJ+fUr1/MhF6CZX63BRgX2orFc7r/vIpvrYkF/MfMNdeuIjXkWDcLCz8cD7wU7uFx5j/6SlltWZdbSnyKU8MH4Z0Mp1g1wS11lL4MmB/A9toN3nuTul0MOqg+AEDPvGLqHD7oFoj0IkBP3cyEmCpVSX84WpbUg+YW4Xqq0wV5vYVmG/f3YWII39qyTPwurkLySawBOqxKIYETHc41uPesj4R2rRui49Bihv8sAT/JGxSVE7ZX+bf4/gpB6Sg39YA4Cwkz9Pk3HoZyZDpssY9YV13N1XKj9tUQ+SZQSpcCJDeMDYBabY8UhH1EvCF9vftFdHlNRV3U7gU2NlnK9iD+MQ2SHk5ZE8ZiyjOeDkpmMMnIEn9Jn2/C5AA6GyqUwhR69gNKZa5shIEOltv1kWyqUiFiEIkWST62E0wP1S5xRq00mo28LA6nkVK7/BJct4GCf4czfKUirjVPOsjpZof+/z7Q0hwgQo9w6BbxYJGoHPqtCPBAOBUjTxN5Zg+hpQZf45FFH7JaC6VeUhQL9GtYod6+PmEk40dV6uIoEcR0wimfTkiZpfQPFIq+DyS5P5TpCPlV5Qus3sc8YHthDT2MjGOIzSC9MLN2u/oQiY57ZmamJj6+fTfyeOfJ1vE3+rUJ7cbUhfeZDjafqAh8mxU61PP0b6chHNaHUSY4Tk1EbJaLXxSb4koxzTgdIJJ75nAqUjV0lcRvvuCIr3Zhq7lsDLEfaIi/CbtyBp0Jziu8zna1tnvyCDiI1OVP6qeumc66kU5lfJVQWHwf0juaE+KianWXoRDFbeNJ8Et/Bfqwa2h3qo6gbYChyCOWWL2vJmO9GYhgEAGQKf671OIckyQxRJ3oHrV4oi76P+OiIQ8YKBCYhskMOaXQH0Tolp1iOsNXCS5zYlWM6y7OfKIiMPT6lrKNal7R31+WsLlk4UqnPdAZdm0GLq3vLLSD0HUiKrlKqOOW3pfBByZxFzUtx+fAL/3+MxtxO+j0qMsqZkJD9ZqMZWk/qzu1wQeR9r1HmnA+ttUEZLfy+kJdeAjizY35r10A3sr1wQN4k/zwp5IZVuLwd95wiB5wvLcZ0uiy7E/4qs+hyqkMc0wEARYVgHyBJHhysaQzZtSQmMyCm7X+p0Tsa/UAK2TIhFV8XMGAhtfNpBosZcVtx0ivj3Ip/1zOR++Fx5Wi3uewWtfxUC6XqZGxeH9xr8FcQHuVat5oJXyndzto2UYBOeyXOjZFN4KWbvs93zGV5lM3qaxorl4aGE+pgkcm8B04HCDlqfJ9T2U+uxOewPl3U8N3Re+C4mcT1ZWW0Hd49gS1sACRHZsOsmU95l4SWWr/GbfpkHIM+dhfa4PXG+4Hc0tSPBvMelNRqeO2rM4mnvjEaQ0dqElUHz9rQ+l5FrOxIzMVqWjnzYQIQtvHSSrwiR53kqyGpaFFIqip0myczukNckUS6DpxAZIpPaHiDitRe1hFHAhIga9ksGX0qVI2Wctlmdn6ii39Dwk5nFNXOPEEihGKlJWRMo5T0ZEfpsaOJE5zTmcBHCVFAMoPzJ87msqQJ62o2hw3jsLSct71RIoVZEu2xpJa9kQWAspuWy2Q1Pz7YedBCy5y4Bf2pbMqdtlPIi0CnrLEmhy1uUIpP3Eqog6ziRgS23sMnbSWuDvj/93JPpre9qnD2OQ4p6DCSZUZAmUYGLMOyNVWVshcmnDlNXp5QeqhIjHCtRvypBTZ24AXCXBN9slRZoDTJsAf0UKfZ6xBErozpbrI9HWbRFpug1d7UOcFOTSrm7nek2hD/gF3pV9Fukj0dHAvcBpwP+G0SNoVAJdBfg5ouXYgvgusymyrCxq26ruJmEZNQvjJDoU+B3wfeAIAlaHNRKBboiUcn0P8WNmGyzCbEFFMwzsC5SaC0hmkaDSu0hDyjsRIaOG1gwcA9yDtEg4T23TLSyStGZGIb2MLGqvYslBeiudC7yC6AG3NCKBtiB91l8D/hXRbmxWA5WEtmHSgtSNUCVSL2gGfoOkuaVFScoifAvsIYgfuwOfcuZ6ncCrIjle57BcnQZNFFhXrQ565H3IsnjYbbuFvq5WQtKXNrTDUfPYHOlQcXgjEOhQ4FEkFamc5ROmtYgTsj1JLfSgr7ck+CKGpeQeVwPuS7qtBNb/XilcD+xRzwQ6ApEdmxigXC9Toe2pndCVJ+FRKbrGtZFgxBD7uKjlzIocko/9AFJQU5cEei6wRQh/BxHkztx+Tvc2fzaSPL0DMAE4w86/xCzQTI1s5ycjPY8sqDl5Q909V9AKJID6SmOahCggJZmelNVU3j9Fev90A2+q/9+JKO/r2/YXXYSbsSkuxizzfIKJ8H9BUlqaDc2byUgWyHn20VPr/u19lRXa0VRHEfephJceC9M/6VWkwd0diiitb7N+sRBJXzkaaUhmCueoF+xNdohrHtcCbU0VlAlLEtshkfew7ZX9toBL1JbrGeAlpOvlXDtnGs698FskAnugQevlRuAzpB+SFRNJN7I+RhdIl4s1mypoIY4GPk/o/AdEcEd4bSGXKsI8HPjY0LV9aedhTUaLC8B8pLRvmh44wExLj+2JqABkQVokLcfViy/uuxE7+On3vxhRZJlskDyhsRqy1SuOAxZhzm0zEmk7s6YdWmrZbTi8Hgh0NKKoFDaooEfi5yO9ue9LoJJokp1rNY83lAXabZBE1wauwHwHzMX2cSW+rS8aXxvVA4HuEjOqnUckrJLySW1m51xdlB2+gaTJmcT+iJ+1BbOdaS2or1rkjCrQJ6Hk+UzMRXxLQjXsKwHH2GlGvfhsbwCuMjxX9kdU69OEd+ssj7PmCbQZ6RuUBNbTKosKEQl0ekLXtmeC921ByXLepHA2EZTLS2Ag8B941FlXMTjXQ33sbhIvp3Yq2AVvjwR9EnHKJpuQVBUS0B8923JZovPPKbErSQpLEXWvDo/Uljg7tIuBneyUCG1hLtPG/0skz3aOmhvN6nCqPYE/MfA7xwFtCdzDKwau7UjD+XMbAE8iwS1bdVR/PtS5SMbGLO3FnYs5B1dDfPFrWjGRkoTpfvHMA65G9A9GAmsggeXhiJzl4iS38UEX93xDv/cYEu3GcNVIXPwA6eeOgeZvZwFPIIn9xYidRf3hE6R3/FxDpJVVroc7gBUTIBvqsOPp8UiQ9lTgC9e/zwN+rV5Iv6g2gXZiLv/tDqQk8jBgY8RHqB+tinxGIk3fwlxb1MKAlYE/KRIdQPh8sHFI2d/bwBREBd/9prTtjytXMVMpK+xx4Eyg35BIdxbpBHtLwLnfqHNmEeIz/j2iQVEK3cDlimi7ScA3GQR/N0zaO6pjGfC1x5uzR03K+UgN+i9L3Pxb6u0zMmbjtyGICPOLwHXAH8t8fy3EF7Yn0tVzRAlr027jSz+HQsTS3z5gQZWvfyrSNfUsg5bovsD5wOl2evzTOuoDjkJk5cKgEzgFuM3grnBOUAJ9AehFIoYYjs6vTOkgwOaKqCaVsIQfQfyYca2UwUgl0mT1ZnsWUVoquK6nzVaRGIv0FmKS7zKq38L4PLWb2hdzgdHTkNzT26xwzbeMq/uILg14FyK0fpQho6Y7KIF+rCJb46vUsnewIkg/An1YmfSOQYGTscChds4mho9cBJrxCA7VkuV+PCLkPcHgOa9TO69H7HT5Zl5cEPOlOQXJCBphQs4z6ATtRqLK1YryZcps0Z9JwVYuSfTH/P5npFdMpF78wt1IVVyXwXOugPQqD9NXqbdCCmjVwHRgRsxzzEYKBfpjBtr6gK/DvOFP036wGluKsSX+7XPgMgNE46c+7z4qjQ9ifv8L0h0YyBjqGFBtfKi2hyaxBuKPXy3g59+vY0PChCXeS5le7yGMmlAEOg8Rl+0nnUnXVyEBIAyLBngd2Ii3MQvUqYPxde+GfoBoyprC+kjEeXiD64HOMnSe95B4TjamaMvnYd/yVyO+q2pYoOMCvFnOT0FQAdsbnkZP0L8buN3wPNgLuAYzLUZqVeRlSYpyxxcBs50I4sA/pPL+xnxA3+uTSKL+IssB1EIiej0T8CnAvYbJ6ECSb1LY45FamBZsYug8Wxg4xz3Asih+pheRfjGLU5zmcKrhLVQUEYMcomTeV0OaBZXEIgPjPCPF97cYOAlzRSggRRvnKmuUMtkN9YjJhsZwYwPP9vo4C/MBJOK4wEUaSWJ2iM/eDBwEfFWh7XTeRXb9SIXKbkj6Vz7CkZQyTRSk1SLx2wl9GjE4aHr85yAVd92GYwFTDD8r/Z5zVYxzlMPWhMtI8MLqwLoxjbR7ijsoJ0YA4DmklcY05XdMkkQdRGUlzIR4ENgdSYZfZti3mXdZmnmXuMkhwJVqO/SXiASqn3Mm8ZO9czHFhElIdzJqZoMDPE2wtK98wN8pYKYk032Ph2PG71a87w2AE/BXi1oa8h70e15IehsoDlC7yzj5myfjLXeY89lF5l1/fw+40NTW8DVliZ6gbspJOAcsLF4C9kZk5b42YOllXWk2xQhyk6YVOQn4s+azPVf9e9hDH8uHiJ+jmE8hgcbdbt5PsEZ+TsiI6zxFQqbwBN9OA4xLoA6wT4l7XxIyXzujEcQXKW+EeBCwQ8TvHlHixZP1GGN337RpSCXihyZ9a71qyzwaUT15LoFt80xlNhPRKX4ZUiVyDlKWmtcCU3kDJHCJ2hZc5LGFmq2IdW4E3cnp6gUVVw3r4Rg7hI9YXkRhGter+yy4ttAEdOL75bc+6EOAmTJH0RqbZdiHXlSzP83g9vjNEhbvRyEJ1FH3v0St4T6f+ZgGDEYEiXYO+b1tlesjG6FFyh1IAG9nXLGfzLgdW5K4yZWBnwE/AYYhqRdZ9ZCaSmyPCx5b5A/VVnyWwevbGEl4PkpdW5MmvOr4bAkLmn9oKfAocGfIXkpDgE0DbrlfNRSAQm1Zbgf+BXGiOwFcFX3qXvdSbhASEtq+Bakh16+r1CRfpnY+uyI+bnxU3h9Doq2DQxoDX6nFNjOhe94DuFWti6aIxR2dwDZl1t90RK+hOaDLq0dtj2/0+cwoRc6DtOeUM1yZmA1xvb3Aj5F4TC+lg0ZHAdcGHO9e4B21c3y6nOslKQLVMRypoR+uBn8V/HOzerUo10L1Rnw/Qad2Fqn0GKmua4jHgsupRdWnrMj5SOVTtaL8xBBu2R5xopcj0GWIk/ylClkeE9UcGeqRDJ5xRe5nqpfL0oDpKqMQfc2BAchpNqI8NrcCnWQ304yLMK6Feeoay2UxDFO/sWqApnXdijQ+CGD9bamtkfllyCuK4bUDIr4+muAqSw8qN9frijsGIYI/k4ADkPSnbAA9jGVImtj1QY2XShCohYWFRRhsA/ytjMWYcwX+wqT95X12w/9DSMF3q1NpYWFBCkVDTggY0M24grpFf2658mB3yes0IjT2swRqYWGRRtyAdK7IlSFRr2CgU0a0JuNRFXc8EVyFlkAtLCxIscbqwoBpXfpR6nNZF5kuQPLZ37AlghYWFvWEd4F24GXMB49B0r32QgTjsQRqYWFRb5iBRP6vw1xFYR7JB98c8X1iCdTCwqKecTKiLfFkTL2KD4ETEWGSebFN2aFrNtlHY2FhkXYU1JZ7qiLR1ZFc1yCFIT2IsMvlwPeVS8BItaTNA7WwsKBGWxyPQ0qot0Vai6+PJNEXENGPeUg+6VvA25gTdPkG/wAUKUpcKbOo+wAAAABJRU5ErkJggg==';
+const LOGO_LIGHT='data:image/png;base64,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';
+const API_BASE=((document.querySelector('meta[name="tafiki-api"]')||{}).content||'').replace(/\/$/,'');
+const LIVE=!!API_BASE;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=n=>'₦'+Math.round(Number(n)||0).toLocaleString('en-NG');
+const NU=n=>{n=Number(n)||0;return (n%1?n.toFixed(1):n)+' unit'+(n>0&&n<=1?'':'s');};
+const fd=d=>{if(!d)return '—';const x=new Date(typeof d==='string'&&!/[zZ]|[+-]\d\d:?\d\d$/.test(d)?d.replace(' ','T')+'Z':d);return isNaN(x)?'—':x.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});};
+const ini=n=>String(n||'?').trim().split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase();
+const IC={
+ home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.7c1.9.7 3.1 2.6 3.5 5.3"/>',
+ coins:'<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 15v2c0 1.7 2.7 3 6 3s6-1.3 6-3v-5c0-1.6-2.4-2.9-5.5-3"/>',
+ gift:'<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-1.5-3.5-6-4-6-1.5S9.5 8 12 8Zm0 0c1.5-3.5 6-4 6-1.5S14.5 8 12 8Z"/>',
+ wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+ wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8.4 19L4 20Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2L9 9.5Z"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 17h4v4h-4"/>',
+ trend:'<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bank:'<path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
+ out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8L12 3Z"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
+const ic=(k,s='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${s}>${IC[k]||''}</svg>`;
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600);};
+
+/* ---------- data: live API or preview ---------- */
+async function api(path,opts={}){
+ const o={method:opts.method||'GET',credentials:'include',headers:{'Content-Type':'application/json','X-Tafiki-Client':'1'}};if(opts.body!==undefined)o.body=JSON.stringify(opts.body);
+ let res;try{res=await fetch(API_BASE+path,o);}catch(e){throw new Error('Cannot reach Tafiki right now. Check your connection and try again.');}
+ const j=await res.json().catch(()=>({}));if(!res.ok){const er=new Error(j.error||'Something went wrong. Please try again.');er.status=res.status;throw er;}return j;}
+const DEMO_RULES={commissionPct:4,bonusEvery:50,bonusUnits:.5,extraAt100:0,minPayout:10000,open:true,unitPrice:1000000};
+function demoData(status){
+ const D0=Date.now(),dd=n=>new Date(D0-n*864e5).toISOString();
+ const sales=[['Adaeze O.',dd(2),5,'FC-1188','earned'],['Femi B.',dd(6),10,'FC-1174','earned'],['Kemi A.',dd(9),1,'FC-1166','earned'],['Tunde I.',dd(18),25,'FC-1131','paid'],['Ola M.',dd(25),23,'FC-1119','paid']];
+ const commissions=sales.map(([m,at,u,ref,st],i)=>({id:'c'+i,at,member:m,holdingRef:ref,units:u,purchase:u*1e6,pct:4,amount:u*40000,status:st,payoutId:st==='paid'?'p1':null}));
+ const mem=[['Adaeze O.',dd(4),5],['Femi B.',dd(8),10],['Kemi A.',dd(12),1],['Ngozi E.',dd(14),0],['Tunde I.',dd(21),25],['Ola M.',dd(28),23],['Bayo K.',dd(30),0],['Halima S.',dd(33),0],['Ifeoma N.',dd(40),0]];
+ return {demo:true,marketer:{id:'mk1',name:'Tolu Adeyemi',email:'tolu@example.com',phone:'0803 111 2222',city:'Ibadan',state:'Oyo',code:'MK7K2QMX',status,link:'https://tafiki.com/?m=MK7K2QMX',bank:{name:'GTBank',accountLast4:'6789',accountName:'Tolu Adeyemi'},createdAt:dd(45)},
+  rules:{...DEMO_RULES},members:mem.map(([name,j,u])=>({name,joinedAt:j,verified:u>0,units:u,purchase:u*1e6,commission:u*40000})),commissions,
+  bonuses:[{id:'b1',milestone:50,units:.5,value:500000,choice:null,status:'earned',at:dd(18)}],payouts:[{id:'p1',amount:1920000,status:'paid',reference:'GTB-778812',at:dd(15),decidedAt:dd(14)}],photo:null};}
+function totals(d){const live=d.commissions.filter(c=>c.status!=='void'),s=st=>live.filter(c=>!st||st.includes(c.status)).reduce((a,c)=>a+c.amount,0),sold=live.reduce((a,c)=>a+c.units,0),step=d.rules.bonusEvery||50,next=(Math.floor(sold/step)+1)*step;
+ return {members:d.members.length,buyers:new Set(live.map(c=>c.member)).size,units:sold,commission:s(),available:s(['earned']),requested:s(['requested']),paid:s(['paid']),bonusUnits:d.bonuses.reduce((a,b)=>a+b.units,0),bonusValue:d.bonuses.reduce((a,b)=>a+b.value,0),nextMilestone:next,toNext:next-sold};}
+
+const ST={view:'loading',D:null,rules:{...DEMO_RULES},reg:{step:1,d:{}},err:'',busy:false,calcU:50,heroU:50,photo:null};
+const route=()=>(location.hash||'').replace(/^#/,'');
+async function boot(){
+ if(LIVE){try{const c=await api('/api/marketers/config');ST.rules=c.rules;}catch(e){}
+  try{ST.D=await api('/api/marketers/me');}catch(e){ST.D=null;}}
+ render();if(ST.D&&ST.D.marketer.photo===undefined&&LIVE)api('/api/marketers/me/photo').then(r=>{ST.photo=r.photo;render();}).catch(()=>{});}
+function setD(d){ST.D=d;if(d&&!d.totals)d.totals=totals(d);if(d&&d.demo)d.totals=totals(d);}
+
+/* ---------- public pages ---------- */
+function heroCalc(){const R=ST.rules,u=ST.heroU,c=u*R.unitPrice*R.commissionPct/100,b=Math.floor(u/R.bonusEvery)*R.bonusUnits+Math.floor(u/100)*(R.extraAt100||0);
+ return `<div class="calc"><div class="top"><h3>What could you earn?</h3><span class="units" id="hu-l">${u} units sold</span></div>
+ <label class="sr" for="hu">Units sold</label><input type="range" id="hu" min="1" max="250" value="${u}" data-in="heroU">
+ <div class="res"><div><small>Commission (${R.commissionPct}%)</small><b class="num" id="hu-c">${N(c)}</b></div><div><small>Unit bonus</small><b class="num" id="hu-b">${b?NU(b):'—'}</b></div><div class="tot"><small>Total value</small><b class="num" id="hu-t">${N(c+b*R.unitPrice)}</b></div></div></div>`;}
+function pubShell(inner){const R=ST.rules;
+ return `${LIVE?'':'<div class="demo"><b>Preview</b> · sample data. Any email and password signs you in.</div>'}<div class="pub">
+ <section class="hero" aria-label="About the Tafiki marketer programme"><img class="logo" src="${LOGO_LIGHT}" alt="Tafiki">
+  <span class="tag"><i></i>FOODCORE MARTS · MARKETER PROGRAMME</span>
+  <div style="display:flex;flex-direction:column;gap:16px"><h1>Earn on every <em>FOODCORE Mart Unit</em> you sell.</h1>
+  <p class="lead">Get your own referral link. Everyone who joins Tafiki through it stays yours, and every unit they buy, now or later, pays you commission.</p></div>
+  <div class="earn"><div><b>${R.commissionPct}%</b><span>commission on every unit sold through your link</span></div><div><b>${NU(R.bonusUnits)}</b><span>bonus for every ${R.bonusEvery} units sold</span></div><div><b>${NU(R.bonusUnits*2+(R.extraAt100||0))}</b><span>earned in bonuses at every 100 units</span></div></div>
+  ${heroCalc()}
+  <div class="foot">FOODCORE is a product of FOODCORE Cooperative Limited. Questions: info@tafiki.com</div></section>
+ <section class="side">${inner}</section></div>`;}
+function pSignin(){return pubShell(`<div class="authc"><div class="tabs" role="tablist"><a href="#apply" role="tab">Apply</a><a href="#signin" class="on" role="tab" aria-selected="true">Sign in</a></div>
+ <h2>Welcome back</h2><p class="sub">Sign in to see your sales, commission and bonuses.</p>
+ <form class="stack" data-f="signin">${ST.err?`<div class="err">${esc(ST.err)}</div>`:''}
+ <div class="field"><label for="si-e">Email</label><input class="input" id="si-e" type="email" autocomplete="email" required></div>
+ <div class="field"><label for="si-p">Password</label><input class="input" id="si-p" type="password" autocomplete="current-password" required></div>
+ <button class="btn pri" ${ST.busy?'disabled':''}>Sign in</button>
+ <a href="#forgot" style="text-align:center;font-weight:600;font-size:14px">Forgot your password?</a></form></div>`);}
+function pForgot(){return pubShell(`<div class="authc"><h2>Reset your password</h2><p class="sub">We will email you a link to choose a new one.</p>
+ <form class="stack" data-f="forgot">${ST.err?`<div class="${ST.errOk?'okmsg':'err'}">${esc(ST.err)}</div>`:''}<div class="field"><label for="fg-e">Email</label><input class="input" id="fg-e" type="email" required></div>
+ <button class="btn pri" ${ST.busy?'disabled':''}>Send reset link</button><a href="#signin" style="text-align:center;font-weight:600;font-size:14px">Back to sign in</a></form></div>`);}
+function pReset(){return pubShell(`<div class="authc"><h2>Choose a new password</h2><p class="sub">At least 8 characters, with letters and a number.</p>
+ <form class="stack" data-f="reset">${ST.err?`<div class="err">${esc(ST.err)}</div>`:''}<div class="field"><label for="rs-1">New password</label><input class="input" id="rs-1" type="password" autocomplete="new-password" required></div>
+ <div class="field"><label for="rs-2">Confirm new password</label><input class="input" id="rs-2" type="password" autocomplete="new-password" required></div><button class="btn pri">Save password</button></form></div>`);}
+function pApply(){const s=ST.reg.step,d=ST.reg.d,v=k=>esc(d[k]||'');
+ const bar=`<div class="steps" aria-label="Step ${s} of 3">${[1,2,3].map(i=>`<span class="${i<=s?'on':''}"></span>`).join('')}</div>`;
+ let body='';
+ if(s===1)body=`<h2>Become a Tafiki marketer</h2><p class="sub">Step 1 of 3 · About you</p>
+  <div class="row2"><div class="field"><label for="a-f">First name</label><input class="input" id="a-f" value="${v('firstName')}" autocomplete="given-name" required></div><div class="field"><label for="a-l">Last name</label><input class="input" id="a-l" value="${v('lastName')}" autocomplete="family-name" required></div></div>
+  <div class="field"><label for="a-e">Email</label><input class="input" id="a-e" type="email" value="${v('email')}" autocomplete="email" required></div>
+  <div class="field"><label for="a-p">Phone (WhatsApp)</label><input class="input" id="a-p" type="tel" value="${v('phone')}" autocomplete="tel" required></div>
+  <div class="row2"><div class="field"><label for="a-c">City</label><input class="input" id="a-c" value="${v('city')}"></div><div class="field"><label for="a-s">State</label><input class="input" id="a-s" value="${v('state')}"></div></div>
+  <div class="field"><label for="a-h">How will you find buyers?</label><textarea class="input" id="a-h" placeholder="For example: my church, office colleagues, market associations, WhatsApp groups">${v('how')}</textarea></div>
+  <button class="btn pri">Continue</button>`;
+ if(s===2)body=`<h2>Payment details</h2><p class="sub">Step 2 of 3 · Where we pay your commission</p>
+  <div class="field"><label for="a-bn">Bank</label><input class="input" id="a-bn" value="${v('bankName')}" placeholder="e.g. GTBank"></div>
+  <div class="row2"><div class="field"><label for="a-ba">Account number</label><input class="input" id="a-ba" inputmode="numeric" maxlength="10" value="${v('bankAccount')}"></div><div class="field"><label for="a-bm">Account name</label><input class="input" id="a-bm" value="${v('bankAccountName')}"></div></div>
+  <p class="hint" style="margin:-4px 0 0">You can add these later from your profile. They are needed before your first payout.</p>
+  <div class="field"><span style="font-size:14px;font-weight:600;color:var(--ink2)">Passport photograph</span><div class="photo"><div class="ph">${ST.reg.photo?`<img src="${ST.reg.photo}" alt="Your photograph">`:'No photo'}</div><div><label class="btn lt sm" for="a-ph">${ic('cam')}Choose photo</label><input class="sr" id="a-ph" type="file" accept="image/*" data-photo="reg"><p class="hint" style="margin:6px 0 0">A clear photo of your face helps us verify you.</p></div></div></div>
+  <div style="display:flex;gap:10px"><button type="button" class="btn lt" data-a="back">Back</button><button class="btn pri" style="flex:1">Continue</button></div>`;
+ if(s===3)body=`<h2>Secure your account</h2><p class="sub">Step 3 of 3 · Password and terms</p>
+  <div class="field"><label for="a-pw">Password</label><input class="input" id="a-pw" type="password" autocomplete="new-password" required><span class="hint">At least 8 characters, with letters and a number.</span></div>
+  <div class="card" style="padding:14px 16px;box-shadow:none;background:var(--gx);font-size:14px;color:var(--ink2)"><b style="color:var(--ink)">Marketer terms in brief</b><br>You earn ${ST.rules.commissionPct}% of the unit capital of every confirmed purchase by members who join through your link (never the ₦50,000 membership fee), plus ${NU(ST.rules.bonusUnits)} for every ${ST.rules.bonusEvery} units sold, as units or cash. You must describe FOODCORE honestly, never promise returns beyond the published terms, and never collect money from buyers: they pay Tafiki directly.</div>
+  <label class="check"><input type="checkbox" id="a-ok"><span>I agree to the marketer terms and will represent FOODCORE honestly.</span></label>
+  <div style="display:flex;gap:10px"><button type="button" class="btn lt" data-a="back">Back</button><button class="btn pri" style="flex:1" ${ST.busy?'disabled':''}>Submit application</button></div>`;
+ return pubShell(`<div class="authc"><div class="tabs" role="tablist"><a href="#apply" class="on" role="tab" aria-selected="true">Apply</a><a href="#signin" role="tab">Sign in</a></div>${bar}<form class="stack" data-f="apply">${ST.err?`<div class="err">${esc(ST.err)}</div>`:''}${body}</form></div>`);}
+
+/* ---------- pending ---------- */
+function pPending(){const m=ST.D.marketer;
+ return `${LIVE?'':'<div class="demo"><b>Preview</b> · this is what an applicant sees before approval. <a href="#" data-a="demoApprove">See the approved portal</a></div>'}
+ <div style="background:var(--g1);padding:16px 24px;display:flex;align-items:center;justify-content:space-between"><img src="${LOGO_LIGHT}" alt="Tafiki" style="height:28px"><button class="btn sm" style="background:rgba(255,255,255,.1);color:#fff" data-a="logout">Sign out</button></div>
+ <div class="pend"><div class="card"><div class="badge">${ic('clock')}</div><h1 style="font-size:28px">Thanks, ${esc(m.name.split(' ')[0])}. Your application is under review.</h1>
+ <p style="color:var(--ink3);margin:8px 0 0">A member of our team will call you on <b style="color:var(--ink)">${esc(m.phone)}</b>, then approve your account. This usually takes up to 2 working days.</p>
+ <div class="tl"><div class="ok"><i>✓</i><span><b>Application received</b><small>${fd(m.createdAt)}</small></span></div><div class="now"><i>2</i><span><b>Call with the Tafiki team</b><small>We confirm your details and walk you through FOODCORE Mart Units.</small></span></div><div><i>3</i><span><b>Your link goes live</b><small>Your code <b class="num" style="color:var(--ink)">${esc(m.code)}</b> is reserved for you.</small></span></div></div>
+ <div class="bank"><div class="ic">${ic('mail')}</div><div><b>We email you the moment you are approved.</b><div class="hint">Questions? Write to info@tafiki.com</div></div></div></div></div>`;}
+
+/* ---------- signed-in app ---------- */
+const PAGES=[['overview','Overview','home'],['referrals','My members','users'],['commissions','Commissions','coins'],['bonuses','Bonuses','gift'],['payouts','Payouts','wallet'],['profile','Profile','user']];
+function shell(page,inner){const m=ST.D.marketer,t=ST.D.totals,newB=ST.D.bonuses.filter(b=>b.status==='earned').length;
+ return `${LIVE?'':'<div class="demo"><b>Preview</b> · sample data. Buttons work on this preview only. <a href="#" data-a="demoPending">See the pending screen</a></div>'}<div class="app">
+ <nav class="nav" aria-label="Portal"><img class="logo" src="${LOGO_LIGHT}" alt="Tafiki">${PAGES.map(([k,l,i])=>`<a href="#${k}" class="${page===k?'on':''}" ${page===k?'aria-current="page"':''}>${ic(i)}${l}${k==='bonuses'&&newB?`<span class="chip" style="margin-left:auto;background:var(--or);color:#fff">${newB}</span>`:''}</a>`).join('')}
+ <div class="me"><div class="av">${ST.photo?`<img src="${ST.photo}" alt="">`:esc(ini(m.name))}</div><div><b>${esc(m.name)}</b><small>${esc(m.code)} · ${m.status==='active'?'Active':esc(m.status)}</small></div></div>
+ <button class="out" data-a="logout">${ic('out','style="width:18px;height:18px;vertical-align:-4px;margin-right:8px"')}Sign out</button></nav>
+ <main class="main" id="main">${inner}</main></div>`;}
+const head=(h,p,act='')=>`<div class="head"><div><h1>${h}</h1>${p?`<p>${p}</p>`:''}</div>${act}</div>`;
+const chipC={earned:['ok','Available'],requested:['wait','Payout requested'],paid:['paid','Paid'],void:['off','Void']};
+function linkCard(){const m=ST.D.marketer;
+ return `<section class="linkc" aria-label="Your referral link"><div><h2>Your referral link</h2><p>Everyone who registers through it is tied to you for good.</p>
+ <div class="lbox"><div class="url" title="${esc(m.link)}">${esc(m.link.replace(/^https?:\/\//,''))}</div><button class="btn pri" data-a="copy">${ic('copy')}Copy link</button></div>
+ <div class="share"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Co-own a FOODCORE Mart with me. Buy FOODCORE Mart Units and share in the profits every 90 days. Join here: '+m.link)}">${ic('wa')}WhatsApp</a>
+ <a class="btn sm" href="mailto:?subject=${encodeURIComponent('Co-own a FOODCORE Mart')}&body=${encodeURIComponent('Hello,\n\nYou can co-own a FOODCORE Mart by buying FOODCORE Mart Units on Tafiki. Join through my link:\n'+m.link+'\n\nThank you.')}">${ic('mail')}Email</a>
+ <button class="btn sm" data-a="qr">${ic('qr')}QR code</button></div></div>
+ <div class="codeb"><small>YOUR CODE</small><b>${esc(m.code)}</b></div></section>`;}
+function kpis(){const t=ST.D.totals;
+ return `<div class="kpis"><div class="card kpi"><span class="k"><i>${ic('trend')}</i>Units sold</span><span class="v">${t.units}</span><span class="s">by ${t.buyers} buyer${t.buyers===1?'':'s'}</span></div>
+ <div class="card kpi"><span class="k"><i>${ic('coins')}</i>Commission earned</span><span class="v">${N(t.commission)}</span><span class="s">${ST.D.rules.commissionPct}% of unit capital</span></div>
+ <div class="card kpi hl"><span class="k"><i>${ic('wallet')}</i>Available to pay out</span><span class="v">${N(t.available)}</span><span class="s">${t.requested?N(t.requested)+' requested · ':''}${N(t.paid)} paid</span></div>
+ <div class="card kpi"><span class="k"><i>${ic('users')}</i>My members</span><span class="v">${t.members}</span><span class="s">${t.buyers} have bought units</span></div></div>`;}
+function ring(){const t=ST.D.totals,R=ST.D.rules,step=R.bonusEvery,into=t.units%step,pct=into/step,C=2*Math.PI*62;
+ return `<div class="ring" role="img" aria-label="${into} of ${step} units toward the next bonus"><svg viewBox="0 0 148 148"><circle cx="74" cy="74" r="62" fill="none" stroke="#E7EDE0" stroke-width="14"/><circle cx="74" cy="74" r="62" fill="none" stroke="#EC7C27" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg><div class="c"><b>${into}</b><small>of ${step} units</small></div></div>`;}
+function milestones(n=3){const t=ST.D.totals,R=ST.D.rules,step=R.bonusEvery,out=[];const done=ST.D.bonuses.slice(-1);
+ done.forEach(b=>out.push(`<div class="mile done"><span class="dot">✓</span><span><b>${b.milestone} units · ${NU(b.units)}</b><small>Earned ${fd(b.at)}</small></span><span class="r chip ${b.status==='fulfilled'?'paid':b.status==='chosen'?'wait':'ok'}">${b.status==='fulfilled'?'Fulfilled':b.status==='chosen'?'Taken as '+b.choice:'Choose units or cash'}</span></div>`));
+ for(let k=0;k<n-done.length;k++){const m=t.nextMilestone+k*step,u=R.bonusUnits+(m%100===0?(R.extraAt100||0):0);out.push(`<div class="mile ${k===0?'next':''}"><span class="dot">${m}</span><span><b>${m} units · ${NU(u)}</b><small>${k===0?t.toNext+' more units to go':'Worth '+N(u*R.unitPrice)}</small></span><span class="r num" style="font-weight:700;color:var(--ink3)">${N(u*R.unitPrice)}</span></div>`);}
+ return out.join('');}
+function calcCard(){const R=ST.D.rules,u=ST.calcU,c=u*R.unitPrice*R.commissionPct/100,b=Math.floor(u/R.bonusEvery)*R.bonusUnits+Math.floor(u/100)*(R.extraAt100||0);
+ return `<section class="card pad"><div class="sec-h"><div><h2>Earnings calculator</h2><p>At ${N(R.unitPrice)} per unit</p></div></div>
+ <div class="pills" role="group" aria-label="Units sold">${[1,5,10,25,50,100,250].map(n=>`<button class="pill ${n===u?'on':''}" aria-pressed="${n===u}" data-a="calc" data-v="${n}">${n} unit${n===1?'':'s'}</button>`).join('')}</div>
+ <div class="calc2"><div><small>Commission</small><b>${N(c)}</b></div><div><small>Unit bonus</small><b>${b?NU(b):'—'}</b></div><div class="tot"><small>Total value</small><b>${N(c+b*R.unitPrice)}</b></div></div></section>`;}
+function feed(){const L=[...ST.D.commissions.map(c=>({at:c.at,ic:'coins',t:`${c.member} bought ${NU(c.units)}`,s:`${c.holdingRef} · ${fd(c.at)}`,a:'+'+N(c.amount)})),...ST.D.bonuses.map(b=>({at:b.at,ic:'gift',t:`Reached ${b.milestone} units`,s:fd(b.at),a:'+'+NU(b.units)})),...ST.D.payouts.filter(p=>p.status==='paid').map(p=>({at:p.decidedAt||p.at,ic:'bank',t:'Commission paid to your bank',s:`${p.reference||''} · ${fd(p.decidedAt||p.at)}`,a:N(p.amount)}))].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,6);
+ return `<section class="card pad"><div class="sec-h"><h2>Recent activity</h2><a href="#commissions" style="font-weight:700;font-size:14px">See all</a></div>${L.length?`<div class="feed">${L.map(x=>`<div class="it"><span class="ic">${ic(x.ic)}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="amt">${x.a}</span></div>`).join('')}</div>`:empty('star','No sales yet','Share your link. Every unit your members buy shows here.')}</section>`;}
+const empty=(i,t,s)=>`<div class="empty">${ic(i)}<b>${t}</b>${s}</div>`;
+function pOverview(){const m=ST.D.marketer,t=ST.D.totals;
+ return shell('overview',`${head('Welcome back, '+esc(m.name.split(' ')[0]),'Here is how your FOODCORE sales are going.',t.available?`<button class="btn dk" data-a="payout">${ic('wallet')}Request payout · ${N(t.available)}</button>`:'')}
+ ${linkCard()}${kpis()}
+ <div class="grid2"><section class="card pad"><div class="sec-h"><div><h2>Bonus progress</h2><p>${NU(ST.D.rules.bonusUnits)} for every ${ST.D.rules.bonusEvery} units sold, as units or cash</p></div><a href="#bonuses" style="font-weight:700;font-size:14px">Bonuses</a></div><div class="prog">${ring()}<div class="miles">${milestones(3)}</div></div></section>
+ ${calcCard()}</div>${feed()}`);}
+function pReferrals(){const L=ST.D.members,t=ST.D.totals;
+ return shell('referrals',`${head('My members',`${t.members} people joined Tafiki through your link · ${t.buyers} have bought units`)}
+ <section class="card">${L.length?`<div class="tw"><table class="t"><thead><tr><th scope="col" style="width:34%">Member</th><th scope="col" style="width:18%">Joined</th><th scope="col" class="r" style="width:12%">Units</th><th scope="col" class="r" style="width:18%">Bought</th><th scope="col" class="r" style="width:18%">Your commission</th></tr></thead>
+ <tbody>${L.map(x=>`<tr><th scope="row" style="text-align:left;font-weight:600"><span class="who"><span class="av">${esc(ini(x.name))}</span>${esc(x.name)}${x.units?'':' <span class="chip off">No purchase yet</span>'}</span></th><td>${fd(x.joinedAt)}</td><td class="r num">${x.units||'—'}</td><td class="r num">${x.purchase?N(x.purchase):'—'}</td><td class="r num" style="color:var(--g2)">${x.commission?N(x.commission):'—'}</td></tr>`).join('')}</tbody></table></div>`:empty('users','No members yet','People who register through your link show here.')}</section>
+ <p class="hint">Names are shortened to protect members’ privacy. Tafiki contacts members directly about their accounts.</p>`);}
+function pCommissions(){const L=ST.D.commissions,t=ST.D.totals;
+ return shell('commissions',`${head('Commissions',`${ST.D.rules.commissionPct}% of the unit capital of every confirmed purchase. The yearly membership fee never counts.`,`<button class="btn dk" data-a="payout" ${t.available?'':'disabled'}>${ic('wallet')}Request payout${t.available?' · '+N(t.available):''}</button>`)}
+ <section class="card">${L.length?`<div class="tw"><table class="t"><thead><tr><th scope="col" style="width:15%">Date</th><th scope="col" style="width:22%">Member</th><th scope="col" style="width:13%">Stake</th><th scope="col" class="r" style="width:9%">Units</th><th scope="col" class="r" style="width:15%">Unit capital</th><th scope="col" class="r" style="width:13%">Commission</th><th scope="col" style="width:13%">Status</th></tr></thead>
+ <tbody>${L.map(c=>{const s=chipC[c.status]||chipC.earned;return `<tr><td>${fd(c.at)}</td><th scope="row" style="text-align:left;font-weight:600">${esc(c.member)}</th><td class="num">${esc(c.holdingRef||'')}</td><td class="r num">${c.units}</td><td class="r num">${N(c.purchase)}</td><td class="r num" style="color:var(--g2)">${N(c.amount)}</td><td><span class="chip ${s[0]}">${s[1]}</span></td></tr>`;}).join('')}</tbody>
+ <tfoot><tr><td>Total</td><td><br></td><td><br></td><td class="r num">${t.units}</td><td class="r num">${N(L.filter(c=>c.status!=='void').reduce((a,c)=>a+c.purchase,0))}</td><td class="r num">${N(t.commission)}</td><td><br></td></tr></tfoot></table></div>`:empty('coins','No commission yet','When a member who joined through your link buys units, your commission shows here.')}</section>`);}
+function pBonuses(){const L=ST.D.bonuses,R=ST.D.rules,t=ST.D.totals;
+ return shell('bonuses',`${head('Bonuses',`${NU(R.bonusUnits)} for every ${R.bonusEvery} units sold${R.extraAt100?`, plus ${NU(R.extraAt100)} more at every 100`:''}. Take each one as units or as its cash value.`)}
+ <div class="grid2"><section class="card pad"><div class="sec-h"><h2>Next milestones</h2></div><div class="prog">${ring()}<div class="miles">${milestones(3)}</div></div></section>
+ <section class="card pad"><div class="sec-h"><h2>Bonuses earned</h2><span class="num" style="font-weight:700">${NU(t.bonusUnits)} · ${N(t.bonusValue)}</span></div>
+ ${L.length?`<div class="bon">${L.slice().reverse().map(b=>`<div class="bcard ${b.status==='earned'?'new':''}"><span class="m">${b.milestone} UNITS SOLD</span><span class="u">${NU(b.units)}</span><span class="hint">Worth ${N(b.value)} · ${fd(b.at)}</span>
+  ${b.status==='earned'?`<div class="acts"><button class="btn dk sm" data-a="choose" data-id="${b.id}" data-v="unit">Take as ${NU(b.units)}</button><button class="btn lt sm" data-a="choose" data-id="${b.id}" data-v="cash">Take ${N(b.value)} cash</button></div>`
+  :b.status==='chosen'?`<span class="chip wait">Taking it as ${b.choice==='cash'?'cash':'units'} · being processed</span><button class="btn gh sm" style="align-self:flex-start" data-a="choose" data-id="${b.id}" data-v="${b.choice==='cash'?'unit':'cash'}">Change to ${b.choice==='cash'?'units':'cash'}</button>`
+  :`<span class="chip paid">${b.choice==='cash'?'Cash paid':'Units issued'} · ${fd(b.fulfilledAt)}</span>`}</div>`).join('')}</div>`:empty('gift','No bonuses yet',`Your first bonus comes at ${R.bonusEvery} units sold.`)}</section></div>`);}
+function pPayouts(){const t=ST.D.totals,m=ST.D.marketer,L=ST.D.payouts;const pc={requested:['wait','Requested'],paid:['paid','Paid'],rejected:['bad','Not paid']};
+ return shell('payouts',`${head('Payouts','Request your available commission. Tafiki Finance pays it to your bank account.')}
+ <div class="bal"><div class="card"><small>Available</small><b style="color:var(--or2)">${N(t.available)}</b></div><div class="card"><small>Requested</small><b>${N(t.requested)}</b></div><div class="card"><small>Paid to date</small><b style="color:var(--g2)">${N(t.paid)}</b></div></div>
+ <section class="card pad"><div class="sec-h"><h2>Pay to</h2><a href="#profile" style="font-weight:700;font-size:14px">${m.bank?'Change':'Add bank account'}</a></div>
+ ${m.bank?`<div class="bank"><div class="ic">${ic('bank')}</div><div><b>${esc(m.bank.name)} ···· ${esc(m.bank.accountLast4)}</b><div class="hint">${esc(m.bank.accountName)}</div></div><button class="btn pri" style="margin-left:auto" data-a="payout" ${t.available?'':'disabled'}>Request ${N(t.available)}</button></div>`:`<div class="bank"><div class="ic">${ic('bank')}</div><div><b>No bank account yet</b><div class="hint">Add one in your profile before requesting a payout.</div></div></div>`}
+ <p class="hint" style="margin:12px 0 0">The smallest payout is ${N(ST.D.rules.minPayout)}.</p></section>
+ <section class="card">${L.length?`<div class="tw"><table class="t"><thead><tr><th scope="col" style="width:22%">Requested</th><th scope="col" class="r" style="width:22%">Amount</th><th scope="col" style="width:20%">Status</th><th scope="col" style="width:36%">Reference</th></tr></thead><tbody>${L.map(p=>{const s=pc[p.status]||pc.requested;return `<tr><td>${fd(p.at)}</td><td class="r num">${N(p.amount)}</td><td><span class="chip ${s[0]}">${s[1]}</span></td><td>${esc(p.reference||p.reason||'—')}${p.decidedAt?`<div class="hint">${fd(p.decidedAt)}</div>`:''}</td></tr>`;}).join('')}</tbody></table></div>`:empty('wallet','No payouts yet','Your payout requests and payments show here.')}</section>`);}
+function pProfile(){const m=ST.D.marketer;
+ return shell('profile',`${head('Profile','Your contact details, bank account and password.')}
+ <div class="grid2"><section class="card pad"><form class="stack" data-f="profile"><div class="sec-h" style="margin:0"><h2>Your details</h2></div>
+ <div class="photo"><div class="ph">${ST.photo?`<img src="${ST.photo}" alt="Your photograph">`:esc(ini(m.name))}</div><div><b>${esc(m.name)}</b><div class="hint">${esc(m.email)}</div><label class="btn lt sm" for="p-ph" style="margin-top:8px">${ic('cam')}Change photo</label><input class="sr" id="p-ph" type="file" accept="image/*" data-photo="me"></div></div>
+ <div class="field"><label for="p-p">Phone</label><input class="input" id="p-p" value="${esc(m.phone)}"></div>
+ <div class="row2"><div class="field"><label for="p-c">City</label><input class="input" id="p-c" value="${esc(m.city||'')}"></div><div class="field"><label for="p-s">State</label><input class="input" id="p-s" value="${esc(m.state||'')}"></div></div>
+ <div class="sec-h" style="margin:8px 0 0"><h2>Bank account</h2></div>
+ <div class="field"><label for="p-bn">Bank</label><input class="input" id="p-bn" value="${esc(m.bank?m.bank.name:'')}"></div>
+ <div class="row2"><div class="field"><label for="p-ba">Account number</label><input class="input" id="p-ba" inputmode="numeric" maxlength="10" placeholder="${m.bank?'···· '+esc(m.bank.accountLast4):''}"></div><div class="field"><label for="p-bm">Account name</label><input class="input" id="p-bm" value="${esc(m.bank?m.bank.accountName:'')}"></div></div>
+ <span class="hint">Leave the account number empty to keep your current bank account.</span>
+ <button class="btn dk">Save changes</button></form></section>
+ <section class="card pad"><form class="stack" data-f="password"><div class="sec-h" style="margin:0"><h2>Change password</h2></div>
+ <div class="field"><label for="pw-c">Current password</label><input class="input" id="pw-c" type="password" autocomplete="current-password"></div>
+ <div class="field"><label for="pw-n">New password</label><input class="input" id="pw-n" type="password" autocomplete="new-password"></div>
+ <button class="btn lt">Update password</button>
+ <div class="bank" style="margin-top:8px"><div class="ic">${ic('lock')}</div><div><b>Marketer code ${esc(m.code)}</b><div class="hint">Joined ${fd(m.createdAt)}. Questions: info@tafiki.com</div></div></div></form></section></div>`);}
+
+function render(){const r=route().split('?')[0];
+ let h;
+ if(ST.D){const st=ST.D.marketer.status;
+  if(st==='pending')h=pPending();
+  else h=({referrals:pReferrals,commissions:pCommissions,bonuses:pBonuses,payouts:pPayouts,profile:pProfile}[r]||pOverview)();}
+ else h=({signin:pSignin,forgot:pForgot,reset:pReset}[r]||pApply)();
+ $('#app').innerHTML=h;}
+
+/* ---------- actions ---------- */
+async function photoFrom(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const W=360,H=440,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(url);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>250000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q);}res(d);};img.onerror=()=>rej(new Error('That picture could not be read. Please choose another.'));img.src=url;});}
+const val=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
+async function act(fn,okMsg){if(ST.busy)return;ST.busy=true;ST.err='';try{await fn();if(okMsg)toast(okMsg);}catch(e){ST.err=e.message;if(ST.D)toast(e.message);}ST.busy=false;render();}
+const F={
+ signin:()=>act(async()=>{const e=val('si-e'),p=val('si-p');if(LIVE)setD(await api('/api/marketers/auth/login',{method:'POST',body:{email:e,password:p}}));else{if(!e||!p)throw new Error('Enter your email and password.');setD(demoData('active'));}location.hash='#overview';}),
+ forgot:()=>act(async()=>{if(LIVE)await api('/api/marketers/auth/password/forgot',{method:'POST',body:{email:val('fg-e')}});ST.errOk=true;throw new Error('If that email has a marketer account, a reset link is on its way.');}),
+ reset:()=>act(async()=>{if(val('rs-1')!==val('rs-2'))throw new Error('The passwords do not match.');const t=(route().split('token=')[1]||'').split('&')[0];if(LIVE)await api('/api/marketers/auth/password/reset',{method:'POST',body:{token:t,password:val('rs-1')}});location.hash='#signin';},'Password saved. You can sign in now.'),
+ apply:()=>act(async()=>{const d=ST.reg.d,s=ST.reg.step;
+  if(s===1){Object.assign(d,{firstName:val('a-f'),lastName:val('a-l'),email:val('a-e'),phone:val('a-p'),city:val('a-c'),state:val('a-s'),how:val('a-h')});if(!d.firstName||!d.lastName)throw new Error('Enter your first and last name.');if(!/^\S+@\S+\.\S+$/.test(d.email))throw new Error('Enter a valid email address.');if(d.phone.replace(/\D/g,'').length<10)throw new Error('Enter a valid phone number.');ST.reg.step=2;return;}
+  if(s===2){Object.assign(d,{bankName:val('a-bn'),bankAccount:val('a-ba'),bankAccountName:val('a-bm')});if(d.bankAccount&&!/^\d{10}$/.test(d.bankAccount))throw new Error('Enter the 10-digit account number, or leave the bank details empty for now.');ST.reg.step=3;return;}
+  const pw=val('a-pw');if(pw.length<8||!/\d/.test(pw)||!/[A-Za-z]/.test(pw))throw new Error('Choose a password of at least 8 characters with letters and a number.');if(!document.getElementById('a-ok').checked)throw new Error('Tick the box to agree to the marketer terms.');
+  const body={firstName:d.firstName,lastName:d.lastName,email:d.email,phone:d.phone,city:d.city||undefined,state:d.state||undefined,how:d.how||undefined,password:pw,agreeTerms:true,photo:ST.reg.photo||undefined};
+  if(d.bankName&&d.bankAccount&&d.bankAccountName)body.bank={name:d.bankName,account:d.bankAccount,accountName:d.bankAccountName};
+  if(LIVE)setD(await api('/api/marketers/auth/register',{method:'POST',body}));else{const x=demoData('pending');x.marketer.name=d.firstName+' '+d.lastName;x.marketer.phone=d.phone;x.marketer.createdAt=new Date().toISOString();setD(x);}
+  ST.photo=ST.reg.photo;ST.reg={step:1,d:{}};location.hash='#overview';}),
+ profile:()=>act(async()=>{const body={phone:val('p-p'),city:val('p-c'),state:val('p-s')};if(val('p-ba')){if(!/^\d{10}$/.test(val('p-ba')))throw new Error('Enter the 10-digit account number.');body.bank={name:val('p-bn'),account:val('p-ba'),accountName:val('p-bm')};}
+  if(LIVE)setD(await api('/api/marketers/me',{method:'PATCH',body}));else{const m=ST.D.marketer;Object.assign(m,{phone:body.phone,city:body.city,state:body.state});if(body.bank)m.bank={name:body.bank.name,accountLast4:body.bank.account.slice(-4),accountName:body.bank.accountName};}},'Profile saved.'),
+ password:()=>act(async()=>{if(LIVE)await api('/api/marketers/me/password',{method:'POST',body:{current:val('pw-c'),password:val('pw-n')}});else if(val('pw-n').length<8)throw new Error('Use at least 8 characters with letters and a number.');},'Password updated.'),
+};
+const A={
+ back:()=>{ST.reg.step=Math.max(1,ST.reg.step-1);ST.err='';render();},
+ copy:async()=>{const l=ST.D.marketer.link;try{await navigator.clipboard.writeText(l);toast('Link copied. Share it anywhere.');}catch(e){const i=document.createElement('textarea');i.value=l;document.body.appendChild(i);i.select();try{document.execCommand('copy');toast('Link copied.');}catch(x){toast(l);}i.remove();}},
+ qr:()=>{const m=ST.D.marketer,d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="QR code"><h3>Your QR code</h3><p class="hint">Print it on flyers or show it on your phone. It opens your link.</p><div class="qr" id="qrbox">Loading…</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn lt sm" data-a="qrclose">Close</button><button class="btn dk sm" data-a="qrsave">Download</button></div></div>`;document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)d.remove();});
+  const draw=()=>{const b=document.getElementById('qrbox');b.innerHTML='';new window.QRCode(b,{text:m.link,width:440,height:440,colorDark:'#1D4107',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});};
+  if(window.QRCode)draw();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=draw;s.onerror=()=>{document.getElementById('qrbox').textContent='The QR code could not load. Check your connection.';};document.head.appendChild(s);}},
+ qrclose:()=>{const m=document.querySelector('.modal');if(m)m.remove();},
+ qrsave:()=>{const c=document.querySelector('#qrbox canvas'),i=document.querySelector('#qrbox img');const src=c?c.toDataURL('image/png'):i&&i.src;if(!src)return;const a=document.createElement('a');a.href=src;a.download='tafiki-'+ST.D.marketer.code+'-qr.png';a.click();},
+ calc:(el)=>{ST.calcU=+el.dataset.v;render();},
+ choose:(el)=>act(async()=>{const id=el.dataset.id,v=el.dataset.v;if(LIVE)setD(await api('/api/marketers/me/bonuses/'+id+'/choose',{method:'POST',body:{choice:v}}));else{const b=ST.D.bonuses.find(x=>x.id===id);b.choice=v;b.status='chosen';b.chosenAt=new Date().toISOString();}},'Thank you. Tafiki Finance will process your bonus.'),
+ payout:()=>act(async()=>{if(LIVE)setD(await api('/api/marketers/me/payouts',{method:'POST'}));else{const D=ST.D,amt=D.totals.available;if(!amt)throw new Error('There is no commission to pay out yet.');const id='p'+Date.now();D.commissions.forEach(c=>{if(c.status==='earned'){c.status='requested';c.payoutId=id;}});D.payouts.unshift({id,amount:amt,status:'requested',at:new Date().toISOString()});setD(D);}location.hash='#payouts';},'Payout requested. Tafiki Finance will pay it to your bank.'),
+ logout:()=>act(async()=>{if(LIVE)await api('/api/marketers/auth/logout',{method:'POST'});ST.D=null;ST.photo=null;location.hash='#signin';}),
+ demoApprove:()=>{ST.D.marketer.status='active';location.hash='#overview';render();},
+ demoPending:()=>{ST.D.marketer.status='pending';render();},
+};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;e.preventDefault();const f=A[a.dataset.a];if(f)f(a);});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();F[f.dataset.f]&&F[f.dataset.f]();});
+document.addEventListener('input',e=>{if(e.target.dataset.in==='heroU'){ST.heroU=+e.target.value;const R=ST.rules,u=ST.heroU,c=u*R.unitPrice*R.commissionPct/100,b=Math.floor(u/R.bonusEvery)*R.bonusUnits+Math.floor(u/100)*(R.extraAt100||0);
+ $('#hu-l').textContent=u+' units sold';$('#hu-c').textContent=N(c);$('#hu-b').textContent=b?NU(b):'—';$('#hu-t').textContent=N(c+b*R.unitPrice);}});
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.photo||!t.files[0])return;try{const d=await photoFrom(t.files[0]);if(t.dataset.photo==='reg'){ST.reg.photo=d;render();}else{if(LIVE)setD(await api('/api/marketers/me',{method:'PATCH',body:{photo:d}}));ST.photo=d;render();toast('Photo updated.');}}catch(x){toast(x.message);}});
+window.addEventListener('hashchange',()=>{ST.err='';ST.errOk=false;render();window.scrollTo(0,0);});
+boot();
+})();
+</script>
+</body>
+</html>

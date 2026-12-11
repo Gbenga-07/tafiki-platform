@@ -29,4 +29,4 @@ async function purchased(u, h, pkg, payment) {
     blocks: [{ type: 'kv', title: 'Purchase', rows: [['Member', `${u.name}${u.coop_no ? ' · ' + u.coop_no : ''}`], ['Email', u.email], ['Phone', u.phone || ''], ['FOODCORE Mart', pkg ? pkg.name : ''], ['Stake reference', h.ref], ['Units', K.units(h.units)], ['Unit capital', K.N(stake)], ['Membership fee', fee ? K.N(fee) : ''], ['Payment reference', payment.reference || ''], ['Identity check', u.kyc_status === 'verified' ? 'Verified' : 'Not yet verified'], ['Paid', K.when()]].filter((r) => r[1]) }],
     next: [u.kyc_status === 'verified' ? 'The units are confirmed and the member gets their Certificate of Stake.' : 'The units are confirmed once the member passes the identity check.', 'Track the package in Console > Packages.'] });
 }
-module.exports = { registered, purchased, emails };
+module.exports = { registered, purchased, emails, send };

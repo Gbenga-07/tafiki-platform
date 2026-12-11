@@ -15,7 +15,7 @@ function createApp() {
   app.use(cors({ origin: (o, cb) => cb(null, !o || config.corsOrigins.includes(o) || !config.isProd), credentials: true }));
   app.use('/webhooks', require('./routes/webhooks')); // raw body, before JSON parsing
   app.use('/api/testing', express.json({ limit: '25mb' })); // the tester form, with screenshots
-  app.use(['/api/auth/register', '/api/me/photo'], express.json({ limit: '500kb' })); // sign-up carries the passport photograph
+  app.use(['/api/auth/register', '/api/me/photo', '/api/marketers/auth/register', '/api/marketers/me'], express.json({ limit: '500kb' })); // sign-up carries the passport photograph // sign-up carries the passport photograph
   app.use('/api/admin/settings/unit-package', express.json({ limit: '4mb' })); // up to 20 products, each with a small picture
   app.use('/api/me/kyc/biometric', express.json({ limit: '3mb' })); // the selfie and liveness frames
   app.use(express.json({ limit: '200kb' }));
@@ -29,6 +29,7 @@ function createApp() {
   const authLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: config.isProd ? 30 : 1000, standardHeaders: true, legacyHeaders: false });
   app.use(loader('user'));
   app.use(loader('admin'));
+  app.use(loader('marketer'));
   const wrap = (router) => { // pass async errors to the error handler
     router.stack.forEach((l) => { if (l.route) l.route.stack.forEach((h) => { const fn = h.handle; if (fn.length < 4) h.handle = (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next); }); });
     return router;
@@ -42,6 +43,8 @@ function createApp() {
   app.get('/api/health', (req, res) => res.json({ ok: true, service: 'tafiki-api', time: new Date().toISOString(), modes: modes() }));
   app.use('/api/auth', authLimit, wrap(require('./routes/auth')));
   app.use('/api/me', wrap(require('./routes/me')));
+  app.use('/api/marketers/auth', authLimit); // the marketer portal (marketers.tafiki.com)
+  app.use('/api/marketers', wrap(require('./routes/marketers')));
   const testLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: config.isProd ? 300 : 5000, standardHeaders: true, legacyHeaders: false });
   app.use('/api/testing', testLimit, wrap(require('./routes/testing')));
   // Admin 2 (testing access) cannot see or reach Terms and Settings.
@@ -63,6 +66,7 @@ function createApp() {
   app.use('/api/admin', wrap(require('./routes/adminMoney')));
   app.use('/api/admin', wrap(require('./routes/adminMisc')));
   app.use('/api/admin', wrap(require('./routes/adminData')));
+  app.use('/api/admin', wrap(require('./routes/adminMarketers')));
   app.use('/api/chat-share', wrap(require('./routes/chatShare')));
   app.use('/api/chat', wrap(require('./routes/chat')));
   app.use('/api/admin', wrap(require('./routes/adminChat')));

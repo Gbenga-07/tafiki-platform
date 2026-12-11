@@ -1,0 +1,60 @@
+// Console > Marketers: applications, every marketer's sales, commissions, unit bonuses and payout requests.
+// Every admin role can view. Approving or suspending marketers needs Member Services; paying commissions, fulfilling
+// bonuses and voiding a commission need Payouts; the commission rate and bonus rules need Settings.
+const express = require('express');
+const { z } = require('zod');
+const { getDb } = require('../db');
+const { requireAdmin, requirePerm } = require('../lib/auth');
+const { putSetting } = require('../lib/settings');
+const M = require('../lib/marketers');
+const activity = require('../lib/activity');
+const r = express.Router();
+r.use(requireAdmin);
+
+r.get('/marketers', async (req, res) => {
+  const db = getDb(); const R = await M.rules();
+  const ms = await db('marketers').orderBy('created_at', 'desc');
+  const members = await db('users').whereNotNull('marketer_id').groupBy('marketer_id').select('marketer_id').count({ n: '*' });
+  const comms = await db('marketer_commissions').whereNot({ status: 'void' }).groupBy('marketer_id', 'status').select('marketer_id', 'status').sum({ amount: 'amount', units: 'units', purchase: 'purchase' });
+  const buyers = await db('marketer_commissions').whereNot({ status: 'void' }).groupBy('marketer_id').select('marketer_id').countDistinct({ n: 'user_id' });
+  const bons = await db('marketer_bonuses').groupBy('marketer_id').select('marketer_id').sum({ u: 'bonus_units', v: 'value' });
+  const by = (rows, id) => rows.filter((x) => x.marketer_id === id);
+  const list = ms.map((m) => {
+    const c = by(comms, m.id); const s = (st) => c.filter((x) => !st || st.includes(x.status)).reduce((a, x) => a + Number(x.amount), 0);
+    const b = by(bons, m.id)[0];
+    return { ...M.viewMarketer(m), how: m.how, members: Number((by(members, m.id)[0] || {}).n || 0), buyers: Number((by(buyers, m.id)[0] || {}).n || 0),
+      units: c.reduce((a, x) => a + Number(x.units), 0), sales: c.reduce((a, x) => a + Number(x.purchase), 0), commission: s(), available: s(['earned']), requested: s(['requested']), paid: s(['paid']),
+      bonusUnits: b ? Number(b.u) : 0, bonusValue: b ? Number(b.v) : 0 };
+  });
+  const payouts = await db('marketer_payouts as p').join('marketers as m', 'm.id', 'p.marketer_id').orderBy('p.created_at', 'desc').limit(500)
+    .select('p.*', 'm.name', 'm.code', 'm.bank_name', 'm.bank_account', 'm.bank_account_name');
+  const bonuses = await db('marketer_bonuses as b').join('marketers as m', 'm.id', 'b.marketer_id').orderBy('b.created_at', 'desc').limit(500).select('b.*', 'm.name', 'm.code');
+  const T = (k) => list.reduce((a, x) => a + (x[k] || 0), 0);
+  res.json({ rules: R,
+    totals: { marketers: list.length, active: list.filter((x) => x.status === 'active').length, pending: list.filter((x) => x.status === 'pending').length, members: T('members'), units: T('units'), sales: T('sales'), commission: T('commission'), requested: T('requested'), paid: T('paid'), bonusUnits: T('bonusUnits') },
+    marketers: list,
+    payouts: payouts.map((p) => ({ id: p.id, marketerId: p.marketer_id, name: p.name, code: p.code, amount: Number(p.amount), status: p.status, reference: p.reference, reason: p.reason, at: p.created_at, decidedAt: p.decided_at,
+      bank: p.bank_name ? { name: p.bank_name, account: p.bank_account, accountName: p.bank_account_name } : null })),
+    bonuses: bonuses.map((b) => ({ id: b.id, marketerId: b.marketer_id, name: b.name, code: b.code, milestone: b.milestone, units: Number(b.bonus_units), value: Number(b.value), choice: b.choice, status: b.status, at: b.created_at, fulfilledAt: b.fulfilled_at })) });
+});
+r.get('/marketers/:id', async (req, res) => {
+  const db = getDb(); const m = await db('marketers').where({ id: req.params.id }).first();
+  if (!m) return res.status(404).json({ error: 'Marketer not found.' });
+  const s = await M.summary(m, { full: true });
+  res.json({ ...s, marketer: { ...s.marketer, how: m.how, photo: m.photo || null, bank: m.bank_name ? { name: m.bank_name, account: m.bank_account, accountName: m.bank_account_name } : null } });
+});
+const note = (req) => String((req.body && (req.body.note || req.body.reason)) || '').slice(0, 200);
+for (const a of ['approve', 'reject', 'suspend', 'reactivate']) r.post('/marketers/:id/' + a, requirePerm('members'), async (req, res) => res.json({ marketer: M.viewMarketer(await M.decide(req.params.id, a, req.admin, note(req))) }));
+r.post('/marketer-payouts/:id/pay', requirePerm('payouts'), async (req, res) => res.json({ payout: await M.decidePayout(req.params.id, true, req.admin, { reference: req.body && req.body.reference }) }));
+r.post('/marketer-payouts/:id/reject', requirePerm('payouts'), async (req, res) => res.json({ payout: await M.decidePayout(req.params.id, false, req.admin, { reason: note(req) }) }));
+r.post('/marketer-bonuses/:id/fulfil', requirePerm('payouts'), async (req, res) => res.json({ bonus: await M.fulfilBonus(req.params.id, req.admin, note(req)) }));
+r.post('/marketer-commissions/:id/void', requirePerm('payouts'), async (req, res) => res.json({ commission: await M.voidCommission(req.params.id, req.admin, note(req)) }));
+r.get('/settings/marketers', async (req, res) => res.json({ rules: await M.rules() }));
+r.put('/settings/marketers', requirePerm('settings'), async (req, res) => {
+  const d = z.object({ commissionPct: z.number().min(0).max(20), bonusEvery: z.number().int().min(1).max(10000), bonusUnits: z.number().min(0).max(100), extraAt100: z.number().min(0).max(100).optional(),
+    minPayout: z.number().int().min(0).max(100000000).optional(), open: z.boolean().optional() }).parse(req.body);
+  await putSetting('marketers', d);
+  await activity.log({ type: 'admin', id: req.admin.id }, 'settings.marketers', { type: 'settings', id: 'marketers' }, d);
+  res.json({ rules: await M.rules() });
+});
+module.exports = r;

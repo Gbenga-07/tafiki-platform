@@ -4,7 +4,7 @@ const { getDb } = require('../db');
 const { uuid, HttpError, addMinutes, now } = require('./util');
 const { getSetting } = require('./settings');
 const { can } = require('./permissions');
-const COOKIE = { user: 'tf_s', admin: 'tf_a' };
+const COOKIE = { user: 'tf_s', admin: 'tf_a', marketer: 'tf_k' };
 
 function cookieOpts(expires) {
   return { httpOnly: true, secure: config.isProd, sameSite: 'lax', domain: config.isProd ? config.cookieDomain : undefined, path: '/', expires };
@@ -34,9 +34,9 @@ function loader(type) {
       const db = getDb();
       const s = await db('sessions').where({ id: p.sid }).first();
       if (!s || s.revoked_at || new Date(s.expires_at) < now()) return next();
-      const table = type === 'admin' ? 'admins' : 'users';
+      const table = type === 'admin' ? 'admins' : type === 'marketer' ? 'marketers' : 'users';
       const actor = await db(table).where({ id: s.actor_id }).first();
-      if (!actor || actor.status !== 'active') return next();
+      if (!actor || !(actor.status === 'active' || (type === 'marketer' && actor.status === 'pending'))) return next(); // a marketer under review can sign in to see their status
       if (type === 'admin') { // sliding inactivity timeout
         const sec = await getSetting('security');
         const exp = addMinutes(now(), sec.timeoutMinutes);
@@ -48,6 +48,7 @@ function loader(type) {
   };
 }
 const requireUser = (req, res, next) => (req.user ? next() : next(new HttpError(401, 'Please sign in.')));
+const requireMarketer = (req, res, next) => (req.marketer ? next() : next(new HttpError(401, 'Please sign in to your marketer portal.')));
 const requireAdmin = (req, res, next) => (req.admin ? next() : next(new HttpError(401, 'Please sign in to the console.')));
 const requirePerm = (group) => (req, res, next) => {
   if (!req.admin) return next(new HttpError(401, 'Please sign in to the console.'));
@@ -55,4 +56,4 @@ const requirePerm = (group) => (req, res, next) => {
   next();
 };
 const actorOf = (req) => (req.admin ? { type: 'admin', id: req.admin.id } : req.user ? { type: 'user', id: req.user.id } : null);
-module.exports = { startSession, endSession, revokeAll, loader, requireUser, requireAdmin, requirePerm, actorOf, COOKIE };
+module.exports = { startSession, endSession, revokeAll, loader, requireUser, requireMarketer, requireAdmin, requirePerm, actorOf, COOKIE };

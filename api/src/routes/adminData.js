@@ -19,7 +19,7 @@ const superOnly = (req, res, next) => (req.admin.role === 'Super Admin' ? next()
 const me = (req) => ({ type: 'admin', id: req.admin.id });
 
 // Cleared by a reset, children before parents. Kept: admins, settings, counters, sessions, login records.
-const RESET_TABLES = ['delivery_log', 'delivery_lines', 'deliveries', 'sales_reports', 'remittances', 'store_cycles', 'referrals', 'wallet_tx', 'withdrawals', 'redemptions', 'payout_runs', 'memberships', 'payments', 'kyc_checks', 'user_photos', 'holdings', 'packages', 'sms', 'emails', 'codes', 'activity_log', 'users'];
+const RESET_TABLES = ['marketer_payouts', 'marketer_bonuses', 'marketer_commissions', 'delivery_log', 'delivery_lines', 'deliveries', 'sales_reports', 'remittances', 'store_cycles', 'referrals', 'wallet_tx', 'withdrawals', 'redemptions', 'payout_runs', 'memberships', 'payments', 'kyc_checks', 'user_photos', 'holdings', 'packages', 'sms', 'emails', 'codes', 'activity_log', 'users'];
 const PHRASE = 'RESET ALL DATA';
 const liveMoney = () => (/^sk_live_/.test(process.env.PAYSTACK_SECRET_KEY || '') || /^FLWSECK-/.test(process.env.FLW_SECRET_KEY || '')) && String(process.env.ALLOW_DATA_RESET || '').toLowerCase() !== 'on';
 
