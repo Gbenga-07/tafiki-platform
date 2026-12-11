@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tafiki Marketers · Earn selling FOODCORE Mart Units</title>
-<meta name="description" content="The Tafiki marketers portal. Share your personal link, earn 4% commission on every FOODCORE Mart Unit sold and unit bonuses at every 50 units.">
+<meta name="description" content="The Tafiki marketers portal. Share your personal link, earn 3% commission on every FOODCORE Mart Unit sold and unit bonuses at every 50 units.">
 <!-- Live mode: set content to the API address (https://api.tafiki.com). Empty = preview with sample data. -->
 <meta name="tafiki-api" content="">
 <meta name="theme-color" content="#1D4107">
@@ -55,10 +55,10 @@ textarea.input{min-height:92px;resize:vertical}
 .hero h1{font-size:clamp(34px,4.2vw,56px);font-weight:800;max-width:640px}
 .hero h1 em{font-style:normal;color:#F6B37A}
 .hero p.lead{font-size:18px;color:#CFE0C3;max-width:560px;margin:0}
-.earn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:680px}
-.earn div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px}
-.earn b{display:block;font-family:var(--num);font-size:34px;font-weight:700;color:#fff;line-height:1.05}
-.earn span{display:block;font-size:14px;color:#CFE0C3;margin-top:6px}
+.earn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:560px}
+.earn div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
+.earn b{display:block;font-family:var(--num);font-size:24px;font-weight:700;color:#fff;line-height:1.05;white-space:nowrap}
+.earn span{display:block;font-size:12.5px;line-height:1.35;color:#CFE0C3;margin-top:4px}
 .calc{background:#fff;color:var(--ink);border-radius:20px;padding:22px;max-width:680px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .calc h3{font-size:17px}
 .calc .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -291,7 +291,7 @@ textarea.input{min-height:92px;resize:vertical}
 @media (max-width:620px){.mfacts{grid-template-columns:repeat(2,minmax(0,1fr))}.ftile b{font-size:24px}}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
 @media (max-width:900px){.pub{grid-template-columns:1fr}.hero{padding-bottom:36px}.nav{max-width:none;flex-basis:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}.nav .logo{margin:4px 10px}.nav a{padding:9px 10px;font-size:14px}.nav .me{display:none}.nav .out{margin-left:auto}}
-@media (max-width:620px){.earn,.calc .res,.calc2,.bal{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.linkc{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:24px}.authc{padding:22px}}
+@media (max-width:620px){.earn{gap:8px}.earn div{padding:10px 10px;border-radius:12px}.earn b{font-size:19px}.earn span{font-size:11.5px}.calc .res,.calc2,.bal{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.linkc{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:24px}.authc{padding:22px}}
 </style>
 </head>
 <body>
@@ -329,11 +329,11 @@ async function api(path,opts={}){
  const o={method:opts.method||'GET',credentials:'include',headers:{'Content-Type':'application/json','X-Tafiki-Client':'1'}};if(opts.body!==undefined)o.body=JSON.stringify(opts.body);
  let res;try{res=await fetch(API_BASE+path,o);}catch(e){throw new Error('Cannot reach Tafiki right now. Check your connection and try again.');}
  const j=await res.json().catch(()=>({}));if(!res.ok){const er=new Error(j.error||'Something went wrong. Please try again.');er.status=res.status;throw er;}return j;}
-const DEMO_RULES={commissionPct:4,bonusEvery:50,bonusUnits:.5,extraAt100:0,minPayout:10000,open:true,unitPrice:1000000};
+const DEMO_RULES={commissionPct:3,bonusEvery:50,bonusUnits:.5,extraAt100:0,minPayout:10000,open:true,unitPrice:1000000};
 function demoData(status){
  const D0=Date.now(),dd=n=>new Date(D0-n*864e5).toISOString();
  const sales=[['Adaeze Okafor',dd(2),5,'FC-1188','earned'],['Femi Bello',dd(6),10,'FC-1174','earned'],['Kemi Adebayo',dd(9),1,'FC-1166','earned'],['Tunde Ibrahim',dd(18),25,'FC-1131','paid'],['Ola Martins',dd(25),23,'FC-1119','paid']];
- const commissions=sales.map(([m,at,u,ref,st],i)=>({id:'c'+i,at,member:m,holdingRef:ref,units:u,purchase:u*1e6,pct:4,amount:u*40000,status:st,payoutId:st==='paid'?'p1':null}));
+ const commissions=sales.map(([m,at,u,ref,st],i)=>({id:'c'+i,at,member:m,holdingRef:ref,units:u,purchase:u*1e6,pct:3,amount:u*30000,status:st,payoutId:st==='paid'?'p1':null}));
  const fut=n=>new Date(D0+n*864e5).toISOString(),P=(ref,mart,u,st,sel,paid,payBy)=>({ref,mart:'FOODCORE '+mart,units:u,amount:u*1e6,status:st,selectedAt:dd(sel),paidAt:paid==null?null:dd(paid),payBy:payBy==null?null:fut(payBy)});
  const mem=[
   ['Adaeze Okafor','0803 412 7788','adaeze.okafor@example.com','Ibadan',4,'verified',[P('FC-1188','Bodija',5,'paid',3,2)]],
@@ -348,8 +348,8 @@ function demoData(status){
   ['Musa Danjuma','0803 776 1209','musa.danjuma@example.com','Kaduna',3,'pending',[]]];
  return {demo:true,marketer:{id:'mk1',name:'Tolu Adeyemi',email:'tolu@example.com',phone:'0803 111 2222',city:'Ibadan',state:'Oyo',code:'MK7K2QMX',status,link:'https://tafiki.com/?m=MK7K2QMX',bank:{name:'GTBank',accountLast4:'6789',accountName:'Tolu Adeyemi'},createdAt:dd(45)},
   rules:{...DEMO_RULES},members:mem.map(([name,phone,email,city,j,kyc,stakes],i)=>{const paid=stakes.filter(x=>x.status==='paid'),open=stakes.filter(x=>x.status==='awaiting'||x.status==='review'),u=paid.reduce((a,x)=>a+x.units,0),last=[dd(j),...stakes.map(x=>x.paidAt||x.selectedAt)].sort().pop();
-   return {id:'m'+i,name,phone,email,city,joinedAt:dd(j),emailConfirmed:true,verified:kyc==='verified',idCheck:kyc,stage:paid.length?'paid':stakes.length?'selected':'joined',unitsPaid:u,amountPaid:u*1e6,unitsOpen:open.reduce((a,x)=>a+x.units,0),amountOpen:open.reduce((a,x)=>a+x.amount,0),inReview:stakes.some(x=>x.status==='review'),lastActivity:last,stakes,units:u,purchase:u*1e6,commission:u*40000};}),commissions,
-  bonuses:[{id:'b1',milestone:50,units:.5,value:500000,choice:null,status:'earned',at:dd(18)}],payouts:[{id:'p1',amount:1920000,status:'paid',reference:'GTB-778812',at:dd(15),decidedAt:dd(14)}],photo:null};}
+   return {id:'m'+i,name,phone,email,city,joinedAt:dd(j),emailConfirmed:true,verified:kyc==='verified',idCheck:kyc,stage:paid.length?'paid':stakes.length?'selected':'joined',unitsPaid:u,amountPaid:u*1e6,unitsOpen:open.reduce((a,x)=>a+x.units,0),amountOpen:open.reduce((a,x)=>a+x.amount,0),inReview:stakes.some(x=>x.status==='review'),lastActivity:last,stakes,units:u,purchase:u*1e6,commission:u*30000};}),commissions,
+  bonuses:[{id:'b1',milestone:50,units:.5,value:500000,choice:null,status:'earned',at:dd(18)}],payouts:[{id:'p1',amount:1440000,status:'paid',reference:'GTB-778812',at:dd(15),decidedAt:dd(14)}],photo:null};}
 function totals(d){const live=d.commissions.filter(c=>c.status!=='void'),s=st=>live.filter(c=>!st||st.includes(c.status)).reduce((a,c)=>a+c.amount,0),sold=live.reduce((a,c)=>a+c.units,0),step=d.rules.bonusEvery||50,next=(Math.floor(sold/step)+1)*step;
  const sg=k=>d.members.filter(m=>m.stage===k).length;
  return {members:d.members.length,buyers:new Set(live.map(c=>c.member)).size,stagePaid:sg('paid'),stageSelected:sg('selected'),stageJoined:sg('joined'),units:sold,commission:s(),available:s(['earned']),requested:s(['requested']),paid:s(['paid']),bonusUnits:d.bonuses.reduce((a,b)=>a+b.units,0),bonusValue:d.bonuses.reduce((a,b)=>a+b.value,0),nextMilestone:next,toNext:next-sold};}
@@ -373,7 +373,7 @@ function pubShell(inner){const R=ST.rules;
   <span class="tag"><i></i>FOODCORE MARTS · MARKETER PROGRAMME</span>
   <div style="display:flex;flex-direction:column;gap:16px"><h1>Earn on every <em>FOODCORE Mart Unit</em> you sell.</h1>
   <p class="lead">Get your own referral link. Everyone who joins Tafiki through it stays yours, and every unit they buy, now or later, pays you commission.</p></div>
-  <div class="earn"><div><b>${R.commissionPct}%</b><span>commission on every unit sold through your link</span></div><div><b>${NU(R.bonusUnits)}</b><span>bonus for every ${R.bonusEvery} units sold</span></div><div><b>${NU(R.bonusUnits*2+(R.extraAt100||0))}</b><span>earned in bonuses at every 100 units</span></div></div>
+  <div class="earn"><div><b>${R.commissionPct}%</b><span>commission on every unit</span></div><div><b>${NU(R.bonusUnits)}</b><span>bonus every ${R.bonusEvery} units</span></div><div><b>${NU(R.bonusUnits*2+(R.extraAt100||0))}</b><span>in bonuses per 100 units</span></div></div>
   ${heroCalc()}
   <div class="foot">FOODCORE is a product of FOODCORE Cooperative Limited. Questions: info@tafiki.com</div></section>
  <section class="side">${inner}</section></div>`;}

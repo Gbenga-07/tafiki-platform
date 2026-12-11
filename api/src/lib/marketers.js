@@ -2,7 +2,7 @@
 // (tafiki.com/?m=MKXXXXXX). Members who join through it are tied to that marketer for good (users.marketer_id).
 //
 // Earnings, set in Console > Terms and Settings > Marketers (key 'marketers'):
-// - commission: commissionPct (default 4%) of the UNIT CAPITAL of every confirmed purchase by those members.
+// - commission: commissionPct (default 3%) of the UNIT CAPITAL of every confirmed purchase by those members.
 //   The yearly membership fee is never counted.
 // - unit bonus: every bonusEvery units sold (default 50) earns bonusUnits (default 0.5 unit), so 100 units sold has
 //   earned 1 unit in all. extraAt100 adds more at each multiple of 100 if the owner wants the 100-unit bonus to stack.

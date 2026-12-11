@@ -13,7 +13,7 @@ Built with Node.js 20+, Express and a MySQL / MariaDB database (works on InterSe
 | 3 | Deliveries with automatic stages, delivery codes by Termii SMS and email, driver delivery links, stock on shelves, day-28 audits and reminders, remittances, reconciliation, automatic restocks | **Done** |
 | 4 | Payout runs (website formula), reserve top-ups and annual cap, wallets, withdrawals, redemptions, Smile ID identity checks, analytics | **Done** |
 | 5 | Connect the website and console to this API, remove prototype data, go live | Next |
-| 6 | Marketers: own portal (marketers.tafiki.com), personal links (tafiki.com/?m=CODE), 4% commission on every unit sold by their members, unit bonus every 50 units, payout requests, Console > Marketers | **Done** |
+| 6 | Marketers: own portal (marketers.tafiki.com), personal links (tafiki.com/?m=CODE), 3% commission on every unit sold by their members, unit bonus every 50 units, payout requests, Console > Marketers | **Done** |
 
 ## Quick start (local)
 

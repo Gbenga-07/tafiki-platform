@@ -22,7 +22,7 @@ before(async () => {
 after(async () => { await db.destroy(); });
 
 test('a marketer signs up on their own portal and waits for approval', async () => {
-  const cfg = (await agent(app).get('/api/marketers/config')).body; assert.equal(cfg.rules.commissionPct, 4); assert.equal(cfg.rules.bonusEvery, 50); assert.equal(cfg.rules.bonusUnits, 0.5);
+  const cfg = (await agent(app).get('/api/marketers/config')).body; assert.equal(cfg.rules.commissionPct, 3); assert.equal(cfg.rules.bonusEvery, 50); assert.equal(cfg.rules.bonusUnits, 0.5);
   mk = agent(app);
   const bad = await mk.post('/api/marketers/auth/register').send({ firstName: 'Tolu', lastName: 'Ade', email: 'tolu@example.com', phone: '08031112222', password: 'Secret123' });
   assert.equal(bad.status, 400); // must agree to the terms
@@ -57,12 +57,12 @@ test('members who join through the link are tied to the marketer and see them on
   assert.equal(chukaRow.stage, 'joined'); assert.equal(s.totals.stageJoined, 2);
 });
 
-test('every confirmed purchase earns 4% of unit capital (never the membership fee), and 50 units earns a 0.5 unit bonus', async () => {
+test('every confirmed purchase earns 3% of unit capital (never the membership fee), and 50 units earns a 0.5 unit bonus', async () => {
   const bisi = agent(app); await bisi.post('/api/auth/login').send({ email: 'bisi@example.com', password: 'Secret123' });
   await db('users').whereIn('email', ['bisi@example.com', 'chuka@example.com']).update({ kyc_status: 'verified' });
   await buy(bisi, 30, pkgId, 'Bisi Buyer');
   let s = (await mk.get('/api/marketers/me')).body;
-  assert.equal(s.totals.units, 30); assert.equal(s.totals.commission, 1200000); assert.equal(s.commissions[0].purchase, 30000000); assert.equal(s.bonuses.length, 0); assert.equal(s.totals.toNext, 20);
+  assert.equal(s.totals.units, 30); assert.equal(s.totals.commission, 900000); assert.equal(s.commissions[0].purchase, 30000000); assert.equal(s.bonuses.length, 0); assert.equal(s.totals.toNext, 20);
   assert.match((await lastEmail('tolu@example.com')).subject, /Commission earned/);
   { // follow-up stages: Bisi paid; Chuka selected units but has not paid yet
     const chuka = agent(app); await chuka.post('/api/auth/login').send({ email: 'chuka@example.com', password: 'Secret123' });
@@ -78,7 +78,7 @@ test('every confirmed purchase earns 4% of unit capital (never the membership fe
   const chuka = agent(app); await chuka.post('/api/auth/login').send({ email: 'chuka@example.com', password: 'Secret123' });
   await buy(chuka, 20, pkgId, 'Chuka Buyer'); await buy(bisi, 25, pkg2, 'Bisi Buyer'); await buy(bisi, 25, pkg2, 'Bisi Buyer'); // a second purchase by the same member earns again
   s = (await mk.get('/api/marketers/me')).body;
-  assert.equal(s.totals.units, 100); assert.equal(s.totals.commission, 4000000); assert.equal(s.totals.buyers, 2);
+  assert.equal(s.totals.units, 100); assert.equal(s.totals.commission, 3000000); assert.equal(s.totals.buyers, 2);
   assert.deepEqual(s.bonuses.map((b) => [b.milestone, b.units, b.value]), [[50, 0.5, 500000], [100, 0.5, 500000]]); // 1 unit in all at 100
   assert.equal(s.totals.bonusUnits, 1); assert.equal(s.totals.nextMilestone, 150);
 });
@@ -98,14 +98,14 @@ test('payouts: needs a bank account, then all earned commission is requested and
   assert.equal((await mk.post('/api/marketers/me/payouts')).status, 400); // no bank yet
   assert.equal((await mk.patch('/api/marketers/me').send({ bank: { name: 'GTBank', account: '0123456789', accountName: 'Tolu Ade' } })).status, 200);
   const r = await mk.post('/api/marketers/me/payouts'); assert.equal(r.status, 201, JSON.stringify(r.body));
-  assert.equal(r.body.totals.available, 0); assert.equal(r.body.totals.requested, 4000000); assert.equal(r.body.payouts[0].status, 'requested');
+  assert.equal(r.body.totals.available, 0); assert.equal(r.body.totals.requested, 3000000); assert.equal(r.body.payouts[0].status, 'requested');
   assert.equal((await mk.post('/api/marketers/me/payouts')).status, 400); // nothing left to request
   const list = (await agent(app).get('/api/admin/marketers')).status; assert.equal(list, 401);
   const L = (await ms.get('/api/admin/marketers')).body; assert.equal(L.totals.units, 100); assert.equal(L.payouts[0].bank.account, '0123456789');
   const pid = L.payouts[0].id;
   assert.equal((await fin.post('/api/admin/marketer-payouts/' + pid + '/pay')).status, 400); // a reference is required
   assert.equal((await fin.post('/api/admin/marketer-payouts/' + pid + '/pay').send({ reference: 'GTB-778812' })).status, 200);
-  const s = (await mk.get('/api/marketers/me')).body; assert.equal(s.totals.paid, 4000000); assert.equal(s.totals.requested, 0);
+  const s = (await mk.get('/api/marketers/me')).body; assert.equal(s.totals.paid, 3000000); assert.equal(s.totals.requested, 0);
   assert.match((await lastEmail('tolu@example.com')).subject, /Commission paid/);
   assert.equal((await fin.post('/api/admin/marketer-payouts/' + pid + '/pay').send({ reference: 'again' })).status, 400);
 });

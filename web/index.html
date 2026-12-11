@@ -8450,12 +8450,12 @@ if(typeof uiHome==='function'){const _h=uiHome;uiHome=function(u){return mkCard(
 
 /* console: Members > Marketers */
 function mkDemo(){const D0=Date.parse(today()),dd=n=>new Date(D0-n*864e5).toISOString();
- const ms=[{id:'mk1',name:'Tolu Adeyemi',email:'tolu@example.com',phone:'0803 111 2222',city:'Ibadan',state:'Oyo',code:'MK7K2QMX',status:'active',createdAt:dd(45),how:'Church and market associations',members:9,buyers:5,units:64,sales:64e6,commission:2560000,available:640000,requested:0,paid:1920000,bonusUnits:.5,bonusValue:500000},
-  {id:'mk2',name:'Chinedu Okeke',email:'chinedu@example.com',phone:'0805 222 3333',city:'Lagos',state:'Lagos',code:'MKQ8ZT4R',status:'active',createdAt:dd(30),how:'Office colleagues and WhatsApp groups',members:4,buyers:2,units:12,sales:12e6,commission:480000,available:0,requested:480000,paid:0,bonusUnits:0,bonusValue:0},
+ const ms=[{id:'mk1',name:'Tolu Adeyemi',email:'tolu@example.com',phone:'0803 111 2222',city:'Ibadan',state:'Oyo',code:'MK7K2QMX',status:'active',createdAt:dd(45),how:'Church and market associations',members:9,buyers:5,units:64,sales:64e6,commission:1920000,available:480000,requested:0,paid:1440000,bonusUnits:.5,bonusValue:500000},
+  {id:'mk2',name:'Chinedu Okeke',email:'chinedu@example.com',phone:'0805 222 3333',city:'Lagos',state:'Lagos',code:'MKQ8ZT4R',status:'active',createdAt:dd(30),how:'Office colleagues and WhatsApp groups',members:4,buyers:2,units:12,sales:12e6,commission:360000,available:0,requested:360000,paid:0,bonusUnits:0,bonusValue:0},
   {id:'mk3',name:'Halima Sule',email:'halima@example.com',phone:'0807 444 5555',city:'Abuja',state:'FCT',code:'MKH3V9PN',status:'pending',createdAt:dd(1),how:'Women’s cooperative society in Garki',members:0,buyers:0,units:0,sales:0,commission:0,available:0,requested:0,paid:0,bonusUnits:0,bonusValue:0}];
- return {demo:true,rules:{commissionPct:4,bonusEvery:50,bonusUnits:.5,extraAt100:0,minPayout:10000,open:true,unitPrice:1000000},marketers:ms,
-  totals:{marketers:3,active:2,pending:1,members:13,units:76,sales:76e6,commission:3040000,requested:480000,paid:1920000,bonusUnits:.5},
-  payouts:[{id:'mp2',marketerId:'mk2',name:'Chinedu Okeke',code:'MKQ8ZT4R',amount:480000,status:'requested',at:dd(1),bank:{name:'Access Bank',account:'0098765432',accountName:'Chinedu Okeke'}},{id:'mp1',marketerId:'mk1',name:'Tolu Adeyemi',code:'MK7K2QMX',amount:1920000,status:'paid',reference:'GTB-778812',at:dd(15),decidedAt:dd(14)}],
+ return {demo:true,rules:{commissionPct:3,bonusEvery:50,bonusUnits:.5,extraAt100:0,minPayout:10000,open:true,unitPrice:1000000},marketers:ms,
+  totals:{marketers:3,active:2,pending:1,members:13,units:76,sales:76e6,commission:2280000,requested:360000,paid:1440000,bonusUnits:.5},
+  payouts:[{id:'mp2',marketerId:'mk2',name:'Chinedu Okeke',code:'MKQ8ZT4R',amount:360000,status:'requested',at:dd(1),bank:{name:'Access Bank',account:'0098765432',accountName:'Chinedu Okeke'}},{id:'mp1',marketerId:'mk1',name:'Tolu Adeyemi',code:'MK7K2QMX',amount:1440000,status:'paid',reference:'GTB-778812',at:dd(15),decidedAt:dd(14)}],
   bonuses:[{id:'mb1',marketerId:'mk1',name:'Tolu Adeyemi',code:'MK7K2QMX',milestone:50,units:.5,value:500000,choice:'cash',status:'chosen',at:dd(18)}]};}
 window.MKDEMO=window.MKDEMO||null;
 const mkData=()=>window.LIVE?mkGet('/api/admin/marketers','ADMK',()=>null):(window.MKDEMO=window.MKDEMO||mkDemo());

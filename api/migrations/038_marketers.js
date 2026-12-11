@@ -1,6 +1,6 @@
 // Marketers: people who sell FOODCORE Mart Units for Tafiki. They sign up on their own portal (marketers.tafiki.com),
 // are approved in the console, and get a personal link (tafiki.com/?m=CODE). Members who join through it are tied to
-// the marketer for good. Every confirmed unit purchase by those members earns the marketer a commission (4% of unit
+// the marketer for good. Every confirmed unit purchase by those members earns the marketer a commission (3% of unit
 // capital, never the membership fee), and every 50 units sold earns a unit bonus, taken as units or cash.
 exports.up = async (knex) => {
   const now3 = String(knex.client.config.client).startsWith('mysql') ? knex.fn.now(3) : knex.fn.now();
