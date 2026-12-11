@@ -21,7 +21,10 @@ const config = require('../config');
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const portalUrl = () => String(process.env.MARKETERS_URL || (String(config.appUrl || 'https://tafiki.com').replace(/\/+$/, '') + '/cme/')).replace(/\/?$/, '/');
 const siteUrl = () => String(config.appUrl || 'https://tafiki.com').replace(/\/+$/, '');
-const linkFor = (code) => `${siteUrl()}/?m=${code}`;
+// A CME's link reads tafiki.com/cme/eyiolawi.g: last name, a dot, the first initial (and a number if the code has one).
+// The CME page at that address sends the visitor to the member website's own link reader (/?m=CODE), unchanged.
+const slugFor = (code) => { const m = /^([A-Z]+?)([A-Z])(\d*)$/.exec(String(code || '')); return (m && !/^MK[A-Z0-9]{6}$/.test(code) ? `${m[1]}.${m[2]}${m[3]}` : String(code || '')).toLowerCase(); };
+const linkFor = (code) => `${siteUrl()}/cme/${slugFor(code)}`;
 const cleanCode = (c) => String(c || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 const shortName = (name) => { const p = String(name || '').trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0] || 'Member'; };
 const first = (m) => String((m && m.name) || '').split(' ')[0] || 'there';
@@ -296,4 +299,4 @@ async function forMember(userId) {
   return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code } : null;
 }
 
-module.exports = { rules, newCode, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
+module.exports = { rules, newCode, slugFor, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };

@@ -65,6 +65,8 @@ server {
   server_name tafiki.com www.tafiki.com;
   root /home/tafiki/tafiki-platform/web;   # folder with index.html and img/
   index index.html;
+  # CME personal links (tafiki.com/cme/eyiolawi.g) open the CME page, which hands the visitor to the member website
+  location /cme/ { try_files $uri $uri/ /cme/index.html; }
   location / { try_files $uri $uri/ /index.html; }
 }
 server {

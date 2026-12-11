@@ -319,63 +319,127 @@ select.input{cursor:pointer}
 @media (max-width:900px){.pub{grid-template-columns:1fr}.hero{padding-bottom:36px}.nav{max-width:none;flex-basis:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}.nav .logo{margin:4px 10px}.nav a{padding:9px 10px;font-size:14px}.nav .me{display:none}.nav .out{margin-left:auto}}
 @media (max-width:620px){.earn{gap:8px}.earn div{padding:10px 10px;border-radius:12px}.earn b{font-size:19px}.earn span{font-size:11.5px}.calc .res,.calc2,.bal{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.linkc{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:24px}.authc{padding:22px}}
 
-/* ===== Landing page only: dark lacquer theme =====
-   The public page (hero, calculator, apply and sign-in card) sits on one dark canvas. Cards are deep bottle-green
-   lacquer with a fine champagne rim; fields are recessed wells; the form card has one glint travelling round its
-   edge. The signed-in portal and the pending screen keep their own light design and are not touched by this. */
+/* ===== Lacquer theme =====
+   One dark canvas. Cards are deep bottle-green lacquer: a fine champagne rim that catches light at the top-left,
+   one soft diagonal sheen, and real depth from layered shadows. Things you type into or read from are recessed
+   wells cut into the card. Only the lead card on each screen has a glint that travels round its edge. */
 @property --glint{syntax:'<angle>';inherits:false;initial-value:0deg}
-.pub{--ink:#F1F5EA;--ink2:#C6D3BC;--ink3:#8FA287;--line:rgba(255,255,255,.085);--gx:rgba(0,0,0,.26);--gl:rgba(255,255,255,.07);--g2:#BFE6A6;--amber:#F3C58B;--mint:#C6EDA9;
+:root{--bg:#06140A;--ink:#F1F5EA;--ink2:#C6D3BC;--ink3:#8FA287;--line:rgba(255,255,255,.085);--gx:rgba(0,0,0,.26);--gl:rgba(255,255,255,.07);--g1:#0D2612;--g2:#BFE6A6;--card:#0F2A14;--r:20px;
  --lac:linear-gradient(112deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.05) 45%,rgba(255,255,255,.012) 55%,rgba(255,255,255,0) 64%),linear-gradient(180deg,#18401F 0%,#102D16 48%,#0B2110 100%);
  --rim:linear-gradient(140deg,rgba(240,226,184,.85) 0%,rgba(196,232,170,.38) 16%,rgba(255,255,255,.07) 42%,rgba(255,255,255,.03) 70%,rgba(196,232,170,.3) 100%);
  --lift:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.45),0 1px 0 rgba(0,0,0,.55),0 14px 26px -14px rgba(0,0,0,.75),0 34px 60px -34px rgba(0,0,0,.7);
  --well:inset 0 2px 5px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.07);
- color:var(--ink);background:radial-gradient(1200px 620px at 12% -8%,rgba(47,112,48,.35),rgba(47,112,48,0) 60%),radial-gradient(900px 600px at 105% 20%,rgba(24,70,34,.35),rgba(24,70,34,0) 62%),#06140A}
-.pub .side{background:transparent}
-.pub .hero{background:radial-gradient(900px 520px at 0% 0%,rgba(58,128,52,.5),rgba(58,128,52,0) 62%),linear-gradient(180deg,#0B2210,#07180B)}
-.pub .hero h1 em{color:var(--amber)}
-/* lacquer cards */
-.pub .authc,.pub .calc,.pub .tagc{position:relative;border:0;color:var(--ink);background:var(--lac);box-shadow:var(--lift)}
-.pub .authc,.pub .calc{border-radius:26px}
-.pub .authc::before,.pub .calc::before,.pub .tagc::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--rim);pointer-events:none;z-index:2;
+ --amber:#F3C58B;--mint:#C6EDA9}
+html,body{background:#06140A}
+body{color:var(--ink);background:radial-gradient(1200px 620px at 12% -8%,rgba(47,112,48,.35),rgba(47,112,48,0) 60%),radial-gradient(900px 600px at 105% 20%,rgba(24,70,34,.35),rgba(24,70,34,0) 62%),#06140A;background-attachment:fixed}
+.side,.main,.pend{background:transparent}
+.hero{background:radial-gradient(900px 520px at 0% 0%,rgba(58,128,52,.5),rgba(58,128,52,0) 62%),linear-gradient(180deg,#0B2210,#07180B)}
+.nav{background:linear-gradient(180deg,#0C2411,#081A0C);box-shadow:inset -1px 0 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(255,255,255,.06)}
+.nav a{color:#AFC3A4}.nav a:hover{color:#fff}
+.nav a.on{background:linear-gradient(180deg,#235A2A,#163D1B);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 0 rgba(0,0,0,.6),0 8px 16px -10px rgba(0,0,0,.8)}
+.demo{background:rgba(243,197,139,.1);color:var(--amber);border-bottom:1px solid rgba(243,197,139,.18)}.demo a{color:#FFE3BF}
+.head p,.sec-h p{color:var(--ink3)}
+.toast{background:#0E2A13;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px -12px rgba(0,0,0,.8)}
+
+/* --- lacquer cards --- */
+.card,.authc,.calc,.bcard,.mrow,.rf-how>div,.linkc,.rf-hero,.rf-promo,.rf-stats>div,.modal .box{position:relative;border:0!important;border-radius:var(--r);color:var(--ink);background:var(--lac)!important;box-shadow:var(--lift)!important;overflow:visible}
+.card::before,.authc::before,.calc::before,.bcard::before,.mrow::before,.rf-how>div::before,.linkc::before,.rf-hero::before,.rf-promo::before,.rf-stats>div::before,.modal .box::before{content:"";position:absolute;inset:0;right:auto;top:0;width:100%;height:100%;border-radius:inherit;padding:1px;background:var(--rim);pointer-events:none;z-index:2;
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.pub .authc::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.25px;pointer-events:none;z-index:3;
- background:conic-gradient(from var(--glint),rgba(255,255,255,0) 0deg,rgba(255,255,255,0) 300deg,rgba(255,240,200,0) 318deg,rgba(255,244,214,.95) 338deg,rgba(214,255,190,.5) 348deg,rgba(255,255,255,0) 360deg);
+/* older sheen layers are retired: the sheen now lives in the card background */
+.kpi::after,.linkc::after,.bal .card::after,.bcard::after,.calc2>div::after,.earn>div::after{background:none!important}
+/* the lead card: larger radius and a glint that travels round the rim */
+.authc,.calc,.linkc,.rf-hero,.pend>.card{border-radius:26px}
+.authc::after,.calc::after,.linkc::after,.rf-hero::after,.pend>.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.25px;pointer-events:none;z-index:3;
+ background:conic-gradient(from var(--glint),rgba(255,255,255,0) 0deg,rgba(255,255,255,0) 300deg,rgba(255,240,200,.0) 318deg,rgba(255,244,214,.95) 338deg,rgba(214,255,190,.5) 348deg,rgba(255,255,255,0) 360deg)!important;
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:glint 7s linear infinite}
 @keyframes glint{to{--glint:360deg}}
-@media (prefers-reduced-motion:reduce){.pub .authc::after{animation:none;--glint:200deg}}
-/* wells */
-.pub .input,.pub .tabs,.pub .calc .res div,.pub .earn div,.pub .photo .ph{background:rgba(0,0,0,.27);border:1px solid rgba(255,255,255,.055);box-shadow:var(--well)}
-.pub .input{color:var(--ink);border-radius:13px;caret-color:var(--amber)}
-.pub .input::placeholder{color:#6F8368}
-.pub .input:focus{border-color:rgba(243,197,139,.6);box-shadow:var(--well),0 0 0 3px rgba(243,197,139,.16);background:rgba(0,0,0,.34)}
-.pub .input:-webkit-autofill{-webkit-text-fill-color:#F1F5EA;box-shadow:0 0 0 40px #0A1D0D inset}
-.pub select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23C6D3BC' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
-.pub select.input option{color:#17210F;background:#fff}
-.pub .authc .field label,.pub .authc .field>span{color:var(--ink2)!important}
-.pub .hint{color:var(--ink3)!important}
-.pub .tabs{border-radius:13px}.pub .tabs a{color:var(--ink3)}
-.pub .tabs a.on{background:linear-gradient(180deg,#245C2B,#173F1C);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 0 rgba(0,0,0,.6),0 6px 12px -8px rgba(0,0,0,.8)}
-.pub .authc .steps span{background:rgba(255,255,255,.1)}.pub .authc .steps span.on{background:linear-gradient(90deg,#F6D7A8,#F08A2E);box-shadow:0 0 10px rgba(240,138,46,.45)}
-.pub .calc .res .tot{background:linear-gradient(180deg,rgba(243,197,139,.14),rgba(243,197,139,.05));border-color:rgba(243,197,139,.28)}
-.pub .calc .res .tot b{color:var(--amber)}
-.pub .calc .units{color:var(--mint)}
-.pub .authc a:not(.btn):not(.on){color:var(--mint)}
-.pub .check{color:var(--ink2)}.pub .check input{accent-color:#F08A2E}
-/* buttons */
-.pub .btn{border-radius:13px}
-.pub .btn.pri{background:linear-gradient(180deg,#F7A04F,#E2711C);color:#fff;border-color:transparent;text-shadow:0 1px 0 rgba(120,50,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(120,50,0,.35),0 1px 0 #9C480C,0 10px 20px -10px rgba(226,113,28,.85)}
-.pub .btn.dk{background:linear-gradient(180deg,#2A6A31,#184320);color:#F1F5EA;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.4),0 1px 0 rgba(0,0,0,.7)}
-.pub .btn.lt{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));color:var(--ink);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 rgba(0,0,0,.5)}
-.pub .btn:active{transform:translateY(1px)}
-.pub .btn:focus-visible,.pub .tabs a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-.pub .err{background:rgba(255,120,110,.12);color:#FFB9B0;border:1px solid rgba(255,120,110,.24)}
-.pub .okmsg{background:rgba(159,216,115,.13);color:#C9EFAE;border:1px solid rgba(159,216,115,.22)}
-/* the terms: paper set into the card */
-.pub .tcbox{background:#F4F1E6;border:0;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),inset 0 2px 6px rgba(0,0,0,.18),0 1px 0 rgba(255,255,255,.08);--ink:#17210F;--ink2:#3F4A37;--ink3:#6B7563;color:#17210F}
-.pub .tagc small{color:var(--amber)}
-.pub .tagc .tg-ic{background:linear-gradient(180deg,#F6D7A8,#EBAE66);color:#2A1802;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #8A5416}
-/* signed-in portal: fields and buttons keep readable text on their own light surfaces */
-.app .input,.pend .input{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.authc::after,.calc::after,.linkc::after,.rf-hero::after,.pend>.card::after{animation:none;--glint:200deg}}
+
+/* --- wells: recessed surfaces inside cards --- */
+.input,.tabs,.mfacts div,.calc .res div,.calc2>div,.mile,.bank,.lbox .url,.rf-link,.earn div,.photo .ph,.t thead th,.t tfoot td{background:rgba(0,0,0,.27)!important;border:1px solid rgba(255,255,255,.055)!important;box-shadow:var(--well)!important}
+.input{color:var(--ink);border-radius:13px!important;caret-color:var(--amber)}
+.input::placeholder{color:#6F8368!important}
+.input:focus{border-color:rgba(243,197,139,.6)!important;box-shadow:var(--well),0 0 0 3px rgba(243,197,139,.16)!important;background:rgba(0,0,0,.34)!important}
+.input:-webkit-autofill{-webkit-text-fill-color:#F1F5EA;box-shadow:0 0 0 40px #0A1D0D inset!important}
+select.input{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23C6D3BC' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important;padding-right:34px}
+select.input option{color:#17210F;background:#fff}
+.field label,.authc .field label,.authc .field>span{color:var(--ink2)!important;letter-spacing:0}
+.hint{color:var(--ink3)!important}
+.tabs{border-radius:13px}.tabs a{color:var(--ink3)}
+.tabs a.on{background:linear-gradient(180deg,#245C2B,#173F1C);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 0 rgba(0,0,0,.6),0 6px 12px -8px rgba(0,0,0,.8)}
+.steps span,.authc .steps span{background:rgba(255,255,255,.1)}.steps span.on,.authc .steps span.on{background:linear-gradient(90deg,#F6D7A8,#F08A2E);box-shadow:0 0 10px rgba(240,138,46,.45)}
+.calc .res .tot,.calc2 .tot{background:linear-gradient(180deg,rgba(243,197,139,.14),rgba(243,197,139,.05))!important;border-color:rgba(243,197,139,.28)!important}
+.mile.next{background:linear-gradient(180deg,rgba(243,197,139,.13),rgba(243,197,139,.05))!important;border-color:rgba(243,197,139,.3)!important}
+.mile .dot{background:#0A1D0D;border-color:rgba(255,255,255,.16);color:var(--ink2)}.mile.done .dot{background:linear-gradient(180deg,#3F8A35,#256023);border-color:transparent;color:#fff}.mile.next .dot{border-color:var(--amber);color:var(--amber)}
+.bank .ic,.feed .it .ic,.kpi .k i{background:linear-gradient(180deg,#235A2A,#163D1B)!important;color:var(--mint)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 0 rgba(0,0,0,.5)}
+.codeb{background:linear-gradient(180deg,rgba(243,197,139,.16),rgba(243,197,139,.06));color:#FFE9CC;border:1px solid rgba(243,197,139,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.av,.mtop .av,.who .av,.rf-av{background:linear-gradient(160deg,#2E7034,#153B1A)!important;color:#EAF6DF!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 rgba(0,0,0,.5)}
+
+/* --- type on lacquer --- */
+.kpi .k,.bal small,.calc2 small,.bcard .m,.m{color:var(--ink3)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:600!important}
+.kpi .v,.bal b,.calc2 b,.bcard .u{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--ink)!important;letter-spacing:-.01em}
+.kpi.hl,.bcard.new{background:linear-gradient(112deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.05) 45%,rgba(255,255,255,0) 64%),linear-gradient(180deg,#2B3D1A 0%,#1B2C12 55%,#10200C 100%)!important}
+.kpi.hl .v,.calc2 .tot b,.calc .res .tot b{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--amber)!important}
+.kpi.hl .k i{color:var(--amber)!important}
+.kpi .s,.bcard .hint{color:var(--ink3)!important}
+.card a:not(.btn),.authc a:not(.btn):not(.on),.mrow a:not(.btn),.bcard a:not(.btn),.btn.gh,.mst summary{color:var(--mint)}
+.feed .it .amt,.rf-amt b,.card .rf-amt b{color:var(--mint)}
+.rf-who b,.card .rf-who b{color:var(--ink)}.rf-who small,.card .rf-who small,.rf-fine{color:var(--ink3)}
+.rf-how>div b{color:var(--ink)}.rf-how>div span{color:var(--ink3)}
+.rf-big b{background:none;-webkit-text-fill-color:currentColor;color:#fff}
+.rf-top span,.rf-stats span,.rf-pc{color:var(--ink3)}
+.t td,.t th{border-color:rgba(255,255,255,.07)!important}.t tbody th{color:var(--ink)}.t thead th{color:var(--ink3);box-shadow:none!important;border-width:0 0 1px!important}
+.t tfoot td{box-shadow:none!important;border-width:1px 0 0!important}
+.check{color:var(--ink2)}.check input{accent-color:#F08A2E}
+
+/* --- buttons: raised keys --- */
+.btn{border-radius:13px}
+.btn.pri,.lbox .btn.pri{background:linear-gradient(180deg,#F7A04F,#E2711C);color:#fff;border-color:transparent;text-shadow:0 1px 0 rgba(120,50,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(120,50,0,.35),0 1px 0 #9C480C,0 10px 20px -10px rgba(226,113,28,.85)}
+.btn.dk,.card .btn.dk,.authc .btn.dk,.bcard .btn.dk,.mrow .btn.dk{background:linear-gradient(180deg,#2A6A31,#184320);color:#F1F5EA;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.4),0 1px 0 rgba(0,0,0,.7),0 10px 18px -12px rgba(0,0,0,.9)}
+.btn.lt,.pill,.share .btn,.rf-btn{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));color:var(--ink);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 rgba(0,0,0,.5)}
+.pill.on{background:linear-gradient(180deg,#F6D7A8,#EBAE66);color:#2A1802;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #8A5416}
+.rf-cp{background:linear-gradient(180deg,#F6D7A8,#EBAE66);color:#2A1802;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #8A5416}
+.btn:active,.pill:active{transform:translateY(1px)}
+.btn:focus-visible,.pill:focus-visible,.nav a:focus-visible,.tabs a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* --- status colours as tinted glass --- */
+.chip{border:1px solid transparent}
+.chip.ok,.mnext.ok,.okmsg{background:rgba(159,216,115,.13)!important;color:#C9EFAE!important;border-color:rgba(159,216,115,.22)}
+.chip.wait,.chip.warn,.mnext.wait,.pend .badge{background:rgba(243,197,139,.13)!important;color:var(--amber)!important;border-color:rgba(243,197,139,.24)}
+.chip.paid,.mnext.paid{background:rgba(140,190,255,.12)!important;color:#BBD8FF!important;border-color:rgba(140,190,255,.22)}
+.chip.bad,.mnext.bad,.err{background:rgba(255,120,110,.12)!important;color:#FFB9B0!important;border-color:rgba(255,120,110,.24)}
+.chip.off,.mnext.off,.chip{background:rgba(255,255,255,.07);color:var(--ink2)}
+.mnext{border:1px solid transparent}
+.tl i{background:rgba(255,255,255,.12)}.tl div.ok i{background:linear-gradient(180deg,#3F8A35,#256023)}.tl div.now i{background:linear-gradient(180deg,#F7A04F,#E2711C)}.tl div:before{background:rgba(255,255,255,.1)}
+
+/* --- reading surfaces: paper set into the card --- */
+.tcbox{background:#F4F1E6;border:0;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),inset 0 2px 6px rgba(0,0,0,.18),0 1px 0 rgba(255,255,255,.08);--ink:#17210F;--ink2:#3F4A37;--ink3:#6B7563;color:#17210F}
+.qr{background:#fff;border:0;border-radius:16px}
+.modal{background:rgba(2,8,3,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal .box{border-radius:24px}.modal .box h3{color:var(--ink)}
+.tagc{box-shadow:var(--lift);background:var(--lac);border:0;position:relative}
+.tagc small{color:var(--amber)}
+.tagc .tg-ic{background:linear-gradient(180deg,#F6D7A8,#EBAE66);color:#2A1802;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #8A5416}
+.hero h1 em,.hero h1 span{color:var(--amber)}
+
+/* --- remaining tiles brought into the lacquer set --- */
+.ftile,.bal .card,.kpi{position:relative;border:0!important;background:var(--lac)!important;box-shadow:var(--lift)!important;border-radius:18px;overflow:visible}
+.ftile::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--rim);pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.ftile small{color:var(--ink3);text-transform:none;letter-spacing:0;font-size:13px;font-weight:600}
+.ftile b{background:none;-webkit-text-fill-color:currentColor;color:var(--ink);font-family:var(--num)}
+.ftile span{color:var(--ink3)}
+.ftile.on{outline:0;background:linear-gradient(112deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.05) 45%,rgba(255,255,255,0) 64%),linear-gradient(180deg,#2B3D1A 0%,#1B2C12 55%,#10200C 100%)!important;box-shadow:var(--lift),0 0 0 1.5px rgba(243,197,139,.75)!important}
+.ftile.on b{color:var(--amber)}
+.ftile:hover{transform:none}
+.rf-top span,.rf-stats span,.t thead th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:var(--ink3)}
+.rf-amt em{border:1px solid transparent}
+.rf-amt em.s0{color:var(--ink2);background:rgba(255,255,255,.07)}
+.rf-amt em.s1{color:var(--amber);background:rgba(243,197,139,.13);border-color:rgba(243,197,139,.24)}
+.rf-amt em.s2{color:#C9EFAE;background:rgba(159,216,115,.13);border-color:rgba(159,216,115,.22)}
+.rf-pi{color:#2A1802;background:linear-gradient(180deg,#F6D7A8,#EBAE66);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #8A5416}
+.ring svg circle:first-child{stroke:rgba(255,255,255,.09)}
+.bcard .m{font-size:13px!important}
+.codeb small,.codeb span{color:#D9B98A!important;text-transform:none;letter-spacing:0;font-weight:600}
 
 /* ===== Portal navigation: the sidebar on a computer, one menu button on a phone ===== */
 .navb{display:none}.navl{display:contents}
@@ -401,7 +465,106 @@ select.input{cursor:pointer}
 }
 @keyframes navIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.nav.open .navl{animation:none}.navb-i i{transition:none}}
+
+/* ===== Refinements: quieter surfaces, one signature card, figures set like a ledger ===== */
+.main{gap:18px;padding-top:22px}
+.head h1{font-size:25px;letter-spacing:-.02em}.head p{font-size:14.5px}
+.sec-h{margin-bottom:12px}.sec-h h2{font-size:16px;font-weight:600;letter-spacing:-.005em}.sec-h p{font-size:13.5px}
+.card.pad,.pad{padding:20px}
+.num,.kpi .v,.bal b,.lg-main b,.lg-row b{font-variant-numeric:tabular-nums}
+/* ordinary cards: flat deep lacquer, no sheen. Only the signature card keeps the sheen and the travelling glint. */
+.card,.mrow,.bcard,.rf-how>div,.ftile,.bal .card,.kpi,.rf-stats>div,.rf-promo{background:linear-gradient(180deg,#143A1B 0%,#0F2C15 60%,#0C2311 100%)!important}
+.calc::after,.linkc::after,.rf-hero::after,.pend>.card::after{content:none!important}
+.app .calc,.linkc,.rf-hero,.pend>.card{border-radius:22px}
+
+/* --- the executive card --- */
+.xcard{position:relative;overflow:hidden;border-radius:26px;padding:22px 22px 18px;color:var(--ink);display:flex;flex-direction:column;gap:18px;isolation:isolate;
+ background:radial-gradient(520px 260px at 100% 0%,rgba(243,197,139,.16),rgba(243,197,139,0) 62%),linear-gradient(112deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.055) 46%,rgba(255,255,255,.012) 56%,rgba(255,255,255,0) 66%),linear-gradient(165deg,#1C4A23 0%,#113118 46%,#0A1F0E 100%);box-shadow:var(--lift)}
+.xcard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--rim);pointer-events:none;z-index:2;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.xcard::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.25px;pointer-events:none;z-index:3;background:conic-gradient(from var(--glint),rgba(255,255,255,0) 0deg,rgba(255,255,255,0) 300deg,rgba(255,240,200,0) 318deg,rgba(255,244,214,.95) 338deg,rgba(214,255,190,.5) 348deg,rgba(255,255,255,0) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:glint 8s linear infinite}
+@media (prefers-reduced-motion:reduce){.xcard::after{animation:none;--glint:200deg}}
+.xc-dots{position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.11) 1px,transparent 1.4px);background-size:16px 16px;-webkit-mask-image:linear-gradient(110deg,transparent 45%,#000 100%);mask-image:linear-gradient(110deg,transparent 45%,#000 100%)}
+.xc-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.xc-role{font-size:12.5px;font-weight:600;color:var(--amber);letter-spacing:.02em}
+.xc-logo{height:20px;opacity:.92}
+.xc-id{display:flex;align-items:center;gap:14px}
+.xc-av{width:54px;height:54px;border-radius:17px;flex:none;display:grid;place-items:center;overflow:hidden;font:700 18px var(--head);color:#2A1802;background:linear-gradient(180deg,#F6D7A8,#EBAE66);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #8A5416,0 10px 18px -10px rgba(235,174,102,.7)}
+.xc-av img{width:100%;height:100%;object-fit:cover}
+.xc-name{display:block;font:600 21px/1.15 var(--head);letter-spacing:-.015em}
+.xc-meta{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:13px;color:var(--ink3)}
+.xc-meta code{font:600 13px var(--num);letter-spacing:.08em;color:var(--ink2)}
+.xc-live{display:inline-flex;align-items:center;gap:6px;color:#C9EFAE}.xc-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#8FD85F;box-shadow:0 0 0 3px rgba(143,216,95,.2)}
+.xc-link{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:16px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);box-shadow:var(--well)}
+.xc-url{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 15px var(--num);color:var(--ink3)}
+.xc-url b{color:#fff;font-weight:600}
+.xc-copy{flex:none;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:12px;border:0;cursor:pointer;font:700 14px/1 inherit;font-family:inherit;color:#fff;background:linear-gradient(180deg,#F7A04F,#E2711C);text-shadow:0 1px 0 rgba(120,50,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 0 #9C480C,0 8px 16px -8px rgba(226,113,28,.8)}
+.xc-copy svg{width:16px;height:16px}.xc-copy:active{transform:translateY(1px)}
+.xc-acts{display:grid;grid-template-columns:repeat(4,1fr);margin:0 -6px}
+.xc-acts a,.xc-acts button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 4px;border:0;background:none;cursor:pointer;color:var(--ink2);font:600 12.5px/1 inherit;font-family:inherit;text-decoration:none;border-radius:14px}
+.xc-acts i{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 rgba(0,0,0,.5);color:var(--ink);transition:transform .15s ease}
+.xc-acts i svg{width:19px;height:19px}
+.xc-acts a:hover i,.xc-acts button:hover i{transform:translateY(-2px)}
+.xc-acts a:focus-visible,.xc-acts button:focus-visible,.xc-copy:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* --- the ledger: what is ready, then the running figures --- */
+.ledger{padding:0!important;overflow:hidden}
+.lg-main{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 22px}
+.lg-main small{display:block;font-size:13px;font-weight:600;color:var(--ink3)}
+.lg-main b{display:block;margin-top:2px;font:700 34px/1.05 var(--num);letter-spacing:-.02em;color:var(--amber)}
+.lg-main .lg-sub{margin-top:6px;font-size:13px;color:var(--ink3)}
+.lg-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.16)}
+.lg-row>div{padding:14px 22px;border-left:1px solid rgba(255,255,255,.07)}.lg-row>div:first-child{border-left:0}
+.lg-row small{display:block;font-size:12.5px;color:var(--ink3);font-weight:500}
+.lg-row b{display:block;margin-top:3px;font:600 17px/1.2 var(--num);color:var(--ink)}
+@media (max-width:620px){.lg-row{grid-template-columns:1fr 1fr}.lg-row>div{padding:13px 18px}.lg-row>div:nth-child(3){border-left:0}.lg-row>div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.07)}.lg-main{padding:18px}.lg-main b{font-size:30px}.lg-main .btn{width:100%}}
+
+/* --- next bonus: one track --- */
+.track .tk-fig{display:flex;align-items:baseline;gap:8px;margin:2px 0 14px}
+.track .tk-fig b{font:700 30px/1 var(--num);letter-spacing:-.02em}.track .tk-fig span{color:var(--ink3);font-size:14px}
+.tk-bar{position:relative;height:10px;border-radius:10px;background:rgba(0,0,0,.34);box-shadow:var(--well);overflow:hidden}
+.tk-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:linear-gradient(90deg,#F6D7A8,#F08A2E);box-shadow:0 0 12px rgba(240,138,46,.55)}
+.tk-scale{display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;color:var(--ink3)}
+.tk-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:12px 14px;border-radius:14px;text-decoration:none;font-weight:600;font-size:14px;color:var(--amber)!important;background:linear-gradient(180deg,rgba(243,197,139,.13),rgba(243,197,139,.05));border:1px solid rgba(243,197,139,.28)}
+.tk-cta svg{width:18px;height:18px;flex:none}
+
+/* --- quieter lists and inner tiles --- */
+.feed .it{padding:13px 0;border-bottom-color:rgba(255,255,255,.07)}
+.feed .it .ic{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.06)!important;box-shadow:none!important;color:var(--ink2)!important}
+.feed .it b{font-weight:600}.feed .it small{color:var(--ink3)}
+.feed .it .amt{font:600 15px var(--num)}
+.mfacts div,.calc2>div,.mile,.bank{background:rgba(0,0,0,.2)!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.06)!important}
+.calc2 .tot{background:linear-gradient(180deg,rgba(243,197,139,.13),rgba(243,197,139,.05))!important;border-color:rgba(243,197,139,.28)!important}
+.pill{min-height:36px;font-size:13.5px;font-weight:600}
+.ftile,.bal .card,.kpi{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 0 rgba(0,0,0,.5),0 12px 22px -14px rgba(0,0,0,.7)!important}
+.kpi::before,.bal .card::before,.rf-stats>div::before,.rf-how>div::before,.bcard::before{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03))!important}
+
+/* --- phone menu, in the portal's own material --- */
+@media (max-width:900px){
+ .nav{background:rgba(8,26,12,.86)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(255,255,255,.07),0 10px 24px -14px rgba(0,0,0,.8)!important}
+ .navb{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+ .navb-d{box-shadow:0 0 0 2px #0A1D0D}
+ .navl{background:linear-gradient(180deg,#18401F,#0E2A14)!important;color:var(--ink);box-shadow:0 0 0 1px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.1),0 30px 60px -20px rgba(0,0,0,.85)!important}
+ .navl a{color:var(--ink2)!important}.navl a svg{color:var(--mint)}
+ .navl a:hover{background:rgba(255,255,255,.05)}
+ .navl a.on{background:rgba(255,255,255,.08)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+ .navl .me{border-top-color:rgba(255,255,255,.09);color:var(--ink)}
+ .navl .out{color:#FFB9B0!important}.navl .out:hover{background:rgba(255,120,110,.1)}
+}
+
+.track .sec-h{flex-wrap:nowrap;align-items:flex-start}.track .sec-h a{white-space:nowrap;margin-top:2px}
+/* the calculator reads as three lines, not three boxes */
+.calc2{display:block!important;margin-top:14px}
+.calc2>div{display:flex!important;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 0!important;border:0!important;border-top:1px solid rgba(255,255,255,.07)!important;border-radius:0!important;background:none!important}
+.calc2>div small{font-size:14px!important;color:var(--ink3)!important}
+.calc2>div b{font:600 17px var(--num)!important;margin:0!important}
+.calc2 .tot{background:none!important;padding-top:14px!important}
+.calc2 .tot small{color:var(--ink2)!important;font-weight:600!important}.calc2 .tot b{font-size:22px!important;color:var(--amber)!important}
+.pills{gap:8px}
+
+@media (max-width:620px){.bank{flex-wrap:wrap}.bank .btn{margin-left:0!important;width:100%}.bal{gap:10px}.bal .card{padding:16px 18px}.bal b{font-size:24px}}
 </style>
+<script>/* tafiki.com/cme/eyiolawi.g is a CME's personal link: send the visitor to the member website with that CME's code */
+(function(){try{if(!/\/cme\//i.test(location.pathname))return;var seg=decodeURIComponent(location.pathname.replace(/^.*\/cme\/?/i,'').replace(/\/+$/,''));if(!seg||/^index\.html?$/i.test(seg)||/[\/]/.test(seg))return;var code=seg.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(code.length<3)return;document.documentElement.style.visibility='hidden';location.replace(location.origin+'/?m='+code);}catch(e){}})();</script>
 <script>if(window.top!==window.self&&/[?#&]kyc-done/.test(location.href)){try{parent.postMessage('tfk-kyc-done',location.origin);}catch(e){}document.documentElement.innerHTML='';window.stop&&window.stop();}</script>
 </head>
 <body>
@@ -456,7 +619,7 @@ function demoData(status){
   ['Halima Sule','0806 245 9900','halima.sule@example.com','Kano',33,'pending',[P('FC-1150','Bodija',5,'lapsed',12)]],
   ['Ifeoma Nwosu','0818 667 3301','ifeoma.nwosu@example.com','Port Harcourt',40,'pending',[]],
   ['Musa Danjuma','0803 776 1209','musa.danjuma@example.com','Kaduna',3,'pending',[]]];
- return {demo:true,marketer:{id:'mk1',name:'Tolu Adeyemi',email:'tolu@example.com',phone:'0803 111 2222',city:'Ibadan',state:'Oyo',code:'ADEYEMIT',status,link:'https://tafiki.com/?m=ADEYEMIT',bank:{name:'GTBank',accountLast4:'6789',accountName:'Tolu Adeyemi'},createdAt:dd(45)},
+ return {demo:true,marketer:{id:'mk1',name:'Tolu Adeyemi',email:'tolu@example.com',phone:'0803 111 2222',city:'Ibadan',state:'Oyo',code:'ADEYEMIT',status,link:'https://tafiki.com/cme/adeyemi.t',bank:{name:'GTBank',accountLast4:'6789',accountName:'Tolu Adeyemi'},createdAt:dd(45)},
   rules:{...DEMO_RULES},members:mem.map(([name,phone,email,city,j,kyc,stakes],i)=>{const paid=stakes.filter(x=>x.status==='paid'),open=stakes.filter(x=>x.status==='awaiting'||x.status==='review'),u=paid.reduce((a,x)=>a+x.units,0),last=[dd(j),...stakes.map(x=>x.paidAt||x.selectedAt)].sort().pop();
    return {id:'m'+i,name,phone,email,joinedAt:dd(j),stage:paid.length?'paid':stakes.length?'selected':'joined',unitsPaid:u,amountPaid:u*1e6,unitsOpen:open.reduce((a,x)=>a+x.units,0),amountOpen:open.reduce((a,x)=>a+x.amount,0),inReview:stakes.some(x=>x.status==='review'),lastActivity:last,stakes,units:u,purchase:u*1e6,commission:u*30000};}),commissions,
   bonuses:[{id:'b1',milestone:50,units:.5,value:500000,choice:null,status:'earned',at:dd(18)}],payouts:[{id:'p1',amount:1440000,status:'paid',reference:'GTB-778812',at:dd(15),decidedAt:dd(14)}],photo:null};}
@@ -616,11 +779,27 @@ function calcCard(){const R=ST.D.rules,u=ST.calcU,c=u*R.unitPrice*R.commissionPc
 function feed(){const L=[...ST.D.commissions.map(c=>({at:c.at,ic:'coins',t:`${c.member} bought ${NU(c.units)}`,s:`${c.holdingRef} · ${fd(c.at)}`,a:'+'+N(c.amount)})),...ST.D.bonuses.map(b=>({at:b.at,ic:'gift',t:`Reached ${b.milestone} units`,s:fd(b.at),a:'+'+NU(b.units)})),...ST.D.payouts.filter(p=>p.status==='paid').map(p=>({at:p.decidedAt||p.at,ic:'bank',t:'Commission paid to your bank',s:`${p.reference||''} · ${fd(p.decidedAt||p.at)}`,a:N(p.amount)}))].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,6);
  return `<section class="card pad"><div class="sec-h"><h2>Recent activity</h2><a href="#commissions" style="font-weight:700;font-size:14px">See all</a></div>${L.length?`<div class="feed">${L.map(x=>`<div class="it"><span class="ic">${ic(x.ic)}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="amt">${x.a}</span></div>`).join('')}</div>`:empty('star','No sales yet','Share your link. Every unit your members buy shows here.')}</section>`;}
 const empty=(i,t,s)=>`<div class="empty">${ic(i)}<b>${t}</b>${s}</div>`;
-function pOverview(){const m=ST.D.marketer,t=ST.D.totals;
- return shell('overview',`${head('Welcome back, '+esc(m.name.split(' ')[0]),'Here is how your FOODCORE sales are going.',t.available?`<button class="btn dk" data-a="payout">${ic('wallet')}Request payout · ${N(t.available)}</button>`:'')}
- ${linkCard()}${kpis()}${rfPromo()}
- <div class="grid2"><section class="card pad"><div class="sec-h"><div><h2>Bonus progress</h2><p>${NU(ST.D.rules.bonusUnits)} for every ${ST.D.rules.bonusEvery} units sold, as units or cash</p></div><a href="#bonuses" style="font-weight:700;font-size:14px">Bonuses</a></div><div class="prog">${ring()}<div class="miles">${milestones(3)}</div></div></section>
- ${calcCard()}</div>${feed()}`);}
+/* Overview: the executive card (who you are, your link), the ledger (your money), the next bonus, recent sales */
+function xCard(){const m=ST.D.marketer,url=m.link.replace(/^https?:\/\//,''),cut=url.lastIndexOf('/')+1;
+ const wa='https://wa.me/?text='+encodeURIComponent('Co-own a FOODCORE Mart with me. Buy FOODCORE Mart Units and share in the profits every 90 days. Join here: '+m.link);
+ const mail='mailto:?subject='+encodeURIComponent('Co-own a FOODCORE Mart')+'&body='+encodeURIComponent('Hello,\n\nYou can co-own a FOODCORE Mart by buying FOODCORE Mart Units on Tafiki. Join through my link:\n'+m.link+'\n\nThank you.');
+ return `<section class="xcard" aria-label="Your Company Marketing Executive card"><span class="xc-dots" aria-hidden="true"></span>
+ <div class="xc-top"><span class="xc-role">Company Marketing Executive</span><img class="xc-logo" src="${LOGO_LIGHT}" alt="Tafiki"></div>
+ <div class="xc-id"><div class="xc-av">${ST.photo?`<img src="${ST.photo}" alt="">`:esc(ini(m.name))}</div><div><b class="xc-name">${esc(m.name)}</b><div class="xc-meta"><code>${esc(m.code)}</code><span class="xc-live">${m.status==='active'?'Active':esc(m.status)}</span></div></div></div>
+ <div class="xc-link"><span class="xc-url" title="${esc(m.link)}">${esc(url.slice(0,cut))}<b>${esc(url.slice(cut))}</b></span><button class="xc-copy" data-a="copy" aria-label="Copy your link">${ic('copy')}Copy</button></div>
+ <div class="xc-acts"><a target="_blank" rel="noopener" href="${wa}"><i>${ic('wa')}</i>WhatsApp</a><a href="${mail}"><i>${ic('mail')}</i>Email</a><button data-a="qr"><i>${ic('qr')}</i>QR code</button><button data-a="share"><i>${ic('share')}</i>Share</button></div></section>`;}
+function ledger(){const t=ST.D.totals;
+ return `<section class="card ledger" aria-label="Your earnings"><div class="lg-main"><div><small>Available to pay out</small><b class="num">${N(t.available)}</b>${t.requested?`<div class="lg-sub">${N(t.requested)} requested, being paid</div>`:''}</div>${t.available?`<button class="btn pri" data-a="payout">${ic('wallet')}Request payout</button>`:''}</div>
+ <div class="lg-row"><div><small>Earned so far</small><b class="num">${N(t.commission)}</b></div><div><small>Paid to you</small><b class="num">${N(t.paid)}</b></div><div><small>Units sold</small><b class="num">${t.units}</b></div><div><small>Your members</small><b class="num">${t.members}</b></div></div></section>`;}
+function track(){const t=ST.D.totals,R=ST.D.rules,step=R.bonusEvery,into=t.units%step,pct=Math.max(2,Math.round(into/step*100)),wait=ST.D.bonuses.filter(b=>b.status==='earned').length;
+ return `<section class="card pad track"><div class="sec-h"><div><h2>Next bonus</h2><p>${NU(R.bonusUnits)} for every ${step} units sold, as units or cash</p></div><a href="#bonuses" style="font-weight:600;font-size:14px">All bonuses</a></div>
+ <div class="tk-fig"><b class="num">${t.toNext}</b><span>more unit${t.toNext===1?'':'s'} to go</span></div>
+ <div class="tk-bar" role="img" aria-label="${into} of ${step} units toward the next bonus"><i style="width:${pct}%"></i></div><div class="tk-scale"><span>${into} sold</span><span>${step} units</span></div>
+ ${wait?`<a class="tk-cta" href="#bonuses"><span>${wait===1?'A bonus is':wait+' bonuses are'} waiting. Choose units or cash.</span>${ic('chev')}</a>`:''}</section>`;}
+function pOverview(){const m=ST.D.marketer;
+ return shell('overview',`${head('Welcome back, '+esc(m.name.split(' ')[0]),'Here is how your FOODCORE sales are going.')}
+ ${xCard()}${ledger()}
+ <div class="grid2">${track()}${calcCard()}</div>${feed()}`);}
 /* Refer and earn: the member portal's referral template, with the CME's commission and unit bonus */
 function rfPromo(){const t=ST.D.totals,R=ST.D.rules;
  return `<a class="rf-promo" href="#refer"><span class="rf-pi">${ic('gift')}</span><span class="rf-pt"><b>Invite people, earn ${R.commissionPct}% on every unit</b><small>${t.available?N(t.available)+' ready to pay out · ':''}Plus ${NU(R.bonusUnits)} for every ${R.bonusEvery} units sold</small></span><span class="rf-pc">${ic('chev')}</span></a>`;}

@@ -28,7 +28,7 @@ test('a marketer signs up on their own portal and waits for approval', async () 
   assert.equal(bad.status, 400); // must agree to the terms
   const r = await mk.post('/api/marketers/auth/register').send({ firstName: 'Tolu', lastName: 'Ade', email: 'tolu@example.com', phone: '08031112222', password: 'Secret123', city: 'Ibadan', state: 'Oyo', how: 'Church and market networks', agreeTerms: true });
   assert.equal(r.status, 201, JSON.stringify(r.body)); assert.equal(r.body.marketer.status, 'pending'); assert.equal(r.body.marketer.code, 'ADET');
-  code = r.body.marketer.code; mkId = r.body.marketer.id; assert.match(r.body.marketer.link, /\?m=ADET$/);
+  code = r.body.marketer.code; mkId = r.body.marketer.id; assert.match(r.body.marketer.link, /\/cme\/ade\.t$/);
   assert.equal((await mk.get('/api/marketers/me')).status, 200); // signed in while under review
   assert.match((await lastEmail('tolu@example.com')).subject, /received your Company Marketing Executive application/);
   assert.equal((await agent(app).get('/api/marketers/check?code=' + code)).body.valid, false); // not live until approved
@@ -39,6 +39,7 @@ test('the CME code is the last name plus the first initial; a taken code gets a 
   assert.equal(code, 'ADET', 'Tolu Ade');
   const M = require('../src/lib/marketers');
   assert.equal(await M.newCode('Tola', 'Ade'), 'ADET2');
+  assert.equal(M.slugFor('EYIOLAWIG'), 'eyiolawi.g'); assert.equal(M.slugFor('ADET2'), 'ade.t2'); assert.equal(M.slugFor('MK7K2QMX'), 'mk7k2qmx');
   assert.equal(await M.newCode('Chidi', "O'Brien-Okonkwo-Adeleke"), 'OBRIENOKONKC'); assert.equal((await M.newCode('Chidi', "O'Brien-Okonkwo-Adeleke")).length, 12);
   assert.equal(await M.newCode('Zoë', 'Ñandú'), 'NANDUZ');
   assert.match(await M.newCode('李', '王'), /^MK[A-Z0-9]{6}$/);
