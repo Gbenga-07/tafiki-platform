@@ -8435,7 +8435,7 @@ if(document.readyState!=='loading')scan();else document.addEventListener('DOMCon
 })();
 </script>
 <script>
-/* ---------------- Marketers (marketers.tafiki.com) ----------------
+/* ---------------- Marketers (tafiki.com/cme) ----------------
    Members who join through a marketer's link (tafiki.com/?m=CODE) are tied to that marketer. The member sees their
    marketer on Home; the console has Members > Marketers for applications, sales, commissions, bonuses and payouts. */
 (()=>{
@@ -8467,7 +8467,7 @@ window.faMarketers=function(){const D=mkData();if(!D)return `<div class="fx-pane
  if(D.error)return `<div class="fx-panel ad">${adHead('Members','Marketers')}<div class="u-alert"><span>${esc(D.error)}</span></div></div>`;
  const t=D.totals||{},R=D.rules||{},L=D.marketers||[],pend=L.filter(m=>m.status==='pending'),rest=L.filter(m=>m.status!=='pending');
  const payReq=(D.payouts||[]).filter(p=>p.status==='requested'),bonReq=(D.bonuses||[]).filter(b=>b.status!=='fulfilled');
- const portal=(window.LIVE?location.origin:'https://tafiki.com')+'/marketers/';
+ const portal=(window.LIVE?location.origin:'https://tafiki.com')+'/cme/';
  return `<div class="fx-panel ad">${adHead('Members','Marketers',`Marketers sign up on their own portal (<a href="${portal}" target="_blank" rel="noopener">${esc(portal.replace(/^https?:\/\//,''))}</a>), are approved here, and share a personal link. They earn ${R.commissionPct}% of the unit capital of every confirmed purchase by members who joined through it (never the membership fee), plus ${MKU(R.bonusUnits)} for every ${R.bonusEvery} units sold${R.extraAt100?` and ${MKU(R.extraAt100)} more at every 100`:''}, as units or cash.`)}
  ${adKpis([['Marketers',t.marketers||0,(t.active||0)+' active · '+(t.pending||0)+' awaiting review'],['Members Brought In',t.members||0,'joined through marketer links'],['Units Sold',t.units||0,MKN(t.sales||0)+' unit capital'],['Commission',MKN(t.commission||0),R.commissionPct+'% of unit capital'],['Payouts Requested',MKN(t.requested||0),payReq.length+' waiting'],['Bonus Units',MKU(t.bonusUnits||0),bonReq.length+' to fulfil']])}
  ${pend.length?fxSec('Applications Awaiting Review','<span class="ad-sub">'+pend.length+'</span>',adTable(['Applicant','Phone','Location','How they will sell','Applied',''],pend.map(m=>`<tr><td class="l">${mkWho(m)}</td><td>${esc(m.phone)}</td><td>${esc([m.city,m.state].filter(Boolean).join(', ')||'—')}</td><td style="max-width:260px;white-space:normal">${esc(m.how||'—')}</td><td>${fd(m.createdAt)}</td><td>${canMk('members')?`<button class="fx-btn" data-a="mkDo" data-id="${m.id}" data-v="approve">Approve</button> <button class="fx-btn light" data-a="mkDo" data-id="${m.id}" data-v="reject">Reject</button>`:'<span class="ad-sub">Member Services</span>'}</td></tr>`))):''}

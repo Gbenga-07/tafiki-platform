@@ -1,4 +1,4 @@
-// Marketers: people who sell FOODCORE Mart Units for Tafiki. They sign up on their own portal (marketers.tafiki.com),
+// Marketers: people who sell FOODCORE Mart Units for Tafiki. They sign up on their own portal (tafiki.com/cme),
 // are approved in the console, and get a personal link (tafiki.com/?m=CODE). Members who join through it are tied to
 // the marketer for good. Every confirmed unit purchase by those members earns the marketer a commission (3% of unit
 // capital, never the membership fee), and every 50 units sold earns a unit bonus, taken as units or cash.
@@ -14,7 +14,7 @@ exports.up = async (knex) => {
     t.string('code', 12).notNullable().unique(); // MK + 6 letters/digits, used in the link
     t.string('status', 16).notNullable().defaultTo('pending'); // pending | active | suspended | rejected
     t.string('bank_name', 80); t.string('bank_account', 10); t.string('bank_account_name', 120);
-    t.text('photo'); // passport photograph as a data URL (small JPEG)
+    t.text('photo', 'mediumtext'); // passport photograph as a data URL (JPEG up to 200 KB, so more than TEXT holds on MariaDB)
     t.text('how'); // how they plan to sell (from the sign-up form)
     t.boolean('email_verified').notNullable().defaultTo(false);
     t.string('terms_version', 40); t.datetime('agreed_at');

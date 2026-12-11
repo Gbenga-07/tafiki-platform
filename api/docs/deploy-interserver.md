@@ -68,9 +68,10 @@ server {
   location / { try_files $uri $uri/ /index.html; }
 }
 server {
-  # The marketers portal: its own address, not linked from tafiki.com (also served at tafiki.com/marketers/)
+  # OPTIONAL. The marketers (CME) portal is already served at tafiki.com/cme by the block above, with nothing to add.
+  # Use this block only if you also want it on its own address (then add that address to CORS_ORIGINS and set MARKETERS_URL).
   server_name marketers.tafiki.com;
-  root /home/tafiki/tafiki-platform/web/marketers;
+  root /home/tafiki/tafiki-platform/web/cme;
   index index.html;
   location / { try_files $uri /index.html; }
 }
@@ -98,10 +99,10 @@ With that set, the site:
 Leave the value empty to go back to demo mode. Do this after step 7, so the API already has its SSL certificate.
 
 ### 7. Domain and free SSL
-At your domain registrar, add **A records** for `tafiki.com`, `www`, `api` and `marketers` pointing to the VPS IP. When they resolve:
+At your domain registrar, add **A records** for `tafiki.com`, `www` and `api` pointing to the VPS IP. When they resolve:
 ```bash
 apt -y install certbot python3-certbot-nginx
-certbot --nginx -d tafiki.com -d www.tafiki.com -d api.tafiki.com -d marketers.tafiki.com
+certbot --nginx -d tafiki.com -d www.tafiki.com -d api.tafiki.com
 ```
 
 ### 8. Daily database backup

@@ -25,7 +25,7 @@ self.addEventListener('fetch', e => {
   }
   if (e.request.mode !== 'navigate' || u.pathname === '/offline.html') return; // API calls, images and scripts go straight to the network
   // the command centre at /command is a separate page, so it keeps its own saved copy
-  const KEY = /^\/command(\/|$)/.test(u.pathname) ? '/__command' : '/__app';
+  const own = /^\/(command|cme|interactive)(\/|$)/.exec(u.pathname); const KEY = own ? '/__' + own[1] : '/__app'; // each separate page keeps its own saved copy
   e.respondWith((async () => {
     const cache = await caches.open(SHELL);
     const fresh = fetch(e.request).then(r => {

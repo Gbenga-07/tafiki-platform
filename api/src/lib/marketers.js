@@ -19,7 +19,7 @@ const activity = require('./activity');
 const config = require('../config');
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const portalUrl = () => String(process.env.MARKETERS_URL || (String(config.appUrl || 'https://tafiki.com').replace(/\/+$/, '') + '/marketers/')).replace(/\/?$/, '/');
+const portalUrl = () => String(process.env.MARKETERS_URL || (String(config.appUrl || 'https://tafiki.com').replace(/\/+$/, '') + '/cme/')).replace(/\/?$/, '/');
 const siteUrl = () => String(config.appUrl || 'https://tafiki.com').replace(/\/+$/, '');
 const linkFor = (code) => `${siteUrl()}/?m=${code}`;
 const cleanCode = (c) => String(c || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);

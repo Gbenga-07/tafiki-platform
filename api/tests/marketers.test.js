@@ -126,3 +126,10 @@ test('commission and bonus rules are set in the console by Settings', async () =
   assert.equal(r.status, 200); assert.equal(r.body.rules.commissionPct, 5); assert.equal(r.body.rules.extraAt100, 0.5);
   assert.equal((await agent(app).get('/api/marketers/config')).body.rules.commissionPct, 5);
 });
+
+test('a marketer can sign up with a full-size passport photograph (150 KB), and it is kept whole', async () => {
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(150 * 1024, 9)]); const photo = 'data:image/jpeg;base64,' + jpg.toString('base64');
+  const a = agent(app); const r = await a.post('/api/marketers/auth/register').send({ firstName: 'Bola', lastName: 'Photo', email: 'photo-cme@example.com', phone: '08035559911', password: 'Secret123', photo, agreeTerms: true });
+  assert.equal(r.status, 201, JSON.stringify(r.body).slice(0, 300));
+  assert.equal((await a.get('/api/marketers/me/photo')).body.photo.length, photo.length);
+});

@@ -36,8 +36,8 @@ npm run create-admin || { echo "✖ Could not create the Super Admin. Check SUPE
 step "5/6 Switching the website to the live backend"
 sed -i "s#<meta name=\"tafiki-api\" content=\"[^\"]*\">#<meta name=\"tafiki-api\" content=\"$API_URL\">#" "$ROOT/web/index.html"
 grep -q "name=\"tafiki-api\" content=\"$API_URL\"" "$ROOT/web/index.html" && echo "✔ Website, admin console and command centre now use $API_URL"
-sed -i "s#<meta name=\"tafiki-api\" content=\"[^\"]*\">#<meta name=\"tafiki-api\" content=\"$API_URL\">#" "$ROOT/web/marketers/index.html"
-grep -q "name=\"tafiki-api\" content=\"$API_URL\"" "$ROOT/web/marketers/index.html" && echo "✔ Marketers portal now uses $API_URL"
+sed -i "s#<meta name=\"tafiki-api\" content=\"[^\"]*\">#<meta name=\"tafiki-api\" content=\"$API_URL\">#" "$ROOT/web/cme/index.html"
+grep -q "name=\"tafiki-api\" content=\"$API_URL\"" "$ROOT/web/cme/index.html" && echo "✔ Marketers portal now uses $API_URL"
 
 step "6/6 Restarting the API and checking"
 npm prune --omit=dev --no-audit --no-fund >/dev/null
@@ -45,7 +45,7 @@ pm2 restart tafiki-api 2>/dev/null || pm2 start src/server.js --name tafiki-api
 pm2 save >/dev/null
 sleep 4
 npm run check || true
-for url in "$API_URL/api/health" "https://tafiki.com/" "https://tafiki.com/console" "https://tafiki.com/command/" "https://tafiki.com/marketers/"; do
+for url in "$API_URL/api/health" "https://tafiki.com/" "https://tafiki.com/console" "https://tafiki.com/command/" "https://tafiki.com/cme/"; do
   printf '%-36s %s\n' "$url" "$(curl -s -o /dev/null -w '%{http_code}' "$url")"
 done
 printf '\n\033[1;32m✔ Done.\033[0m Open https://tafiki.com/command and https://tafiki.com/console and sign in.\n'
