@@ -125,14 +125,26 @@ test('payouts: needs a bank account, then all earned commission is requested and
   assert.equal((await fin.post('/api/admin/marketer-payouts/' + pid + '/pay').send({ reference: 'again' })).status, 400);
 });
 
-test('a suspended marketer cannot sign in, and their link stops tying new members', async () => {
+test('a suspended CME cannot sign in and their link stops tying new members, but earnings continue and unlock when the suspension is lifted', async () => {
   assert.equal((await ms.post('/api/admin/marketers/' + mkId + '/suspend').send({ note: 'Review' })).status, 200);
   assert.equal((await mk.get('/api/marketers/me')).status, 401);
   assert.equal((await agent(app).post('/api/marketers/auth/login').send({ email: 'tolu@example.com', password: 'Secret123' })).status, 401);
   const e = agent(app); await reg(e, 'Efe', 'efe@example.com', { mref: code });
   assert.equal((await db('users').where({ email: 'efe@example.com' }).first()).marketer_id, null);
+  // earnings continue during a suspension: an existing member's payment is still credited, quietly, but cannot be withdrawn yet
+  const pkg3 = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Challenge', area: 'Challenge', city: 'Ibadan' })).body.package.id;
+  const chuka = agent(app); await chuka.post('/api/auth/login').send({ email: 'chuka@example.com', password: 'Secret123' });
+  const mailsBefore = Number((await db('emails').where({ to_email: 'tolu@example.com' }).count({ n: '*' }).first()).n);
+  await buy(chuka, 2, pkg3, 'Chuka Buyer');
+  const held = await db('marketer_commissions').where({ marketer_id: mkId }).orderBy('created_at', 'desc').first();
+  assert.equal(held.units, 2); assert.equal(Number(held.amount), 60000); assert.equal(held.status, 'earned');
+  assert.equal(Number((await db('emails').where({ to_email: 'tolu@example.com' }).count({ n: '*' }).first()).n), mailsBefore, 'no commission email while suspended');
+  assert.equal((await mk.post('/api/marketers/me/payouts').send({})).status, 401, 'nothing can be requested while suspended');
   assert.equal((await ms.post('/api/admin/marketers/' + mkId + '/reactivate')).status, 200);
-  assert.equal((await agent(app).post('/api/marketers/auth/login').send({ email: 'tolu@example.com', password: 'Secret123' })).status, 200);
+  const back = agent(app); const li = await back.post('/api/marketers/auth/login').send({ email: 'tolu@example.com', password: 'Secret123' }); assert.equal(li.status, 200);
+  assert.ok(li.body.commissions.some((c) => c.id === held.id || (c.units === 2 && c.amount === 60000)), 'the held commission is in the portal once the suspension is lifted');
+  const po = await back.post('/api/marketers/me/payouts').send({}); assert.equal(po.status, 201, JSON.stringify(po.body).slice(0, 200));
+  assert.ok(po.body.payouts.some((x) => x.status === 'requested' && x.amount >= 60000));
 });
 
 test('commission and bonus rules are set in the console by Settings', async () => {

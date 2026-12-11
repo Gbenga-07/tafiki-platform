@@ -65,7 +65,7 @@ async function unitsSold(marketerId, trx) {
 }
 
 // New unit bonuses for every milestone passed and not yet recorded.
-async function awardBonuses(m, R) {
+async function awardBonuses(m, R, quiet) {
   const db = getDb(); const sold = await unitsSold(m.id);
   if (!(R.bonusEvery > 0)) return [];
   const reached = Math.floor(sold / R.bonusEvery); const made = [];
@@ -79,6 +79,7 @@ async function awardBonuses(m, R) {
   }
   for (const b of made) {
     await activity.log({ type: 'system' }, 'marketer.bonus_earned', { type: 'marketer', id: m.id }, { milestone: b.milestone, units: Number(b.bonus_units) });
+    if (quiet) continue; // suspended: recorded, no email until the suspension is lifted
     await sendEmail({ to: m.email, name: first(m), category: 'payouts', team: TEAM, ref: m.code, subject: `You reached ${b.milestone} units: ${Number(b.bonus_units)} unit bonus`,
       title: `You reached ${b.milestone} units sold`, lead: `Well done. Your referrals have now bought **${b.milestone} FOODCORE Mart Units**, so you have earned a bonus.`,
       hero: { label: 'Unit bonus', value: `${Number(b.bonus_units)} unit${Number(b.bonus_units) === 1 ? '' : 's'}`, sub: `Worth ${K.N(b.value)} · take it as units or cash`, tone: 'in' },
@@ -94,7 +95,8 @@ async function onPaid(buyer, holding, payment, stakePart) {
   const u = await db('users').where({ id: buyer.id }).first('marketer_id');
   if (!u || !u.marketer_id || !(stakePart > 0)) return null;
   const m = await db('marketers').where({ id: u.marketer_id }).first();
-  if (!m || m.status !== 'active') return null; // a suspended CME earns nothing while suspended
+  // a suspended CME still earns: the commission is credited as usual, but cannot be requested until the suspension is lifted
+  if (!m || !['active', 'suspended'].includes(m.status)) return null; const held = m.status === 'suspended';
   const R = await rules();
   const amount = Math.round(stakePart * R.commissionPct / 100);
   const units = Math.max(1, Math.round(Number(holding.units) || 0));
@@ -104,13 +106,13 @@ async function onPaid(buyer, holding, payment, stakePart) {
   } catch (e) { return null; } // this payment already earned its commission
   await activity.log({ type: 'system' }, 'marketer.commission', { type: 'marketer', id: m.id }, { member: buyer.id, holding: holding.ref, units, amount });
   const pkg = await db('packages').where({ id: holding.package_id }).first();
-  await sendEmail({ to: m.email, name: first(m), category: 'payouts', team: TEAM, ref: holding.ref, subject: `Commission earned: ${K.N(amount)}`,
+  if (!held) await sendEmail({ to: m.email, name: first(m), category: 'payouts', team: TEAM, ref: holding.ref, subject: `Commission earned: ${K.N(amount)}`,
     title: 'You earned a commission', preheader: `${shortName(buyer.name)} bought ${K.units(units)}`,
     lead: `**${shortName(buyer.name)}**, who joined with your CME link, has paid for **${K.units(units)}**.`,
     hero: { label: 'Commission', value: K.N(amount), sub: `${R.commissionPct}% of ${K.N(stakePart)} unit capital`, tone: 'in' },
     blocks: [{ type: 'kv', title: 'Sale', rows: [['Member', shortName(buyer.name)], ['FOODCORE Mart', pkg ? pkg.name : ''], ['Units', K.units(units)], ['Unit capital', K.N(stakePart)], ['Your commission', K.N(amount)]].filter((r) => r[1]) }],
     next: ['The commission is in your portal now. Request a payout whenever you are ready.'], cta: { label: 'Open my portal', url: portalUrl() } });
-  await awardBonuses(m, R);
+  await awardBonuses(m, R, held);
   return amount;
 }
 
@@ -222,7 +224,7 @@ async function decide(id, action, admin, note) {
   if (action === 'reject') await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'Your Company Marketing Executive application', title: 'About your application',
     lead: 'Thank you for applying to market FOODCORE Mart Units. We are not able to approve your application at this time.', next: note ? [String(note)] : ['Write to info@tafiki.com if you have any questions.'] });
   if (action === 'suspend') await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'Your Tafiki CME account is suspended', title: 'Your CME account is suspended',
-    lead: 'Your CME link is paused and new sales do not earn commission while the account is suspended.', next: ['Write to info@tafiki.com to discuss it.'] });
+    lead: 'Your CME link is paused, so it does not bring in new members while the account is suspended. Commission on payments by your existing members is still credited to you, and you can request it once the suspension is lifted.', next: ['Write to info@tafiki.com to discuss it.'] });
   return fresh;
 }
 
