@@ -318,6 +318,46 @@ select.input{cursor:pointer}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
 @media (max-width:900px){.pub{grid-template-columns:1fr}.hero{padding-bottom:36px}.nav{max-width:none;flex-basis:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}.nav .logo{margin:4px 10px}.nav a{padding:9px 10px;font-size:14px}.nav .me{display:none}.nav .out{margin-left:auto}}
 @media (max-width:620px){.earn{gap:8px}.earn div{padding:10px 10px;border-radius:12px}.earn b{font-size:19px}.earn span{font-size:11.5px}.calc .res,.calc2,.bal{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.linkc{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:24px}.authc{padding:22px}}
+
+/* ===== 3D theme: reflective dark-green cards with rounded, shimmering edges ===== */
+.card,.authc,.calc,.bcard,.mrow,.rf-how>div{position:relative;isolation:isolate;border-radius:22px;border:1px solid rgba(190,235,150,.2);color:#fff;
+ background:radial-gradient(130% 90% at 0% 0%,rgba(196,244,150,.22),rgba(196,244,150,0) 46%),radial-gradient(90% 70% at 100% 100%,rgba(120,190,32,.14),rgba(120,190,32,0) 55%),linear-gradient(158deg,#31701A 0%,#1F470A 42%,#0F2A05 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -14px 26px rgba(0,0,0,.26),0 2px 0 #0A1F03,0 3px 0 rgba(10,31,3,.6),0 22px 38px -16px rgba(13,36,4,.62);
+ --ink:#FFFFFF;--ink2:#DDEBD0;--ink3:#B6CAA5;--line:rgba(255,255,255,.16);--gx:rgba(255,255,255,.075);--gl:rgba(255,255,255,.13);--g2:#CFF3AE;--card:transparent}
+/* the shimmering edge */
+.card::before,.authc::before,.calc::before,.bcard::before,.mrow::before,.rf-how>div::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;z-index:2;
+ background:linear-gradient(115deg,rgba(255,255,255,0) 32%,rgba(214,255,176,.95) 47%,rgba(255,255,255,.9) 50%,rgba(214,255,176,.95) 53%,rgba(255,255,255,0) 68%);background-size:260% 260%;animation:edgeShim 6s linear infinite;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* the glass reflection across the top */
+.card::after,.authc::after,.calc::after,.bcard::after,.mrow::after{content:"";position:absolute;left:0;right:0;top:0;height:46%;border-radius:inherit;border-bottom-left-radius:60% 30%;border-bottom-right-radius:60% 30%;pointer-events:none;z-index:0;
+ background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 60%,rgba(255,255,255,0))}
+.card>*,.authc>*,.calc>*,.bcard>*,.mrow>*,.rf-how>div>*{position:relative;z-index:1}
+@keyframes edgeShim{0%{background-position:130% 0}100%{background-position:-130% 0}}
+@media (prefers-reduced-motion:reduce){.card::before,.authc::before,.calc::before,.bcard::before,.mrow::before,.rf-how>div::before{animation:none;background-position:40% 0}}
+/* light things that sit on the dark cards keep dark text */
+.input,.pill,.btn.lt,.tabs a.on,.codeb,.mile .dot{color:#17210F}
+.card .btn.dk,.authc .btn.dk,.bcard .btn.dk{background:linear-gradient(180deg,#D5F5B2,#93D45C);color:#0B2410;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 18px -8px rgba(147,212,92,.7)}
+.card a:not(.btn),.mrow a:not(.btn),.authc a:not(.btn):not(.on),.bcard a:not(.btn),.card .btn.gh{color:#CFF3AE}
+.authc .tabs{background:rgba(0,0,0,.24);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}.authc .tabs a{color:#C5D8B5}.authc .tabs a.on{color:#17210F}
+.authc .field label,.authc .field>span{color:#CFE0C1!important}
+.authc .steps span{background:rgba(255,255,255,.18)}.authc .steps span.on{background:linear-gradient(90deg,#F7B777,#EC7C27)}
+.input{box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.kpi.hl{background:radial-gradient(130% 90% at 0% 0%,rgba(255,200,140,.3),rgba(255,200,140,0) 48%),linear-gradient(158deg,#3A6B14 0%,#27500C 45%,#122D06 100%);border-color:rgba(247,183,119,.5)}
+.mile.next{background:rgba(236,124,39,.2);border-color:rgba(247,183,119,.45)}
+.bcard.new{border-color:rgba(247,183,119,.55)}
+.kpi .k i,.feed .it .ic{background:rgba(255,255,255,.14);color:#D5F5B2}
+.bank{border-radius:16px}.bank .ic{color:#2B5A12}
+.calc .res .tot,.calc2 .tot{background:linear-gradient(160deg,#0C2204,#061402);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.photo .ph{border-color:rgba(255,255,255,.35)}
+.t tfoot td{border-top-color:rgba(255,255,255,.22)}
+/* reading surfaces stay light, with their own dark text */
+.tcbox,.modal .box,.qr{--ink:#17210F;--ink2:#46523D;--ink3:#6B7563;--line:#E1E7DA;--gx:#F6F8F2;--gl:#EEF4E6;--g2:#2B5A12;color:#17210F}
+.modal .box{border-radius:24px}
+.pend .card{color:#fff}
+.rf-how>div b{color:#fff}.rf-how>div span{color:#C9DABA}
+.card .rf-who b{color:#fff}.card .rf-who small{color:#BFD2AE}.card .rf-amt b{color:#D5F5B2}
+.mrow .btn.dk{background:linear-gradient(180deg,#D5F5B2,#93D45C);color:#0B2410}
+.mrow{padding:18px 18px 20px}
 </style>
 <script>if(window.top!==window.self&&/[?#&]kyc-done/.test(location.href)){try{parent.postMessage('tfk-kyc-done',location.origin);}catch(e){}document.documentElement.innerHTML='';window.stop&&window.stop();}</script>
 </head>
