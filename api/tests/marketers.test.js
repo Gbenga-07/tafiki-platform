@@ -27,12 +27,21 @@ test('a marketer signs up on their own portal and waits for approval', async () 
   const bad = await mk.post('/api/marketers/auth/register').send({ firstName: 'Tolu', lastName: 'Ade', email: 'tolu@example.com', phone: '08031112222', password: 'Secret123' });
   assert.equal(bad.status, 400); // must agree to the terms
   const r = await mk.post('/api/marketers/auth/register').send({ firstName: 'Tolu', lastName: 'Ade', email: 'tolu@example.com', phone: '08031112222', password: 'Secret123', city: 'Ibadan', state: 'Oyo', how: 'Church and market networks', agreeTerms: true });
-  assert.equal(r.status, 201, JSON.stringify(r.body)); assert.equal(r.body.marketer.status, 'pending'); assert.match(r.body.marketer.code, /^MK[A-Z0-9]{6}$/);
-  code = r.body.marketer.code; mkId = r.body.marketer.id; assert.match(r.body.marketer.link, /\?m=MK/);
+  assert.equal(r.status, 201, JSON.stringify(r.body)); assert.equal(r.body.marketer.status, 'pending'); assert.equal(r.body.marketer.code, 'ADET');
+  code = r.body.marketer.code; mkId = r.body.marketer.id; assert.match(r.body.marketer.link, /\?m=ADET$/);
   assert.equal((await mk.get('/api/marketers/me')).status, 200); // signed in while under review
   assert.match((await lastEmail('tolu@example.com')).subject, /received your Company Marketing Executive application/);
   assert.equal((await agent(app).get('/api/marketers/check?code=' + code)).body.valid, false); // not live until approved
   assert.equal((await agent(app).post('/api/marketers/auth/register').send({ firstName: 'T', lastName: 'A', email: 'tolu@example.com', phone: '08031112222', password: 'Secret123', agreeTerms: true })).status, 409);
+});
+
+test('the CME code is the last name plus the first initial; a taken code gets a number; odd names still get a code', async () => {
+  assert.equal(code, 'ADET', 'Tolu Ade');
+  const M = require('../src/lib/marketers');
+  assert.equal(await M.newCode('Tola', 'Ade'), 'ADET2');
+  assert.equal(await M.newCode('Chidi', "O'Brien-Okonkwo-Adeleke"), 'OBRIENOKONKC'); assert.equal((await M.newCode('Chidi', "O'Brien-Okonkwo-Adeleke")).length, 12);
+  assert.equal(await M.newCode('Zoë', 'Ñandú'), 'NANDUZ');
+  assert.match(await M.newCode('李', '王'), /^MK[A-Z0-9]{6}$/);
 });
 
 test('only Member Services (or Super Admin) can approve; approval makes the link live', async () => {

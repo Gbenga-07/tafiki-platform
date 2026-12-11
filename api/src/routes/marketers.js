@@ -35,7 +35,7 @@ r.post('/auth/register', async (req, res) => {
   const photo = d.photo ? 'data:image/jpeg;base64,' + require('../lib/photos').parse(d.photo) : null;
   const db = getDb(); const email = lower(d.email);
   if (await db('marketers').where({ email }).first('id')) throw new HttpError(409, 'A CME account already exists for this email. Try signing in.');
-  const id = uuid(); const code = await M.newCode();
+  const id = uuid(); const code = await M.newCode(d.firstName, d.lastName);
   await db('marketers').insert({ id, name: `${d.firstName} ${d.lastName}`, email, phone: d.phone, city: d.city || null, state: d.state || null, how: d.how || null, photo,
     password_hash: await pw.hash(d.password), code, status: 'pending', bank_name: d.bank ? d.bank.name : null, bank_account: d.bank ? d.bank.account : null, bank_account_name: d.bank ? d.bank.accountName : null,
     terms_version: MARKETER_TERMS, agreed_at: now(), created_at: now() });

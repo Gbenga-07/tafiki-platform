@@ -1,5 +1,5 @@
 // CMEs sell FOODCORE Mart Units for Tafiki. Each one is approved in the console and gets a personal link
-// (tafiki.com/?m=MKXXXXXX). Members who join through it are tied to that CME for good (users.marketer_id).
+// (tafiki.com/?m=ADEYEMIT). Members who join through it are tied to that CME for good (users.marketer_id).
 //
 // Earnings, set in Console > Terms and Settings > CMEs (key 'marketers'):
 // - commission: commissionPct (default 3%) of the UNIT CAPITAL of every confirmed purchase by those members.
@@ -23,7 +23,6 @@ const portalUrl = () => String(process.env.MARKETERS_URL || (String(config.appUr
 const siteUrl = () => String(config.appUrl || 'https://tafiki.com').replace(/\/+$/, '');
 const linkFor = (code) => `${siteUrl()}/?m=${code}`;
 const cleanCode = (c) => String(c || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
-const isCode = (c) => /^MK[A-Z0-9]{6}$/.test(cleanCode(c));
 const shortName = (name) => { const p = String(name || '').trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0] || 'Member'; };
 const first = (m) => String((m && m.name) || '').split(' ')[0] || 'there';
 const TEAM = 'Tafiki Marketing';
@@ -34,19 +33,39 @@ async function rules() {
     minPayout: Number(s.minPayout) || 0, open: s.open !== false, unitPrice: Number(t.unitPrice) || 1000000 };
 }
 
-async function newCode() {
-  const db = getDb();
-  for (let i = 0; i < 20; i++) {
+// A CME's code is their last name followed by the first letter of their first name: Tolu Adeyemi is ADEYEMIT.
+// Letters and digits only, 12 at most, so it works unchanged in the link the member website already reads
+// (tafiki.com/?m=CODE). If the code is taken, a number is added: ADEYEMIT2, ADEYEMIT3.
+const lettersOf = (v) => String(v || '').normalize('NFKD').replace(/[^\x00-\x7F]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+async function newCode(firstName, lastName) {
+  const db = getDb(); const last = lettersOf(lastName), init = lettersOf(firstName).slice(0, 1);
+  const taken = async (code) => !!(await db('marketers').where({ code }).first('id')) || !!(await db('users').where({ ref_code: code }).first('id'));
+  if (last.length >= 2 && init) {
+    for (let n = 1; n <= 99; n++) {
+      const tail = n === 1 ? '' : String(n); const code = last.slice(0, 12 - 1 - tail.length) + init + tail;
+      if (!/^MK[A-Z0-9]{6}$/.test(code) && !(await taken(code))) return code;
+    }
+  }
+  for (let i = 0; i < 20; i++) { // a name with no usable letters: a random code instead
     const code = 'MK' + Array.from(crypto.randomBytes(6), (b) => ALPHABET[b % ALPHABET.length]).join('');
-    if (!(await db('marketers').where({ code }).first('id'))) return code;
+    if (!(await taken(code))) return code;
   }
   throw new Error('Could not create a CME code.');
 }
 
-// An active CME by link code (MKXXXXXX). Pending, suspended or rejected CMEs' links do nothing.
+// Codes of active CMEs, kept in memory so a code typed into the referral box at member sign-up is recognised
+// without a database call (isCode is asked synchronously). Refreshed on every approval, suspension and lookup.
+const live = new Set(); let liveAt = 0;
+async function refreshCodes() { try { const rows = await getDb()('marketers').where({ status: 'active' }).select('code'); live.clear(); rows.forEach((r) => live.add(r.code)); liveAt = Date.now(); } catch (e) { /* tables not there yet */ } }
+const isCode = (c) => { const v = cleanCode(c); if (Date.now() - liveAt > 60000) { liveAt = Date.now(); refreshCodes(); } return /^MK[A-Z0-9]{6}$/.test(v) || live.has(v); };
+setImmediate(() => { refreshCodes(); });
+
+// An active CME by code. Pending, suspended or rejected CMEs' links do nothing.
 async function findActive(raw) {
-  const c = cleanCode(raw); if (!isCode(c)) return null;
-  return getDb()('marketers').where({ code: c, status: 'active' }).first();
+  const c = cleanCode(raw); if (c.length < 3) return null;
+  const m = await getDb()('marketers').where({ code: c, status: 'active' }).first();
+  if (m) live.add(m.code); else live.delete(c);
+  return m || null;
 }
 
 // At member sign-up: tie the new member to the CME whose link they came with. Unknown codes are ignored.
@@ -213,6 +232,7 @@ async function decide(id, action, admin, note) {
   if (!to) throw bad('Unknown action.');
   if (!from.includes(m.status)) throw bad(`This CME is ${m.status}.`);
   await db('marketers').where({ id }).update({ status: to, decided_by: admin.id, decided_at: now(), decision_note: note ? String(note).slice(0, 200) : null, updated_at: now() });
+  if (to === 'active') live.add(m.code); else live.delete(m.code);
   if (to !== 'active') await db('sessions').where({ actor_type: 'marketer', actor_id: id }).whereNull('revoked_at').update({ revoked_at: now() });
   await activity.log({ type: 'admin', id: admin.id }, 'marketer.' + action, { type: 'marketer', id }, note ? { note } : null);
   const fresh = await db('marketers').where({ id }).first();
