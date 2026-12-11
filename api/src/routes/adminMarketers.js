@@ -16,7 +16,7 @@ r.get('/marketers', async (req, res) => {
   const ms = await db('marketers').orderBy('created_at', 'desc');
   const members = await db('users').whereNotNull('marketer_id').groupBy('marketer_id').select('marketer_id').count({ n: '*' });
   const comms = await db('marketer_commissions').whereNot({ status: 'void' }).groupBy('marketer_id', 'status').select('marketer_id', 'status').sum({ amount: 'amount', units: 'units', purchase: 'purchase' });
-  const buyers = await db('marketer_commissions').whereNot({ status: 'void' }).groupBy('marketer_id').select('marketer_id').countDistinct({ n: 'user_id' });
+  const buyers = await db('marketer_commissions').whereNot({ status: 'void' }).whereNot({ kind: 'bonus' }).groupBy('marketer_id').select('marketer_id').countDistinct({ n: 'user_id' });
   const bons = await db('marketer_bonuses').groupBy('marketer_id').select('marketer_id').sum({ u: 'bonus_units', v: 'value' });
   const by = (rows, id) => rows.filter((x) => x.marketer_id === id);
   const list = ms.map((m) => {

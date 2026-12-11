@@ -184,28 +184,44 @@ async function summary(m, opts = {}) {
   const live = comms.filter((c) => c.status !== 'void');
   const sum = (st) => live.filter((c) => !st || st.includes(c.status)).reduce((a, c) => a + Number(c.amount), 0);
   const sold = live.reduce((a, c) => a + Number(c.units), 0);
-  const byMember = {}; live.forEach((c) => { const x = byMember[c.user_id] || (byMember[c.user_id] = { units: 0, purchase: 0, commission: 0 }); x.units += Number(c.units); x.purchase += Number(c.purchase); x.commission += Number(c.amount); });
+  const byMember = {}; live.filter((c) => c.kind !== 'bonus').forEach((c) => { const x = byMember[c.user_id] || (byMember[c.user_id] = { units: 0, purchase: 0, commission: 0 }); x.units += Number(c.units); x.purchase += Number(c.purchase); x.commission += Number(c.amount); });
   const step = R.bonusEvery || 50, next = (Math.floor(sold / step) + 1) * step;
   return {
     marketer: viewMarketer(m), rules: R,
     totals: { members: members.length, buyers: Object.keys(byMember).length, ...stageCounts(members, stakes), units: sold, commission: sum(), available: sum(['earned']), requested: sum(['requested']), paid: sum(['paid']),
       bonusUnits: bonuses.reduce((a, b) => a + Number(b.bonus_units), 0), bonusValue: bonuses.reduce((a, b) => a + Number(b.value), 0), nextMilestone: next, toNext: next - sold },
     members: members.map((x) => memberView(x, stakes.filter((h) => h.user_id === x.id), inReview, byMember[x.id], R)),
-    commissions: comms.map((c) => { const who = members.find((x) => x.id === c.user_id); return { id: c.id, at: c.created_at, member: who ? who.name : 'Member', holdingRef: c.holding_ref, units: Number(c.units), purchase: Number(c.purchase), pct: Number(c.pct), amount: Number(c.amount), status: c.status, payoutId: c.payout_id }; }),
+    commissions: comms.map((c) => { const who = members.find((x) => x.id === c.user_id); return { id: c.id, at: c.created_at, kind: c.kind || 'commission', member: c.kind === 'bonus' ? 'Unit bonus taken as cash' : who ? who.name : 'Member', holdingRef: c.holding_ref, units: Number(c.units), purchase: Number(c.purchase), pct: Number(c.pct), amount: Number(c.amount), status: c.status, payoutId: c.payout_id }; }),
     bonuses: bonuses.map((b) => ({ id: b.id, milestone: b.milestone, units: Number(b.bonus_units), value: Number(b.value), choice: b.choice, status: b.status, at: b.created_at, chosenAt: b.chosen_at, fulfilledAt: b.fulfilled_at, note: b.note })),
     payouts: payouts.map((p) => ({ id: p.id, amount: Number(p.amount), status: p.status, reference: p.reference, reason: p.reason, at: p.created_at, decidedAt: p.decided_at })),
   };
 }
 
+// A bonus taken as cash is added to the CME's wallet at once: one line, kind 'bonus', paid out with their next payout.
+async function creditBonusCash(trx, b) {
+  const pid = 'bonus:' + b.id; if (await trx('marketer_commissions').where({ payment_id: pid }).first()) return false;
+  await trx('marketer_commissions').insert({ id: uuid(), marketer_id: b.marketer_id, user_id: '', holding_id: b.id, holding_ref: `${b.milestone}-unit bonus`, payment_id: pid, units: 0, purchase: 0, pct: 0, amount: Number(b.value), status: 'earned', kind: 'bonus', created_at: now() });
+  return true;
+}
 async function chooseBonus(m, id, choice) {
   if (!['unit', 'cash'].includes(choice)) throw bad('Choose units or cash.');
   const db = getDb();
+  if (choice === 'cash') {
+    const b = await db.transaction(async (trx) => {
+      const k = await trx('marketer_bonuses').where({ id, marketer_id: m.id }).whereIn('status', ['earned', 'chosen']).update({ choice, status: 'fulfilled', chosen_at: now(), fulfilled_at: now(), note: 'Added to your wallet' });
+      if (!k) throw bad('This bonus has already been fulfilled.');
+      const row = await trx('marketer_bonuses').where({ id }).first(); await creditBonusCash(trx, row); return row;
+    });
+    await activity.log({ type: 'marketer', id: m.id }, 'marketer.bonus_chosen', { type: 'marketer', id: m.id }, { bonus: id, choice, credited: Number(b.value) });
+    await sendEmail({ to: m.email, name: first(m), category: 'payouts', team: 'Tafiki Finance', ref: id, subject: `Your ${b.milestone}-unit bonus is in your wallet`, title: 'Your bonus was added to your wallet',
+      lead: `You took your ${b.milestone}-unit bonus as cash. **${K.N(b.value)}** has been added to your wallet.`, next: ['It shows in your history, and you can request it with your next payout.'], cta: { label: 'Open my portal', url: portalUrl() + '#payouts' } });
+    return b;
+  }
   const k = await db('marketer_bonuses').where({ id, marketer_id: m.id }).whereIn('status', ['earned', 'chosen']).update({ choice, status: 'chosen', chosen_at: now() });
   if (!k) throw bad('This bonus has already been fulfilled.');
   await activity.log({ type: 'marketer', id: m.id }, 'marketer.bonus_chosen', { type: 'marketer', id: m.id }, { bonus: id, choice });
   return db('marketer_bonuses').where({ id }).first();
 }
-
 async function requestPayout(m) {
   if (m.status !== 'active') throw new HttpError(403, 'Your CME account is not active yet.');
   if (!m.bank_account) throw bad('Add your bank account in Profile before requesting a payout.');
@@ -273,11 +289,14 @@ async function fulfilBonus(id, admin, note) {
   const db = getDb();
   const b = await db('marketer_bonuses').where({ id }).first(); if (!b) throw new HttpError(404, 'Bonus not found.');
   if (b.status !== 'chosen') throw bad(b.status === 'fulfilled' ? 'This bonus has already been fulfilled.' : 'The CME has not chosen units or cash yet.');
-  await db('marketer_bonuses').where({ id, status: 'chosen' }).update({ status: 'fulfilled', fulfilled_by: admin.id, fulfilled_at: now(), note: note ? String(note).slice(0, 200) : null });
+  await db.transaction(async (trx) => {
+    const k = await trx('marketer_bonuses').where({ id, status: 'chosen' }).update({ status: 'fulfilled', fulfilled_by: admin.id, fulfilled_at: now(), note: note ? String(note).slice(0, 200) : null });
+    if (k && b.choice === 'cash') await creditBonusCash(trx, b);
+  });
   await activity.log({ type: 'admin', id: admin.id }, 'marketer.bonus_fulfilled', { type: 'marketer', id: b.marketer_id }, { bonus: id, choice: b.choice });
   const m = await db('marketers').where({ id: b.marketer_id }).first();
   if (m) await sendEmail({ to: m.email, name: first(m), category: 'payouts', team: 'Tafiki Finance', ref: id, subject: `Your ${b.milestone}-unit bonus is ready`, title: 'Your bonus has been fulfilled',
-    lead: b.choice === 'cash' ? `We have paid **${K.N(b.value)}** to your bank account for your ${b.milestone}-unit milestone.` : `Your **${Number(b.bonus_units)} unit bonus** for reaching ${b.milestone} units has been issued.`,
+    lead: b.choice === 'cash' ? `**${K.N(b.value)}** has been added to your wallet for your ${b.milestone}-unit milestone. Request it with your next payout.` : `Your **${Number(b.bonus_units)} unit bonus** for reaching ${b.milestone} units has been issued.`,
     next: note ? [String(note)] : ['Thank you for growing FOODCORE.'], cta: { label: 'Open my portal', url: portalUrl() + '#bonuses' } });
   return db('marketer_bonuses').where({ id }).first();
 }

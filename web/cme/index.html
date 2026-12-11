@@ -599,6 +599,63 @@ html:has(.app),html:has(.pend){background:#123219}
 .ibtn.dk{background:radial-gradient(120% 80% at 50% -18%,rgba(255,255,255,.5),rgba(255,255,255,0) 58%),linear-gradient(180deg,#4F9A30,#2A6B16 55%,#1D4F0E);border-color:#A8D88A;color:#fff!important;box-shadow:0 2px 0 #123A08}
 .ibtn svg{width:18px;height:18px}.ibtn:active{transform:translateY(1px)}.ibtn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .app .mst summary{font-size:13px}
+
+/* member card: one calm green with a soft sheen; name and actions, contact, three figures, the next step */
+.app .mrow{padding:16px 16px 14px;gap:12px;border-radius:20px;overflow:hidden;background:radial-gradient(340px 150px at 0% 0%,rgba(255,255,255,.13),rgba(255,255,255,0) 70%),linear-gradient(160deg,#2E6C32 0%,#225427 48%,#1A4420 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(255,255,255,.09),0 14px 26px -18px rgba(0,0,0,.75)!important}
+.app .mrow::before{display:none}
+.app .mrow::after{content:"";position:absolute;left:-20%;top:-60%;width:70%;height:150%;transform:rotate(18deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.055) 50%,rgba(255,255,255,0));pointer-events:none}
+.app .mrow>*{position:relative;z-index:1}
+.app .mtop{align-items:center;gap:12px}
+.app .mtop .av{width:42px;height:42px;border-radius:14px;font:700 14px var(--head);background:linear-gradient(180deg,#FFFFFF,#E6F1DA)!important;color:#1D4107!important;box-shadow:inset 0 1px 0 #fff,0 2px 0 #A9C596!important}
+.app .mwho{flex:1;min-width:0}.app .mwho b{display:block;font:600 16px/1.2 var(--head);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mstg{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.mstg::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9}
+.mstg.ok{color:#BFEFA0}.mstg.wait,.mstg.warn{color:var(--amber)}.mstg.paid{color:#BBD8FF}.mstg.bad{color:#FFB9B0}
+.app .mtop .macts{flex:none;display:flex;flex-wrap:nowrap;gap:7px}
+.app .mtop .ibtn{width:38px;height:38px;border-radius:13px}
+.mcon{margin:0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--ink2);overflow-wrap:anywhere}
+.mcon span+span::before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--ink3);vertical-align:middle;margin-right:14px;margin-left:-8px}
+.mstat{margin:0;display:grid;grid-template-columns:1.3fr .85fr 1.25fr;border-radius:14px;background:rgba(6,30,12,.32);box-shadow:inset 0 1px 2px rgba(0,0,0,.3),0 1px 0 rgba(255,255,255,.06)}
+.mstat>div{padding:9px 10px;min-width:0;border-left:1px solid rgba(255,255,255,.08)}.mstat>div:first-child{border-left:0}
+.mstat dt{font-size:11.5px;color:var(--ink3);font-weight:500;white-space:nowrap}
+.mstat dd{margin:2px 0 0;font:600 14px/1.25 var(--num);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mstat dd.mcom{color:var(--amber)}
+.app .mnx{display:flex;gap:8px;align-items:flex-start;flex:none;margin:0;font-size:13px;line-height:1.4;font-weight:500;color:var(--ink2)}
+.app .mnx svg{width:15px;height:15px;flex:none;margin-top:2px;opacity:.8}
+.app .mst{margin-top:-2px}
+
+/* ===== more white, and a wider range of greens ===== */
+/* the wallet card is white */
+.app .ledger{background:linear-gradient(180deg,#FFFFFF 0%,#F6FAF0 100%)!important;color:#17210F;box-shadow:inset 0 1px 0 #fff,0 0 0 1px #DCEACD,0 18px 30px -18px rgba(0,0,0,.6)!important}
+.app .ledger::before{display:none}
+.app .ledger .lg-main small{color:#4E6143}.app .ledger .lg-main b{color:#1D4107}.app .ledger .lg-sub{color:#6B7563}
+.app .ledger .lg-row{background:#EAF3DF;border-top-color:#D6E6C5}
+.app .ledger .lg-row>div{border-color:#D6E6C5!important}
+.app .ledger .lg-row small{color:#5B6B50}.app .ledger .lg-row b{color:#17210F}
+/* stat tiles step from white through sage and leaf to forest */
+.app .ftile,.app .bal .card,.app .rf-stats>div{border:0!important}
+.app .ftile::before,.app .bal .card::before,.app .rf-stats>div::before{display:none!important}
+.app .ftile:nth-child(1),.app .bal .card:nth-child(1),.app .rf-stats>div:nth-child(1){background:linear-gradient(180deg,#FFFFFF,#F1F7E9)!important;box-shadow:inset 0 1px 0 #fff,0 2px 0 #B9D3A6,0 14px 22px -16px rgba(0,0,0,.6)!important}
+.app .ftile:nth-child(2),.app .bal .card:nth-child(2),.app .rf-stats>div:nth-child(2){background:linear-gradient(180deg,#DDF0C8,#C4E3A8)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 0 #98BF78,0 14px 22px -16px rgba(0,0,0,.6)!important}
+.app .ftile:nth-child(3),.app .bal .card:nth-child(3),.app .rf-stats>div:nth-child(3){background:radial-gradient(120% 80% at 50% -20%,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),linear-gradient(180deg,#5FA53C,#3C7E22)!important;box-shadow:0 2px 0 #24560F,0 14px 22px -16px rgba(0,0,0,.6)!important}
+.app .ftile:nth-child(4){background:linear-gradient(180deg,#1F5225,#143A19)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(255,255,255,.1),0 14px 22px -16px rgba(0,0,0,.6)!important}
+.app .ftile:nth-child(-n+2),.app .bal .card:nth-child(-n+2),.app .rf-stats>div:nth-child(-n+2){color:#17210F!important}
+.app .ftile:nth-child(-n+2) small,.app .ftile:nth-child(-n+2) span,.app .bal .card:nth-child(-n+2) small,.app .rf-stats>div:nth-child(-n+2) span,.app .rf-stats>div:nth-child(-n+2) small{color:#4E6143!important}
+.app .ftile:nth-child(-n+2) b,.app .bal .card:nth-child(-n+2) b,.app .rf-stats>div:nth-child(-n+2) b{color:#1D4107!important}
+.app .ftile:nth-child(3) small,.app .ftile:nth-child(3) span,.app .bal .card:nth-child(3) small,.app .rf-stats>div:nth-child(3) span,.app .rf-stats>div:nth-child(3) small{color:#E9F7DC!important}
+.app .ftile:nth-child(3) b,.app .bal .card:nth-child(3) b,.app .rf-stats>div:nth-child(3) b{color:#fff!important}
+.app .ftile.on{outline:2.5px solid var(--amber);outline-offset:2px}
+/* each card on the overview has its own green */
+.app .track{background:radial-gradient(120% 70% at 50% -20%,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),linear-gradient(180deg,#3F8033 0%,#2E6529 100%)!important}
+.app .track .sec-h p,.app .track .tk-scale,.app .track .tk-fig span{color:#DCEFCB}
+.app .track .tk-cta{background:linear-gradient(180deg,#FFFFFF,#EEF6E4);border-color:#CFE6BD;color:#1D4107!important;box-shadow:0 2px 0 #A9C596}
+.app .track .sec-h a{color:#fff}
+.app .calc{background:linear-gradient(180deg,#1C4A22 0%,#143A19 100%)!important}
+.app .feed .it .ic{background:linear-gradient(180deg,#FFFFFF,#E6F1DA)!important;color:#1D4107!important;box-shadow:0 2px 0 #A9C596!important}
+.app .rf-how>div{background:linear-gradient(180deg,#2F6C30,#245626)!important}
+.app .rf-how>div:nth-child(2){background:linear-gradient(180deg,#285F2B,#1E4C22)!important}
+.app .rf-how>div:nth-child(3){background:linear-gradient(180deg,#215225,#18411D)!important}
+.app .bank .ic,.app .bank>i{background:linear-gradient(180deg,#FFFFFF,#E6F1DA)!important;color:#1D4107!important}
 </style>
 <script>/* tafiki.com/cme/eyiolawi.g is a CME's personal link: send the visitor to the member website with that CME's code */
 (function(){try{if(!/\/cme\//i.test(location.pathname))return;var seg=decodeURIComponent(location.pathname.replace(/^.*\/cme\/?/i,'').replace(/\/+$/,''));if(!seg||/^index\.html?$/i.test(seg)||/[\/]/.test(seg))return;var code=seg.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(code.length<3)return;document.documentElement.style.visibility='hidden';location.replace(location.origin+'/?m='+code);}catch(e){}})();</script>
@@ -783,7 +840,7 @@ function pPending(){const m=ST.D.marketer;
  ${idCard(m,true)}<div class="bank"><div class="ic">${ic('mail')}</div><div><b>We email you the moment you are approved.</b><div class="hint">Questions? Write to info@tafiki.com</div></div></div></div></div>`;}
 
 /* ---------- signed-in app ---------- */
-const PAGES=[['overview','Overview','home'],['refer','Refer and earn','share'],['referrals','My members','users'],['commissions','Commissions','coins'],['bonuses','Bonuses','gift'],['payouts','Payouts','wallet'],['profile','Profile','user']];
+const PAGES=[['overview','Overview','home'],['refer','Refer and earn','share'],['referrals','My members','users'],['commissions','Wallet history','coins'],['bonuses','Bonuses','gift'],['payouts','Payouts','wallet'],['profile','Profile','user']];
 function shell(page,inner){const m=ST.D.marketer,t=ST.D.totals,newB=ST.D.bonuses.filter(b=>b.status==='earned').length;
  return `${LIVE?'':'<div class="demo"><b>Preview</b> · sample data. Buttons work on this preview only. <a href="#" data-a="demoPending">See the pending screen</a></div>'}<div class="app">
  <nav class="nav" aria-label="Portal"><img class="logo" src="${LOGO_LIGHT}" alt="Tafiki"><button type="button" class="navb" data-a="menu" aria-expanded="false" aria-controls="navl"><span class="navb-t">${esc((PAGES.find(x=>x[0]===page)||PAGES[0])[1])}</span><span class="navb-i" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">Menu</span>${newB?'<b class="navb-d" aria-hidden="true"></b>':''}</button><div class="navl" id="navl">${PAGES.map(([k,l,i])=>`<a href="#${k}" class="${page===k?'on':''}" ${page===k?'aria-current="page"':''}>${ic(i)}${l}${k==='bonuses'&&newB?`<span class="chip" style="margin-left:auto;background:var(--or);color:#fff">${newB}</span>`:''}</a>`).join('')}
@@ -814,7 +871,7 @@ function calcCard(){const R=ST.D.rules,u=ST.calcU,c=u*R.unitPrice*R.commissionPc
  return `<section class="card pad"><div class="sec-h"><div><h2>Earnings calculator</h2><p>At ${N(R.unitPrice)} per unit</p></div></div>
  <div class="pills" role="group" aria-label="Units sold">${[1,5,10,25,50,100,250].map(n=>`<button class="pill ${n===u?'on':''}" aria-pressed="${n===u}" data-a="calc" data-v="${n}">${n} unit${n===1?'':'s'}</button>`).join('')}</div>
  <div class="calc2"><div><small>Commission</small><b>${N(c)}</b></div><div><small>Unit bonus</small><b>${b?NU(b):'—'}</b></div><div class="tot"><small>Total value</small><b>${N(c+b*R.unitPrice)}</b></div></div></section>`;}
-function feed(){const L=[...ST.D.commissions.map(c=>({at:c.at,ic:'coins',t:`${c.member} bought ${NU(c.units)}`,s:`${c.holdingRef} · ${fd(c.at)}`,a:'+'+N(c.amount)})),...ST.D.bonuses.map(b=>({at:b.at,ic:'gift',t:`Reached ${b.milestone} units`,s:fd(b.at),a:'+'+NU(b.units)})),...ST.D.payouts.filter(p=>p.status==='paid').map(p=>({at:p.decidedAt||p.at,ic:'bank',t:'Commission paid to your bank',s:`${p.reference||''} · ${fd(p.decidedAt||p.at)}`,a:N(p.amount)}))].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,6);
+function feed(){const L=[...ST.D.commissions.map(c=>c.kind==='bonus'?{at:c.at,ic:'gift',t:'Bonus cash added to your wallet',s:`${c.holdingRef} · ${fd(c.at)}`,a:'+'+N(c.amount)}:{at:c.at,ic:'coins',t:`${c.member} bought ${NU(c.units)}`,s:`${c.holdingRef} · ${fd(c.at)}`,a:'+'+N(c.amount)}),...ST.D.bonuses.map(b=>({at:b.at,ic:'gift',t:`Reached ${b.milestone} units`,s:fd(b.at),a:'+'+NU(b.units)})),...ST.D.payouts.filter(p=>p.status==='paid').map(p=>({at:p.decidedAt||p.at,ic:'bank',t:'Commission paid to your bank',s:`${p.reference||''} · ${fd(p.decidedAt||p.at)}`,a:N(p.amount)}))].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,6);
  return `<section class="card pad"><div class="sec-h"><h2>Recent activity</h2><a href="#commissions" style="font-weight:700;font-size:14px">See all</a></div>${L.length?`<div class="feed">${L.map(x=>`<div class="it"><span class="ic">${ic(x.ic)}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="amt">${x.a}</span></div>`).join('')}</div>`:empty('star','No sales yet','Share your link. Every unit your members buy shows here.')}</section>`;}
 const empty=(i,t,s)=>`<div class="empty">${ic(i)}<b>${t}</b>${s}</div>`;
 /* Overview: the executive card (who you are, your link), the ledger (your money), the next bonus, recent sales */
@@ -827,8 +884,8 @@ function xCard(){const m=ST.D.marketer,url=m.link.replace(/^https?:\/\//,''),cut
  <div class="xc-link"><span class="xc-url" title="${esc(m.link)}">${esc(url.slice(0,cut))}<b>${esc(url.slice(cut))}</b></span><button class="xc-copy" data-a="copy" aria-label="Copy your link">${ic('copy')}Copy</button></div>
  <div class="xc-acts"><a target="_blank" rel="noopener" href="${wa}"><i>${ic('wa')}</i>WhatsApp</a><a href="${mail}"><i>${ic('mail')}</i>Email</a><button data-a="qr"><i>${ic('qr')}</i>QR code</button><button data-a="share"><i>${ic('share')}</i>Share</button></div></section>`;}
 function ledger(){const t=ST.D.totals;
- return `<section class="card ledger" aria-label="Your earnings"><div class="lg-main"><div><small>Available to pay out</small><b class="num">${N(t.available)}</b>${t.requested?`<div class="lg-sub">${N(t.requested)} requested, being paid</div>`:''}</div>${t.available?`<button class="btn pri" data-a="payout">${ic('wallet')}Request payout</button>`:''}</div>
- <div class="lg-row"><div><small>Earned so far</small><b class="num">${N(t.commission)}</b></div><div><small>Paid to you</small><b class="num">${N(t.paid)}</b></div><div><small>Units sold</small><b class="num">${t.units}</b></div><div><small>Your members</small><b class="num">${t.members}</b></div></div></section>`;}
+ return `<section class="card ledger" aria-label="Your earnings"><div class="lg-main"><div><small>Wallet · available to pay out</small><b class="num">${N(t.available)}</b>${t.requested?`<div class="lg-sub">${N(t.requested)} requested, being paid</div>`:''}</div>${t.available?`<button class="btn pri" data-a="payout">${ic('wallet')}Request payout</button>`:''}</div>
+ <div class="lg-row"><div><small>Added so far</small><b class="num">${N(t.commission)}</b></div><div><small>Paid to you</small><b class="num">${N(t.paid)}</b></div><div><small>Units sold</small><b class="num">${t.units}</b></div><div><small>Your members</small><b class="num">${t.members}</b></div></div></section>`;}
 function track(){const t=ST.D.totals,R=ST.D.rules,step=R.bonusEvery,into=t.units%step,pct=Math.max(2,Math.round(into/step*100)),wait=ST.D.bonuses.filter(b=>b.status==='earned').length;
  return `<section class="card pad track"><div class="sec-h"><div><h2>Next bonus</h2><p>${NU(R.bonusUnits)} for every ${step} units sold, as units or cash</p></div><a href="#bonuses" style="font-weight:600;font-size:14px">All bonuses</a></div>
  <div class="tk-fig"><b class="num">${t.toNext}</b><span>more unit${t.toNext===1?'':'s'} to go</span></div>
@@ -873,9 +930,11 @@ function waText(x){const me=ST.D.marketer.name.split(' ')[0],f=x.name.split(' ')
  return `Hello ${f}, it's ${me} from Tafiki. Thank you for joining FOODCORE. Can I help you choose your FOODCORE Mart Units? You can start from one unit (${N(ST.D.rules.unitPrice)}).`;}
 function mRow(x){const st=STG[x.stage]||STG.joined,ns=nextStep(x),q=[x.name,x.phone,x.email].join(' ').toLowerCase();
  return `<article class="mrow" data-stage="${x.stage}" data-q="${esc(q)}">
-  <div class="mtop"><span class="av">${esc(ini(x.name))}</span><div class="mwho"><b>${esc(x.name)}</b><small>${esc(x.phone||'')} · ${esc(x.email||'')}</small></div><span class="chip ${st[0]}">${st[1]}</span></div>
-  <div class="mline"><span>Joined <b>${fd(x.joinedAt)}</b></span>${x.unitsPaid?`<span>Paid <b class="num">${NU(x.unitsPaid)} · ${N(x.amountPaid)}</b></span>`:''}${x.unitsOpen?`<span>Waiting <b class="num">${NU(x.unitsOpen)} · ${N(x.amountOpen)}</b></span>`:''}${x.commission?`<span>Your commission <b class="num mcom">${N(x.commission)}</b></span>`:''}${x.lastActivity&&fd(x.lastActivity)!==fd(x.joinedAt)?`<span>Last active <b>${fd(x.lastActivity)}</b></span>`:''}</div>
-  <div class="mfoot"><p class="mnx ${ns[0]}">${ns[1]}</p><div class="macts"><a class="ibtn dk" href="tel:${esc(telNum(x.phone))}" aria-label="Call ${esc(x.name)}" title="Call ${esc(x.phone||'')}">${ic('phone')}</a><a class="ibtn" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(x.phone))}?text=${encodeURIComponent(waText(x))}" aria-label="WhatsApp ${esc(x.name)}" title="WhatsApp">${ic('wa')}</a><a class="ibtn" href="mailto:${esc(x.email)}" aria-label="Email ${esc(x.name)}" title="Email">${ic('mail')}</a></div></div>
+  <div class="mtop"><span class="av">${esc(ini(x.name))}</span><div class="mwho"><b>${esc(x.name)}</b><span class="mstg ${st[0]}">${st[1]}</span></div>
+   <div class="macts"><a class="ibtn dk" href="tel:${esc(telNum(x.phone))}" aria-label="Call ${esc(x.name)}" title="Call ${esc(x.phone||'')}">${ic('phone')}</a><a class="ibtn" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(x.phone))}?text=${encodeURIComponent(waText(x))}" aria-label="WhatsApp ${esc(x.name)}" title="WhatsApp">${ic('wa')}</a><a class="ibtn" href="mailto:${esc(x.email)}" aria-label="Email ${esc(x.name)}" title="Email">${ic('mail')}</a></div></div>
+  <p class="mcon"><span>${esc(x.phone||'')}</span><span>${esc(x.email||'')}</span></p>
+  <dl class="mstat"><div><dt>Joined</dt><dd>${fd(x.joinedAt)}</dd></div><div><dt>${x.unitsPaid||!x.unitsOpen?'Paid':'Waiting to pay'}</dt><dd class="num">${x.unitsPaid?NU(x.unitsPaid):x.unitsOpen?NU(x.unitsOpen):'—'}</dd></div><div><dt>Your commission</dt><dd class="num ${x.commission?'mcom':''}">${x.commission?N(x.commission):'—'}</dd></div></dl>
+  <p class="mnx ${ns[0]}">${ic('clock')}<span>${ns[1]}</span></p>
   ${x.stakes&&x.stakes.length?`<details class="mst"><summary>${x.stakes.length} stake${x.stakes.length===1?'':'s'}</summary><div class="tw"><table class="t" style="min-width:600px"><thead><tr><th scope="col" style="width:14%">Stake</th><th scope="col" style="width:22%">FOODCORE Mart</th><th scope="col" class="r" style="width:10%">Units</th><th scope="col" class="r" style="width:16%">Amount</th><th scope="col" style="width:20%">Status</th><th scope="col" style="width:18%">Dates</th></tr></thead><tbody>${x.stakes.map(k=>{const c=SKS[k.status]||['off',k.status];return `<tr><td class="num">${esc(k.ref)}</td><td>${esc(k.mart)}</td><td class="r num">${k.units}</td><td class="r num">${N(k.amount)}</td><td><span class="chip ${c[0]}">${c[1]}</span></td><td><span class="hint">Selected ${fd(k.selectedAt)}${k.paidAt?'<br>Paid '+fd(k.paidAt):k.payBy?'<br>Pay by '+fd(k.payBy):''}</span></td></tr>`;}).join('')}</tbody></table></div></details>`:''}</article>`;}
 function pReferrals(){const L=ST.D.members,t=ST.D.totals,f=ST.mf||'all';
  const cnt={all:L.length,paid:t.stagePaid||0,selected:t.stageSelected||0,joined:t.stageJoined||0};
@@ -889,18 +948,18 @@ function pReferrals(){const L=ST.D.members,t=ST.D.totals,f=ST.mf||'all';
  <p class="hint">Keep members’ details private. Use them only to help members with their FOODCORE units, and never share them.</p>`);}
 function mApply(){const f=ST.mf||'all',q=(ST.mq||'').trim().toLowerCase();let n=0;document.querySelectorAll('.mrow').forEach(r=>{const ok=(f==='all'||r.dataset.stage===f)&&(!q||r.dataset.q.includes(q));r.hidden=!ok;if(ok)n++;});const e=document.getElementById('mnone');if(e)e.hidden=n>0;}
 function pCommissions(){const L=ST.D.commissions,t=ST.D.totals;
- return shell('commissions',`${head('Commissions',`${ST.D.rules.commissionPct}% of the unit capital of every confirmed purchase. The yearly membership fee never counts.`,`<button class="btn dk" data-a="payout" ${t.available?'':'disabled'}>${ic('wallet')}Request payout${t.available?' · '+N(t.available):''}</button>`)}
- <section class="card">${L.length?`<div class="tw"><table class="t"><thead><tr><th scope="col" style="width:15%">Date</th><th scope="col" style="width:22%">Member</th><th scope="col" style="width:13%">Stake</th><th scope="col" class="r" style="width:9%">Units</th><th scope="col" class="r" style="width:15%">Unit capital</th><th scope="col" class="r" style="width:13%">Commission</th><th scope="col" style="width:13%">Status</th></tr></thead>
- <tbody>${L.map(c=>{const s=chipC[c.status]||chipC.earned;return `<tr><td>${fd(c.at)}</td><th scope="row" style="text-align:left;font-weight:600">${esc(c.member)}</th><td class="num">${esc(c.holdingRef||'')}</td><td class="r num">${c.units}</td><td class="r num">${N(c.purchase)}</td><td class="r num" style="color:var(--g2)">${N(c.amount)}</td><td><span class="chip ${s[0]}">${s[1]}</span></td></tr>`;}).join('')}</tbody>
- <tfoot><tr><td>Total</td><td><br></td><td><br></td><td class="r num">${t.units}</td><td class="r num">${N(L.filter(c=>c.status!=='void').reduce((a,c)=>a+c.purchase,0))}</td><td class="r num">${N(t.commission)}</td><td><br></td></tr></tfoot></table></div>`:empty('coins','No commission yet','When a member who joined through your link buys units, your commission shows here.')}</section>`);}
+ return shell('commissions',`${head('Wallet history',`Everything added to your wallet: ${ST.D.rules.commissionPct}% of the unit capital of every confirmed purchase, and any bonus you take as cash. The yearly membership fee never counts.`,`<button class="btn dk" data-a="payout" ${t.available?'':'disabled'}>${ic('wallet')}Request payout${t.available?' · '+N(t.available):''}</button>`)}
+ <section class="card">${L.length?`<div class="tw"><table class="t" style="min-width:680px"><thead><tr><th scope="col" style="width:15%">Date</th><th scope="col" style="width:22%">From</th><th scope="col" style="width:13%">Stake</th><th scope="col" class="r" style="width:9%">Units</th><th scope="col" class="r" style="width:15%">Unit capital</th><th scope="col" class="r" style="width:13%">Added</th><th scope="col" style="width:13%">Status</th></tr></thead>
+ <tbody>${L.map(c=>{const s=chipC[c.status]||chipC.earned;return `<tr><td>${fd(c.at)}</td><th scope="row" style="text-align:left;font-weight:600">${esc(c.member)}</th><td class="num">${esc(c.holdingRef||'')}</td><td class="r num">${c.kind==='bonus'?'—':c.units}</td><td class="r num">${c.kind==='bonus'?'—':N(c.purchase)}</td><td class="r num" style="color:var(--g2)">${N(c.amount)}</td><td><span class="chip ${s[0]}">${s[1]}</span></td></tr>`;}).join('')}</tbody>
+ <tfoot><tr><td>Total</td><td><br></td><td><br></td><td class="r num">${t.units}</td><td class="r num">${N(L.filter(c=>c.status!=='void').reduce((a,c)=>a+c.purchase,0))}</td><td class="r num">${N(t.commission)}</td><td><br></td></tr></tfoot></table></div>`:empty('coins','Nothing in your wallet yet','When a member who joined through your link buys units, your commission shows here.')}</section>`);}
 function pBonuses(){const L=ST.D.bonuses,R=ST.D.rules,t=ST.D.totals;
  return shell('bonuses',`${head('Bonuses',`${NU(R.bonusUnits)} for every ${R.bonusEvery} units sold${R.extraAt100?`, plus ${NU(R.extraAt100)} more at every 100`:''}. Take each one as units or as its cash value.`)}
  <div class="grid2"><section class="card pad"><div class="sec-h"><h2>Next milestones</h2></div><div class="prog">${ring()}<div class="miles">${milestones(3)}</div></div></section>
  <section class="card pad"><div class="sec-h"><h2>Bonuses earned</h2><span class="num" style="font-weight:700">${NU(t.bonusUnits)} · ${N(t.bonusValue)}</span></div>
  ${L.length?`<div class="bon">${L.slice().reverse().map(b=>`<div class="bcard ${b.status==='earned'?'new':''}"><span class="m">${b.milestone} UNITS SOLD</span><span class="u">${NU(b.units)}</span><span class="hint">Worth ${N(b.value)} · ${fd(b.at)}</span>
   ${b.status==='earned'?`<div class="acts"><button class="btn dk sm" data-a="choose" data-id="${b.id}" data-v="unit">Take as ${NU(b.units)}</button><button class="btn lt sm" data-a="choose" data-id="${b.id}" data-v="cash">Take ${N(b.value)} cash</button></div>`
-  :b.status==='chosen'?`<span class="chip wait">Taking it as ${b.choice==='cash'?'cash':'units'} · being processed</span><button class="btn gh sm" style="align-self:flex-start" data-a="choose" data-id="${b.id}" data-v="${b.choice==='cash'?'unit':'cash'}">Change to ${b.choice==='cash'?'units':'cash'}</button>`
-  :`<span class="chip paid">${b.choice==='cash'?'Cash paid':'Units issued'} · ${fd(b.fulfilledAt)}</span>`}</div>`).join('')}</div>`:empty('gift','No bonuses yet',`Your first bonus comes at ${R.bonusEvery} units sold.`)}</section></div>`);}
+  :b.status==='chosen'?`<span class="chip wait">Taking it as ${b.choice==='cash'?'cash':'units'} · being processed</span>${b.choice==='cash'?'':`<button class="btn gh sm" style="align-self:flex-start" data-a="choose" data-id="${b.id}" data-v="cash">Take ${N(b.value)} cash instead</button>`}`
+  :`<span class="chip paid">${b.choice==='cash'?'Cash added to your wallet':'Units issued'} · ${fd(b.fulfilledAt)}</span>`}</div>`).join('')}</div>`:empty('gift','No bonuses yet',`Your first bonus comes at ${R.bonusEvery} units sold.`)}</section></div>`);}
 function pPayouts(){const t=ST.D.totals,m=ST.D.marketer,L=ST.D.payouts;const pc={requested:['wait','Requested'],paid:['paid','Paid'],rejected:['bad','Not paid']};
  return shell('payouts',`${head('Payouts','Request your available commission. Tafiki Finance pays it to your bank account.')}
  <div class="bal"><div class="card"><small>Available</small><b style="color:var(--or2)">${N(t.available)}</b></div><div class="card"><small>Requested</small><b>${N(t.requested)}</b></div><div class="card"><small>Paid to date</small><b style="color:var(--g2)">${N(t.paid)}</b></div></div>
@@ -968,7 +1027,10 @@ const A={
  qrclose:()=>{const m=document.querySelector('.modal');if(m)m.remove();},
  qrsave:()=>{const c=document.querySelector('#qrbox canvas'),i=document.querySelector('#qrbox img');const src=c?c.toDataURL('image/png'):i&&i.src;if(!src)return;const a=document.createElement('a');a.href=src;a.download='tafiki-'+ST.D.marketer.code+'-qr.png';a.click();},
  calc:(el)=>{ST.calcU=+el.dataset.v;render();},
- choose:(el)=>act(async()=>{const id=el.dataset.id,v=el.dataset.v;if(LIVE)setD(await api('/api/marketers/me/bonuses/'+id+'/choose',{method:'POST',body:{choice:v}}));else{const b=ST.D.bonuses.find(x=>x.id===id);b.choice=v;b.status='chosen';b.chosenAt=new Date().toISOString();}},'Thank you. Tafiki Finance will process your bonus.'),
+ choose:(el)=>{const id=el.dataset.id,v=el.dataset.v,b0=ST.D.bonuses.find(x=>x.id===id)||{};
+  if(v==='cash'&&!confirm('Take '+N(b0.value)+' as cash? It goes into your wallet now and cannot be changed to units afterwards.'))return;
+  return act(async()=>{if(LIVE)setD(await api('/api/marketers/me/bonuses/'+id+'/choose',{method:'POST',body:{choice:v}}));else{const b=b0,at=new Date().toISOString();b.choice=v;b.chosenAt=at;
+    if(v==='cash'){b.status='fulfilled';b.fulfilledAt=at;ST.D.commissions.unshift({id:'cb'+id,at,kind:'bonus',member:'Unit bonus taken as cash',holdingRef:b.milestone+'-unit bonus',units:0,purchase:0,pct:0,amount:b.value,status:'earned'});ST.D.totals.available+=b.value;ST.D.totals.commission+=b.value;}else b.status='chosen';}},v==='cash'?N(b0.value)+' added to your wallet. Request it with your next payout.':'Thank you. Tafiki Finance will issue your units.');},
  payout:()=>act(async()=>{if(LIVE)setD(await api('/api/marketers/me/payouts',{method:'POST'}));else{const D=ST.D,amt=D.totals.available;if(!amt)throw new Error('There is no commission to pay out yet.');const id='p'+Date.now();D.commissions.forEach(c=>{if(c.status==='earned'){c.status='requested';c.payoutId=id;}});D.payouts.unshift({id,amount:amt,status:'requested',at:new Date().toISOString()});setD(D);}location.hash='#payouts';},'Payout requested. Tafiki Finance will pay it to your bank.'),
  logout:()=>act(async()=>{if(LIVE)await api('/api/marketers/auth/logout',{method:'POST'});ST.D=null;ST.photo=null;location.hash='#signin';}),
  demoApprove:()=>{ST.D.marketer.status='active';location.hash='#overview';render();},
