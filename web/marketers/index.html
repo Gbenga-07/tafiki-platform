@@ -243,6 +243,26 @@ textarea.input{min-height:92px;resize:vertical}
 .rf-pi svg{width:20px;height:20px}.rf-pt{flex:1;min-width:0}.rf-pt b{display:block;font-size:14.5px;color:#fff}.rf-pt small{display:block;margin-top:2px;font-size:11.5px;color:rgba(255,255,255,.7)}
 .rf-pc{flex:none;color:#BFE59A}.rf-pc svg{width:18px;height:18px}
 @media(max-width:480px){.rf-big b{font-size:40px}.rf-big p{font-size:12.5px}.rf-stats b{font-size:13.5px}.rf-stats small{font-size:9.5px}.rf-how{grid-template-columns:1fr}.rf-how>div{display:grid;grid-template-columns:26px 1fr;column-gap:10px}.rf-how i{grid-row:span 2;margin:0}}
+
+/* ---------- Dark green gradient cards (same finish as Refer and earn) ---------- */
+.kpi,.linkc,.bal .card,.bcard,.calc2>div,.earn>div{position:relative;overflow:hidden;color:#fff;border:1px solid rgba(207,227,184,.32)!important;
+ background:radial-gradient(90% 120% at 0% 0%,#3C7A1C 0%,rgba(60,122,28,0) 60%),radial-gradient(80% 100% at 100% 100%,#0B1E02 0%,rgba(11,30,2,0) 60%),linear-gradient(135deg,#25520D,#173A06)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.25),0 14px 30px -12px rgba(19,45,4,.45)!important}
+.kpi::after,.linkc::after,.bal .card::after,.bcard::after,.calc2>div::after,.earn>div::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%),linear-gradient(115deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.07) 50%,rgba(255,255,255,0) 60%);pointer-events:none}
+.kpi>*,.bal .card>*,.bcard>*,.calc2>div>*{position:relative;z-index:1}
+.linkc:before{display:none}
+.kpi .k,.bal small,.calc2 small,.bcard .m{color:#BFE59A!important;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px!important;font-weight:700}
+.kpi .k i{background:rgba(255,255,255,.12)!important;color:#D9F2C2!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.kpi .v,.bal b,.calc2 b,.bcard .u{color:#fff!important;background:linear-gradient(180deg,#fff,#CFEFB0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.kpi .s,.bcard .hint{color:rgba(255,255,255,.68)!important}
+.kpi.hl,.calc2 .tot,.bcard.new{background:radial-gradient(90% 120% at 0% 0%,#4E8F26 0%,rgba(78,143,38,0) 60%),radial-gradient(80% 100% at 100% 100%,#0B1E02 0%,rgba(11,30,2,0) 60%),linear-gradient(135deg,#2F6612,#173A06)!important;border-color:rgba(246,179,122,.55)!important}
+.kpi.hl .v,.calc2 .tot b{background:linear-gradient(180deg,#FFE2C6,#F6B37A);-webkit-background-clip:text;background-clip:text}
+.kpi.hl .k i{color:#F6B37A!important}
+.bcard .chip.wait{background:rgba(246,179,122,.2);color:#FFD9B5}.bcard .chip.paid{background:rgba(255,255,255,.14);color:#E6F3D8}
+.bcard .btn.dk{background:linear-gradient(180deg,#E2F7CC,#9FD873 55%,#6FB63F);color:#0B2410;border-color:#C8EFA2}
+.bcard .btn.lt{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}.bcard .btn.gh{color:#BFE59A}.bcard .btn.gh:hover{background:rgba(255,255,255,.08)}
+.codeb{background:linear-gradient(180deg,#E2F7CC,#9FD873 55%,#6FB63F);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 16px rgba(143,209,92,.35);color:#0B2410}.codeb small{color:#2F6418}
+.earn b{background:linear-gradient(180deg,#fff,#CFEFB0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
 @media (max-width:900px){.pub{grid-template-columns:1fr}.hero{padding-bottom:36px}.nav{max-width:none;flex-basis:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}.nav .logo{margin:4px 10px}.nav a{padding:9px 10px;font-size:14px}.nav .me{display:none}.nav .out{margin-left:auto}}
 @media (max-width:620px){.earn,.calc .res,.calc2,.bal{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.linkc{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:24px}.authc{padding:22px}}
