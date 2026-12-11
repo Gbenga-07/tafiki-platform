@@ -376,6 +376,31 @@ select.input{cursor:pointer}
 .pub .tagc .tg-ic{background:linear-gradient(180deg,#F6D7A8,#EBAE66);color:#2A1802;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #8A5416}
 /* signed-in portal: fields and buttons keep readable text on their own light surfaces */
 .app .input,.pend .input{color:var(--ink)}
+
+/* ===== Portal navigation: the sidebar on a computer, one menu button on a phone ===== */
+.navb{display:none}.navl{display:contents}
+@media (max-width:900px){
+ .nav{position:sticky;top:0;z-index:30;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px!important;box-shadow:0 6px 18px -10px rgba(13,36,4,.55)}
+ .nav .logo{height:24px;margin:2px 4px!important}
+ .navb{position:relative;display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 10px 0 14px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .navb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+ .navb-i{display:grid;gap:4px;width:20px;padding:0 1px}
+ .navb-i i{display:block;height:2px;border-radius:2px;background:#fff;transition:transform .18s ease,opacity .18s ease}
+ .nav.open .navb-i i:nth-child(1){transform:translateY(6px) rotate(45deg)}.nav.open .navb-i i:nth-child(2){opacity:0}.nav.open .navb-i i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+ .navb-d{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--or);box-shadow:0 0 0 2px var(--g1)}
+ .navl{display:none;position:absolute;left:10px;right:10px;top:calc(100% + 8px);flex-direction:column;gap:2px;padding:8px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line),0 26px 50px -18px rgba(13,36,4,.5)}
+ .nav.open .navl{display:flex;animation:navIn .16s ease-out}
+ .navl a{color:var(--ink2)!important;padding:12px 12px!important;font-size:15px!important;border-radius:12px}
+ .navl a svg{color:var(--g3);opacity:1}
+ .navl a:hover{background:var(--gx)}
+ .navl a.on{background:var(--gl)!important;color:var(--g1)!important}
+ .navl .me{display:flex!important;margin-top:6px;padding:12px 12px 8px;border-top:1px solid var(--line);color:var(--ink)}
+ .navl .me small{color:var(--ink3)}
+ .navl .out{margin:0!important;padding:12px!important;color:var(--bad)!important;font-size:15px;width:100%}
+ .navl .out:hover{background:var(--badl)}
+}
+@keyframes navIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.nav.open .navl{animation:none}.navb-i i{transition:none}}
 </style>
 <script>if(window.top!==window.self&&/[?#&]kyc-done/.test(location.href)){try{parent.postMessage('tfk-kyc-done',location.origin);}catch(e){}document.documentElement.innerHTML='';window.stop&&window.stop();}</script>
 </head>
@@ -560,9 +585,9 @@ function pPending(){const m=ST.D.marketer;
 const PAGES=[['overview','Overview','home'],['refer','Refer and earn','share'],['referrals','My members','users'],['commissions','Commissions','coins'],['bonuses','Bonuses','gift'],['payouts','Payouts','wallet'],['profile','Profile','user']];
 function shell(page,inner){const m=ST.D.marketer,t=ST.D.totals,newB=ST.D.bonuses.filter(b=>b.status==='earned').length;
  return `${LIVE?'':'<div class="demo"><b>Preview</b> · sample data. Buttons work on this preview only. <a href="#" data-a="demoPending">See the pending screen</a></div>'}<div class="app">
- <nav class="nav" aria-label="Portal"><img class="logo" src="${LOGO_LIGHT}" alt="Tafiki">${PAGES.map(([k,l,i])=>`<a href="#${k}" class="${page===k?'on':''}" ${page===k?'aria-current="page"':''}>${ic(i)}${l}${k==='bonuses'&&newB?`<span class="chip" style="margin-left:auto;background:var(--or);color:#fff">${newB}</span>`:''}</a>`).join('')}
+ <nav class="nav" aria-label="Portal"><img class="logo" src="${LOGO_LIGHT}" alt="Tafiki"><button type="button" class="navb" data-a="menu" aria-expanded="false" aria-controls="navl"><span class="navb-t">${esc((PAGES.find(x=>x[0]===page)||PAGES[0])[1])}</span><span class="navb-i" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">Menu</span>${newB?'<b class="navb-d" aria-hidden="true"></b>':''}</button><div class="navl" id="navl">${PAGES.map(([k,l,i])=>`<a href="#${k}" class="${page===k?'on':''}" ${page===k?'aria-current="page"':''}>${ic(i)}${l}${k==='bonuses'&&newB?`<span class="chip" style="margin-left:auto;background:var(--or);color:#fff">${newB}</span>`:''}</a>`).join('')}
  <div class="me"><div class="av">${ST.photo?`<img src="${ST.photo}" alt="">`:esc(ini(m.name))}</div><div><b>${esc(m.name)}</b><small>${esc(m.code)} · ${m.status==='active'?'Active':esc(m.status)}</small></div></div>
- <button class="out" data-a="logout">${ic('out','style="width:18px;height:18px;vertical-align:-4px;margin-right:8px"')}Sign out</button></nav>
+ <button class="out" data-a="logout">${ic('out','style="width:18px;height:18px;vertical-align:-4px;margin-right:8px"')}Sign out</button></div></nav>
  <main class="main" id="main">${inner}</main></div>`;}
 const head=(h,p,act='')=>`<div class="head"><div><h1>${h}</h1>${p?`<p>${p}</p>`:''}</div>${act}</div>`;
 const chipC={earned:['ok','Available'],requested:['wait','Payout requested'],paid:['paid','Paid'],void:['off','Void']};
@@ -732,6 +757,7 @@ const A={
  logout:()=>act(async()=>{if(LIVE)await api('/api/marketers/auth/logout',{method:'POST'});ST.D=null;ST.photo=null;location.hash='#signin';}),
  demoApprove:()=>{ST.D.marketer.status='active';location.hash='#overview';render();},
  demoPending:()=>{ST.D.marketer.status='pending';render();},
+ menu:()=>{const n=document.querySelector('.nav'),b=n&&n.querySelector('.navb');if(!n)return;const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');},
  terms:()=>{const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Terms and Conditions" style="max-width:640px;text-align:left;padding:20px"><div class="tcbox" style="max-height:66vh">${cmeTerms()}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn lt sm" data-a="termsPrint">Print or save as PDF</button><button class="btn dk sm" data-a="qrclose">Close</button></div></div>`;document.body.appendChild(d);},
  termsPrint:()=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to print the terms.');const m=ST.D&&ST.D.marketer;w.document.write('<!doctype html><title>Company Marketing Executive Terms and Conditions</title><style>body{font:15px/1.6 Georgia,serif;max-width:760px;margin:32px auto;padding:0 20px;color:#111}h3{font-size:22px}h4{margin:22px 0 6px}p{margin:6px 0}.tcv,.tcend{color:#555}</style>'+cmeTerms()+(m?'<p style="margin-top:28px;border-top:1px solid #ccc;padding-top:12px">Agreed by <i>'+esc(m.name)+'</i> ('+esc(m.code)+')'+(m.agreedAt?' on '+fd(m.agreedAt):'')+'.</p>':''));w.document.close();w.focus();setTimeout(()=>w.print(),300);},
  kyc:()=>act(async()=>{if(LIVE){const r=await api('/api/marketers/me/kyc/start',{method:'POST'});kycFrame(r.link);}else ST.D.marketer.idCheck='verified';},LIVE?'':'Identity verified (preview).'),
@@ -742,6 +768,10 @@ document.addEventListener('input',e=>{if(e.target.id==='a-pw'){ST.reg.pw=e.targe
  $('#hu-l').textContent=u+' units sold';$('#hu-c').textContent=N(c);$('#hu-b').textContent=b?NU(b):'—';$('#hu-t').textContent=N(c+b*R.unitPrice);}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.bank&&t.value==='__other'){const i=document.createElement('input');i.className='input';i.id=t.id;i.placeholder="Type your bank's name";i.autocomplete='off';t.replaceWith(i);i.focus();return;}if(!t.dataset.photo||!t.files[0])return;try{const d=await photoFrom(t.files[0]);if(t.dataset.photo==='reg'){ST.reg.photo=d;render();}else{if(LIVE)setD(await api('/api/marketers/me',{method:'PATCH',body:{photo:d}}));ST.photo=d;render();toast('Photo updated.');}}catch(x){toast(x.message);}});
 document.addEventListener('scroll',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tc||ST.reg.read)return;if(t.scrollTop+t.clientHeight>=t.scrollHeight-24){ST.reg.read=true;const c=document.getElementById('a-ok');if(c)c.disabled=false;const h=document.getElementById('tc-hint');if(h)h.textContent='Thank you. You have read the terms. Tick the box to agree.';}},true);
+/* the phone menu closes on a tap outside it, on Escape, and when a page is chosen */
+const menuShut=()=>{const n=document.querySelector('.nav.open');if(n){n.classList.remove('open');const b=n.querySelector('.navb');b&&b.setAttribute('aria-expanded','false');}};
+document.addEventListener('click',e=>{if(!e.target.closest('.nav'))menuShut();else if(e.target.closest('.navl a'))menuShut();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menuShut();});
 window.addEventListener('hashchange',()=>{ST.err='';ST.errOk=false;render();window.scrollTo(0,0);});
 boot();
 /* back from the Smile ID check in this tab (the "open in a new tab" route): thank them, tidy the address, pick the result up */
