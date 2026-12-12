@@ -727,11 +727,15 @@ const route=()=>(location.hash||'').replace(/^#/,'');
 async function boot(){
  if(LIVE){try{const c=await api('/api/marketers/config');ST.rules=c.rules;}catch(e){}
   const ct=/^confirm\?t=([A-Za-z0-9_-]+)/.exec(route());
-  if(ct){try{setD(await api('/api/marketers/auth/confirm-email',{method:'POST',body:{token:ct[1]}}));toast('Email confirmed. You are signed in.');}catch(e){ST.D=null;ST.mail=Object.assign(ST.mail||{},{err:e.message});}
+  if(ct){try{setD(await api('/api/marketers/auth/confirm-email',{method:'POST',body:{token:ct[1]}}));ST.fresh=true;toast('Email confirmed. You are signed in.');}catch(e){ST.D=null;ST.mail=Object.assign(ST.mail||{},{err:e.message});}
    try{history.replaceState(null,'',location.pathname+(ST.D?'#overview':'#checkmail'));}catch(e){location.hash=ST.D?'#overview':'#checkmail';}}
   else{try{ST.D=await api('/api/marketers/me');}catch(e){ST.D=null;}}}
  else if(/^confirm/.test(route())){setD(ST.pendDemo||demoData('pending'));try{history.replaceState(null,'',location.pathname+'#overview');}catch(e){}}
- render();if(ST.D&&ST.D.marketer.photo===undefined&&LIVE)api('/api/marketers/me/photo').then(r=>{ST.photo=r.photo;render();}).catch(()=>{});}
+ render();kycAuto();if(ST.D&&ST.D.marketer.photo===undefined&&LIVE)api('/api/marketers/me/photo').then(r=>{ST.photo=r.photo;render();}).catch(()=>{});}
+/* straight after the emailed link signs a new CME in, the Smile ID page opens by itself: the one step left.
+   If it cannot be opened, nothing is shown and the Verify my identity button on the page does the same thing. */
+async function kycAuto(){if(!LIVE||!ST.fresh||!ST.D)return;ST.fresh=false;const m=ST.D.marketer;if(m.status!=='pending'||(m.idCheck&&m.idCheck!=='none'))return;
+ try{const r=await api('/api/marketers/me/kyc/start',{method:'POST',body:{}});if(document.getElementById('kyc-fr'))return;if(r.v3)kycCam(r);else if(r.link)kycFrame(r.link);}catch(e){}}
 function setD(d){ST.D=d;if(d&&!d.totals)d.totals=totals(d);if(d&&d.demo)d.totals=totals(d);}
 
 /* ---------- public pages ---------- */
