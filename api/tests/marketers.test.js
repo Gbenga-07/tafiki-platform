@@ -60,7 +60,7 @@ test('members who join through the link are tied to the marketer and see them on
   const ids = await db('users').whereIn('email', ['bisi@example.com', 'chuka@example.com', 'dayo@example.com']).orderBy('email');
   assert.deepEqual(ids.map((x) => x.marketer_id), [mkId, mkId, null]);
   assert.equal((await db('referrals').count({ n: '*' }).first()).n, 0); // a marketer code is not a member referral
-  const me = (await b.get('/api/me/marketer')).body; assert.equal(me.marketer.name, 'Tolu Ade'); assert.equal(me.marketer.code, code);
+  const me = (await b.get('/api/me/marketer')).body; assert.equal(me.marketer.name, 'Tolu Ade'); assert.equal(me.marketer.code, code); assert.equal(me.marketer.verified, false, 'no badge before the identity check passes');
   assert.equal((await d.get('/api/me/marketer')).body.marketer, null);
   const s = (await mk.get('/api/marketers/me')).body; assert.equal(s.totals.members, 2);
   const chukaRow = s.members.find((x) => x.email === 'chuka@example.com'); assert.equal(chukaRow.name, 'Chuka Buyer'); assert.ok(chukaRow.phone); // full contact details, for follow-up

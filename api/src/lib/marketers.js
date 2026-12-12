@@ -315,7 +315,7 @@ async function forMember(userId) {
   const db = getDb(); const u = await db('users').where({ id: userId }).first('marketer_id');
   if (!u || !u.marketer_id) return null;
   const m = await db('marketers').where({ id: u.marketer_id }).first();
-  return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code } : null;
+  return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code, verified: m.kyc_status === 'verified' } : null;
 }
 
 module.exports = { rules, newCode, slugFor, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
