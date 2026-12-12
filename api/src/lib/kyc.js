@@ -175,20 +175,23 @@ async function start(user, product = 'biometric_kyc', idType, via) {
   return { token: tok.token, partnerId: e.partnerId, jobId, product, environment: e.server ? 'live' : 'sandbox', callbackUrl: e.callback, idTypes: idTypes(), consentTypes: idTypes().filter((t) => CONSENT.includes(t)) };
 }
 // ---- CMEs (the CME portal): the same Smile ID check, NIN and selfie, through each CME's own copy of the Smile Link ----
+const cmeMode = () => { const e = env(); if (paused() || !e.partnerId || !e.apiKey) return 'off'; const own = /^(v3|3|own)$/i.test((process.env.CME_ID_CHECK || '').trim());
+  if (v3On() && (own || !linkUrl())) return 'own-screen'; return linkUrl() ? 'smile-page' : 'off'; };
 async function startMarketer(m, via) {
   const e = env(); const bad = (msg, status) => Object.assign(new Error(msg), { status, expose: true });
   if (m.kyc_status === 'verified') throw bad('Your identity is already verified.', 409);
   if (paused()) throw bad('Our team verifies your identity for now. You do not need to do anything.', 503);
   if (!e.partnerId || !e.apiKey) throw bad('Identity verification is not switched on yet. Our team will verify you by phone.', 503);
-  // as on the main website: with Smile ID v3, NIN and selfie on our own screen (no card picture); a bank account still goes through the Smile Link
-  if (v3On() && via !== 'bank') return { v3: true, idType: 'NIN', bank: !!linkUrl(), environment: e.server ? 'live' : 'sandbox', privacyUrl: config.appUrl + '/privacy' };
+  // CMEs verify on Smile ID's own page (their personal Smile Link: NIN with selfie, or bank account).
+  // CME_ID_CHECK=v3 uses our own camera screen instead; it is also what is used if no Smile Link is set and v3 is on.
+  if (cmeMode() === 'own-screen' && via !== 'bank') return { v3: true, idType: 'NIN', bank: !!linkUrl(), environment: e.server ? 'live' : 'sandbox', privacyUrl: config.appUrl + '/privacy' };
   if (!linkUrl()) throw bad('Identity verification is not switched on yet. Our team will verify you by phone.', 503);
   const since = new Date(Date.now() - 24 * 3600e3); const tries = await getDb()('marketer_kyc_checks').where({ marketer_id: m.id }).where('created_at', '>', since).count({ n: '*' }).first();
   if (Number(tries.n) >= 5) throw bad('You have opened the identity check several times today. Please try again tomorrow, or write to info@tafiki.com.', 429);
   const M = require('./marketers');
   // exactly the options members get (SMILE_LINK_ID_TYPES): NIN by Biometric KYC, or a bank account by Enhanced KYC.
   // As for members, a bank-account result has no face match, so it goes to the team to confirm.
-  return startLink(m, v3On() ? ['BANK_ACCOUNT'] : null, { marketer: true, label: 'CME ' + m.code, redirect: M.portalUrl() + '?kyc-done' });
+  return startLink(m, cmeMode() === 'own-screen' ? ['BANK_ACCOUNT'] : null, { marketer: true, label: 'CME ' + m.code, redirect: M.portalUrl() + '?kyc-done' });
 }
 async function marketerResult(chk, body) {
   const db = getDb(); const e = env(); if (chk.status === 'verified') return chk;
@@ -273,4 +276,4 @@ async function handleResult(body) {
   }
   return db('kyc_checks').where({ id: chk.id }).first();
 }
-module.exports = { paused, sendVerified, start, startMarketer, validCallback, handleResult, setTokenImpl, setLinkImpl, v3On, submitV3, handleV3, refreshV3, refreshV3Marketer, setV3Impl };
+module.exports = { paused, sendVerified, start, startMarketer, cmeMode, validCallback, handleResult, setTokenImpl, setLinkImpl, v3On, submitV3, handleV3, refreshV3, refreshV3Marketer, setV3Impl };

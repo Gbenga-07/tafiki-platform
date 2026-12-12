@@ -38,12 +38,14 @@ function createApp() {
   const modes = () => { const fk = process.env.FLW_SECRET_KEY || '', pk = process.env.PAYSTACK_SECRET_KEY || ''; return {
     payments: fk ? (fk.startsWith('FLWSECK_TEST') ? 'test' : 'live') : !pk ? 'off' : pk.startsWith('sk_live_') ? 'live' : 'test',
     gateway: fk ? 'flutterwave' : pk ? 'paystack' : 'none', bankTransfer: !['0', 'false', 'off'].includes(String(process.env.MANUAL_TRANSFERS || 'on').toLowerCase()),
-    identity: require('./lib/kyc').paused() ? 'paused' : !process.env.SMILE_PARTNER_ID ? 'off' : process.env.SMILE_ENV === 'production' ? 'live' : 'sandbox', identityLink: !!(process.env.SMILE_LINK_URL || '').trim() && !require('./lib/kyc').v3On(), identityV3: require('./lib/kyc').v3On(),
+    identity: require('./lib/kyc').paused() ? 'paused' : !process.env.SMILE_PARTNER_ID ? 'off' : process.env.SMILE_ENV === 'production' ? 'live' : 'sandbox', identityLink: !!(process.env.SMILE_LINK_URL || '').trim() && !require('./lib/kyc').v3On(), identityV3: require('./lib/kyc').v3On(), cmeIdentity: require('./lib/kyc').cmeMode(), bankLookup: require('./lib/banklookup').on(),
     email: process.env.SMTP_HOST ? 'live' : 'outbox', whatsapp: require('./lib/whatsapp').configured() ? 'live' : 'off' }; };
   app.get('/api/health', (req, res) => res.json({ ok: true, service: 'tafiki-api', time: new Date().toISOString(), modes: modes() }));
   app.use('/api/auth', authLimit, wrap(require('./routes/auth')));
   app.use('/api/me', wrap(require('./routes/me')));
   app.use('/api/marketers/auth', authLimit); // the CME portal (marketers.tafiki.com)
+  // account-name lookups are charged by Smile ID: a few per visitor
+  app.use('/api/marketers/bank/resolve', rateLimit({ windowMs: 15 * 60 * 1000, limit: config.isProd ? 8 : 1000, standardHeaders: true, legacyHeaders: false, message: { name: null, why: 'busy' } }));
   app.use('/api/marketers', wrap(require('./routes/marketers')));
   const testLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: config.isProd ? 300 : 5000, standardHeaders: true, legacyHeaders: false });
   app.use('/api/testing', testLimit, wrap(require('./routes/testing')));

@@ -1,4 +1,4 @@
-// CMEs verify exactly as members do on the main website: Smile ID v3, NIN and selfie on our own screen,
+// With CME_ID_CHECK=v3 (or no Smile Link set), CMEs verify on our own screen with Smile ID v3: NIN and selfie,
 // and the result is confirmed with Smile ID itself before anyone is verified.
 const { test } = require('node:test'); const assert = require('node:assert');
 const { setup, agent } = require('./helpers');

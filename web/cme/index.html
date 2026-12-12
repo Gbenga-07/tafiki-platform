@@ -597,6 +597,12 @@ body:has(.app),body:has(.pend){background:radial-gradient(900px 420px at 8% -12%
 
 .app .bcard.new{background:radial-gradient(90% 120% at 0% 0%,#4E8F26 0%,rgba(78,143,38,0) 60%),radial-gradient(80% 100% at 100% 100%,#0B1E02 0%,rgba(11,30,2,0) 60%),linear-gradient(135deg,#2F6612,#173A06)!important;border-color:#F6B37A!important;box-shadow:0 0 0 1.5px rgba(246,179,122,.6),0 14px 30px -12px rgba(19,45,4,.45)!important}
 .app .bcard .btn.dk{background:linear-gradient(180deg,#E2F7CC,#9FD873 55%,#6FB63F)!important;color:#0B2410!important;border-color:#C8EFA2!important}
+
+/* account name filled in from the bank */
+.bkn{margin:-4px 0 0;font-size:13px}.bkn[hidden]{display:none}
+.bkn[data-s="ok"]{color:#2F6A16;font-weight:600}.bkn[data-s="wait"]{color:var(--ink3)}.bkn[data-s="no"]{color:var(--warn)}
+.pub .bkn[data-s="ok"]{color:#BFEFA0}.pub .bkn[data-s="no"]{color:#F3C58B}
+.input[readonly]{cursor:default;opacity:.92}
 </style>
 <script>/* tafiki.com/cme/eyiolawi.g is a CME's personal link: send the visitor to the member website with that CME's code */
 (function(){try{if(!/\/cme\//i.test(location.pathname))return;var seg=decodeURIComponent(location.pathname.replace(/^.*\/cme\/?/i,'').replace(/\/+$/,''));if(!seg||/^index\.html?$/i.test(seg)||/[\/]/.test(seg))return;var code=seg.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(code.length<3)return;document.documentElement.style.visibility='hidden';location.replace(location.origin+'/?m='+code);}catch(e){}})();</script>
@@ -728,6 +734,26 @@ const BANKS=['Access Bank','Citibank Nigeria','Ecobank Nigeria','FCMB','Fidelity
 function bankSelect(id,cur){cur=String(cur||'');const known=BANKS.includes(cur);
  if(cur&&!known)return `<input class="input" id="${id}" value="${esc(cur)}" placeholder="Type your bank's name" autocomplete="off">`;
  return `<select class="input" id="${id}" data-bank="1"><option value="">Choose your bank</option>${BANKS.map(b=>`<option${b===cur?' selected':''}>${esc(b)}</option>`).join('')}<option value="__other">My bank is not listed</option></select>`;}
+/* The account name comes from the bank: once a listed bank and the 10 digits are in, it is fetched and filled in.
+   If it cannot be confirmed (bank not covered, number not found, service busy) the person types the name as before. */
+const BK={t:0,key:'',memo:{}};
+function bankFill(px){const bn=$('#'+px+'-bn'),ba=$('#'+px+'-ba'),bm=$('#'+px+'-bm');if(!bn||!ba||!bm)return;
+ let note=$('#'+px+'-bk');if(!note){note=document.createElement('p');note.id=px+'-bk';note.className='hint bkn';note.setAttribute('aria-live','polite');bm.closest('.row2').after(note);}
+ const bank=bn.value,acct=ba.value.replace(/\D/g,''),say=(t,c)=>{note.textContent=t;note.dataset.s=c||'';note.hidden=!t;};
+ const free=()=>{if(bm.readOnly){bm.readOnly=false;bm.value='';}};
+ clearTimeout(BK.t);
+ if(bn.tagName!=='SELECT'||!bank||bank==='__other'||acct.length!==10){BK.key='';free();say('');return;}
+ const key=bank+':'+acct;BK.key=key;
+ const done=r=>{if(BK.key!==key)return;if(r&&r.name){bm.value=r.name;bm.readOnly=true;say(r.name+' · confirmed with the bank','ok');}
+  else{free();say(r&&r.why==='notfound'?'We could not find this account at '+bank+'. Check the bank and the number, or type the name exactly as it is on the account.':'','no');}};
+ if(BK.memo[key])return done(BK.memo[key]);
+ say('Checking the account name…','wait');
+ BK.t=setTimeout(async()=>{let r;
+  try{r=LIVE?await api('/api/marketers/bank/resolve',{method:'POST',body:{bank,account:acct}}):{name:(px==='p'?ST.D.marketer.name:[(ST.reg.d||{}).firstName,(ST.reg.d||{}).lastName].filter(Boolean).join(' ')||'Tolu Adeyemi').toUpperCase()};}
+  catch(e){r={name:null,why:'failed'};}
+  if(r&&(r.name||r.why==='notfound'))BK.memo[key]=r;done(r);},LIVE?350:600);}
+document.addEventListener('input',e=>{const m=/^(a|p)-ba$/.exec(e.target.id||'');if(m)bankFill(m[1]);});
+document.addEventListener('change',e=>{const m=/^(a|p)-bn$/.exec(e.target.id||'');if(m)bankFill(m[1]);});
 /* ---------- Company Marketing Executive Terms and Conditions (version below; the server records the version agreed) ---------- */
 const CME_TERMS_V='CME Terms 2.0 · December 2026';
 function cmeTerms(){const R=ST.rules||DEMO_RULES,pct=R.commissionPct,ev=R.bonusEvery,bu=NU(R.bonusUnits),minP=N(R.minPayout||0),x100=Number(R.extraAt100)||0;

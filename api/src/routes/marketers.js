@@ -37,7 +37,7 @@ r.post('/auth/register', async (req, res) => {
   if (await db('marketers').where({ email }).first('id')) throw new HttpError(409, 'A CME account already exists for this email. Try signing in.');
   const id = uuid(); const code = await M.newCode(d.firstName, d.lastName);
   await db('marketers').insert({ id, name: `${d.firstName} ${d.lastName}`, email, phone: d.phone, city: d.city || null, state: d.state || null, how: d.how || null, photo,
-    password_hash: await pw.hash(d.password), code, status: 'pending', bank_name: d.bank ? d.bank.name : null, bank_account: d.bank ? d.bank.account : null, bank_account_name: d.bank ? d.bank.accountName : null,
+    password_hash: await pw.hash(d.password), code, status: 'pending', bank_name: d.bank ? d.bank.name : null, bank_account: d.bank ? d.bank.account : null, bank_account_name: d.bank ? (require('../lib/banklookup').confirmed(d.bank.name, d.bank.account) || d.bank.accountName) : null,
     terms_version: MARKETER_TERMS, agreed_at: now(), created_at: now() });
   const m = await db('marketers').where({ id }).first();
   await activity.log({ type: 'marketer', id }, 'marketer.applied', { type: 'marketer', id }, { code });
@@ -99,6 +99,10 @@ const Profile = z.object({ phone: z.string().trim().min(7).max(40).optional(), c
   bank: z.object({ name: z.string().trim().min(2).max(80), account: z.string().regex(/^\d{10}$/, 'Enter the 10-digit account number.'), accountName: z.string().trim().min(3).max(120) }).optional(),
   photo: z.string().max(300000).optional(), code: z.string().trim().max(12).optional() });
 // A bank account is added or changed only with a 6-digit code emailed to the CME, as members have for theirs.
+// The name on a bank account, from Smile ID, so the form can fill it in (public: the apply form uses it; limited in app.js)
+r.post('/bank/resolve', async (req, res) => {
+  const b = req.body || {}; res.json(await require('../lib/banklookup').resolve(b.bank, b.account));
+});
 r.post('/me/bank/code', requireMarketer, async (req, res) => {
   const m = req.marketer; const { value } = await codes.issue('mk_bank_change', 'marketer', m.id, { minutes: 10 });
   await sendEmail({ to: m.email, name: m.name.split(' ')[0], category: 'security', team: 'Tafiki Marketing', ref: m.code, subject: 'Your code to change your bank account', title: 'Confirm your bank account change',
@@ -113,7 +117,7 @@ r.patch('/me', requireMarketer, async (req, res) => {
     if (!out.ok) throw new HttpError(out.reason === 'too_many' ? 429 : 400, out.reason === 'wrong' ? 'That code is not correct. Check the email and try again.' : out.reason === 'too_many' ? 'Too many wrong codes. Ask for a new code.' : 'Enter the 6-digit code we emailed you. If it has expired, ask for a new one.', { needCode: true });
   }
   if (d.phone) up.phone = d.phone; if (d.city !== undefined) up.city = d.city || null; if (d.state !== undefined) up.state = d.state || null;
-  if (d.bank) Object.assign(up, { bank_name: d.bank.name, bank_account: d.bank.account, bank_account_name: d.bank.accountName });
+  if (d.bank) { d.bank.accountName = require('../lib/banklookup').confirmed(d.bank.name, d.bank.account) || d.bank.accountName; Object.assign(up, { bank_name: d.bank.name, bank_account: d.bank.account, bank_account_name: d.bank.accountName }); }
   if (d.photo) up.photo = 'data:image/jpeg;base64,' + require('../lib/photos').parse(d.photo);
   await getDb()('marketers').where({ id: req.marketer.id }).update(up);
   if (d.bank) await activity.log({ type: 'marketer', id: req.marketer.id }, 'marketer.bank_changed', { type: 'marketer', id: req.marketer.id });
