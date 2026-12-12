@@ -242,7 +242,19 @@ test('identity: a marketer takes the same Smile ID check (NIN and selfie); a pas
     await signed({ PartnerParams: { job_id: s2.body.jobId, user_id: m2.id }, ResultCode: '1013', ResultText: 'Partial match' }); await new Promise((r) => setTimeout(r, 300));
     { const me = (await b.get('/api/marketers/me')).body.marketer; assert.equal(me.idCheck, 'review'); assert.equal(me.status, 'pending', 'a doubtful result approves nobody'); }
     assert.equal((await fin.post('/api/admin/marketers/' + m2.id + '/verify-id')).status, 403);
-    assert.equal((await ms.post('/api/admin/marketers/' + m2.id + '/verify-id')).body.marketer.idCheck, 'verified');
+    { // the team finishes the review: the CME is verified, approved at once and emailed
+      const v = (await ms.post('/api/admin/marketers/' + m2.id + '/verify-id')).body.marketer; assert.equal(v.idCheck, 'verified'); assert.equal(v.status, 'active');
+      assert.match((await lastEmail('id2-cme@example.com')).subject, /You are now a Tafiki Company Marketing Executive/);
+      assert.equal((await b.get('/api/marketers/me')).body.marketer.idCheck, 'verified'); }
+    { // Smile ID itself finishes a review later: the same check turns verified, the CME is approved and emailed
+      const [r5, m5] = await apply('id5-cme@example.com'); const s5 = await r5.post('/api/marketers/me/kyc/start').send({});
+      await signed({ PartnerParams: { job_id: 'smile-job-5', user_id: m5.id }, ResultCode: '1021', ResultText: 'Under review', IDType: 'NIN_V2', SmileJobID: '0000005' }); await new Promise((r) => setTimeout(r, 300));
+      let me = (await r5.get('/api/marketers/me')).body.marketer; assert.equal(me.idCheck, 'review'); assert.equal(me.status, 'pending');
+      await signed({ PartnerParams: { job_id: 'smile-job-5', user_id: m5.id }, ResultCode: '1012', ResultText: 'Enroll User', IDType: 'NIN_V2', SmileJobID: '0000005' }); await new Promise((r) => setTimeout(r, 300));
+      me = (await r5.get('/api/marketers/me')).body.marketer; assert.equal(me.idCheck, 'verified'); assert.equal(me.status, 'active');
+      assert.match((await lastEmail('id5-cme@example.com')).subject, /You are now a Tafiki Company Marketing Executive/);
+      assert.equal(await db('marketer_kyc_checks').where({ marketer_id: m5.id }).count({ n: '*' }).first().then((x) => Number(x.n)), 1, 'one check, updated');
+      assert.ok(s5.body.link); }
     // a bank-account result never verifies by itself; with checks paused the marketer is told the team does it
     const [c, m3] = await apply('id3-cme@example.com'); const s3 = await c.post('/api/marketers/me/kyc/start').send({});
     await signed({ PartnerParams: { job_id: s3.body.jobId, user_id: m3.id }, ResultCode: '1012', IDType: 'BANK_ACCOUNT' }); await new Promise((r) => setTimeout(r, 300));

@@ -50,6 +50,13 @@ r.post('/marketers/:id/verify-id', requirePerm('members'), async (req, res) => {
   const db = require('../db').getDb(); const m = await db('marketers').where({ id: req.params.id }).first(); if (!m) return res.status(404).json({ error: 'CME not found.' });
   await db('marketers').where({ id: m.id }).update({ kyc_status: 'verified', updated_at: new Date() });
   await require('../lib/activity').log({ type: 'admin', id: req.admin.id }, 'marketer.kyc_verified', { type: 'marketer', id: m.id }, { provider: 'Tafiki team' });
+  if (m.kyc_status !== 'verified') { // the review is finished: the CME is told, and a CME still waiting is approved at once (one email says both)
+    await db('marketer_kyc_checks').where({ marketer_id: m.id }).whereIn('status', ['pending', 'review']).update({ status: 'verified', completed_at: new Date() });
+    const opened = m.status === 'pending' && await M.autoApprove(m.id);
+    if (!opened) await require('../lib/mailer').sendEmail({ to: m.email, name: m.name.split(' ')[0], category: 'account', team: 'Tafiki Marketing', ref: m.code, subject: 'Your identity is verified', title: 'Your identity is verified',
+      lead: 'Our team has finished reviewing your identity check and confirmed it. Thank you.', blocks: [{ type: 'kv', title: 'Identity check', rows: [['Name', m.name], ['CME code', M.codeLabel(m.code)], ['Checked by', 'Tafiki team'], ['Result', 'Verified']] }],
+      next: [m.status === 'active' ? 'Nothing more is needed. Keep sharing your link.' : 'Our team completes the review of your application and emails you once you are approved.'], cta: { label: 'Open my portal', url: M.portalUrl() } });
+  }
   res.json({ marketer: M.viewMarketer(await db('marketers').where({ id: m.id }).first()) });
 });
 // The welcome call is done: the CME's verified badge turns deep green (it is light green after Smile ID alone)

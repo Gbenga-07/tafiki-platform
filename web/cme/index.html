@@ -1156,11 +1156,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menuShut();});
    (when they move between pages, come back to the tab, and every minute while the tab is open). */
 let refreshing=false,lastRefresh=0;
 async function refreshD(force){if(!LIVE||!ST.D||refreshing||ST.busy)return;if(!force&&Date.now()-lastRefresh<5000)return;refreshing=true;
- try{const d=await api('/api/marketers/me');lastRefresh=Date.now();const before=JSON.stringify(ST.D);setD(d);if(JSON.stringify(ST.D)!==before&&!document.querySelector('.modal')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render();}
+ try{const d=await api('/api/marketers/me');lastRefresh=Date.now();const before=JSON.stringify(ST.D),wasId=ST.D.marketer.idCheck;setD(d);if(wasId!=='verified'&&d.marketer.idCheck==='verified')toast(d.marketer.status==='active'?'Your identity is verified. Your portal is open.':'Your identity is verified.');if(JSON.stringify(ST.D)!==before&&!document.querySelector('.modal')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render();}
  catch(e){if(e.status===401){ST.D=null;render();}}refreshing=false;}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshD(true);});
 window.addEventListener('focus',()=>refreshD(true));
 setInterval(()=>{if(!document.hidden)refreshD(true);},60000);
+/* while an identity result is awaited (just submitted, or being reviewed) the portal checks every 15 seconds, so the screen changes by itself */
+setInterval(()=>{const m=ST.D&&ST.D.marketer;if(!document.hidden&&m&&(m.idCheck==='review'||m.idCheck==='pending')&&!document.getElementById('kyc-fr'))refreshD(true);},15000);
 window.addEventListener('hashchange',()=>{refreshD(false);ST.err='';ST.errOk=false;render();window.scrollTo(0,0);});
 boot();
 /* back from the Smile ID check in this tab (the "open in a new tab" route): thank them, tidy the address, pick the result up */
