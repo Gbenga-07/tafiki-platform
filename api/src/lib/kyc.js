@@ -83,8 +83,8 @@ async function v3Status(userId, smileJob) {
 }
 const jpeg = (d) => { const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(d || '')); if (!m) return null; const b = Buffer.from(m[1], 'base64'); return b.length > 2000 && b.length < 900000 && b[0] === 0xff && b[1] === 0xd8 ? b : null; };
 const bad = (m, status = 400) => Object.assign(new Error(m), { status, expose: true });
-async function submitV3(user, body = {}) {
-  const e = env(); const db = getDb();
+async function submitV3(user, body = {}, who = {}) {
+  const e = env(); const db = getDb(); const mk = !!who.marketer; // a CME's check is kept in marketer_kyc_checks
   if (!v3On()) throw bad('This identity check is not switched on.', 404);
   if (paused()) throw bad('Our team verifies your identity for now. You do not need to do anything.', 503);
   if (!e.partnerId || !e.apiKey) throw bad('Identity verification is not configured yet. Add the Smile ID keys to .env.', 503);
@@ -94,13 +94,14 @@ async function submitV3(user, body = {}) {
   const selfie = jpeg(body.selfie); const live = (Array.isArray(body.liveness) ? body.liveness : []).map(jpeg);
   if (!selfie || live.length < 6 || live.length > 8 || live.some((x) => !x)) throw bad('The camera pictures did not come through. Please take them again.');
   // each try is billed by Smile ID: at most 3 in a day for one member
-  const since = new Date(Date.now() - 24 * 3600e3); const tries = await db('kyc_checks').where({ user_id: user.id, product: 'biometric_kyc_v3' }).where('created_at', '>', since).count({ n: '*' }).first();
+  const since = new Date(Date.now() - 24 * 3600e3);
+  const tries = await (mk ? db('marketer_kyc_checks').where({ marketer_id: user.id }).whereNotNull('smile_job_id').where('job_id', 'like', 'tf-%') : db('kyc_checks').where({ user_id: user.id, product: 'biometric_kyc_v3' })).where('created_at', '>', since).count({ n: '*' }).first();
   if (Number(tries.n) >= 3) throw bad('You have tried three times today. Our team will check your identity by hand, or you can try again tomorrow.', 429);
   const jobId = 'tf-' + uuid(); const names = String(user.name || '').trim().split(/\s+/);
   const fields = { country: 'NG', id_type: 'NIN', id_number: nin, user_id: user.id, callback_url: e.callback,
     consent: JSON.stringify({ granted: true, granted_at: new Date().toISOString(), notice_language: 'EN', notice_privacy_policy_url: config.appUrl.replace(/^http:/, 'https:') + '/privacy' }),
     user_details: JSON.stringify({ given_names: names.slice(0, -1).join(' ') || names[0] || 'Member', last_name: names.length > 1 ? names[names.length - 1] : names[0] || 'Member', email: user.email }),
-    partner_params: JSON.stringify({ job_id: jobId, user_id: user.id }) };
+    partner_params: JSON.stringify({ job_id: jobId, user_id: user.id, ...(mk ? { cme: true } : {}) }) };
   // Smile ID names the NIN check differently from account to account: if one name is not enabled (403), the next is tried.
   // A refused request is not a check, so nothing is billed for it.
   const send = async (idType) => {
@@ -124,7 +125,8 @@ async function submitV3(user, body = {}) {
     const m = err.smile === 403 ? 'NIN checks are not switched on for Tafiki yet. You do not need to do anything: our team will verify your identity.' : err.smile === 400 ? 'Smile ID could not read those details. Check your NIN and take the pictures again in good light.' : err.smile === 429 ? 'This NIN has been tried too many times. Our team will check your identity by hand.' : 'The identity check could not be sent just now. Please try again in a few minutes.';
     throw bad(m, err.smile === 400 ? 400 : err.smile === 403 ? 503 : 502);
   }
-  await db('kyc_checks').insert({ id: uuid(), user_id: user.id, job_id: jobId, smile_job_id: String(out.job_id || '').slice(0, 80) || null, product: 'biometric_kyc_v3', id_type: used, status: 'pending' });
+  if (mk) await db('marketer_kyc_checks').insert({ id: uuid(), marketer_id: user.id, job_id: jobId, smile_job_id: String(out.job_id || '').slice(0, 60) || null, id_type: used, status: 'pending', created_at: new Date() });
+  else await db('kyc_checks').insert({ id: uuid(), user_id: user.id, job_id: jobId, smile_job_id: String(out.job_id || '').slice(0, 80) || null, product: 'biometric_kyc_v3', id_type: used, status: 'pending' });
   return { ok: true, status: 'pending' };
 }
 // Ask Smile ID for the result of a v3 job and act on it. Safe to call any number of times.
@@ -134,10 +136,24 @@ async function settleV3(chk, hint = {}) {
   if (!['clear', 'attention', 'block', 'error'].includes(status)) return chk; // still processing
   return handleResult({ partner_params: { job_id: chk.job_id, user_id: chk.user_id }, status, id_type: 'NIN', smile_job_id: chk.smile_job_id, reason: String(hint.reason || st.message || '').slice(0, 160) });
 }
-// A v3 callback only tells us which job to look up
+async function settleV3Marketer(chk, hint = {}) {
+  if (!chk || chk.status !== 'pending' || !chk.smile_job_id || !/^tf-/.test(chk.job_id)) return chk;
+  const st = await v3Status(chk.marketer_id, chk.smile_job_id); const status = String((st && st.status) || '').toLowerCase();
+  if (!['clear', 'attention', 'block', 'error'].includes(status)) return chk; // still processing
+  return marketerResult(chk, { status, id_type: 'NIN', smile_job_id: chk.smile_job_id, reason: String(hint.reason || st.message || '').slice(0, 160) });
+}
+// A v3 callback only tells us which job to look up: a member's check, or a CME's
 async function handleV3(body) {
   const id = String((body && (body.job_id || (body.partner_params && body.partner_params.smile_job_id))) || ''); if (!/^job_[0-9a-z]{20,40}$/.test(id)) return null;
-  return settleV3(await getDb()('kyc_checks').where({ smile_job_id: id, product: 'biometric_kyc_v3' }).first(), { reason: body.reason });
+  const chk = await getDb()('kyc_checks').where({ smile_job_id: id, product: 'biometric_kyc_v3' }).first();
+  if (chk) return settleV3(chk, { reason: body.reason });
+  return settleV3Marketer(await getDb()('marketer_kyc_checks').where({ smile_job_id: id }).first(), { reason: body.reason });
+}
+// When the callback is late or lost, the CME's own portal picks the result up
+async function refreshV3Marketer(m) {
+  if (!v3On() || !m) return; const chk = await getDb()('marketer_kyc_checks').where({ marketer_id: m.id, status: 'pending' }).whereNotNull('smile_job_id').where('job_id', 'like', 'tf-%').orderBy('created_at', 'desc').first();
+  if (!chk || Date.now() - new Date(chk.created_at).getTime() < 10000) return;
+  try { await settleV3Marketer(chk); } catch (err) { console.error('smile v3 status (CME)', err.smile || '', err.message); }
 }
 // When the callback is late or lost, the member's own dashboard picks the result up
 async function refreshV3(user) {
@@ -159,17 +175,20 @@ async function start(user, product = 'biometric_kyc', idType, via) {
   return { token: tok.token, partnerId: e.partnerId, jobId, product, environment: e.server ? 'live' : 'sandbox', callbackUrl: e.callback, idTypes: idTypes(), consentTypes: idTypes().filter((t) => CONSENT.includes(t)) };
 }
 // ---- CMEs (the CME portal): the same Smile ID check, NIN and selfie, through each CME's own copy of the Smile Link ----
-async function startMarketer(m) {
+async function startMarketer(m, via) {
   const e = env(); const bad = (msg, status) => Object.assign(new Error(msg), { status, expose: true });
   if (m.kyc_status === 'verified') throw bad('Your identity is already verified.', 409);
   if (paused()) throw bad('Our team verifies your identity for now. You do not need to do anything.', 503);
-  if (!e.partnerId || !e.apiKey || !linkUrl()) throw bad('Identity verification is not switched on yet. Our team will verify you by phone.', 503);
+  if (!e.partnerId || !e.apiKey) throw bad('Identity verification is not switched on yet. Our team will verify you by phone.', 503);
+  // as on the main website: with Smile ID v3, NIN and selfie on our own screen (no card picture); a bank account still goes through the Smile Link
+  if (v3On() && via !== 'bank') return { v3: true, idType: 'NIN', bank: !!linkUrl(), environment: e.server ? 'live' : 'sandbox', privacyUrl: config.appUrl + '/privacy' };
+  if (!linkUrl()) throw bad('Identity verification is not switched on yet. Our team will verify you by phone.', 503);
   const since = new Date(Date.now() - 24 * 3600e3); const tries = await getDb()('marketer_kyc_checks').where({ marketer_id: m.id }).where('created_at', '>', since).count({ n: '*' }).first();
   if (Number(tries.n) >= 5) throw bad('You have opened the identity check several times today. Please try again tomorrow, or write to info@tafiki.com.', 429);
   const M = require('./marketers');
   // exactly the options members get (SMILE_LINK_ID_TYPES): NIN by Biometric KYC, or a bank account by Enhanced KYC.
   // As for members, a bank-account result has no face match, so it goes to the team to confirm.
-  return startLink(m, null, { marketer: true, label: 'CME ' + m.code, redirect: M.portalUrl() + '?kyc-done' });
+  return startLink(m, v3On() ? ['BANK_ACCOUNT'] : null, { marketer: true, label: 'CME ' + m.code, redirect: M.portalUrl() + '?kyc-done' });
 }
 async function marketerResult(chk, body) {
   const db = getDb(); const e = env(); if (chk.status === 'verified') return chk;
@@ -254,4 +273,4 @@ async function handleResult(body) {
   }
   return db('kyc_checks').where({ id: chk.id }).first();
 }
-module.exports = { paused, sendVerified, start, startMarketer, validCallback, handleResult, setTokenImpl, setLinkImpl, v3On, submitV3, handleV3, refreshV3, setV3Impl };
+module.exports = { paused, sendVerified, start, startMarketer, validCallback, handleResult, setTokenImpl, setLinkImpl, v3On, submitV3, handleV3, refreshV3, refreshV3Marketer, setV3Impl };

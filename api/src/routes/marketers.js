@@ -90,7 +90,10 @@ r.post('/auth/password/reset', async (req, res) => {
 });
 
 // Signed in ------------------------------------------------------------------------------------------------------
-r.get('/me', requireMarketer, async (req, res) => res.json(await M.summary(req.marketer)));
+r.get('/me', requireMarketer, async (req, res) => { // a Smile ID result whose callback was late or lost is picked up here
+  await require('../lib/kyc').refreshV3Marketer(req.marketer);
+  res.json(await M.summary(await getDb()('marketers').where({ id: req.marketer.id }).first()));
+});
 r.get('/me/photo', requireMarketer, async (req, res) => res.json({ photo: req.marketer.photo || null }));
 const Profile = z.object({ phone: z.string().trim().min(7).max(40).optional(), city: z.string().trim().max(80).optional(), state: z.string().trim().max(60).optional(),
   bank: z.object({ name: z.string().trim().min(2).max(80), account: z.string().regex(/^\d{10}$/, 'Enter the 10-digit account number.'), accountName: z.string().trim().min(3).max(120) }).optional(),
@@ -127,7 +130,9 @@ r.post('/me/password', requireMarketer, async (req, res) => {
   res.json({ ok: true });
 });
 // identity: the same Smile ID check members take (NIN and selfie). The result arrives on the Smile ID callback.
-r.post('/me/kyc/start', requireMarketer, async (req, res) => res.json(await require('../lib/kyc').startMarketer(req.marketer)));
+r.post('/me/kyc/start', requireMarketer, async (req, res) => res.json(await require('../lib/kyc').startMarketer(req.marketer, req.body && req.body.via)));
+// NIN and selfie on the portal's own camera screen (Smile ID v3), exactly as members verify on the main website
+r.post('/me/kyc/biometric', requireMarketer, async (req, res) => res.json(await require('../lib/kyc').submitV3(req.marketer, req.body, { marketer: true })));
 r.post('/me/bonuses/:id/choose', requireMarketer, async (req, res) => { await M.chooseBonus(req.marketer, req.params.id, req.body && req.body.choice); res.json(await M.summary(req.marketer)); });
 r.post('/me/payouts', requireMarketer, async (req, res) => { await M.requestPayout(req.marketer); res.status(201).json(await M.summary(req.marketer)); });
 module.exports = r;
