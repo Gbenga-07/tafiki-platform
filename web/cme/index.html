@@ -643,6 +643,17 @@ body:has(.app),body:has(.pend){background:radial-gradient(900px 420px at 8% -12%
 .pn-tl .pn-fine{font-size:12.5px;margin-top:8px}
 .pn-foot{display:flex;gap:10px;align-items:flex-start;margin:0;padding:0 4px;font-size:14px;line-height:1.5;color:var(--ink3)}
 .pn-foot svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--g3)}.pn-foot a{color:var(--g2);font-weight:600}
+
+/* check your email */
+.authc.cm{display:flex;flex-direction:column;gap:14px}
+.cm-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(180deg,#FFFFFF,#E6F1DA);color:#1D4107;box-shadow:inset 0 1px 0 #fff,0 2px 0 rgba(0,0,0,.3)}.cm-ic svg{width:24px;height:24px}
+.authc.cm h2{margin:0}.authc.cm .sub{margin:0}.authc.cm .sub b{color:var(--ink)}
+.cm-st{list-style:none;margin:2px 0;padding:14px 16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;background:var(--gx);border:1px solid var(--line)}
+.cm-st li{display:flex;gap:12px;align-items:flex-start}
+.cm-st i{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 12.5px var(--num);font-style:normal;color:var(--ink3);border:1.5px solid var(--line)}
+.cm-st li.now i{background:var(--or);border-color:var(--or);color:#fff}
+.cm-st b{display:block;font-size:14.5px}.cm-st small{display:block;font-size:13px;line-height:1.45;color:var(--ink3)}
+.pub .cm-st{background:rgba(0,0,0,.24);border-color:rgba(255,255,255,.09)}.pub .cm-st i{border-color:rgba(255,255,255,.22)}.pub .cm-st li.now i{border-color:#EC7C27}
 </style>
 <script>/* tafiki.com/cme/eyiolawi.g is a CME's personal link: send the visitor to the member website with that CME's code */
 (function(){try{if(!/\/cme\//i.test(location.pathname))return;var seg=decodeURIComponent(location.pathname.replace(/^.*\/cme\/?/i,'').replace(/\/+$/,''));if(!seg||/^index\.html?$/i.test(seg)||/[\/]/.test(seg))return;var code=seg.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(code.length<3)return;document.documentElement.style.visibility='hidden';location.replace(location.origin+'/?m='+code);}catch(e){}})();</script>
@@ -685,7 +696,7 @@ let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('
 async function api(path,opts={}){
  const o={method:opts.method||'GET',credentials:'include',headers:{'Content-Type':'application/json','X-Tafiki-Client':'1'}};if(opts.body!==undefined)o.body=JSON.stringify(opts.body);
  let res;try{res=await fetch(API_BASE+path,o);}catch(e){throw new Error('Cannot reach Tafiki right now. Check your connection and try again.');}
- const j=await res.json().catch(()=>({}));if(!res.ok){const er=new Error(j.error||'Something went wrong. Please try again.');er.status=res.status;throw er;}return j;}
+ const j=await res.json().catch(()=>({}));if(!res.ok){const er=new Error(j.error||'Something went wrong. Please try again.');er.status=res.status;er.code=j.code;er.email=j.email;throw er;}return j;}
 const DEMO_RULES={commissionPct:3,bonusEvery:50,bonusUnits:.5,extraAt100:0,minPayout:10000,open:true,unitPrice:1000000};
 function demoData(status){
  const D0=Date.now(),dd=n=>new Date(D0-n*864e5).toISOString();
@@ -715,7 +726,11 @@ const ST={view:'loading',D:null,rules:{...DEMO_RULES},reg:{step:1,d:{}},err:'',b
 const route=()=>(location.hash||'').replace(/^#/,'');
 async function boot(){
  if(LIVE){try{const c=await api('/api/marketers/config');ST.rules=c.rules;}catch(e){}
-  try{ST.D=await api('/api/marketers/me');}catch(e){ST.D=null;}}
+  const ct=/^confirm\?t=([A-Za-z0-9_-]+)/.exec(route());
+  if(ct){try{setD(await api('/api/marketers/auth/confirm-email',{method:'POST',body:{token:ct[1]}}));toast('Email confirmed. You are signed in.');}catch(e){ST.D=null;ST.mail=Object.assign(ST.mail||{},{err:e.message});}
+   try{history.replaceState(null,'',location.pathname+(ST.D?'#overview':'#checkmail'));}catch(e){location.hash=ST.D?'#overview':'#checkmail';}}
+  else{try{ST.D=await api('/api/marketers/me');}catch(e){ST.D=null;}}}
+ else if(/^confirm/.test(route())){setD(ST.pendDemo||demoData('pending'));try{history.replaceState(null,'',location.pathname+'#overview');}catch(e){}}
  render();if(ST.D&&ST.D.marketer.photo===undefined&&LIVE)api('/api/marketers/me/photo').then(r=>{ST.photo=r.photo;render();}).catch(()=>{});}
 function setD(d){ST.D=d;if(d&&!d.totals)d.totals=totals(d);if(d&&d.demo)d.totals=totals(d);}
 
@@ -741,6 +756,15 @@ function pSignin(){return pubShell(`<div class="authc"><div class="tabs" role="t
  <div class="field"><label for="si-p">Password</label><input class="input" id="si-p" type="password" autocomplete="current-password" required></div>
  <button class="btn pri" ${ST.busy?'disabled':''}>Sign in</button>
  <a href="#forgot" style="text-align:center;font-weight:600;font-size:14px">Forgot your password?</a></form></div>`);}
+/* after applying: the link in the email confirms the address and signs the CME in, as on the member website */
+function pCheckMail(){const M=ST.mail||{},em=M.email||'';
+ return pubShell(`<div class="authc cm"><div class="cm-ic">${ic('mail')}</div><h2>${M.err?'That link did not work':'Check your email'}</h2>
+ <p class="sub">${M.err?esc(M.err)+' Send yourself a new link below.':`We sent a link to <b>${esc(em||'your email')}</b>. Tap it to confirm your email. It signs you straight in to your portal.`}</p>
+ <ol class="cm-st"><li class="${M.err?'':'now'}"><i>1</i><span><b>Confirm your email</b><small>Tap the link we sent. It works once, for 24 hours.</small></span></li><li><i>2</i><span><b>Verify your identity</b><small>Two minutes with Smile ID: your NIN and a selfie.</small></span></li><li><i>3</i><span><b>Your portal opens</b><small>Your link goes live as soon as you are verified.</small></span></li></ol>
+ ${em?'':`<div class="field"><label for="cm-e">Your email</label><input class="input" id="cm-e" type="email" autocomplete="email"></div>`}
+ <button class="btn pri" data-a="mailAgain" ${ST.busy?'disabled':''}>${M.err?'Send me a new link':'Send the link again'}</button>
+ ${LIVE?'':`<button class="btn lt" data-a="mailDemo">Preview: I tapped the link</button>`}
+ <p class="hint" style="text-align:center;margin:0">Not there? Check your spam folder. <a href="#signin" style="font-weight:600">Sign in</a> · <a href="#apply" style="font-weight:600">Use a different email</a></p></div>`);}
 function pForgot(){return pubShell(`<div class="authc"><h2>Reset your password</h2><p class="sub">We will email you a link to choose a new one.</p>
  <form class="stack" data-f="forgot">${ST.err?`<div class="${ST.errOk?'okmsg':'err'}">${esc(ST.err)}</div>`:''}<div class="field"><label for="fg-e">Email</label><input class="input" id="fg-e" type="email" required></div>
  <button class="btn pri" ${ST.busy?'disabled':''}>Send reset link</button><a href="#signin" style="text-align:center;font-weight:600;font-size:14px">Back to sign in</a></form></div>`);}
@@ -866,23 +890,26 @@ function idCard(m,tight){const st=m.idCheck||'none';
  const txt=st==='review'?['Your identity check is being reviewed','Smile ID could not confirm every detail automatically, so our team is checking it by hand. You can also try again.','Try again']:st==='pending'?['Finish your identity check','You opened the check but we have no result yet. If you completed it, the result arrives within a minute or two.','Open the check again']:['Verify your identity','Choose your NIN (number and selfie, no card photo) or your bank account number. It takes about two minutes and is checked securely by Smile ID.','Verify my identity'];
  return `<section class="card pad" style="margin-top:${tight?12:18}px;text-align:left"><div class="sec-h" style="margin:0 0 6px"><h2>${txt[0]}</h2></div><p style="color:var(--ink3);margin:0 0 14px">${txt[1]}</p><button class="btn dk" data-a="kyc">${txt[2]}</button><div class="hint" style="margin-top:10px">Tafiki does not keep your NIN. A bank account check is confirmed by our team.</div></section>`;}
 /* ---------- pending ---------- */
-function pPending(){const m=ST.D.marketer,first=esc(m.name.split(' ')[0]),st=m.idCheck||'none',idOk=st==='verified';
+function pPending(){const m=ST.D.marketer,first=esc(m.name.split(' ')[0]),st=m.idCheck||'none',idOk=st==='verified',auto=m.autoApprove!==false;
  const url=(m.link||('https://tafiki.com/cme/'+CD(m.code).toLowerCase())).replace(/^https?:\/\//,''),cut=url.lastIndexOf('/')+1;
  const idT=st==='review'?['Your identity check is being reviewed','Smile ID could not confirm every detail automatically, so our team is checking it by hand. You can also try again.','Try again']:st==='pending'?['Finish your identity check','You opened the check but we have no result yet. If you completed it, the result arrives within a minute or two.','Open the check again']:['Verify your identity','Use your NIN with a selfie, or your bank account number. It takes about two minutes on Smile ID’s secure page.','Verify my identity'];
  /* one card says who you are and what is reserved; one list says where the application stands and the single thing to do now */
  return `${LIVE?'':'<div class="demo"><b>Preview</b> · this is what an applicant sees before approval. <a href="#" data-a="demoApprove">See the approved portal</a></div>'}
  <div class="pendbar"><img src="${LOGO_DARK}" alt="Tafiki" style="height:26px"><button class="btn lt sm" data-a="logout">Sign out</button></div>
  <div class="pend pn">
- <header class="pn-h"><h1>Thanks, ${first}.</h1><p>Your application is with our team. This usually takes up to 2 working days.</p></header>
+ <header class="pn-h"><h1>Thanks, ${first}.</h1><p>${idOk||st==='review'?'Your application is with our team. We email you as soon as you are approved.':auto?'One step left. Verify your identity and your portal opens straight away.':'Your application is with our team. This usually takes up to 2 working days.'}</p></header>
  <section class="xcard pn-card" aria-label="Your application"><span class="xc-dots" aria-hidden="true"></span>
   <div class="xc-top"><span class="xc-role">Company Marketing Executive</span><img class="xc-logo" src="${LOGO_LIGHT}" alt="Tafiki"></div>
-  <div class="xc-id"><div class="xc-av">${ST.photo?`<img src="${ST.photo}" alt="">`:esc(ini(m.name))}</div><div><b class="xc-name">${esc(m.name)}</b><div class="xc-meta"><span class="pn-rev">Under review</span></div></div></div>
-  <div class="pn-res"><small>Reserved for you. It goes live when you are approved.</small><span class="xc-url">${esc(url.slice(0,cut))}<b>${esc(url.slice(cut))}</b></span></div></section>
+  <div class="xc-id"><div class="xc-av">${ST.photo?`<img src="${ST.photo}" alt="">`:esc(ini(m.name))}</div><div><b class="xc-name">${esc(m.name)}</b><div class="xc-meta"><span class="pn-rev">${auto&&!idOk&&st!=='review'?'Identity check needed':'Under review'}</span></div></div></div>
+  <div class="pn-res"><small>${auto&&!idOk&&st!=='review'?'Reserved for you. It goes live as soon as you are verified.':'Reserved for you. It goes live when you are approved.'}</small><span class="xc-url">${esc(url.slice(0,cut))}<b>${esc(url.slice(cut))}</b></span></div></section>
  <section class="card pn-steps" aria-label="Where your application stands"><ol class="pn-tl">
   <li class="done"><i>${ic('check')}</i><div><b>Application received</b><small>${fd(m.createdAt)}</small></div></li>
-  <li class="${idOk?'done':'now'}"><i>${idOk?ic('check'):'2'}</i><div><b>${idOk?'Identity verified':idT[0]}</b><small>${idOk?'Checked by Smile ID. Nothing more is needed.':idT[1]}</small>${idOk?'':`<button class="btn dk" data-a="kyc">${ic('lock')}${idT[2]}</button><small class="pn-fine">Tafiki does not keep your NIN. A bank account check is confirmed by our team.</small>`}</div></li>
-  <li class="${idOk?'now':''}"><i>3</i><div><b>Call with the Tafiki team</b><small>We call you on <b class="num">${esc(m.phone)}</b> to confirm your details and walk you through FOODCORE Mart Units.</small></div></li>
-  <li><i>4</i><div><b>Your link goes live</b><small>You start earning with your code <b class="num">${esc(CD(m.code))}</b>.</small></div></li></ol></section>
+  <li class="done"><i>${ic('check')}</i><div><b>Email confirmed</b><small>${esc(m.email||'')}</small></div></li>
+  <li class="${idOk?'done':'now'}"><i>${idOk?ic('check'):'3'}</i><div><b>${idOk?'Identity verified':idT[0]}</b><small>${idOk?'Checked by Smile ID. Nothing more is needed.':idT[1]+(auto&&st!=='review'?' Your portal opens as soon as you are verified.':'')}</small>${idOk?'':`<button class="btn dk" data-a="kyc">${ic('lock')}${idT[2]}</button><small class="pn-fine">Tafiki does not keep your NIN. A bank account check is confirmed by our team.</small>`}</div></li>
+  ${auto&&!idOk&&st!=='review'?`<li><i>4</i><div><b>Your link goes live</b><small>Straight after you are verified. You start earning with your code <b class="num">${esc(CD(m.code))}</b>.</small></div></li>
+  <li><i>5</i><div><b>Welcome call</b><small>We call you on <b class="num">${esc(m.phone)}</b> to walk you through FOODCORE Mart Units. You do not need to wait for it.</small></div></li>`
+  :`<li class="${idOk?'now':''}"><i>4</i><div><b>${st==='review'?'Our team checks your details':'Call with the Tafiki team'}</b><small>We call you on <b class="num">${esc(m.phone)}</b> to confirm your details, then approve your account.</small></div></li>
+  <li><i>5</i><div><b>Your link goes live</b><small>You start earning with your code <b class="num">${esc(CD(m.code))}</b>.</small></div></li>`}</ol></section>
  <p class="pn-foot">${ic('mail')}<span>We email you the moment you are approved. Questions? <a href="mailto:info@tafiki.com">info@tafiki.com</a></span></p></div>`;}
 
 /* ---------- signed-in app ---------- */
@@ -1035,7 +1062,7 @@ function render(){const r=route().split('?')[0];
  if(ST.D){const st=ST.D.marketer.status;
   if(st==='pending')h=pPending();
   else h=({refer:pRefer,referrals:pReferrals,commissions:pCommissions,bonuses:pBonuses,payouts:pPayouts,profile:pProfile}[r]||pOverview)();}
- else h=({signin:pSignin,forgot:pForgot,reset:pReset}[r]||pApply)();
+ else h=({signin:pSignin,forgot:pForgot,reset:pReset,checkmail:pCheckMail}[r]||pApply)();
  $('#app').innerHTML=h;if(document.getElementById('mlist')){const i=document.getElementById('mq');if(i&&ST.mq)i.value=ST.mq;mApply();}}
 
 /* ---------- actions ---------- */
@@ -1043,7 +1070,7 @@ async function photoFrom(file){return new Promise((res,rej)=>{const img=new Imag
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
 async function act(fn,okMsg){if(ST.busy)return;ST.busy=true;ST.err='';try{await fn();if(okMsg)toast(okMsg);}catch(e){ST.err=e.message;if(ST.D)toast(e.message);}ST.busy=false;render();}
 const F={
- signin:()=>act(async()=>{const e=val('si-e'),p=val('si-p');if(LIVE)setD(await api('/api/marketers/auth/login',{method:'POST',body:{email:e,password:p}}));else{if(!e||!p)throw new Error('Enter your email and password.');setD(demoData('active'));}location.hash='#overview';}),
+ signin:()=>act(async()=>{const e=val('si-e'),p=val('si-p');if(LIVE){try{setD(await api('/api/marketers/auth/login',{method:'POST',body:{email:e,password:p}}));}catch(x){if(x.code==='email_unconfirmed'){ST.mail={email:x.email||e};location.hash='#checkmail';return;}throw x;}}else{if(!e||!p)throw new Error('Enter your email and password.');setD(demoData('active'));}location.hash='#overview';}),
  forgot:()=>act(async()=>{if(LIVE)await api('/api/marketers/auth/password/forgot',{method:'POST',body:{email:val('fg-e')}});ST.errOk=true;throw new Error('If that email has a CME account, a reset link is on its way.');}),
  reset:()=>act(async()=>{if(val('rs-1')!==val('rs-2'))throw new Error('The passwords do not match.');const t=(route().split('token=')[1]||'').split('&')[0];if(LIVE)await api('/api/marketers/auth/password/reset',{method:'POST',body:{token:t,password:val('rs-1')}});location.hash='#signin';},'Password saved. You can sign in now.'),
  apply:()=>act(async()=>{const d=ST.reg.d,s=ST.reg.step;
@@ -1053,8 +1080,9 @@ const F={
   const pw=val('a-pw');if(pw.length<8||!/\d/.test(pw)||!/[A-Za-z]/.test(pw))throw new Error('Choose a password of at least 8 characters with letters and a number.');if(!ST.reg.read)throw new Error('Open the Terms and Conditions and read them to the end first.');if(!document.getElementById('a-ok').checked)throw new Error('Tick the box to agree to the Terms and Conditions.');
   const body={firstName:d.firstName,lastName:d.lastName,email:d.email,phone:d.phone,city:d.city||undefined,state:d.state||undefined,how:d.how||undefined,password:pw,agreeTerms:true,photo:ST.reg.photo||undefined};
   if(d.bankName&&d.bankAccount&&d.bankAccountName)body.bank={name:d.bankName,account:d.bankAccount,accountName:d.bankAccountName};
-  if(LIVE)setD(await api('/api/marketers/auth/register',{method:'POST',body}));else{const x=demoData('pending');x.marketer.name=d.firstName+' '+d.lastName;x.marketer.phone=d.phone;x.marketer.createdAt=new Date().toISOString();setD(x);}
-  ST.photo=ST.reg.photo;ST.reg={step:1,d:{}};location.hash='#overview';}),
+  if(LIVE){const r=await api('/api/marketers/auth/register',{method:'POST',body});ST.mail={email:r.email||d.email};}
+  else{const x=demoData('pending');x.marketer.name=d.firstName+' '+d.lastName;x.marketer.phone=d.phone;x.marketer.email=d.email;x.marketer.createdAt=new Date().toISOString();x.marketer.idCheck='none';{const cd=(d.lastName.toUpperCase().replace(/[^A-Z]/g,'')+d.firstName.toUpperCase().replace(/[^A-Z]/g,'').slice(0,1)).slice(0,12);if(cd.length>2){x.marketer.code=cd;x.marketer.link='https://tafiki.com/cme/'+CD(cd).toLowerCase();}}ST.pendDemo=x;ST.mail={email:d.email};}
+  ST.photo=ST.reg.photo;ST.reg={step:1,d:{}};BK.memo={};location.hash='#checkmail';}),
  profile:()=>act(async()=>{const body={phone:val('p-p'),city:val('p-c'),state:val('p-s')};if(val('p-ba')){if(!/^\d{10}$/.test(val('p-ba')))throw new Error('Enter the 10-digit account number.');body.bank={name:val('p-bn'),account:val('p-ba'),accountName:val('p-bm')};if(body.bank.name.length<2||body.bank.accountName.length<3)throw new Error('Enter the bank and the account name.');
    if(LIVE){const r=await api('/api/marketers/me/bank/code',{method:'POST'});const code=prompt('To protect your payouts, we emailed a 6-digit code to '+r.sentTo+'. Enter it here to save the new bank account:');if(!code)throw new Error('Bank account not changed. Your other details were not saved either; save again when you have the code.');body.code=code.trim();}}
   if(LIVE)setD(await api('/api/marketers/me',{method:'PATCH',body}));else{const m=ST.D.marketer;Object.assign(m,{phone:body.phone,city:body.city,state:body.state});if(body.bank)m.bank={name:body.bank.name,accountLast4:body.bank.account.slice(-4),accountName:body.bank.accountName};}},'Profile saved.'),
@@ -1084,10 +1112,12 @@ const A={
  demoPending:()=>{ST.D.marketer.status='pending';render();},
  menu:()=>{const n=document.querySelector('.nav'),b=n&&n.querySelector('.navb');if(!n)return;const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');},
  regTerms:()=>{const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Terms and Conditions" style="max-width:640px;text-align:left;padding:20px"><h3 style="font-size:19px;margin:0 0 2px">Terms and Conditions</h3><p class="hint" style="margin:0 0 12px">Company Marketing Executive terms. Scroll to the end to agree.</p><div class="tcbox" style="max-height:58vh" tabindex="0" data-tc="1">${cmeTerms()}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn lt sm" data-a="qrclose">Close</button><button class="btn dk sm" id="tc-agree" data-a="regAgree" ${ST.reg.read?'':'disabled'}>I agree</button></div></div>`;document.body.appendChild(d);const b=d.querySelector('.tcbox');if(b)b.focus();},
+ mailAgain:()=>act(async()=>{const M=ST.mail=ST.mail||{},e=M.email||val('cm-e');if(!/^\S+@\S+\.\S+$/.test(e))throw new Error('Enter the email you applied with.');if(LIVE)await api('/api/marketers/auth/verify-email/send',{method:'POST',body:{email:e}});M.email=e;M.err='';toast('If that email is waiting to be confirmed, a new link is on its way.');}),
+ mailDemo:()=>{setD(ST.pendDemo||demoData('pending'));toast('Email confirmed. You are signed in.');location.hash='#overview';render();},
  regAgree:()=>{ST.reg.read=true;ST.reg.ok=true;const m=document.querySelector('.modal');if(m)m.remove();const c=document.getElementById('a-ok'),g=document.getElementById('a-go'),h=document.getElementById('tc-hint');if(c){c.disabled=false;c.checked=true;}if(g)g.disabled=false;if(h){h.textContent='Terms read and agreed.';h.className='cb-hint ok';}},
  terms:()=>{const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Terms and Conditions" style="max-width:640px;text-align:left;padding:20px"><div class="tcbox" style="max-height:66vh">${cmeTerms()}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn lt sm" data-a="termsPrint">Print or save as PDF</button><button class="btn dk sm" data-a="qrclose">Close</button></div></div>`;document.body.appendChild(d);},
  termsPrint:()=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to print the terms.');const m=ST.D&&ST.D.marketer;w.document.write('<!doctype html><title>Company Marketing Executive Terms and Conditions</title><style>body{font:15px/1.6 Georgia,serif;max-width:760px;margin:32px auto;padding:0 20px;color:#111}h3{font-size:22px}h4{margin:22px 0 6px}p{margin:6px 0}.tcv,.tcend{color:#555}</style>'+cmeTerms()+(m?'<p style="margin-top:28px;border-top:1px solid #ccc;padding-top:12px">Agreed by <i>'+esc(m.name)+'</i> ('+esc(CD(m.code))+')'+(m.agreedAt?' on '+fd(m.agreedAt):'')+'.</p>':''));w.document.close();w.focus();setTimeout(()=>w.print(),300);},
- kyc:()=>act(async()=>{if(LIVE){const r=await api('/api/marketers/me/kyc/start',{method:'POST',body:{}});if(r.v3)kycCam(r);else kycFrame(r.link);}else ST.D.marketer.idCheck='verified';},LIVE?'':'Identity verified (preview).'),
+ kyc:()=>act(async()=>{if(LIVE){const r=await api('/api/marketers/me/kyc/start',{method:'POST',body:{}});if(r.v3)kycCam(r);else kycFrame(r.link);}else{ST.D.marketer.idCheck='verified';if(ST.D.marketer.status==='pending'){const x=demoData('active');x.marketer.name=ST.D.marketer.name;x.marketer.phone=ST.D.marketer.phone;x.marketer.idCheck='verified';setD(x);}}},LIVE?'':'Identity verified. Your portal is open (preview).'),
 };
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;e.preventDefault();const f=A[a.dataset.a];if(f)f(a);});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();F[f.dataset.f]&&F[f.dataset.f]();});

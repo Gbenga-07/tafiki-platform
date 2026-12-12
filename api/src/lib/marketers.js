@@ -147,7 +147,7 @@ const stageCounts = (members, stakes) => { const by = (id) => stakes.filter((h) 
   return { stagePaid: paid, stageSelected: selected, stageJoined: members.length - paid - selected }; };
 const viewMarketer = (m) => m && ({ id: m.id, name: m.name, email: m.email, phone: m.phone, city: m.city, state: m.state, code: m.code, status: m.status, link: linkFor(m.code),
   bank: m.bank_name ? { name: m.bank_name, accountLast4: String(m.bank_account || '').slice(-4), accountName: m.bank_account_name } : null,
-  hasPhoto: !!m.photo, idCheck: m.kyc_status || 'none', termsVersion: m.terms_version || null, agreedAt: m.agreed_at || null, createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
+  hasPhoto: !!m.photo, idCheck: m.kyc_status || 'none', autoApprove: autoApproveOn(), termsVersion: m.terms_version || null, agreedAt: m.agreed_at || null, createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
 
 // One referred member as the CME sees them, with full contact details and every stake, for follow-up.
 // stage: paid (at least one paid stake) · selected (units chosen, payment not made or not yet confirmed) · joined (no units chosen yet)
@@ -269,6 +269,23 @@ async function decide(id, action, admin, note) {
   return fresh;
 }
 
+// A pending CME whose identity Smile ID has verified is approved at once, so they can start before the welcome call.
+// CME_AUTO_APPROVE=off keeps approval with the team. A result that needs review, or a bank-account check, never approves.
+const autoApproveOn = () => !/^(off|0|false|no|manual)$/i.test((process.env.CME_AUTO_APPROVE || '').trim());
+async function autoApprove(id) {
+  if (!autoApproveOn()) return false; const db = getDb();
+  const k = await db('marketers').where({ id, status: 'pending', kyc_status: 'verified', email_verified: true }).update({ status: 'active', decided_by: null, decided_at: now(), decision_note: 'Approved automatically: identity verified by Smile ID', updated_at: now() });
+  if (!k) return false; const m = await db('marketers').where({ id }).first(); live.add(m.code);
+  await activity.log({ type: 'system' }, 'marketer.approve', { type: 'marketer', id }, { auto: true, reason: 'Identity verified by Smile ID' });
+  await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'You are now a Tafiki Company Marketing Executive', title: 'Welcome to the Tafiki marketing team',
+    lead: 'Smile ID has confirmed your identity and your account is open. Your personal link is ready to share.',
+    blocks: [{ type: 'link', title: 'Your CME link', label: linkFor(m.code), url: linkFor(m.code), sub: `Code ${codeLabel(m.code)}` }],
+    next: ['Share your link with people who want to co-own a FOODCORE Mart.', 'Everyone who joins through it is tied to you, and every unit they buy earns you commission.', 'A member of our team will still call to welcome you and walk you through FOODCORE Mart Units.'],
+    cta: { label: 'Open my portal', url: portalUrl() } });
+  try { await require('./alerts').send('registrations', { ref: m.code, subject: `CME approved automatically: ${m.name}`, title: 'A CME was approved after their identity check',
+    lead: `**${m.name}** (${codeLabel(m.code)}) passed the Smile ID identity check and is now active.`, next: ['Call them to welcome them. You can suspend the account in Console > CMEs if anything is wrong.'] }); } catch (e) { console.error(e); }
+  return true;
+}
 async function decidePayout(id, pay, admin, info = {}) {
   const db = getDb();
   const p = await db('marketer_payouts').where({ id }).first(); if (!p) throw new HttpError(404, 'Payout not found.');
@@ -320,4 +337,4 @@ async function forMember(userId) {
   return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code, verified: m.kyc_status === 'verified' } : null;
 }
 
-module.exports = { rules, newCode, slugFor, codeLabel, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
+module.exports = { rules, newCode, slugFor, codeLabel, autoApprove, autoApproveOn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };

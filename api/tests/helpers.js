@@ -35,6 +35,15 @@ async function addAdmin(role, email, password = 'Passw0rd!') { await getDb()('ad
 function agent(app, opts = {}) {
   const a = request.agent(app); const wrapM = (m) => (url) => a[m](url).set('X-Tafiki-Client', '1');
   const post = (url) => {
+    if (url === '/api/marketers/auth/register' && opts.confirm !== false) return { send: async (body) => {
+      const r = await wrapM('post')(url).send(body);
+      if (r.status === 201) { // the CME taps the link in the email: confirmed and signed in, and the test sees their portal data
+        const m = await getDb()('emails').where({ to_email: r.body.email }).where('body_text', 'like', '%#confirm?t=%').orderBy('created_at', 'desc').first();
+        const t = m && (m.body_text.match(/#confirm\?t=([A-Za-z0-9_-]+)/) || [])[1];
+        if (t) { const c = await wrapM('post')('/api/marketers/auth/confirm-email').send({ token: t }); if (c.status === 200) r.body = c.body; }
+      }
+      return r;
+    } };
     if (url !== '/api/auth/register' || opts.confirm === false) return wrapM('post')(url);
     return { send: async (body) => {
       const r = await wrapM('post')(url).send(body);

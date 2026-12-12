@@ -41,16 +41,45 @@ r.post('/auth/register', async (req, res) => {
     terms_version: MARKETER_TERMS, agreed_at: now(), created_at: now() });
   const m = await db('marketers').where({ id }).first();
   await activity.log({ type: 'marketer', id }, 'marketer.applied', { type: 'marketer', id }, { code });
-  await sendEmail({ to: email, name: d.firstName, category: 'account', team: 'Tafiki Marketing', ref: code, subject: 'We received your Company Marketing Executive application', title: 'Thank you for applying',
-    lead: 'We have received your application to become a **Company Marketing Executive (CME)** for FOODCORE Mart Units. A member of our team will call you, then approve your account.',
-    blocks: [{ type: 'kv', title: 'Your application', rows: [['Name', m.name], ['Email', email], ['Phone', d.phone], ['CME code', code + ' (works once approved)']] }],
-    next: ['We review applications within 2 working days.', 'You can sign in to your portal now to see your status.', 'Once approved, your personal link goes live and every unit sold through it earns you commission.'],
-    cta: { label: 'Open my portal', url: M.portalUrl() } });
+  // one email at sign-up, as for members: the application is received, and the button confirms the email and signs them in
+  await sendConfirm(m, true);
   await require('../lib/alerts').send('registrations', { ref: code, subject: `New CME application: ${m.name}`, title: 'A new CME has applied',
     lead: `**${m.name}** has applied to market FOODCORE Mart Units.`, blocks: [{ type: 'kv', title: 'Applicant', rows: [['Name', m.name], ['Email', email], ['Phone', d.phone], ['City', [d.city, d.state].filter(Boolean).join(', ')], ['How they will sell', d.how || '']].filter((x) => x[1]) }],
     next: ['Call the applicant, then approve or reject them in Console > Marketers.'] });
-  await startSession(res, req, 'marketer', id, SESSION_MIN);
-  res.status(201).json(await M.summary(m));
+  // no session yet: the CME signs in by tapping the link in that email (see /auth/confirm-email)
+  res.status(201).json({ confirmEmail: true, email, marketer: { name: m.name, code: m.code } });
+});
+
+// Email confirmation by link, exactly as on the member website: one tap confirms the address and signs the CME in.
+async function sendConfirm(m, firstTime) {
+  const { value } = await codes.issue('mk_email_link', 'marketer', m.id, { minutes: 24 * 60, token: true }); const url = `${M.portalUrl()}#confirm?t=${value}`;
+  const idOn = require('../lib/kyc').cmeMode() !== 'off';
+  await sendEmail({ to: m.email, name: m.name.split(' ')[0], category: 'account', team: 'Tafiki Marketing', ref: m.code, subject: firstTime ? 'Confirm your email for your Tafiki CME account' : 'Your new Tafiki CME confirmation link', title: 'Confirm your email',
+    lead: firstTime ? 'Thank you for applying to become a **Company Marketing Executive (CME)** for FOODCORE Mart Units. Tap the button below to confirm your email address. It also signs you straight in to your portal.' : 'Here is your new confirmation link. Tap it to confirm your email and sign in. Earlier links no longer work.',
+    blocks: [{ type: 'link', title: 'Confirm your email', label: 'Confirm and sign in', url, sub: 'Works once · expires in 24 hours' }, firstTime ? { type: 'kv', title: 'Your application', rows: [['Name', m.name], ['Phone', m.phone], ['CME code', M.codeLabel(m.code)]] } : null].filter(Boolean),
+    next: idOn ? ['Tap the button to confirm your email and open your portal.', 'Verify your identity with Smile ID. It takes about two minutes.', 'Once you are verified your personal link goes live, and our team calls to welcome you.']
+      : ['Tap the button to confirm your email and open your portal.', 'A member of our team will call you, then approve your account.'],
+    help: firstTime ? 'If you did not apply, you can ignore this email.' : false });
+}
+r.post('/auth/confirm-email', async (req, res) => {
+  const row = await codes.byToken('mk_email_link', req.body && req.body.token);
+  if (!row || row.subject_type !== 'marketer') throw bad('This link has expired or has already been used. Sign in and we can send you a new one.');
+  await codes.consume(row.id);
+  const db = getDb(); const m = await db('marketers').where({ id: row.subject_id }).first();
+  if (!m || !['active', 'pending'].includes(m.status)) throw new HttpError(403, 'This CME account is not available. Write to info@tafiki.com.');
+  await db('marketers').where({ id: m.id }).update({ email_verified: true, last_login_at: now(), updated_at: now() });
+  if (!m.email_verified) await activity.log({ type: 'marketer', id: m.id }, 'marketer.email_confirmed', { type: 'marketer', id: m.id });
+  await startSession(res, req, 'marketer', m.id, SESSION_MIN);
+  res.json(await M.summary(await db('marketers').where({ id: m.id }).first()));
+});
+// a new link for someone who is not signed in (the answer is the same whether or not the email has an account)
+r.post('/auth/verify-email/send', async (req, res) => {
+  const email = lower(req.body && req.body.email); const db = getDb(); const m = email && await db('marketers').where({ email }).first();
+  if (m && ['active', 'pending'].includes(m.status) && !m.email_verified) {
+    const recent = await db('emails').where({ to_email: m.email, subject: 'Your new Tafiki CME confirmation link' }).where('created_at', '>', new Date(Date.now() - 60000)).first('id');
+    if (!recent) await sendConfirm(m, false);
+  }
+  res.json({ ok: true, message: 'If that email is waiting to be confirmed, a new link is on its way. Check your inbox and spam folder.' });
 });
 
 r.post('/auth/login', async (req, res) => {
@@ -62,6 +91,7 @@ r.post('/auth/login', async (req, res) => {
     await lockout.fail(key); await lockout.event('marketer', email || '(blank)', false, !ok ? 'Wrong email or password' : 'CME ' + m.status, req.ip);
     throw new HttpError(401, m && ok ? (m.status === 'rejected' ? 'This application was not approved. Write to info@tafiki.com.' : 'This CME account is suspended. Write to info@tafiki.com.') : 'The email or password is not correct.');
   }
+  if (!m.email_verified) { await lockout.event('marketer', email, false, 'Email not confirmed', req.ip); throw new HttpError(403, 'Please confirm your email first. Tap the link we sent you to sign in.', { code: 'email_unconfirmed', email: m.email }); }
   await lockout.clear(key); await lockout.event('marketer', email, true, 'Password', req.ip);
   await db('marketers').where({ id: m.id }).update({ last_login_at: now() });
   await startSession(res, req, 'marketer', m.id, SESSION_MIN);
@@ -84,7 +114,7 @@ r.post('/auth/password/reset', async (req, res) => {
   const row = await codes.byToken('mk_password_reset', token);
   if (!row || row.subject_type !== 'marketer') throw bad('This reset link has expired. Request a new one.');
   await codes.consume(row.id);
-  await getDb()('marketers').where({ id: row.subject_id }).update({ password_hash: await pw.hash(password), updated_at: now() });
+  await getDb()('marketers').where({ id: row.subject_id }).update({ password_hash: await pw.hash(password), email_verified: true, updated_at: now() });
   await revokeAll('marketer', row.subject_id);
   res.json({ ok: true });
 });

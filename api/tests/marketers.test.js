@@ -29,8 +29,20 @@ test('a marketer signs up on their own portal and waits for approval', async () 
   const r = await mk.post('/api/marketers/auth/register').send({ firstName: 'Tolu', lastName: 'Ade', email: 'tolu@example.com', phone: '08031112222', password: 'Secret123', city: 'Ibadan', state: 'Oyo', how: 'Church and market networks', agreeTerms: true });
   assert.equal(r.status, 201, JSON.stringify(r.body)); assert.equal(r.body.marketer.status, 'pending'); assert.equal(r.body.marketer.code, 'ADET');
   code = r.body.marketer.code; mkId = r.body.marketer.id; assert.match(r.body.marketer.link, /\/cme\/ade\.t$/);
-  assert.equal((await mk.get('/api/marketers/me')).status, 200); // signed in while under review
-  assert.match((await lastEmail('tolu@example.com')).subject, /received your Company Marketing Executive application/);
+  assert.equal((await mk.get('/api/marketers/me')).status, 200); // signed in (by the emailed link) while under review
+  assert.match((await lastEmail('tolu@example.com')).subject, /Confirm your email for your Tafiki CME account/);
+  { // as for members: signing up does not sign in. The emailed link confirms the address and signs in, once.
+    const raw = agent(app, { confirm: false }); const r2 = await raw.post('/api/marketers/auth/register').send({ firstName: 'Kemi', lastName: 'Wait', email: 'kemi-wait@example.com', phone: '08034445566', password: 'Secret123', agreeTerms: true });
+    assert.equal(r2.status, 201); assert.equal(r2.body.confirmEmail, true); assert.equal(r2.body.email, 'kemi-wait@example.com'); assert.equal((await raw.get('/api/marketers/me')).status, 401, 'no session until the email is confirmed');
+    const li = await agent(app).post('/api/marketers/auth/login').send({ email: 'kemi-wait@example.com', password: 'Secret123' }); assert.equal(li.status, 403); assert.equal(li.body.code, 'email_unconfirmed');
+    const { getDb } = require('../src/db'); const tok = async () => ((await getDb()('emails').where({ to_email: 'kemi-wait@example.com' }).where('body_text', 'like', '%#confirm?t=%').orderBy('created_at', 'desc').first()).body_text.match(/\/cme\/#confirm\?t=([A-Za-z0-9_-]+)/) || [])[1];
+    const t1 = await tok(); assert.ok(t1, 'the link opens the CME portal');
+    assert.equal((await agent(app).post('/api/marketers/auth/verify-email/send').send({ email: 'kemi-wait@example.com' })).status, 200); assert.equal((await agent(app).post('/api/marketers/auth/verify-email/send').send({ email: 'nobody@example.com' })).status, 200);
+    const t2 = await tok(); assert.notEqual(t2, t1); assert.equal((await raw.post('/api/marketers/auth/confirm-email').send({ token: t1 })).status, 400, 'an older link stops working');
+    const c = await raw.post('/api/marketers/auth/confirm-email').send({ token: t2 }); assert.equal(c.status, 200, JSON.stringify(c.body)); assert.equal(c.body.marketer.status, 'pending'); assert.equal((await raw.get('/api/marketers/me')).status, 200);
+    assert.equal((await agent(app).post('/api/marketers/auth/confirm-email').send({ token: t2 })).status, 400, 'works once');
+    assert.equal((await agent(app).post('/api/marketers/auth/login').send({ email: 'kemi-wait@example.com', password: 'Secret123' })).status, 200);
+  }
   assert.equal((await agent(app).get('/api/marketers/check?code=' + code)).body.valid, false); // not live until approved
   assert.equal((await agent(app).post('/api/marketers/auth/register').send({ firstName: 'T', lastName: 'A', email: 'tolu@example.com', phone: '08031112222', password: 'Secret123', agreeTerms: true })).status, 409);
 });
@@ -210,19 +222,27 @@ test('identity: a marketer takes the same Smile ID check (NIN and selfie); a pas
     // an unsigned callback is refused; a signed pass verifies the marketer and no member record is touched
     assert.equal((await agent(app).raw.post('/webhooks/smileid').send({ PartnerParams: { job_id: st.body.jobId, user_id: m.id }, ResultCode: '1012' })).status, 401);
     await signed({ PartnerParams: { job_id: 'smile-own-id', user_id: m.id }, ResultCode: '1012', ResultText: 'Enroll User', IDType: 'NIN_V2', SmileJobID: '0000001' }); await new Promise((r) => setTimeout(r, 300));
-    assert.equal((await a.get('/api/marketers/me')).body.marketer.idCheck, 'verified'); assert.match((await lastEmail('id1-cme@example.com')).subject, /identity is verified/i);
+    { // verified by Smile ID: approved at once, before the call, with one email; the link is live
+      const me = (await a.get('/api/marketers/me')).body.marketer; assert.equal(me.idCheck, 'verified'); assert.equal(me.status, 'active');
+      assert.match((await lastEmail('id1-cme@example.com')).subject, /You are now a Tafiki Company Marketing Executive/);
+      assert.equal((await agent(app).get('/api/marketers/check?code=' + me.code)).body.valid, true);
+      assert.match((await db('marketers').where({ id: m.id }).first()).decision_note, /automatically/); }
     assert.equal(await db('kyc_checks').where({ user_id: m.id }).first(), undefined);
     assert.equal((await a.post('/api/marketers/me/kyc/start').send({})).status, 409);
     // a result Smile ID is not sure of goes to the team, who can confirm it in the console (Member Services, not Finance)
     const [b, m2] = await apply('id2-cme@example.com'); const s2 = await b.post('/api/marketers/me/kyc/start').send({});
     await signed({ PartnerParams: { job_id: s2.body.jobId, user_id: m2.id }, ResultCode: '1013', ResultText: 'Partial match' }); await new Promise((r) => setTimeout(r, 300));
-    assert.equal((await b.get('/api/marketers/me')).body.marketer.idCheck, 'review');
+    { const me = (await b.get('/api/marketers/me')).body.marketer; assert.equal(me.idCheck, 'review'); assert.equal(me.status, 'pending', 'a doubtful result approves nobody'); }
     assert.equal((await fin.post('/api/admin/marketers/' + m2.id + '/verify-id')).status, 403);
     assert.equal((await ms.post('/api/admin/marketers/' + m2.id + '/verify-id')).body.marketer.idCheck, 'verified');
     // a bank-account result never verifies by itself; with checks paused the marketer is told the team does it
     const [c, m3] = await apply('id3-cme@example.com'); const s3 = await c.post('/api/marketers/me/kyc/start').send({});
     await signed({ PartnerParams: { job_id: s3.body.jobId, user_id: m3.id }, ResultCode: '1012', IDType: 'BANK_ACCOUNT' }); await new Promise((r) => setTimeout(r, 300));
-    assert.equal((await c.get('/api/marketers/me')).body.marketer.idCheck, 'review');
+    { const me = (await c.get('/api/marketers/me')).body.marketer; assert.equal(me.idCheck, 'review'); assert.equal(me.status, 'pending', 'a bank-account check approves nobody'); }
+    // CME_AUTO_APPROVE=off: a pass verifies but the team still approves
+    process.env.CME_AUTO_APPROVE = 'off'; const [d4, m4] = await apply('id4-cme@example.com'); const s4 = await d4.post('/api/marketers/me/kyc/start').send({});
+    await signed({ PartnerParams: { job_id: s4.body.jobId, user_id: m4.id }, ResultCode: '1012', IDType: 'NIN_V2' }); await new Promise((r) => setTimeout(r, 300));
+    { const me = (await d4.get('/api/marketers/me')).body.marketer; assert.equal(me.idCheck, 'verified'); assert.equal(me.status, 'pending'); } delete process.env.CME_AUTO_APPROVE;
     process.env.IDENTITY_CHECKS = 'off'; assert.equal((await c.post('/api/marketers/me/kyc/start').send({})).status, 503);
   } finally { keys.forEach((k) => { if (old[k] === undefined) delete process.env[k]; else process.env[k] = old[k]; }); kyc.setLinkImpl(null); }
 });

@@ -38,7 +38,7 @@ function createApp() {
   const modes = () => { const fk = process.env.FLW_SECRET_KEY || '', pk = process.env.PAYSTACK_SECRET_KEY || ''; return {
     payments: fk ? (fk.startsWith('FLWSECK_TEST') ? 'test' : 'live') : !pk ? 'off' : pk.startsWith('sk_live_') ? 'live' : 'test',
     gateway: fk ? 'flutterwave' : pk ? 'paystack' : 'none', bankTransfer: !['0', 'false', 'off'].includes(String(process.env.MANUAL_TRANSFERS || 'on').toLowerCase()),
-    identity: require('./lib/kyc').paused() ? 'paused' : !process.env.SMILE_PARTNER_ID ? 'off' : process.env.SMILE_ENV === 'production' ? 'live' : 'sandbox', identityLink: !!(process.env.SMILE_LINK_URL || '').trim() && !require('./lib/kyc').v3On(), identityV3: require('./lib/kyc').v3On(), cmeIdentity: require('./lib/kyc').cmeMode(), bankLookup: require('./lib/banklookup').on(),
+    identity: require('./lib/kyc').paused() ? 'paused' : !process.env.SMILE_PARTNER_ID ? 'off' : process.env.SMILE_ENV === 'production' ? 'live' : 'sandbox', identityLink: !!(process.env.SMILE_LINK_URL || '').trim() && !require('./lib/kyc').v3On(), identityV3: require('./lib/kyc').v3On(), cmeIdentity: require('./lib/kyc').cmeMode(), bankLookup: require('./lib/banklookup').on(), cmeAutoApprove: require('./lib/marketers').autoApproveOn(),
     email: process.env.SMTP_HOST ? 'live' : 'outbox', whatsapp: require('./lib/whatsapp').configured() ? 'live' : 'off' }; };
   app.get('/api/health', (req, res) => res.json({ ok: true, service: 'tafiki-api', time: new Date().toISOString(), modes: modes() }));
   app.use('/api/auth', authLimit, wrap(require('./routes/auth')));
