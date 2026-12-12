@@ -24,8 +24,8 @@ const siteUrl = () => String(config.appUrl || 'https://tafiki.com').replace(/\/+
 // A CME's link reads tafiki.com/cme/eyiolawi.g: last name, a dot, the first initial (and a number if the code has one).
 // The CME page at that address sends the visitor to the member website's own link reader (/?m=CODE), unchanged.
 const slugFor = (code) => { const m = /^([A-Z]+?)([A-Z])(\d*)$/.exec(String(code || '')); return (m && !/^MK[A-Z0-9]{6}$/.test(code) ? `${m[1]}.${m[2]}${m[3]}` : String(code || '')).toLowerCase(); };
-// how a code is written for people: SURNAME.INITIAL (EYIOLAWI.G). Links and lookups use the same letters without the dot.
-const codeLabel = (code) => slugFor(code).toUpperCase();
+// how a code is written for people: surname.initial in small letters (eyiolawi.g), the same as the end of their link
+const codeLabel = (code) => slugFor(code);
 const linkFor = (code) => `${siteUrl()}/cme/${slugFor(code)}`;
 const cleanCode = (c) => String(c || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 const shortName = (name) => { const p = String(name || '').trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0] || 'Member'; };

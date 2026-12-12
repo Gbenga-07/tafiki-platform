@@ -677,8 +677,8 @@ const LOGO_LIGHT='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVAAAABgCAYAAABL
 const API_BASE=((document.querySelector('meta[name="tafiki-api"]')||{}).content||'').replace(/\/$/,'');
 const LIVE=!!API_BASE;
 const $=s=>document.querySelector(s);
-/* a CME's code is shown as SURNAME.INITIAL (EYIOLAWI.G); links and the server use the same letters without the dot */
-const CD=c=>{c=String(c||'');const m=/^([A-Z]+?)([A-Z])(\d*)$/.exec(c);return m&&!/^MK[A-Z0-9]{6}$/.test(c)?m[1]+'.'+m[2]+m[3]:c;};
+/* a CME's code is written surname.initial in small letters (eyiolawi.g), the same as the end of their link */
+const CD=c=>{c=String(c||'');const m=/^([A-Z]+?)([A-Z])(\d*)$/.exec(c);return m&&!/^MK[A-Z0-9]{6}$/.test(c)?(m[1]+'.'+m[2]+m[3]).toLowerCase():c;};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=n=>'₦'+Math.round(Number(n)||0).toLocaleString('en-NG');
 const NU=n=>{n=Number(n)||0;return (n%1?n.toFixed(1):n)+' unit'+(n>0&&n<=1?'':'s');};

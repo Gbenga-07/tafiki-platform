@@ -8483,7 +8483,7 @@ const mkOneDemo=id=>{const m=(window.MKDEMO||mkDemo()).marketers.find(x=>x.id===
   totals:{members:m.members,buyers:m.buyers,units:m.units,commission:m.commission,available:m.available,requested:m.requested,paid:m.paid,bonusUnits:m.bonusUnits},members:mem,
   commissions:mem.filter(x=>x.unitsPaid).map((x,i)=>({id:'c'+i,at:x.lastActivity,member:x.name,holdingRef:'FC-'+(1100+i*7),units:x.unitsPaid,purchase:x.amountPaid,pct:3,amount:x.commission,status:i?'earned':'paid'})),
   bonuses:(window.MKDEMO.bonuses||[]).filter(b=>b.marketerId===id),payouts:(window.MKDEMO.payouts||[]).filter(p=>p.marketerId===id)};};
-const MKC=c=>{c=String(c||'');const m=/^([A-Z]+?)([A-Z])(\d*)$/.exec(c);return m&&!/^MK[A-Z0-9]{6}$/.test(c)?m[1]+'.'+m[2]+m[3]:c;};
+const MKC=c=>{c=String(c||'');const m=/^([A-Z]+?)([A-Z])(\d*)$/.exec(c);return m&&!/^MK[A-Z0-9]{6}$/.test(c)?(m[1]+'.'+m[2]+m[3]).toLowerCase():c;};
 const mkFact=(k,v)=>`<div><small class="ad-sub" style="display:block">${k}</small><b style="font-weight:600;overflow-wrap:anywhere">${v}</b></div>`;
 const mkDetail=id=>{const back='<p style="margin:0 0 12px"><a href="#" data-a="mkBack">← All CMEs</a></p>';
  const D=window.LIVE?mkGet('/api/admin/marketers/'+id,'ADMK1_'+id,()=>null):mkOneDemo(id);

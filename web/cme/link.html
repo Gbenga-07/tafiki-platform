@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- A CME's personal link (tafiki.com/cme/eyiolawi.g). This page is what a prospect's phone shows in the link preview,
+     so it speaks to the person being invited, not to the CME. It then sends the visitor to the member website with that CME's code.
+     The web server serves it for any /cme/<name> that is not a file (see api/docs/deploy-interserver.md). -->
+<title>You are invited to co-own a FOODCORE Food Mart | Tafiki</title>
+<meta name="description" content="Co-own a FOODCORE food mart in Nigeria. Buy units from ₦1M in the staples on a supermarket's shelves in Ibadan and Lagos, with a target payout of 8.33% every 90 days and capital secured on real stock.">
+<meta name="robots" content="noindex,follow">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Tafiki"><meta property="og:locale" content="en_NG">
+<meta property="og:title" content="You are invited to co-own a FOODCORE Food Mart">
+<meta property="og:description" content="Co-own a FOODCORE food mart in Nigeria. Buy units from ₦1M in the staples on a supermarket's shelves in Ibadan and Lagos, with a target payout of 8.33% every 90 days and capital secured on real stock.">
+<meta property="og:image" content="https://tafiki.com/img/hero-truck.jpg"><meta property="og:image:alt" content="A Tafiki delivery truck at a distribution centre">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="You are invited to co-own a FOODCORE Food Mart"><meta name="twitter:image" content="https://tafiki.com/img/hero-truck.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>html,body{margin:0;height:100%;background:#F6F8F3;color:#17210F;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}a{color:#2B5A12;font-weight:600}</style>
+<script>
+(function(){try{
+  var seg=decodeURIComponent(location.pathname.replace(/^.*\/cme\/?/i,'').replace(/\/+$/,''));
+  var code=/[\/]/.test(seg)?'':seg.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+  // a real personal link goes to the member website with the CME's code; anything else goes to the CME page
+  location.replace(code.length>=3&&!/^(INDEX|LINK)(HTML?)?$/.test(code)?location.origin+'/?m='+code:location.origin+'/cme/');
+}catch(e){location.replace('/');}})();
+</script>
+</head>
+<body><main><p>Opening Tafiki…</p><noscript><p>You have been invited to co-own a FOODCORE Food Mart. <a href="https://tafiki.com/">Continue to tafiki.com</a></p></noscript></main></body>
+</html>
