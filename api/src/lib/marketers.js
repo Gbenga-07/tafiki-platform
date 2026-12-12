@@ -212,7 +212,8 @@ async function summary(m, opts = {}) {
 
 // A bonus taken as cash is added to the CME's wallet at once: one line, kind 'bonus', paid out with their next payout.
 async function creditBonusCash(trx, b) {
-  const pid = 'bonus:' + b.id; if (await trx('marketer_commissions').where({ payment_id: pid }).first()) return false;
+  const pid = 'bn-' + String(b.id).replace(/-/g, '').slice(0, 32); // fits the 36-character column (MariaDB refuses anything longer)
+  if (await trx('marketer_commissions').where({ payment_id: pid }).first()) return false;
   await trx('marketer_commissions').insert({ id: uuid(), marketer_id: b.marketer_id, user_id: '', holding_id: b.id, holding_ref: `${b.milestone}-unit bonus`, payment_id: pid, units: 0, purchase: 0, pct: 0, amount: Number(b.value), status: 'earned', kind: 'bonus', created_at: now() });
   return true;
 }

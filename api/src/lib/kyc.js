@@ -195,22 +195,45 @@ async function startMarketer(m, via) {
   // As for members, a bank-account result has no face match, so it goes to the team to confirm.
   return startLink(m, cmeMode() === 'own-screen' ? ['BANK_ACCOUNT'] : null, { marketer: true, label: 'CME ' + m.code, redirect: M.portalUrl() + '?kyc-done' });
 }
+// ---- a bank-account check (Smile ID Enhanced KYC): there is no selfie to match, so what proves it is the same person is the
+// NAME ON THE ACCOUNT. When Smile ID approves the account and the account holder's name matches the name the CME applied
+// with, the check passes by itself. No name in the result, or a different name: it goes to the team as before.
+// CME_BANK_VERIFY=off sends every bank-account check to the team.
+const bankVerifyOn = () => !/^(off|0|false|no|manual)$/i.test((process.env.CME_BANK_VERIFY || '').trim());
+const nameIn = (body) => { const g = (...k) => { for (const x of k) { const v = body[x] ?? (body.id_info && body.id_info[x]) ?? (body.personal_info && body.personal_info[x]) ?? (body.result && body.result[x]); if (v && String(v).trim() && !/^not (available|applicable|provided)$/i.test(String(v).trim())) return String(v).trim(); } return ''; };
+  return g('FullName', 'full_name', 'fullName', 'AccountName', 'account_name', 'name') || [g('FirstName', 'first_name'), g('OtherName', 'MiddleName', 'other_name', 'middle_name'), g('LastName', 'last_name', 'Surname', 'surname')].filter(Boolean).join(' '); };
+const nameTokens = (n) => [...new Set(String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z\s'-]/g, ' ').replace(/['-]/g, '').split(/\s+/).filter((t) => t.length >= 2 && !['mr', 'mrs', 'miss', 'ms', 'dr', 'chief', 'alhaji', 'alhaja', 'prof', 'engr', 'pastor', 'rev'].includes(t)))];
+// the same person: every part of the name we hold appears on the account (any order, extra names allowed); a short form
+// inside a longer one counts (Gbenga in Olugbenga) when it is at least 5 letters
+const sameName = (ours, theirs) => { const a = nameTokens(ours), b = nameTokens(theirs); if (a.length < 2 || !b.length) return false;
+  const hit = (t) => b.some((x) => x === t || (Math.min(x.length, t.length) >= 5 && (x.includes(t) || t.includes(x)))); return a.every(hit); };
 async function marketerResult(chk, body) {
   const db = getDb(); const e = env(); if (chk.status === 'verified') return chk;
   const status = String(body.status || '').toLowerCase(); const code = String(body.ResultCode || body.result_code || status || ''); const idType = String(body.IDType || body.id_type || (body.id_info && body.id_info.id_type) || '').toUpperCase();
-  const ok = (e.approved.includes(code) || (!body.ResultCode && status === 'clear')) && !NO_FACE.includes(idType);
-  await db('marketer_kyc_checks').where({ id: chk.id }).update({ status: ok ? 'verified' : 'review', smile_job_id: String(body.SmileJobID || body.smile_job_id || '').slice(0, 60) || null, id_type: idType.slice(0, 30) || null, result_code: code.slice(0, 20),
-    result_text: String(body.ResultText || body.result_text || (Array.isArray(body.reasons) ? body.reasons.join(', ') : body.reason) || '').slice(0, 160), completed_at: new Date() });
-  const m = await db('marketers').where({ id: chk.marketer_id }).first(); if (!m || m.kyc_status === 'verified') return db('marketer_kyc_checks').where({ id: chk.id }).first();
-  await db('marketers').where({ id: m.id }).update({ kyc_status: ok ? 'verified' : 'review', updated_at: new Date() });
-  await activity.log({ type: 'system' }, ok ? 'marketer.kyc_verified' : 'marketer.kyc_review', { type: 'marketer', id: m.id }, { provider: 'Smile ID', code });
+  const passed = e.approved.includes(code) || (!body.ResultCode && !body.result_code && status === 'clear');
+  const m0 = await db('marketers').where({ id: chk.marketer_id }).first();
+  let ok = passed && !NO_FACE.includes(idType); let note = '';
+  if (passed && idType === 'BANK_ACCOUNT' && m0) { const onAcct = nameIn(body);
+    if (!bankVerifyOn()) note = 'Bank account approved by Smile ID; the team confirms bank-account checks';
+    else if (!onAcct) note = 'Bank account approved by Smile ID, but no account name came back to compare';
+    else if (sameName(m0.name, onAcct)) { ok = true; note = 'Bank account approved; name on the account matches'; }
+    else note = `Bank account approved, but the name on it (${onAcct.slice(0, 60)}) does not match ${m0.name}`; }
+  // the check row moves forward only: once a claim on the row wins, a duplicate or late callback changes nothing
+  const text = (note || String(body.ResultText || body.result_text || (Array.isArray(body.reasons) ? body.reasons.join(', ') : body.reason) || '')).slice(0, 160);
+  const won = await db('marketer_kyc_checks').where({ id: chk.id }).whereNot({ status: 'verified' }).update({ status: ok ? 'verified' : 'review', smile_job_id: String(body.SmileJobID || body.smile_job_id || '').slice(0, 60) || null, id_type: idType.slice(0, 30) || null, result_code: code.slice(0, 20), result_text: text, completed_at: new Date() });
+  if (!won) return db('marketer_kyc_checks').where({ id: chk.id }).first();
+  const fresh = () => db('marketer_kyc_checks').where({ id: chk.id }).first();
+  // the CME moves forward only too: a later doubtful result never takes back a pass, and only one caller sends the emails
+  const moved = await db('marketers').where({ id: chk.marketer_id }).whereNot({ kyc_status: 'verified' }).modify((q) => { if (!ok) q.whereNot({ kyc_status: 'review' }); }).update({ kyc_status: ok ? 'verified' : 'review', updated_at: new Date() });
+  const m = await db('marketers').where({ id: chk.marketer_id }).first(); if (!m || !moved) return fresh();
+  await activity.log({ type: 'system' }, ok ? 'marketer.kyc_verified' : 'marketer.kyc_review', { type: 'marketer', id: m.id }, { provider: 'Smile ID', code, idType, note: note || undefined });
   const M = require('./marketers');
   // verified and still waiting: approved at once (one email says both). Otherwise the plain "verified" email.
-  if (ok && m.status === 'pending' && await M.autoApprove(m.id)) return db('marketer_kyc_checks').where({ id: chk.id }).first();
+  if (ok && m.status === 'pending' && await M.autoApprove(m.id)) return fresh();
   if (ok) await sendEmail({ to: m.email, name: m.name.split(' ')[0], category: 'account', team: 'Tafiki Marketing', ref: m.code, subject: 'Your identity is verified', title: 'Your identity is verified',
     lead: 'Smile ID has confirmed your identity. Thank you.', blocks: [{ type: 'kv', title: 'Identity check', rows: [['Name', m.name], ['CME code', M.codeLabel(m.code)], ['Checked by', 'Smile ID'], ['Result', 'Verified']] }],
     next: [m.status === 'active' ? 'Nothing more is needed. Keep sharing your link.' : 'Our team completes the review of your application and emails you once you are approved.'], cta: { label: 'Open my portal', url: M.portalUrl() } });
-  return db('marketer_kyc_checks').where({ id: chk.id }).first();
+  return fresh();
 }
 function validCallback(body) {
   const e = env(); if (!e.apiKey || !body || !body.signature || !body.timestamp) return false;
@@ -280,4 +303,4 @@ async function handleResult(body) {
   }
   return db('kyc_checks').where({ id: chk.id }).first();
 }
-module.exports = { paused, sendVerified, start, startMarketer, cmeMode, validCallback, handleResult, setTokenImpl, setLinkImpl, v3On, submitV3, handleV3, refreshV3, refreshV3Marketer, setV3Impl };
+module.exports = { paused, sendVerified, start, startMarketer, cmeMode, sameName, nameIn, validCallback, handleResult, setTokenImpl, setLinkImpl, v3On, submitV3, handleV3, refreshV3, refreshV3Marketer, setV3Impl };
