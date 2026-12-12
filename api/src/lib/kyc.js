@@ -45,12 +45,14 @@ async function startLink(user, only, as) {
   try {
     if (!linkTpl || Date.now() - linkTpl.at > 600000) linkTpl = { at: Date.now(), v: await linkCall('/' + ref, {}) };
     const t = linkTpl.v || {};
-    const base = (id_types) => ({ name: ('Tafiki ' + ((as && as.label) || user.coop_no || user.id)).slice(0, 60), id_types, callback_url: e.callback, company_name: t.company_name || 'Tafiki', data_privacy_policy_url: t.data_privacy_policy_url || config.appUrl + '/privacy', ...(t.logo_url ? { logo_url: t.logo_url } : {}),
+    // the logo on Smile ID's page: the full Tafiki logo (SMILE_LOGO_URL, or /img/smile-logo.png on the website)
+    const ourLogo = (process.env.SMILE_LOGO_URL || (/^https:\/\//.test(config.appUrl) ? config.appUrl + '/img/smile-logo.png' : '')).trim(); let logo = ourLogo || t.logo_url;
+    const base = (id_types) => ({ name: ('Tafiki ' + ((as && as.label) || user.coop_no || user.id)).slice(0, 60), id_types, callback_url: e.callback, company_name: t.company_name || 'Tafiki', data_privacy_policy_url: t.data_privacy_policy_url || config.appUrl + '/privacy', ...(logo ? { logo_url: logo } : {}),
       is_single_use: true, user_id: user.id, partner_params: { job_id: jobId, user_id: user.id }, redirect_url: (as && as.redirect) || config.appUrl + '/?kyc-done', expires_at: new Date(Date.now() + 48 * 3600e3).toISOString() });
     let want = linkIdTypes(); if (only) want = (want || []).filter((x) => only.includes(x.id_type)); if (want && !want.length) want = only.map((t) => ({ country: 'NG', id_type: t, verification_method: 'enhanced_kyc' })); let made = null;
     // ask for our own ID options first; if Smile ID refuses them (a type not enabled on the account), fall back to the portal link's own
     if (want) { try { made = await linkCall('', base(want)); } catch (err) { console.error('smile link (own ID options refused, using the portal link settings)', err.message); } }
-    if (!made || !made.link) made = await linkCall('', base(t.id_types));
+    if (!made || !made.link) { try { made = await linkCall('', base(t.id_types)); } catch (err) { if (!ourLogo || logo === t.logo_url) throw err; console.error('smile link (our logo refused, using the portal link logo)', err.message); logo = t.logo_url; made = await linkCall('', base(want || t.id_types)).catch(() => linkCall('', base(t.id_types))); } }
     if (made && made.link) { link = made.link; own = true; }
   } catch (err) { console.error('smile link', err.message); }
   if (as && as.marketer) { // a CME's check: kept apart from the members' records
