@@ -603,6 +603,21 @@ body:has(.app),body:has(.pend){background:radial-gradient(900px 420px at 8% -12%
 .bkn[data-s="ok"]{color:#2F6A16;font-weight:600}.bkn[data-s="wait"]{color:var(--ink3)}.bkn[data-s="no"]{color:var(--warn)}
 .pub .bkn[data-s="ok"]{color:#BFEFA0}.pub .bkn[data-s="no"]{color:#F3C58B}
 .input[readonly]{cursor:default;opacity:.92}
+
+/* apply form: the member sign-up's parts */
+.eyeb{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--or2);margin:0 0 6px}
+.pub .eyeb{color:#F3C58B}
+.rbn{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--gx);border:1px solid var(--line);font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.rbn svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--g3)}.rbn b{color:var(--ink)}
+.coopb{background:#F4F9EE;border:1px solid #DDEBCD;border-radius:14px;padding:12px 14px}
+.coopb .check{font-size:14.5px;color:var(--ink);cursor:pointer}.coopb .check input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:#2F6A16}
+.coopb .lnk{padding:0;background:none;border:0;font:inherit;font-weight:700;color:#2B5A12;text-decoration:underline;cursor:pointer}
+.cb-sm{margin:6px 0 0 30px;font-size:13px;line-height:1.45;color:var(--ink3)}
+.cb-hint{margin:6px 0 0 30px;font-size:13px;color:#8A5A00}.cb-hint.ok{color:#2B5A12;font-weight:600}
+.pub .rbn{background:rgba(0,0,0,.24);border-color:rgba(255,255,255,.09);color:var(--ink2)}.pub .rbn svg{color:#BFEFA0}
+.pub .coopb{background:rgba(0,0,0,.24);border-color:rgba(243,197,139,.28)}
+.pub .coopb .lnk{color:#F3C58B}.pub .cb-hint{color:#F3C58B}.pub .cb-hint.ok{color:#BFEFA0}
+.pub .coopb .check input{accent-color:#EC7C27}
 </style>
 <script>/* tafiki.com/cme/eyiolawi.g is a CME's personal link: send the visitor to the member website with that CME's code */
 (function(){try{if(!/\/cme\//i.test(location.pathname))return;var seg=decodeURIComponent(location.pathname.replace(/^.*\/cme\/?/i,'').replace(/\/+$/,''));if(!seg||/^index\.html?$/i.test(seg)||/[\/]/.test(seg))return;var code=seg.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(code.length<3)return;document.documentElement.style.visibility='hidden';location.replace(location.origin+'/?m='+code);}catch(e){}})();</script>
@@ -618,6 +633,8 @@ const LOGO_LIGHT='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVAAAABgCAYAAABL
 const API_BASE=((document.querySelector('meta[name="tafiki-api"]')||{}).content||'').replace(/\/$/,'');
 const LIVE=!!API_BASE;
 const $=s=>document.querySelector(s);
+/* a CME's code is shown as SURNAME.INITIAL (EYIOLAWI.G); links and the server use the same letters without the dot */
+const CD=c=>{c=String(c||'');const m=/^([A-Z]+?)([A-Z])(\d*)$/.exec(c);return m&&!/^MK[A-Z0-9]{6}$/.test(c)?m[1]+'.'+m[2]+m[3]:c;};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=n=>'₦'+Math.round(Number(n)||0).toLocaleString('en-NG');
 const NU=n=>{n=Number(n)||0;return (n%1?n.toFixed(1):n)+' unit'+(n>0&&n<=1?'':'s');};
@@ -705,28 +722,33 @@ function pForgot(){return pubShell(`<div class="authc"><h2>Reset your password</
 function pReset(){return pubShell(`<div class="authc"><h2>Choose a new password</h2><p class="sub">At least 8 characters, with letters and a number.</p>
  <form class="stack" data-f="reset">${ST.err?`<div class="err">${esc(ST.err)}</div>`:''}<div class="field"><label for="rs-1">New password</label><input class="input" id="rs-1" type="password" autocomplete="new-password" required></div>
  <div class="field"><label for="rs-2">Confirm new password</label><input class="input" id="rs-2" type="password" autocomplete="new-password" required></div><button class="btn pri">Save password</button></form></div>`);}
-function pApply(){const s=ST.reg.step,d=ST.reg.d,v=k=>esc(d[k]||'');
- const bar=`<div class="steps" aria-label="Step ${s} of 3">${[1,2,3].map(i=>`<span class="${i<=s?'on':''}"></span>`).join('')}</div>`;
+function pApply(){const s=ST.reg.step,d=ST.reg.d,v=k=>esc(d[k]||''),read=!!ST.reg.read;
+ /* the same four steps as joining as a member on tafiki.com: account, about, bank account, verify and agree */
+ const bar=`<div class="steps" aria-label="Step ${s} of 4">${[1,2,3,4].map(i=>`<span class="${i<=s?'on':''}"></span>`).join('')}</div>`;
+ const eb=`<span class="eyeb">Step ${s} of 4</span>`,nav=(t,x='')=>`<div style="display:flex;gap:10px"><button type="button" class="btn lt" data-a="back">Back</button><button class="btn pri" style="flex:1" ${x}>${t}</button></div>`;
  let body='';
- if(s===1)body=`<h2>Become a Company Marketing Executive</h2><p class="sub">Step 1 of 3 · About you</p>
+ if(s===1)body=`${eb}<h2>Create your account</h2><p class="sub">Apply to become a Company Marketing Executive.</p>
   <div class="row2"><div class="field"><label for="a-f">First name</label><input class="input" id="a-f" value="${v('firstName')}" autocomplete="given-name" required></div><div class="field"><label for="a-l">Last name</label><input class="input" id="a-l" value="${v('lastName')}" autocomplete="family-name" required></div></div>
   <div class="field"><label for="a-e">Email</label><input class="input" id="a-e" type="email" value="${v('email')}" autocomplete="email" required></div>
-  <div class="field"><label for="a-p">Phone (WhatsApp)</label><input class="input" id="a-p" type="tel" value="${v('phone')}" autocomplete="tel" required></div>
+  <div class="field"><label for="a-p">Phone (WhatsApp)</label><input class="input" id="a-p" type="tel" value="${v('phone')}" placeholder="+234" autocomplete="tel" required></div>
+  <button class="btn pri">Continue</button>`;
+ if(s===2)body=`${eb}<h2>How will you sell?</h2><p class="sub">Tell us where you are and who you will introduce to FOODCORE.</p>
   <div class="row2"><div class="field"><label for="a-c">City</label><input class="input" id="a-c" value="${v('city')}"></div><div class="field"><label for="a-s">State</label><input class="input" id="a-s" value="${v('state')}"></div></div>
   <div class="field"><label for="a-h">How will you find buyers?</label><textarea class="input" id="a-h" placeholder="For example: my church, office colleagues, market associations, WhatsApp groups">${v('how')}</textarea></div>
-  <button class="btn pri">Continue</button>`;
- if(s===2)body=`<h2>Payment details</h2><p class="sub">Step 2 of 3 · Where we pay your commission</p>
+  ${nav('Continue')}`;
+ if(s===3)body=`${eb}<h2>Add your bank account</h2><p class="sub">Your commission is paid to this account when you request a payout. The account name must match your name.</p>
+  <div class="rbn">${ic('wallet')}<span><b>Enter your bank account to receive your commission.</b> Payouts are sent only to this account.</span></div>
   <div class="field"><label for="a-bn">Bank</label>${bankSelect('a-bn',d.bankName)}</div>
-  <div class="row2"><div class="field"><label for="a-ba">Account number</label><input class="input" id="a-ba" inputmode="numeric" maxlength="10" value="${v('bankAccount')}"></div><div class="field"><label for="a-bm">Account name</label><input class="input" id="a-bm" value="${v('bankAccountName')}"></div></div>
+  <div class="field"><label for="a-ba">Account number</label><input class="input" id="a-ba" inputmode="numeric" maxlength="10" placeholder="10-digit NUBAN" value="${v('bankAccount')}"></div>
+  <div class="field"><label for="a-bm">Account name</label><input class="input" id="a-bm" value="${v('bankAccountName')}"></div>
   <p class="hint" style="margin:-4px 0 0">You can add these later from your profile. They are needed before your first payout.</p>
+  ${nav('Continue')}`;
+ if(s===4)body=`${eb}<h2>Verify your identity</h2><p class="sub">We check every Company Marketing Executive before commission is paid. Right after you apply, you verify with Smile ID. Most checks finish in under a minute.</p>
+  <div class="field"><label for="a-pw">Create a password</label><input class="input" id="a-pw" type="password" autocomplete="new-password" required value="${esc(ST.reg.pw||'')}"><span class="hint">At least 8 characters, with letters and a number.</span></div>
   <div class="field"><span style="font-size:14px;font-weight:600;color:var(--ink2)">Passport photograph</span><div class="photo"><div class="ph">${ST.reg.photo?`<img src="${ST.reg.photo}" alt="Your photograph">`:'No photo'}</div><div><label class="btn lt sm" for="a-ph">${ic('cam')}Choose photo</label><input class="sr" id="a-ph" type="file" accept="image/*" data-photo="reg"><p class="hint" style="margin:6px 0 0">A clear photo of your face helps us verify you.</p></div></div></div>
-  <div style="display:flex;gap:10px"><button type="button" class="btn lt" data-a="back">Back</button><button class="btn pri" style="flex:1">Continue</button></div>`;
- if(s===3)body=`<h2>Secure your account</h2><p class="sub">Step 3 of 3 · Password and terms</p>
-  <div class="field"><label for="a-pw">Password</label><input class="input" id="a-pw" type="password" autocomplete="new-password" required value="${esc(ST.reg.pw||'')}"><span class="hint">At least 8 characters, with letters and a number.</span></div>
-  <div><label style="font-weight:600;font-size:14px;color:var(--ink)">Terms and Conditions</label><div class="tcbox" id="tc-box" tabindex="0" data-tc="1">${cmeTerms()}</div>
-  <div class="hint" id="tc-hint" style="margin-top:8px">${ST.reg.read?'Thank you. You have read the terms.':'Scroll to the end of the terms to continue.'}</div></div>
-  <label class="check"><input type="checkbox" id="a-ok" ${ST.reg.read?'':'disabled'}><span>I have read and I agree to the Company Marketing Executive Terms and Conditions, and I will represent FOODCORE honestly.</span></label>
-  <div style="display:flex;gap:10px"><button type="button" class="btn lt" data-a="back">Back</button><button class="btn pri" style="flex:1" ${ST.busy?'disabled':''}>Submit application</button></div>`;
+  <div class="coopb"><label class="check"><input type="checkbox" id="a-ok" ${read?'':'disabled aria-describedby="tc-hint"'} ${read&&ST.reg.ok?'checked':''}><span><b>I agree with the <button type="button" class="lnk" data-a="regTerms">Terms and Conditions</button></b></span></label>
+  <p class="cb-sm">These are the Company Marketing Executive terms with FOODCORE. Agreeing also confirms that the details above are mine and that I will represent FOODCORE honestly.</p><p id="tc-hint" class="cb-hint ${read?'ok':''}">${read?'Terms read. You can now tick the box.':'Open and scroll to the end of the Terms and Conditions before you can agree.'}</p></div>
+  ${nav('Create account',`id="a-go" ${read&&ST.reg.ok&&!ST.busy?'':'disabled'}`)}`;
  return pubShell(`<div class="authc"><div class="tabs" role="tablist"><a href="#apply" class="on" role="tab" aria-selected="true">Apply</a><a href="#signin" role="tab">Sign in</a></div>${bar}<form class="stack" data-f="apply">${ST.err?`<div class="err">${esc(ST.err)}</div>`:''}${body}</form></div>`);}
 
 const BANKS=['Access Bank','Citibank Nigeria','Ecobank Nigeria','FCMB','Fidelity Bank','First Bank of Nigeria','Globus Bank','GTBank','Jaiz Bank','Keystone Bank','Kuda Microfinance Bank','Lotus Bank','Moniepoint Microfinance Bank','OPay','PalmPay','Parallex Bank','Polaris Bank','PremiumTrust Bank','Providus Bank','Stanbic IBTC Bank','Standard Chartered Bank','Sterling Bank','SunTrust Bank','TAJBank','Titan Trust Bank','Union Bank of Nigeria','United Bank for Africa (UBA)','Unity Bank','VFD Microfinance Bank','Wema Bank','Zenith Bank'];
@@ -738,7 +760,7 @@ function bankSelect(id,cur){cur=String(cur||'');const known=BANKS.includes(cur);
    If it cannot be confirmed (bank not covered, number not found, service busy) the person types the name as before. */
 const BK={t:0,key:'',memo:{}};
 function bankFill(px){const bn=$('#'+px+'-bn'),ba=$('#'+px+'-ba'),bm=$('#'+px+'-bm');if(!bn||!ba||!bm)return;
- let note=$('#'+px+'-bk');if(!note){note=document.createElement('p');note.id=px+'-bk';note.className='hint bkn';note.setAttribute('aria-live','polite');bm.closest('.row2').after(note);}
+ let note=$('#'+px+'-bk');if(!note){note=document.createElement('p');note.id=px+'-bk';note.className='hint bkn';note.setAttribute('aria-live','polite');(bm.closest('.row2')||bm.closest('.field')).after(note);}
  const bank=bn.value,acct=ba.value.replace(/\D/g,''),say=(t,c)=>{note.textContent=t;note.dataset.s=c||'';note.hidden=!t;};
  const free=()=>{if(bm.readOnly){bm.readOnly=false;bm.value='';}};
  clearTimeout(BK.t);
@@ -753,7 +775,7 @@ function bankFill(px){const bn=$('#'+px+'-bn'),ba=$('#'+px+'-ba'),bm=$('#'+px+'-
   catch(e){r={name:null,why:'failed'};}
   if(r&&(r.name||r.why==='notfound'))BK.memo[key]=r;done(r);},LIVE?350:600);}
 document.addEventListener('input',e=>{const m=/^(a|p)-ba$/.exec(e.target.id||'');if(m)bankFill(m[1]);});
-document.addEventListener('change',e=>{const m=/^(a|p)-bn$/.exec(e.target.id||'');if(m)bankFill(m[1]);});
+document.addEventListener('change',e=>{const m=/^(a|p)-bn$/.exec(e.target.id||'');if(m)bankFill(m[1]);if(e.target.id==='a-ok'){ST.reg.ok=e.target.checked;const g=document.getElementById('a-go');if(g)g.disabled=!e.target.checked;}});
 /* ---------- Company Marketing Executive Terms and Conditions (version below; the server records the version agreed) ---------- */
 const CME_TERMS_V='CME Terms 2.0 · December 2026';
 function cmeTerms(){const R=ST.rules||DEMO_RULES,pct=R.commissionPct,ev=R.bonusEvery,bu=NU(R.bonusUnits),minP=N(R.minPayout||0),x100=Number(R.extraAt100)||0;
@@ -824,7 +846,7 @@ function pPending(){const m=ST.D.marketer;
  <div class="pendbar"><img src="${LOGO_DARK}" alt="Tafiki" style="height:26px"><button class="btn lt sm" data-a="logout">Sign out</button></div>
  <div class="pend"><div class="card"><div class="badge">${ic('clock')}</div><h1 style="font-size:28px">Thanks, ${esc(m.name.split(' ')[0])}. Your application is under review.</h1>
  <p style="color:var(--ink3);margin:8px 0 0">A member of our team will call you on <b style="color:var(--ink)">${esc(m.phone)}</b>, then approve your account. This usually takes up to 2 working days.</p>
- <div class="tl"><div class="ok"><i>✓</i><span><b>Application received</b><small>${fd(m.createdAt)}</small></span></div><div class="now"><i>2</i><span><b>Call with the Tafiki team</b><small>We confirm your details and walk you through FOODCORE Mart Units.</small></span></div><div><i>3</i><span><b>Your link goes live</b><small>Your code <b class="num" style="color:var(--ink)">${esc(m.code)}</b> is reserved for you.</small></span></div></div>
+ <div class="tl"><div class="ok"><i>✓</i><span><b>Application received</b><small>${fd(m.createdAt)}</small></span></div><div class="now"><i>2</i><span><b>Call with the Tafiki team</b><small>We confirm your details and walk you through FOODCORE Mart Units.</small></span></div><div><i>3</i><span><b>Your link goes live</b><small>Your code <b class="num" style="color:var(--ink)">${esc(CD(m.code))}</b> is reserved for you.</small></span></div></div>
  ${idCard(m,true)}<div class="bank"><div class="ic">${ic('mail')}</div><div><b>We email you the moment you are approved.</b><div class="hint">Questions? Write to info@tafiki.com</div></div></div></div></div>`;}
 
 /* ---------- signed-in app ---------- */
@@ -832,7 +854,7 @@ const PAGES=[['overview','Overview','home'],['refer','Refer and earn','share'],[
 function shell(page,inner){const m=ST.D.marketer,t=ST.D.totals,newB=ST.D.bonuses.filter(b=>b.status==='earned').length;
  return `${LIVE?'':'<div class="demo"><b>Preview</b> · sample data. Buttons work on this preview only. <a href="#" data-a="demoPending">See the pending screen</a></div>'}<div class="app">
  <nav class="nav" aria-label="Portal"><img class="logo" src="${LOGO_DARK}" alt="Tafiki"><button type="button" class="navb" data-a="menu" aria-expanded="false" aria-controls="navl"><span class="navb-t">${esc((PAGES.find(x=>x[0]===page)||PAGES[0])[1])}</span><span class="navb-i" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">Menu</span>${newB?'<b class="navb-d" aria-hidden="true"></b>':''}</button><div class="navl" id="navl">${PAGES.map(([k,l,i])=>`<a href="#${k}" class="${page===k?'on':''}" ${page===k?'aria-current="page"':''}>${ic(i)}${l}${k==='bonuses'&&newB?`<span class="chip" style="margin-left:auto;background:var(--or);color:#fff">${newB}</span>`:''}</a>`).join('')}
- <div class="me"><div class="av">${ST.photo?`<img src="${ST.photo}" alt="">`:esc(ini(m.name))}</div><div><b>${esc(m.name)}</b><small>${esc(m.code)} · ${m.status==='active'?'Active':esc(m.status)}</small></div></div>
+ <div class="me"><div class="av">${ST.photo?`<img src="${ST.photo}" alt="">`:esc(ini(m.name))}</div><div><b>${esc(m.name)}</b><small>${esc(CD(m.code))} · ${m.status==='active'?'Active':esc(m.status)}</small></div></div>
  <button class="out" data-a="logout">${ic('out','style="width:18px;height:18px;vertical-align:-4px;margin-right:8px"')}Sign out</button></div></nav>
  <main class="main" id="main">${inner}</main></div>`;}
 const head=(h,p,act='')=>`<div class="head"><div><h1>${h}</h1>${p?`<p>${p}</p>`:''}</div>${act}</div>`;
@@ -843,7 +865,7 @@ function linkCard(){const m=ST.D.marketer;
  <div class="share"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Co-own a FOODCORE Mart with me. Buy FOODCORE Mart Units and share in the profits every 90 days. Join here: '+m.link)}">${ic('wa')}WhatsApp</a>
  <a class="btn sm" href="mailto:?subject=${encodeURIComponent('Co-own a FOODCORE Mart')}&body=${encodeURIComponent('Hello,\n\nYou can co-own a FOODCORE Mart by buying FOODCORE Mart Units on Tafiki. Join through my link:\n'+m.link+'\n\nThank you.')}">${ic('mail')}Email</a>
  <button class="btn sm" data-a="qr">${ic('qr')}QR code</button></div></div>
- <div class="codeb"><small>YOUR CODE</small><b>${esc(m.code)}</b></div></section>`;}
+ <div class="codeb"><small>YOUR CODE</small><b>${esc(CD(m.code))}</b></div></section>`;}
 function kpis(){const t=ST.D.totals;
  return `<div class="kpis"><div class="card kpi"><span class="k"><i>${ic('trend')}</i>Units sold</span><span class="v">${t.units}</span><span class="s">by ${t.buyers} buyer${t.buyers===1?'':'s'}</span></div>
  <div class="card kpi"><span class="k"><i>${ic('coins')}</i>Commission earned</span><span class="v">${N(t.commission)}</span><span class="s">${ST.D.rules.commissionPct}% of unit capital</span></div>
@@ -892,7 +914,7 @@ function pRefer(){const D=ST.D,m=D.marketer,t=D.totals,R=D.rules,L=D.members;
  <div class="rfw"><div class="rf-hero"><div class="rf-top"><span>Your CME commission</span><img src="${LOGO_LIGHT}" alt="Tafiki"></div>
   <div class="rf-big"><b>${R.commissionPct}%</b><p>of every unit your members buy, now or later, plus ${NU(R.bonusUnits)} for every ${R.bonusEvery} units sold.</p></div>
   <div class="rf-link"><div class="rf-lt"><small>Your referral link</small><b>${esc(m.link.replace(/^https?:\/\//,''))}</b></div><button class="rf-cp" data-a="copy" aria-label="Copy your referral link">${ic('copy')}<span>Copy</span></button></div>
-  <div class="rf-acts"><span class="rf-btns"><button class="rf-btn" data-a="share">${ic('share')}Share link</button><a class="rf-btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareTxt)}">${ic('wa')}WhatsApp</a><button class="rf-btn" data-a="qr">${ic('qr')}QR code</button></span><span class="rf-code">Code <b>${esc(m.code)}</b></span></div></div>
+  <div class="rf-acts"><span class="rf-btns"><button class="rf-btn" data-a="share">${ic('share')}Share link</button><a class="rf-btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareTxt)}">${ic('wa')}WhatsApp</a><button class="rf-btn" data-a="qr">${ic('qr')}QR code</button></span><span class="rf-code">Code <b>${esc(CD(m.code))}</b></span></div></div>
  <div class="rf-stats"><div><span>Total earned</span><b class="num">${N(t.commission)}</b><small>${t.buyers} of ${t.members} members bought</small></div><div><span>${ic('gift')}Bonus units</span><b class="num">${NU(t.bonusUnits)}</b><small>${t.toNext} units to the next</small></div><div><span>Available</span><b class="num">${N(t.available)}</b><small>Ready to pay out</small></div></div>
  <h2 class="rf-h">How it works</h2>
  <div class="rf-how"><div><i>1</i><b>Share your link</b><span>People create their Tafiki account through it and are tied to you for good.</span></div><div><i>2</i><b>They buy units</b><span>Every confirmed purchase earns you ${R.commissionPct}% of the unit capital, not just the first one.</span></div><div><i>3</i><b>Bonuses and payout</b><span>Every ${R.bonusEvery} units sold adds ${NU(R.bonusUnits)}. Request your commission to your bank at any time.</span></div></div>
@@ -970,7 +992,7 @@ function pProfile(){const m=ST.D.marketer;
  <div class="field"><label for="pw-c">Current password</label><input class="input" id="pw-c" type="password" autocomplete="current-password"></div>
  <div class="field"><label for="pw-n">New password</label><input class="input" id="pw-n" type="password" autocomplete="new-password"></div>
  <button class="btn lt">Update password</button>
- <div class="bank" style="margin-top:8px"><div class="ic">${ic('lock')}</div><div><b>CME code ${esc(m.code)}</b><div class="hint">Joined ${fd(m.createdAt)}. Questions: info@tafiki.com</div></div></div></form></section></div></div>`);}
+ <div class="bank" style="margin-top:8px"><div class="ic">${ic('lock')}</div><div><b>CME code ${esc(CD(m.code))}</b><div class="hint">Joined ${fd(m.createdAt)}. Questions: info@tafiki.com</div></div></div></form></section></div></div>`);}
 
 function render(){const r=route().split('?')[0];
  let h;
@@ -989,9 +1011,10 @@ const F={
  forgot:()=>act(async()=>{if(LIVE)await api('/api/marketers/auth/password/forgot',{method:'POST',body:{email:val('fg-e')}});ST.errOk=true;throw new Error('If that email has a CME account, a reset link is on its way.');}),
  reset:()=>act(async()=>{if(val('rs-1')!==val('rs-2'))throw new Error('The passwords do not match.');const t=(route().split('token=')[1]||'').split('&')[0];if(LIVE)await api('/api/marketers/auth/password/reset',{method:'POST',body:{token:t,password:val('rs-1')}});location.hash='#signin';},'Password saved. You can sign in now.'),
  apply:()=>act(async()=>{const d=ST.reg.d,s=ST.reg.step;
-  if(s===1){Object.assign(d,{firstName:val('a-f'),lastName:val('a-l'),email:val('a-e'),phone:val('a-p'),city:val('a-c'),state:val('a-s'),how:val('a-h')});if(!d.firstName||!d.lastName)throw new Error('Enter your first and last name.');if(!/^\S+@\S+\.\S+$/.test(d.email))throw new Error('Enter a valid email address.');if(d.phone.replace(/\D/g,'').length<10)throw new Error('Enter a valid phone number.');ST.reg.step=2;return;}
-  if(s===2){Object.assign(d,{bankName:val('a-bn'),bankAccount:val('a-ba'),bankAccountName:val('a-bm')});if(d.bankAccount&&!/^\d{10}$/.test(d.bankAccount))throw new Error('Enter the 10-digit account number, or leave the bank details empty for now.');ST.reg.step=3;return;}
-  const pw=val('a-pw');if(pw.length<8||!/\d/.test(pw)||!/[A-Za-z]/.test(pw))throw new Error('Choose a password of at least 8 characters with letters and a number.');if(!ST.reg.read)throw new Error('Read the Terms and Conditions to the end first.');if(!document.getElementById('a-ok').checked)throw new Error('Tick the box to agree to the Terms and Conditions.');
+  if(s===1){Object.assign(d,{firstName:val('a-f'),lastName:val('a-l'),email:val('a-e'),phone:val('a-p')});if(!d.firstName||!d.lastName)throw new Error('Enter your first and last name.');if(!/^\S+@\S+\.\S+$/.test(d.email))throw new Error('Enter a valid email address.');if(d.phone.replace(/\D/g,'').length<10)throw new Error('Enter a valid phone number.');ST.reg.step=2;return;}
+  if(s===2){Object.assign(d,{city:val('a-c'),state:val('a-s'),how:val('a-h')});ST.reg.step=3;return;}
+  if(s===3){Object.assign(d,{bankName:val('a-bn'),bankAccount:val('a-ba'),bankAccountName:val('a-bm')});if(d.bankName==='__other')d.bankName='';if(d.bankAccount&&!/^\d{10}$/.test(d.bankAccount))throw new Error('Enter the 10-digit account number, or leave the bank details empty for now.');if(d.bankAccount&&(!d.bankName||d.bankAccountName.length<3))throw new Error('Choose your bank and enter the account name, or leave the bank details empty for now.');ST.reg.step=4;return;}
+  const pw=val('a-pw');if(pw.length<8||!/\d/.test(pw)||!/[A-Za-z]/.test(pw))throw new Error('Choose a password of at least 8 characters with letters and a number.');if(!ST.reg.read)throw new Error('Open the Terms and Conditions and read them to the end first.');if(!document.getElementById('a-ok').checked)throw new Error('Tick the box to agree to the Terms and Conditions.');
   const body={firstName:d.firstName,lastName:d.lastName,email:d.email,phone:d.phone,city:d.city||undefined,state:d.state||undefined,how:d.how||undefined,password:pw,agreeTerms:true,photo:ST.reg.photo||undefined};
   if(d.bankName&&d.bankAccount&&d.bankAccountName)body.bank={name:d.bankName,account:d.bankAccount,accountName:d.bankAccountName};
   if(LIVE)setD(await api('/api/marketers/auth/register',{method:'POST',body}));else{const x=demoData('pending');x.marketer.name=d.firstName+' '+d.lastName;x.marketer.phone=d.phone;x.marketer.createdAt=new Date().toISOString();setD(x);}
@@ -1024,8 +1047,10 @@ const A={
  demoApprove:()=>{ST.D.marketer.status='active';location.hash='#overview';render();},
  demoPending:()=>{ST.D.marketer.status='pending';render();},
  menu:()=>{const n=document.querySelector('.nav'),b=n&&n.querySelector('.navb');if(!n)return;const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');},
+ regTerms:()=>{const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Terms and Conditions" style="max-width:640px;text-align:left;padding:20px"><h3 style="font-size:19px;margin:0 0 2px">Terms and Conditions</h3><p class="hint" style="margin:0 0 12px">Company Marketing Executive terms. Scroll to the end to agree.</p><div class="tcbox" style="max-height:58vh" tabindex="0" data-tc="1">${cmeTerms()}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn lt sm" data-a="qrclose">Close</button><button class="btn dk sm" id="tc-agree" data-a="regAgree" ${ST.reg.read?'':'disabled'}>I agree</button></div></div>`;document.body.appendChild(d);const b=d.querySelector('.tcbox');if(b)b.focus();},
+ regAgree:()=>{ST.reg.read=true;ST.reg.ok=true;const m=document.querySelector('.modal');if(m)m.remove();const c=document.getElementById('a-ok'),g=document.getElementById('a-go'),h=document.getElementById('tc-hint');if(c){c.disabled=false;c.checked=true;}if(g)g.disabled=false;if(h){h.textContent='Terms read and agreed.';h.className='cb-hint ok';}},
  terms:()=>{const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Terms and Conditions" style="max-width:640px;text-align:left;padding:20px"><div class="tcbox" style="max-height:66vh">${cmeTerms()}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn lt sm" data-a="termsPrint">Print or save as PDF</button><button class="btn dk sm" data-a="qrclose">Close</button></div></div>`;document.body.appendChild(d);},
- termsPrint:()=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to print the terms.');const m=ST.D&&ST.D.marketer;w.document.write('<!doctype html><title>Company Marketing Executive Terms and Conditions</title><style>body{font:15px/1.6 Georgia,serif;max-width:760px;margin:32px auto;padding:0 20px;color:#111}h3{font-size:22px}h4{margin:22px 0 6px}p{margin:6px 0}.tcv,.tcend{color:#555}</style>'+cmeTerms()+(m?'<p style="margin-top:28px;border-top:1px solid #ccc;padding-top:12px">Agreed by <i>'+esc(m.name)+'</i> ('+esc(m.code)+')'+(m.agreedAt?' on '+fd(m.agreedAt):'')+'.</p>':''));w.document.close();w.focus();setTimeout(()=>w.print(),300);},
+ termsPrint:()=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to print the terms.');const m=ST.D&&ST.D.marketer;w.document.write('<!doctype html><title>Company Marketing Executive Terms and Conditions</title><style>body{font:15px/1.6 Georgia,serif;max-width:760px;margin:32px auto;padding:0 20px;color:#111}h3{font-size:22px}h4{margin:22px 0 6px}p{margin:6px 0}.tcv,.tcend{color:#555}</style>'+cmeTerms()+(m?'<p style="margin-top:28px;border-top:1px solid #ccc;padding-top:12px">Agreed by <i>'+esc(m.name)+'</i> ('+esc(CD(m.code))+')'+(m.agreedAt?' on '+fd(m.agreedAt):'')+'.</p>':''));w.document.close();w.focus();setTimeout(()=>w.print(),300);},
  kyc:()=>act(async()=>{if(LIVE){const r=await api('/api/marketers/me/kyc/start',{method:'POST',body:{}});if(r.v3)kycCam(r);else kycFrame(r.link);}else ST.D.marketer.idCheck='verified';},LIVE?'':'Identity verified (preview).'),
 };
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;e.preventDefault();const f=A[a.dataset.a];if(f)f(a);});
@@ -1033,7 +1058,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
 document.addEventListener('input',e=>{if(e.target.id==='a-pw'){ST.reg.pw=e.target.value;return;}if(e.target.dataset.in==='mq'){ST.mq=e.target.value;mApply();return;}if(e.target.dataset.in==='heroU'){ST.heroU=+e.target.value;const R=ST.rules,u=ST.heroU,c=u*R.unitPrice*R.commissionPct/100,b=Math.floor(u/R.bonusEvery)*R.bonusUnits+Math.floor(u/100)*(R.extraAt100||0);
  $('#hu-l').textContent=u+' units sold';$('#hu-c').textContent=N(c);$('#hu-b').textContent=b?NU(b):'—';$('#hu-t').textContent=N(c+b*R.unitPrice);}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.bank&&t.value==='__other'){const i=document.createElement('input');i.className='input';i.id=t.id;i.placeholder="Type your bank's name";i.autocomplete='off';t.replaceWith(i);i.focus();return;}if(!t.dataset.photo||!t.files[0])return;try{const d=await photoFrom(t.files[0]);if(t.dataset.photo==='reg'){ST.reg.photo=d;render();}else{if(LIVE)setD(await api('/api/marketers/me',{method:'PATCH',body:{photo:d}}));ST.photo=d;render();toast('Photo updated.');}}catch(x){toast(x.message);}});
-document.addEventListener('scroll',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tc||ST.reg.read)return;if(t.scrollTop+t.clientHeight>=t.scrollHeight-24){ST.reg.read=true;const c=document.getElementById('a-ok');if(c)c.disabled=false;const h=document.getElementById('tc-hint');if(h)h.textContent='Thank you. You have read the terms. Tick the box to agree.';}},true);
+document.addEventListener('scroll',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tc||ST.reg.read)return;if(t.scrollTop+t.clientHeight>=t.scrollHeight-24){ST.reg.read=true;const c=document.getElementById('a-ok');if(c)c.disabled=false;const g=document.getElementById('tc-agree');if(g)g.disabled=false;const h=document.getElementById('tc-hint');if(h){h.textContent='Terms read. You can now tick the box.';h.className='cb-hint ok';}}},true);
 /* the phone menu closes on a tap outside it, on Escape, and when a page is chosen */
 const menuShut=()=>{const n=document.querySelector('.nav.open');if(n){n.classList.remove('open');const b=n.querySelector('.navb');b&&b.setAttribute('aria-expanded','false');}};
 document.addEventListener('click',e=>{if(!e.target.closest('.nav'))menuShut();else if(e.target.closest('.navl a'))menuShut();});

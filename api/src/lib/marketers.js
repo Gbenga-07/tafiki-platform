@@ -24,6 +24,8 @@ const siteUrl = () => String(config.appUrl || 'https://tafiki.com').replace(/\/+
 // A CME's link reads tafiki.com/cme/eyiolawi.g: last name, a dot, the first initial (and a number if the code has one).
 // The CME page at that address sends the visitor to the member website's own link reader (/?m=CODE), unchanged.
 const slugFor = (code) => { const m = /^([A-Z]+?)([A-Z])(\d*)$/.exec(String(code || '')); return (m && !/^MK[A-Z0-9]{6}$/.test(code) ? `${m[1]}.${m[2]}${m[3]}` : String(code || '')).toLowerCase(); };
+// how a code is written for people: SURNAME.INITIAL (EYIOLAWI.G). Links and lookups use the same letters without the dot.
+const codeLabel = (code) => slugFor(code).toUpperCase();
 const linkFor = (code) => `${siteUrl()}/cme/${slugFor(code)}`;
 const cleanCode = (c) => String(c || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 const shortName = (name) => { const p = String(name || '').trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0] || 'Member'; };
@@ -238,7 +240,7 @@ async function requestPayout(m) {
   });
   await activity.log({ type: 'marketer', id: m.id }, 'marketer.payout_requested', { type: 'marketer', id: m.id }, { payout: id, amount });
   await require('./alerts').send('purchases', { ref: m.code, subject: `CME payout requested: ${m.name} · ${K.N(amount)}`, title: 'A CME asked for a payout',
-    lead: `**${m.name}** (${m.code}) has asked for their commission of **${K.N(amount)}**.`, next: ['Pay it to their bank account, then mark it paid in Console > Marketers.'] });
+    lead: `**${m.name}** (${codeLabel(m.code)}) has asked for their commission of **${K.N(amount)}**.`, next: ['Pay it to their bank account, then mark it paid in Console > Marketers.'] });
   return db('marketer_payouts').where({ id }).first();
 }
 
@@ -257,7 +259,7 @@ async function decide(id, action, admin, note) {
   const fresh = await db('marketers').where({ id }).first();
   if (action === 'approve') await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'You are now a Tafiki Company Marketing Executive', title: 'Welcome to the Tafiki marketing team',
     lead: 'Your application has been approved. Your personal link is ready to share.',
-    blocks: [{ type: 'link', title: 'Your CME link', label: linkFor(m.code), url: linkFor(m.code), sub: `Code ${m.code}` }],
+    blocks: [{ type: 'link', title: 'Your CME link', label: linkFor(m.code), url: linkFor(m.code), sub: `Code ${codeLabel(m.code)}` }],
     next: ['Share your link with people who want to co-own a FOODCORE Mart.', 'Everyone who joins through it is tied to you, and every unit they buy earns you commission.', 'Track your sales, bonuses and payouts in your portal.'],
     cta: { label: 'Open my portal', url: portalUrl() } });
   if (action === 'reject') await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'Your Company Marketing Executive application', title: 'About your application',
@@ -318,4 +320,4 @@ async function forMember(userId) {
   return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code, verified: m.kyc_status === 'verified' } : null;
 }
 
-module.exports = { rules, newCode, slugFor, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
+module.exports = { rules, newCode, slugFor, codeLabel, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };

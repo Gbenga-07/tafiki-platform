@@ -204,7 +204,7 @@ async function marketerResult(chk, body) {
   await activity.log({ type: 'system' }, ok ? 'marketer.kyc_verified' : 'marketer.kyc_review', { type: 'marketer', id: m.id }, { provider: 'Smile ID', code });
   const M = require('./marketers');
   if (ok) await sendEmail({ to: m.email, name: m.name.split(' ')[0], category: 'account', team: 'Tafiki Marketing', ref: m.code, subject: 'Your identity is verified', title: 'Your identity is verified',
-    lead: 'Smile ID has confirmed your identity. Thank you.', blocks: [{ type: 'kv', title: 'Identity check', rows: [['Name', m.name], ['CME code', m.code], ['Checked by', 'Smile ID'], ['Result', 'Verified']] }],
+    lead: 'Smile ID has confirmed your identity. Thank you.', blocks: [{ type: 'kv', title: 'Identity check', rows: [['Name', m.name], ['CME code', M.codeLabel(m.code)], ['Checked by', 'Smile ID'], ['Result', 'Verified']] }],
     next: [m.status === 'active' ? 'Nothing more is needed. Keep sharing your link.' : 'Our team completes the review of your application and emails you once you are approved.'], cta: { label: 'Open my portal', url: M.portalUrl() } });
   return db('marketer_kyc_checks').where({ id: chk.id }).first();
 }
