@@ -89,7 +89,7 @@ r.post('/auth/login', async (req, res) => {
   const ok = m && (await pw.verify(password, m.password_hash));
   if (!ok || !['active', 'pending'].includes(m.status)) {
     await lockout.fail(key); await lockout.event('marketer', email || '(blank)', false, !ok ? 'Wrong email or password' : 'CME ' + m.status, req.ip);
-    throw new HttpError(401, m && ok ? (m.status === 'rejected' ? 'This application was not approved. Write to info@tafiki.com.' : 'This CME account is suspended. Write to info@tafiki.com.') : 'The email or password is not correct.');
+    throw new HttpError(401, m && ok ? (m.status === 'rejected' ? 'This application was not approved. Write to info@tafiki.com.' : m.status === 'closed' ? 'This CME account is closed. Write to info@tafiki.com to reopen it.' : 'This CME account is suspended. Write to info@tafiki.com.') : 'The email or password is not correct.');
   }
   if (!m.email_verified) { await lockout.event('marketer', email, false, 'Email not confirmed', req.ip); throw new HttpError(403, 'Please confirm your email first. Tap the link we sent you to sign in.', { code: 'email_unconfirmed', email: m.email }); }
   await lockout.clear(key); await lockout.event('marketer', email, true, 'Password', req.ip);
@@ -132,6 +132,11 @@ const Profile = z.object({ phone: z.string().trim().min(7).max(40).optional(), c
 // The name on a bank account, from Smile ID, so the form can fill it in (public: the apply form uses it; limited in app.js)
 r.post('/bank/resolve', async (req, res) => {
   const b = req.body || {}; res.json(await require('../lib/banklookup').resolve(b.bank, b.account));
+});
+// Close my CME account: password required (see closeOwn)
+r.post('/me/close', requireMarketer, async (req, res) => {
+  const b = req.body || {}; if (!(await pw.verify(b.password, req.marketer.password_hash))) throw bad('Your password is not correct.');
+  const out = await M.closeOwn(req.marketer, b.reason); await endSession(req, res, 'marketer'); res.json(out);
 });
 r.post('/me/bank/code', requireMarketer, async (req, res) => {
   const m = req.marketer; const { value } = await codes.issue('mk_bank_change', 'marketer', m.id, { minutes: 10 });

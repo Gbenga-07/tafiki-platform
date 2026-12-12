@@ -168,6 +168,14 @@ test('the console opens one CME in full: details, bank, terms and every member w
   assert.equal((await ms.get('/api/admin/marketers/nope')).status, 404);
   assert.equal((await agent(app).get('/api/admin/marketers/' + mkId)).status, 401);
 });
+test('the welcome call: the team marks it done and the CME and their members see it', async () => {
+  assert.equal((await mk.get('/api/marketers/me')).body.marketer.calledAt, null);
+  assert.equal((await fin.post('/api/admin/marketers/' + mkId + '/call-done')).status, 403);
+  const r = await ms.post('/api/admin/marketers/' + mkId + '/call-done'); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.ok(r.body.marketer.calledAt);
+  const again = await ms.post('/api/admin/marketers/' + mkId + '/call-done'); assert.equal(String(again.body.marketer.calledAt), String(r.body.marketer.calledAt), 'marked once');
+  assert.ok((await mk.get('/api/marketers/me')).body.marketer.calledAt);
+  assert.equal((await ms.post('/api/admin/marketers/nope/call-done')).status, 404);
+});
 test('a suspended CME cannot sign in and their link stops tying new members, but earnings continue and unlock when the suspension is lifted', async () => {
   assert.equal((await ms.post('/api/admin/marketers/' + mkId + '/suspend').send({ note: 'Review' })).status, 200);
   assert.equal((await mk.get('/api/marketers/me')).status, 401);
@@ -245,4 +253,24 @@ test('identity: a marketer takes the same Smile ID check (NIN and selfie); a pas
     { const me = (await d4.get('/api/marketers/me')).body.marketer; assert.equal(me.idCheck, 'verified'); assert.equal(me.status, 'pending'); } delete process.env.CME_AUTO_APPROVE;
     process.env.IDENTITY_CHECKS = 'off'; assert.equal((await c.post('/api/marketers/me/kyc/start').send({})).status, 503);
   } finally { keys.forEach((k) => { if (old[k] === undefined) delete process.env[k]; else process.env[k] = old[k]; }); kyc.setLinkImpl(null); }
+});
+
+test('a CME can close their own account: password needed, the link stops, the balance becomes a final payout, the team can reopen it', async () => {
+  const ms2 = ms;
+  const a = agent(app); const r = await a.post('/api/marketers/auth/register').send({ firstName: 'Kunle', lastName: 'Close', email: 'close-cme@example.com', phone: '08036667788', password: 'Secret123', agreeTerms: true });
+  const id = r.body.marketer.id; await ms2.post('/api/admin/marketers/' + id + '/approve'); assert.equal((await agent(app).get('/api/marketers/check?code=' + r.body.marketer.code)).body.valid, true);
+  // ₦4,000 in the wallet (below the usual minimum) and no bank account yet
+  await db('marketer_commissions').insert({ id: 'cmc1', marketer_id: id, user_id: 'u-x', holding_id: 'h-x', holding_ref: 'FC-1', payment_id: 'p-x', units: 1, purchase: 133333, pct: 3, amount: 4000, status: 'earned', kind: 'commission', created_at: new Date() });
+  assert.equal((await a.post('/api/marketers/me/close').send({ password: 'wrong' })).status, 400);
+  const nb = await a.post('/api/marketers/me/close').send({ password: 'Secret123' }); assert.equal(nb.status, 400); assert.match(nb.body.error, /bank account/i);
+  await db('marketers').where({ id }).update({ bank_name: 'GTBank', bank_account: '0123456789', bank_account_name: 'Kunle Close' });
+  const c = await a.post('/api/marketers/me/close').send({ password: 'Secret123', reason: 'Moving abroad' }); assert.equal(c.status, 200, JSON.stringify(c.body)); assert.equal(c.body.finalPayout, 4000);
+  const row = await db('marketers').where({ id }).first(); assert.equal(row.status, 'closed'); assert.match(row.decision_note, /Closed by the CME: Moving abroad/);
+  assert.equal((await a.get('/api/marketers/me')).status, 401, 'signed out');
+  assert.equal((await agent(app).get('/api/marketers/check?code=' + row.code)).body.valid, false, 'the link stops');
+  const p = await db('marketer_payouts').where({ marketer_id: id }).first(); assert.equal(Number(p.amount), 4000); assert.equal(p.status, 'requested');
+  const li = await agent(app).post('/api/marketers/auth/login').send({ email: 'close-cme@example.com', password: 'Secret123' }); assert.equal(li.status, 401); assert.match(li.body.error, /closed/i);
+  assert.match((await db('emails').where({ to_email: 'close-cme@example.com' }).orderBy('created_at', 'desc').first()).subject, /account is closed/);
+  // the team reopens it
+  assert.equal((await ms2.post('/api/admin/marketers/' + id + '/reactivate')).status, 200); assert.equal((await agent(app).post('/api/marketers/auth/login').send({ email: 'close-cme@example.com', password: 'Secret123' })).status, 200);
 });

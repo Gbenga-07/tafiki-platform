@@ -147,7 +147,7 @@ const stageCounts = (members, stakes) => { const by = (id) => stakes.filter((h) 
   return { stagePaid: paid, stageSelected: selected, stageJoined: members.length - paid - selected }; };
 const viewMarketer = (m) => m && ({ id: m.id, name: m.name, email: m.email, phone: m.phone, city: m.city, state: m.state, code: m.code, status: m.status, link: linkFor(m.code),
   bank: m.bank_name ? { name: m.bank_name, accountLast4: String(m.bank_account || '').slice(-4), accountName: m.bank_account_name } : null,
-  hasPhoto: !!m.photo, idCheck: m.kyc_status || 'none', autoApprove: autoApproveOn(), termsVersion: m.terms_version || null, agreedAt: m.agreed_at || null, createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
+  hasPhoto: !!m.photo, idCheck: m.kyc_status || 'none', calledAt: m.called_at || null, autoApprove: autoApproveOn(), termsVersion: m.terms_version || null, agreedAt: m.agreed_at || null, createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
 
 // One referred member as the CME sees them, with full contact details and every stake, for follow-up.
 // stage: paid (at least one paid stake) · selected (units chosen, payment not made or not yet confirmed) · joined (no units chosen yet)
@@ -224,7 +224,7 @@ async function chooseBonus(m, id, choice) {
   await activity.log({ type: 'marketer', id: m.id }, 'marketer.bonus_chosen', { type: 'marketer', id: m.id }, { bonus: id, choice });
   return db('marketer_bonuses').where({ id }).first();
 }
-async function requestPayout(m) {
+async function requestPayout(m, opts = {}) { // opts.final: the last payout when a CME closes their account (any amount)
   if (m.status !== 'active') throw new HttpError(403, 'Your CME account is not active yet.');
   if (!m.bank_account) throw bad('Add your bank account in Profile before requesting a payout.');
   const db = getDb(); const R = await rules(); const id = uuid();
@@ -232,7 +232,7 @@ async function requestPayout(m) {
     const rows = await trx('marketer_commissions').where({ marketer_id: m.id, status: 'earned' }).select('id', 'amount');
     const total = rows.reduce((a, c) => a + Number(c.amount), 0);
     if (!(total > 0)) throw bad('There is no commission to pay out yet.');
-    if (total < R.minPayout) throw bad(`The minimum payout is ${K.N(R.minPayout)}.`);
+    if (total < R.minPayout && !opts.final) throw bad(`The minimum payout is ${K.N(R.minPayout)}.`);
     await trx('marketer_payouts').insert({ id, marketer_id: m.id, amount: total, status: 'requested', created_at: now() });
     const k = await trx('marketer_commissions').whereIn('id', rows.map((c) => c.id)).where({ status: 'earned' }).update({ status: 'requested', payout_id: id });
     if (k !== rows.length) throw new HttpError(409, 'Your balance changed. Please try again.');
@@ -249,7 +249,7 @@ async function decide(id, action, admin, note) {
   const db = getDb(); const m = await db('marketers').where({ id }).first();
   if (!m) throw new HttpError(404, 'CME not found.');
   const to = { approve: 'active', reactivate: 'active', suspend: 'suspended', reject: 'rejected' }[action];
-  const from = { approve: ['pending', 'rejected'], reactivate: ['suspended'], suspend: ['active', 'pending'], reject: ['pending'] }[action];
+  const from = { approve: ['pending', 'rejected'], reactivate: ['suspended', 'closed'], suspend: ['active', 'pending'], reject: ['pending'] }[action];
   if (!to) throw bad('Unknown action.');
   if (!from.includes(m.status)) throw bad(`This CME is ${m.status}.`);
   await db('marketers').where({ id }).update({ status: to, decided_by: admin.id, decided_at: now(), decision_note: note ? String(note).slice(0, 200) : null, updated_at: now() });
@@ -269,6 +269,28 @@ async function decide(id, action, admin, note) {
   return fresh;
 }
 
+// A CME closes their own account (clause 20: they may stop at any time). Their link stops at once and nothing is earned
+// after the end date. What they have earned up to then is still theirs: any balance goes into a final payout request for
+// Finance, whatever the amount. The team can reopen the account from the console.
+async function closeOwn(m, reason) {
+  const db = getDb(); if (!['active', 'pending'].includes(m.status)) throw bad('This account cannot be closed from here. Write to info@tafiki.com.');
+  const rows = await db('marketer_commissions').where({ marketer_id: m.id, status: 'earned' }).select('amount'); const due = rows.reduce((a, c) => a + Number(c.amount), 0);
+  if (due > 0 && !m.bank_account) throw bad(`You have ${K.N(due)} in your wallet. Add your bank account in Profile first, so we can pay it to you when you close.`);
+  let payout = null; if (due > 0 && m.status === 'active') payout = await requestPayout(m, { final: true });
+  const why = String(reason || '').trim().slice(0, 150);
+  await db('marketers').where({ id: m.id }).update({ status: 'closed', decided_by: null, decided_at: now(), decision_note: ('Closed by the CME' + (why ? ': ' + why : '')).slice(0, 200), updated_at: now() });
+  live.delete(m.code);
+  await db('sessions').where({ actor_type: 'marketer', actor_id: m.id }).whereNull('revoked_at').update({ revoked_at: now() });
+  await activity.log({ type: 'marketer', id: m.id }, 'marketer.closed', { type: 'marketer', id: m.id }, { reason: why || null, finalPayout: payout ? Number(payout.amount) : 0 });
+  const pending = await db('marketer_payouts').where({ marketer_id: m.id, status: 'requested' }).select('amount'); const owed = pending.reduce((a, p) => a + Number(p.amount), 0);
+  await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'Your Tafiki CME account is closed', title: 'Your CME account is closed',
+    lead: 'You closed your Company Marketing Executive account. Your personal link no longer works and no new commission is earned from today.',
+    blocks: owed > 0 ? [{ type: 'kv', title: 'Still to be paid to you', rows: [['Amount', K.N(owed)], ['Paid to', `${m.bank_name || ''} •••• ${String(m.bank_account || '').slice(-4)}`]] }] : [],
+    next: [owed > 0 ? 'Tafiki Finance will pay the amount above to your bank account.' : 'There is nothing left to pay out.', 'Changed your mind? Write to info@tafiki.com and we can reopen your account.'], help: false });
+  try { await require('./alerts').send('registrations', { ref: m.code, subject: `CME closed their account: ${m.name}`, title: 'A CME closed their account',
+    lead: `**${m.name}** (${codeLabel(m.code)}) closed their CME account.${why ? ' Reason given: ' + why : ''}`, next: [owed > 0 ? `Finance: ${K.N(owed)} is waiting to be paid to them in Console > CMEs.` : 'Nothing is owed to them.', 'You can reopen the account with Reactivate in Console > CMEs.'] }); } catch (e) { console.error(e); }
+  return { ok: true, finalPayout: owed };
+}
 // A pending CME whose identity Smile ID has verified is approved at once, so they can start before the welcome call.
 // CME_AUTO_APPROVE=off keeps approval with the team. A result that needs review, or a bank-account check, never approves.
 const autoApproveOn = () => !/^(off|0|false|no|manual)$/i.test((process.env.CME_AUTO_APPROVE || '').trim());
@@ -334,7 +356,7 @@ async function forMember(userId) {
   const db = getDb(); const u = await db('users').where({ id: userId }).first('marketer_id');
   if (!u || !u.marketer_id) return null;
   const m = await db('marketers').where({ id: u.marketer_id }).first();
-  return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code, verified: m.kyc_status === 'verified' } : null;
+  return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code, verified: m.kyc_status === 'verified', called: !!m.called_at } : null;
 }
 
-module.exports = { rules, newCode, slugFor, codeLabel, autoApprove, autoApproveOn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
+module.exports = { rules, newCode, slugFor, codeLabel, autoApprove, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };

@@ -52,6 +52,13 @@ r.post('/marketers/:id/verify-id', requirePerm('members'), async (req, res) => {
   await require('../lib/activity').log({ type: 'admin', id: req.admin.id }, 'marketer.kyc_verified', { type: 'marketer', id: m.id }, { provider: 'Tafiki team' });
   res.json({ marketer: M.viewMarketer(await db('marketers').where({ id: m.id }).first()) });
 });
+// The welcome call is done: the CME's verified badge turns deep green (it is light green after Smile ID alone)
+r.post('/marketers/:id/call-done', requirePerm('members'), async (req, res) => {
+  const db = require('../db').getDb(); const m = await db('marketers').where({ id: req.params.id }).first(); if (!m) return res.status(404).json({ error: 'CME not found.' });
+  if (!m.called_at) { await db('marketers').where({ id: m.id }).update({ called_at: new Date(), called_by: req.admin.id, updated_at: new Date() });
+    await require('../lib/activity').log({ type: 'admin', id: req.admin.id }, 'marketer.call_done', { type: 'marketer', id: m.id }); }
+  res.json({ marketer: M.viewMarketer(await db('marketers').where({ id: m.id }).first()) });
+});
 r.post('/marketer-payouts/:id/pay', requirePerm('payouts'), async (req, res) => res.json({ payout: await M.decidePayout(req.params.id, true, req.admin, { reference: req.body && req.body.reference }) }));
 r.post('/marketer-payouts/:id/reject', requirePerm('payouts'), async (req, res) => res.json({ payout: await M.decidePayout(req.params.id, false, req.admin, { reason: note(req) }) }));
 r.post('/marketer-bonuses/:id/fulfil', requirePerm('payouts'), async (req, res) => res.json({ bonus: await M.fulfilBonus(req.params.id, req.admin, note(req)) }));
