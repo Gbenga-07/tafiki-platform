@@ -564,6 +564,38 @@ body:has(.app),body:has(.pend){background:radial-gradient(900px 420px at 8% -12%
 .calc2 .tot,.cx-tot{color:var(--g1)}
 .nav a.on{background:linear-gradient(180deg,#E3F1D6,#D5E9C3)!important;color:var(--g1)!important}
 .nav a:not(.on):hover{background:#EEF6E6}
+
+/* ---------- member cards on My members: green, not white (Dec 2026) ---------- */
+.mrow{background:linear-gradient(160deg,#EAF4DF 0%,#F4F9EE 45%,#FFFFFF 100%)!important;border:1px solid #CFE2BC!important;box-shadow:0 1px 2px rgba(23,45,10,.05),0 12px 24px -14px rgba(29,65,7,.28)!important}
+.mrow .mtop .av{background:linear-gradient(160deg,#4F8A2A,#1B3A0C)!important;color:#EAF6DC!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 10px -4px rgba(27,58,12,.5)!important}
+.mrow .mwho b,.mrow .mtop b{color:var(--g1)}
+.mrow .mstat{background:linear-gradient(180deg,#DDEDCC,#E8F3DC)!important;border-color:#C6DCB0!important}
+.mrow .mstat>div{border-color:#C6DCB0!important}
+.mrow .mstat dt{color:#4E6B3A}
+.mrow .mstat dd{color:var(--g1)}
+.mrow .mstat dd.mcom{color:#2F6A16}
+.mrow .mnext.off,.mrow .mnext:not(.wait):not(.bad):not(.paid){background:rgba(62,122,30,.1)}
+.mrow .mst summary{color:var(--g2)}
+.mrow .mst .tw{background:#fff;border-color:#CFE2BC}
+/* the other white panels pick up the same light green */
+.card.pad:not(.track),.feed{background:linear-gradient(160deg,#F1F8E8,#FFFFFF 60%)}
+.card.pad:not(.track){border-color:#D6E6C6}
+
+/* ---------- stronger green: filter tiles, balance, bonus and Refer and earn tiles dark green; member cards fully tinted (Dec 2026) ---------- */
+.app .ftile,.app .bal .card,.app .bcard,.app .rf-stats>div,.app .rf-promo{position:relative;overflow:hidden;color:#fff!important;border:1px solid rgba(207,227,184,.32)!important;
+ background:radial-gradient(90% 120% at 0% 0%,#3C7A1C 0%,rgba(60,122,28,0) 60%),radial-gradient(80% 100% at 100% 100%,#0B1E02 0%,rgba(11,30,2,0) 60%),linear-gradient(135deg,#25520D,#173A06)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.25),0 14px 30px -12px rgba(19,45,4,.45)!important}
+.app .ftile small,.app .bal small,.app .bcard .m,.app .rf-stats span{color:#BFE59A!important}
+.app .ftile span,.app .rf-stats small,.app .bcard .hint{color:rgba(255,255,255,.72)!important}
+.app .ftile b,.app .bal b,.app .bcard .u,.app .rf-stats b{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.app .ftile.on{border-color:#F6B37A!important;box-shadow:0 0 0 2.5px #F6B37A,0 14px 30px -12px rgba(19,45,4,.45)!important}
+.app .rf-promo .rf-pt b{color:#fff!important}.app .rf-promo .rf-pt small{color:rgba(255,255,255,.72)!important}
+.app .bcard .btn.lt{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.28)!important;color:#fff!important}
+.app .bcard .chip.wait{background:rgba(246,179,122,.22);color:#FFD9B5}.app .bcard .chip.paid,.app .bcard .chip.ok{background:rgba(255,255,255,.14);color:#E6F3D8}
+.mrow{background:linear-gradient(160deg,#E3F0D5 0%,#EDF6E4 55%,#F2F8EB 100%)!important;border-color:#C6DCB0!important}
+
+.app .bcard.new{background:radial-gradient(90% 120% at 0% 0%,#4E8F26 0%,rgba(78,143,38,0) 60%),radial-gradient(80% 100% at 100% 100%,#0B1E02 0%,rgba(11,30,2,0) 60%),linear-gradient(135deg,#2F6612,#173A06)!important;border-color:#F6B37A!important;box-shadow:0 0 0 1.5px rgba(246,179,122,.6),0 14px 30px -12px rgba(19,45,4,.45)!important}
+.app .bcard .btn.dk{background:linear-gradient(180deg,#E2F7CC,#9FD873 55%,#6FB63F)!important;color:#0B2410!important;border-color:#C8EFA2!important}
 </style>
 <script>/* tafiki.com/cme/eyiolawi.g is a CME's personal link: send the visitor to the member website with that CME's code */
 (function(){try{if(!/\/cme\//i.test(location.pathname))return;var seg=decodeURIComponent(location.pathname.replace(/^.*\/cme\/?/i,'').replace(/\/+$/,''));if(!seg||/^index\.html?$/i.test(seg)||/[\/]/.test(seg))return;var code=seg.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(code.length<3)return;document.documentElement.style.visibility='hidden';location.replace(location.origin+'/?m='+code);}catch(e){}})();</script>
