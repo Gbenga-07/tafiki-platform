@@ -85,11 +85,12 @@ r.post('/auth/verify-email/send', async (req, res) => {
 r.post('/auth/login', async (req, res) => {
   const email = lower(req.body && req.body.email), password = req.body && req.body.password; const key = 'marketer:' + email;
   const locked = await lockout.isLocked(key); if (locked) throw new HttpError(429, 'Too many failed attempts. Try again later.', { lockedUntil: locked });
-  const db = getDb(); const m = email && await db('marketers').where({ email }).first();
+  // a closed account has let go of its email: it is found by the email it had, so its owner still hears that it is closed
+  const db = getDb(); const m = email && ((await db('marketers').where({ email }).first()) || (await db('marketers').where({ closed_email: email, status: 'closed' }).orderBy('decided_at', 'desc').first()));
   const ok = m && (await pw.verify(password, m.password_hash));
   if (!ok || !['active', 'pending'].includes(m.status)) {
     await lockout.fail(key); await lockout.event('marketer', email || '(blank)', false, !ok ? 'Wrong email or password' : 'CME ' + m.status, req.ip);
-    throw new HttpError(401, m && ok ? (m.status === 'rejected' ? 'This application was not approved. Write to info@tafiki.com.' : m.status === 'closed' ? 'This CME account is closed. Write to info@tafiki.com to reopen it.' : 'This CME account is suspended. Write to info@tafiki.com.') : 'The email or password is not correct.');
+    throw new HttpError(401, m && ok ? (m.status === 'rejected' ? 'This application was not approved. Write to info@tafiki.com.' : m.status === 'closed' ? 'This CME account is closed. You can apply again with the same email, or write to info@tafiki.com to reopen it.' : 'This CME account is suspended. Write to info@tafiki.com.') : 'The email or password is not correct.');
   }
   if (!m.email_verified) { await lockout.event('marketer', email, false, 'Email not confirmed', req.ip); throw new HttpError(403, 'Please confirm your email first. Tap the link we sent you to sign in.', { code: 'email_unconfirmed', email: m.email }); }
   await lockout.clear(key); await lockout.event('marketer', email, true, 'Password', req.ip);

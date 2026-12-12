@@ -145,7 +145,7 @@ const stageCounts = (members, stakes) => { const by = (id) => stakes.filter((h) 
   const paid = members.filter((x) => by(x.id).some((h) => PAID.includes(h.status) || h.payment_verified)).length;
   const selected = members.filter((x) => { const hs = by(x.id); return hs.length && !hs.some((h) => PAID.includes(h.status) || h.payment_verified); }).length;
   return { stagePaid: paid, stageSelected: selected, stageJoined: members.length - paid - selected }; };
-const viewMarketer = (m) => m && ({ id: m.id, name: m.name, email: m.email, phone: m.phone, city: m.city, state: m.state, code: m.code, status: m.status, link: linkFor(m.code),
+const viewMarketer = (m) => m && ({ id: m.id, name: m.name, email: m.closed_email || m.email, phone: m.phone, city: m.city, state: m.state, code: m.closed_code || m.code, status: m.status, link: linkFor(m.closed_code || m.code),
   bank: m.bank_name ? { name: m.bank_name, accountLast4: String(m.bank_account || '').slice(-4), accountName: m.bank_account_name } : null,
   hasPhoto: !!m.photo, idCheck: m.kyc_status || 'none', calledAt: m.called_at || null, autoApprove: autoApproveOn(), termsVersion: m.terms_version || null, agreedAt: m.agreed_at || null, createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
 
@@ -252,6 +252,12 @@ async function decide(id, action, admin, note) {
   const from = { approve: ['pending', 'rejected'], reactivate: ['suspended', 'closed'], suspend: ['active', 'pending'], reject: ['pending'] }[action];
   if (!to) throw bad('Unknown action.');
   if (!from.includes(m.status)) throw bad(`This CME is ${m.status}.`);
+  if (m.status === 'closed' && m.closed_email) { // reopening: the email and code come back, unless the person has since opened a new account with them
+    if (await db('marketers').where({ email: m.closed_email }).whereNot({ id }).first('id')) throw bad('This person has opened a new CME account with the same email. Use that account instead.');
+    const codeFree = m.closed_code && !(await db('marketers').where({ code: m.closed_code }).whereNot({ id }).first('id'));
+    m.email = m.closed_email; m.code = codeFree ? m.closed_code : await newCode(...String(m.name).split(/\s+(?=\S+$)/));
+    await db('marketers').where({ id }).update({ email: m.email, code: m.code, closed_email: null, closed_code: null });
+  }
   await db('marketers').where({ id }).update({ status: to, decided_by: admin.id, decided_at: now(), decision_note: note ? String(note).slice(0, 200) : null, updated_at: now() });
   if (to === 'active') live.add(m.code); else live.delete(m.code);
   if (to !== 'active') await db('sessions').where({ actor_type: 'marketer', actor_id: id }).whereNull('revoked_at').update({ revoked_at: now() });
@@ -278,7 +284,9 @@ async function closeOwn(m, reason) {
   if (due > 0 && !m.bank_account) throw bad(`You have ${K.N(due)} in your wallet. Add your bank account in Profile first, so we can pay it to you when you close.`);
   let payout = null; if (due > 0 && m.status === 'active') payout = await requestPayout(m, { final: true });
   const why = String(reason || '').trim().slice(0, 150);
-  await db('marketers').where({ id: m.id }).update({ status: 'closed', decided_by: null, decided_at: now(), decision_note: ('Closed by the CME' + (why ? ': ' + why : '')).slice(0, 200), updated_at: now() });
+  // the email and the code are let go, so the same person can apply again with them; what they were is kept on the record
+  await db('marketers').where({ id: m.id }).update({ status: 'closed', decided_by: null, decided_at: now(), decision_note: ('Closed by the CME' + (why ? ': ' + why : '')).slice(0, 200), updated_at: now(),
+    closed_email: m.email, closed_code: m.code, email: `closed-${m.id}@closed.invalid`, code: 'ZZ' + require('crypto').randomBytes(8).toString('hex').toUpperCase().slice(0, 10) });
   live.delete(m.code);
   await db('sessions').where({ actor_type: 'marketer', actor_id: m.id }).whereNull('revoked_at').update({ revoked_at: now() });
   await activity.log({ type: 'marketer', id: m.id }, 'marketer.closed', { type: 'marketer', id: m.id }, { reason: why || null, finalPayout: payout ? Number(payout.amount) : 0 });
@@ -286,7 +294,7 @@ async function closeOwn(m, reason) {
   await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'Your Tafiki CME account is closed', title: 'Your CME account is closed',
     lead: 'You closed your Company Marketing Executive account. Your personal link no longer works and no new commission is earned from today.',
     blocks: owed > 0 ? [{ type: 'kv', title: 'Still to be paid to you', rows: [['Amount', K.N(owed)], ['Paid to', `${m.bank_name || ''} •••• ${String(m.bank_account || '').slice(-4)}`]] }] : [],
-    next: [owed > 0 ? 'Tafiki Finance will pay the amount above to your bank account.' : 'There is nothing left to pay out.', 'Changed your mind? Write to info@tafiki.com and we can reopen your account.'], help: false });
+    next: [owed > 0 ? 'Tafiki Finance will pay the amount above to your bank account.' : 'There is nothing left to pay out.', 'Changed your mind? You can apply again with the same email at any time, or write to info@tafiki.com and we can reopen this account.'], help: false });
   try { await require('./alerts').send('registrations', { ref: m.code, subject: `CME closed their account: ${m.name}`, title: 'A CME closed their account',
     lead: `**${m.name}** (${codeLabel(m.code)}) closed their CME account.${why ? ' Reason given: ' + why : ''}`, next: [owed > 0 ? `Finance: ${K.N(owed)} is waiting to be paid to them in Console > CMEs.` : 'Nothing is owed to them.', 'You can reopen the account with Reactivate in Console > CMEs.'] }); } catch (e) { console.error(e); }
   return { ok: true, finalPayout: owed };

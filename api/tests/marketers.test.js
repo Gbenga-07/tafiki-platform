@@ -283,6 +283,17 @@ test('a CME can close their own account: password needed, the link stops, the ba
   const p = await db('marketer_payouts').where({ marketer_id: id }).first(); assert.equal(Number(p.amount), 4000); assert.equal(p.status, 'requested');
   const li = await agent(app).post('/api/marketers/auth/login').send({ email: 'close-cme@example.com', password: 'Secret123' }); assert.equal(li.status, 401); assert.match(li.body.error, /closed/i);
   assert.match((await db('emails').where({ to_email: 'close-cme@example.com' }).orderBy('created_at', 'desc').first()).subject, /account is closed/);
-  // the team reopens it
+  // the closed account let go of its email and code, but the console still shows what they were
+  assert.notEqual(row.email, 'close-cme@example.com'); assert.equal(row.closed_email, 'close-cme@example.com'); assert.equal(row.closed_code, 'CLOSEK');
+  { const v = (await ms2.get('/api/admin/marketers/' + id)).body.marketer; assert.equal(v.email, 'close-cme@example.com'); assert.equal(v.code, 'CLOSEK'); assert.equal(v.status, 'closed'); }
+  // the team reopens it: email and code come back
   assert.equal((await ms2.post('/api/admin/marketers/' + id + '/reactivate')).status, 200); assert.equal((await agent(app).post('/api/marketers/auth/login').send({ email: 'close-cme@example.com', password: 'Secret123' })).status, 200);
+  { const back = await db('marketers').where({ id }).first(); assert.equal(back.email, 'close-cme@example.com'); assert.equal(back.code, 'CLOSEK'); assert.equal(back.closed_email, null); }
+  // closed again, the same person applies afresh with the same email: a new account, with their code again
+  const again = agent(app); await again.post('/api/marketers/auth/login').send({ email: 'close-cme@example.com', password: 'Secret123' }); assert.equal((await again.post('/api/marketers/me/close').send({ password: 'Secret123' })).status, 200);
+  const fresh = agent(app); const r2 = await fresh.post('/api/marketers/auth/register').send({ firstName: 'Kunle', lastName: 'Close', email: 'close-cme@example.com', phone: '08036667788', password: 'NewSecret123', agreeTerms: true });
+  assert.equal(r2.status, 201, JSON.stringify(r2.body)); assert.notEqual(r2.body.marketer.id, id); assert.equal(r2.body.marketer.code, 'CLOSEK'); assert.equal(r2.body.marketer.status, 'pending');
+  assert.equal((await agent(app).post('/api/marketers/auth/login').send({ email: 'close-cme@example.com', password: 'NewSecret123' })).status, 200, 'the new account signs in');
+  // the old one can no longer be reopened over the new one
+  const no = await ms2.post('/api/admin/marketers/' + id + '/reactivate'); assert.equal(no.status, 400); assert.match(no.body.error, /new CME account/);
 });
