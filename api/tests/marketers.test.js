@@ -84,7 +84,7 @@ test('a CME sees only name, phone, email and unit details for their members', as
   for (const x of d.members) { for (const k of ['city', 'idCheck', 'verified', 'emailConfirmed', 'address', 'kyc_status', 'dob', 'bank']) assert.equal(x[k], undefined, k + ' is not shown to a CME'); assert.ok(x.name && x.email && x.phone); assert.ok(Array.isArray(x.stakes)); }
 });
 
-test('every confirmed purchase earns 3% of unit capital (never the membership fee), and 50 units earns a 0.5 unit bonus', async () => {
+test('a member\'s first stake earns 3% of unit capital and every later stake 2% (never the membership fee), and 50 units earns a 0.5 unit bonus', async () => {
   const bisi = agent(app); await bisi.post('/api/auth/login').send({ email: 'bisi@example.com', password: 'Secret123' });
   await db('users').whereIn('email', ['bisi@example.com', 'chuka@example.com']).update({ kyc_status: 'verified' });
   await buy(bisi, 30, pkgId, 'Bisi Buyer');
@@ -103,9 +103,13 @@ test('every confirmed purchase earns 3% of unit capital (never the membership fe
     await db('holdings').where({ id: h.body.holding.id }).update({ status: 'cancelled' }); await db('payments').where({ holding_id: h.body.holding.id }).update({ status: 'rejected' }); // leave Chuka's real purchases below clean
   }
   const chuka = agent(app); await chuka.post('/api/auth/login').send({ email: 'chuka@example.com', password: 'Secret123' });
-  await buy(chuka, 20, pkgId, 'Chuka Buyer'); await buy(bisi, 25, pkg2, 'Bisi Buyer'); await buy(bisi, 25, pkg2, 'Bisi Buyer'); // a second purchase by the same member earns again
+  await buy(chuka, 20, pkgId, 'Chuka Buyer'); await buy(bisi, 25, pkg2, 'Bisi Buyer'); await buy(bisi, 25, pkg2, 'Bisi Buyer'); // later stakes by the same member earn again, at the lower rate
   s = (await mk.get('/api/marketers/me')).body;
-  assert.equal(s.totals.units, 100); assert.equal(s.totals.commission, 3000000); assert.equal(s.totals.buyers, 2);
+  { // Bisi: first stake of 30 units at 3%, then two later stakes of 25 at 2%. Chuka: first stake of 20 at 3% (his cancelled, unpaid selection is not a stake).
+    const rows = s.commissions.filter((c) => c.kind !== 'bonus').map((c) => [c.member.split(' ')[0], c.units, c.pct, c.amount]).sort((a, b) => a[0].localeCompare(b[0]) || b[1] - a[1]);
+    assert.deepEqual(rows, [['Bisi', 30, 3, 900000], ['Bisi', 25, 2, 500000], ['Bisi', 25, 2, 500000], ['Chuka', 20, 3, 600000]]);
+    assert.match((await lastEmail('tolu@example.com')).subject, /Commission earned|You reached/); }
+  assert.equal(s.totals.units, 100); assert.equal(s.totals.commission, 2500000); assert.equal(s.totals.buyers, 2);
   assert.deepEqual(s.bonuses.map((b) => [b.milestone, b.units, b.value]), [[50, 0.5, 500000], [100, 0.5, 500000]]); // 1 unit in all at 100
   assert.equal(s.totals.bonusUnits, 1); assert.equal(s.totals.nextMilestone, 150);
 });
@@ -144,14 +148,14 @@ test('payouts: needs a bank account, then all earned commission is requested and
   assert.match((await lastEmail('tolu@example.com')).subject, /bank account was changed/);
   assert.equal((await mk.patch('/api/marketers/me').send({ phone: '08030001111' })).status, 200, 'other details need no code');
   const r = await mk.post('/api/marketers/me/payouts'); assert.equal(r.status, 201, JSON.stringify(r.body));
-  assert.equal(r.body.totals.available, 0); assert.equal(r.body.totals.requested, 3500000, 'commission plus the bonus taken as cash'); assert.equal(r.body.payouts[0].status, 'requested');
+  assert.equal(r.body.totals.available, 0); assert.equal(r.body.totals.requested, 3000000, 'commission plus the bonus taken as cash'); assert.equal(r.body.payouts[0].status, 'requested');
   assert.equal((await mk.post('/api/marketers/me/payouts')).status, 400); // nothing left to request
   const list = (await agent(app).get('/api/admin/marketers')).status; assert.equal(list, 401);
   const L = (await ms.get('/api/admin/marketers')).body; assert.equal(L.totals.units, 100); assert.equal(L.payouts[0].bank.account, '0123456789');
   const pid = L.payouts[0].id;
   assert.equal((await fin.post('/api/admin/marketer-payouts/' + pid + '/pay')).status, 400); // a reference is required
   assert.equal((await fin.post('/api/admin/marketer-payouts/' + pid + '/pay').send({ reference: 'GTB-778812' })).status, 200);
-  const s = (await mk.get('/api/marketers/me')).body; assert.equal(s.totals.paid, 3500000); assert.equal(s.totals.requested, 0);
+  const s = (await mk.get('/api/marketers/me')).body; assert.equal(s.totals.paid, 3000000); assert.equal(s.totals.requested, 0);
   assert.match((await lastEmail('tolu@example.com')).subject, /Commission paid/);
   assert.equal((await fin.post('/api/admin/marketer-payouts/' + pid + '/pay').send({ reference: 'again' })).status, 400);
 });
@@ -188,14 +192,14 @@ test('a suspended CME cannot sign in and their link stops tying new members, but
   const mailsBefore = Number((await db('emails').where({ to_email: 'tolu@example.com' }).count({ n: '*' }).first()).n);
   await buy(chuka, 2, pkg3, 'Chuka Buyer');
   const held = await db('marketer_commissions').where({ marketer_id: mkId }).orderBy('created_at', 'desc').first();
-  assert.equal(held.units, 2); assert.equal(Number(held.amount), 60000); assert.equal(held.status, 'earned');
+  assert.equal(held.units, 2); assert.equal(Number(held.pct), 2, 'a later stake by a member who already bought'); assert.equal(Number(held.amount), 40000); assert.equal(held.status, 'earned');
   assert.equal(Number((await db('emails').where({ to_email: 'tolu@example.com' }).count({ n: '*' }).first()).n), mailsBefore, 'no commission email while suspended');
   assert.equal((await mk.post('/api/marketers/me/payouts').send({})).status, 401, 'nothing can be requested while suspended');
   assert.equal((await ms.post('/api/admin/marketers/' + mkId + '/reactivate')).status, 200);
   const back = agent(app); const li = await back.post('/api/marketers/auth/login').send({ email: 'tolu@example.com', password: 'Secret123' }); assert.equal(li.status, 200);
-  assert.ok(li.body.commissions.some((c) => c.id === held.id || (c.units === 2 && c.amount === 60000)), 'the held commission is in the portal once the suspension is lifted');
+  assert.ok(li.body.commissions.some((c) => c.id === held.id || (c.units === 2 && c.amount === 40000)), 'the held commission is in the portal once the suspension is lifted');
   const po = await back.post('/api/marketers/me/payouts').send({}); assert.equal(po.status, 201, JSON.stringify(po.body).slice(0, 200));
-  assert.ok(po.body.payouts.some((x) => x.status === 'requested' && x.amount >= 60000));
+  assert.ok(po.body.payouts.some((x) => x.status === 'requested' && x.amount >= 40000));
 });
 
 test('commission and bonus rules are set in the console by Settings', async () => {
@@ -296,4 +300,13 @@ test('a CME can close their own account: password needed, the link stops, the ba
   assert.equal((await agent(app).post('/api/marketers/auth/login').send({ email: 'close-cme@example.com', password: 'NewSecret123' })).status, 200, 'the new account signs in');
   // the old one can no longer be reopened over the new one
   const no = await ms2.post('/api/admin/marketers/' + id + '/reactivate'); assert.equal(no.status, 400); assert.match(no.body.error, /new CME account/);
+});
+
+test('the two rates are settings: a change applies to later sales and never to commission already earned', async () => {
+  const before = (await agent(app).get('/api/marketers/config')).body.rules; assert.equal(before.repeatPct, 2, 'the second rate is 2% unless it is set');
+  const earned = await db('marketer_commissions').whereNot({ kind: 'bonus' }).select('id', 'pct', 'amount');
+  const put = await sup.put('/api/admin/settings/marketers').send({ commissionPct: 4, repeatPct: 1.5, bonusEvery: 50, bonusUnits: 0.5 }); assert.equal(put.status, 200, JSON.stringify(put.body)); assert.equal(put.body.rules.repeatPct, 1.5);
+  const after = await db('marketer_commissions').whereNot({ kind: 'bonus' }).select('id', 'pct', 'amount'); assert.deepEqual(after.map((c) => [c.id, Number(c.pct), Number(c.amount)]).sort(), earned.map((c) => [c.id, Number(c.pct), Number(c.amount)]).sort());
+  // saved without the second rate (an older console): it falls back to 2%
+  assert.equal((await sup.put('/api/admin/settings/marketers').send({ commissionPct: 3, bonusEvery: 50, bonusUnits: 0.5 })).body.rules.repeatPct, 2);
 });

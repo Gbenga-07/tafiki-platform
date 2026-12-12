@@ -72,7 +72,7 @@ r.post('/marketer-bonuses/:id/fulfil', requirePerm('payouts'), async (req, res) 
 r.post('/marketer-commissions/:id/void', requirePerm('payouts'), async (req, res) => res.json({ commission: await M.voidCommission(req.params.id, req.admin, note(req)) }));
 r.get('/settings/marketers', async (req, res) => res.json({ rules: await M.rules() }));
 r.put('/settings/marketers', requirePerm('settings'), async (req, res) => {
-  const d = z.object({ commissionPct: z.number().min(0).max(20), bonusEvery: z.number().int().min(1).max(10000), bonusUnits: z.number().min(0).max(100), extraAt100: z.number().min(0).max(100).optional(),
+  const d = z.object({ commissionPct: z.number().min(0).max(20), repeatPct: z.number().min(0).max(20).optional(), bonusEvery: z.number().int().min(1).max(10000), bonusUnits: z.number().min(0).max(100), extraAt100: z.number().min(0).max(100).optional(),
     minPayout: z.number().int().min(0).max(100000000).optional(), open: z.boolean().optional() }).parse(req.body);
   await putSetting('marketers', d);
   await activity.log({ type: 'admin', id: req.admin.id }, 'settings.marketers', { type: 'settings', id: 'marketers' }, d);

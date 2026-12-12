@@ -34,7 +34,8 @@ const TEAM = 'Tafiki Marketing';
 
 async function rules() {
   const s = await getSetting('marketers'); const t = await getTerms();
-  return { commissionPct: Number(s.commissionPct), bonusEvery: Number(s.bonusEvery), bonusUnits: Number(s.bonusUnits), extraAt100: Number(s.extraAt100) || 0,
+  // commissionPct: on a member's first stake. repeatPct: on every stake that member buys after it.
+  return { commissionPct: Number(s.commissionPct), repeatPct: s.repeatPct === undefined || s.repeatPct === null || s.repeatPct === '' ? 2 : Number(s.repeatPct), bonusEvery: Number(s.bonusEvery), bonusUnits: Number(s.bonusUnits), extraAt100: Number(s.extraAt100) || 0,
     minPayout: Number(s.minPayout) || 0, open: s.open !== false, unitPrice: Number(t.unitPrice) || 1000000 };
 }
 
@@ -122,18 +123,28 @@ async function onPaid(buyer, holding, payment, stakePart) {
   // a suspended CME still earns: the commission is credited as usual, but cannot be requested until the suspension is lifted
   if (!m || !['active', 'suspended'].includes(m.status)) return null; const held = m.status === 'suspended';
   const R = await rules();
-  const amount = Math.round(stakePart * R.commissionPct / 100);
+  // The rate: the member's first stake earns commissionPct, whatever its size; every stake they buy after it earns repeatPct.
+  // A stake keeps the rate of its first payment, so a first stake paid in parts earns the first-stake rate on all of it.
+  const same = await db('marketer_commissions').where({ holding_id: holding.id, user_id: buyer.id }).whereNot({ kind: 'bonus' }).orderBy('created_at', 'asc').first('pct');
+  let repeat = false;
+  if (!same) {
+    const earlier = await db('marketer_commissions').where({ user_id: buyer.id }).whereNot({ holding_id: holding.id }).whereNot({ status: 'void' }).whereNot({ kind: 'bonus' }).first('id');
+    const paidBefore = earlier ? null : await db('holdings').where({ user_id: buyer.id }).whereNot({ id: holding.id }).where((q) => q.whereIn('status', PAID).orWhere({ payment_verified: true })).first('id');
+    repeat = !!(earlier || paidBefore);
+  }
+  const pct = same ? Number(same.pct) : repeat ? R.repeatPct : R.commissionPct;
+  const amount = Math.round(stakePart * pct / 100);
   const units = Math.max(1, Math.round(Number(holding.units) || 0));
   try {
     await db('marketer_commissions').insert({ id: uuid(), marketer_id: m.id, user_id: buyer.id, holding_id: holding.id, holding_ref: holding.ref, payment_id: payment.id,
-      units, purchase: stakePart, pct: R.commissionPct, amount, status: 'earned', created_at: now() });
+      units, purchase: stakePart, pct, amount, status: 'earned', created_at: now() });
   } catch (e) { return null; } // this payment already earned its commission
   await activity.log({ type: 'system' }, 'marketer.commission', { type: 'marketer', id: m.id }, { member: buyer.id, holding: holding.ref, units, amount });
   const pkg = await db('packages').where({ id: holding.package_id }).first();
   if (!held) await sendEmail({ to: m.email, name: first(m), category: 'payouts', team: TEAM, ref: holding.ref, subject: `Commission earned: ${K.N(amount)}`,
     title: 'You earned a commission', preheader: `${shortName(buyer.name)} bought ${K.units(units)}`,
     lead: `**${shortName(buyer.name)}**, who joined with your CME link, has paid for **${K.units(units)}**.`,
-    hero: { label: 'Commission', value: K.N(amount), sub: `${R.commissionPct}% of ${K.N(stakePart)} unit capital`, tone: 'in' },
+    hero: { label: 'Commission', value: K.N(amount), sub: `${pct}% of ${K.N(stakePart)} unit capital · ${pct === R.commissionPct && !repeat ? 'their first stake' : 'a later stake'}`, tone: 'in' },
     blocks: [{ type: 'kv', title: 'Sale', rows: [['Member', shortName(buyer.name)], ['FOODCORE Mart', pkg ? pkg.name : ''], ['Units', K.units(units)], ['Unit capital', K.N(stakePart)], ['Your commission', K.N(amount)]].filter((r) => r[1]) }],
     next: ['The commission is in your portal now. Request a payout whenever you are ready.'], cta: { label: 'Open my portal', url: portalUrl() } });
   await awardBonuses(m, R, held);

@@ -14,7 +14,7 @@ const activity = require('../lib/activity');
 const M = require('../lib/marketers');
 const r = express.Router();
 const SESSION_MIN = 7 * 24 * 60;
-const MARKETER_TERMS = 'CME Terms 2.0 · December 2026'; // the full text is in web/cme/index.html (cmeTerms); change both together
+const MARKETER_TERMS = 'CME Terms 2.1 · December 2026'; // the full text is in web/cme/index.html (cmeTerms); change both together
 
 // Public: the earning rules for the sign-up page, and a check that a CME code is live.
 r.get('/config', async (req, res) => { const R = await M.rules(); res.json({ rules: R, termsVersion: MARKETER_TERMS }); });
