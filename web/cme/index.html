@@ -1176,7 +1176,7 @@ window.addEventListener('focus',()=>refreshD(true));
 setInterval(()=>{if(!document.hidden)refreshD(true);},60000);
 /* while an identity result is awaited (just submitted, or being reviewed) the portal checks every 15 seconds, so the screen changes by itself */
 setInterval(()=>{const m=ST.D&&ST.D.marketer;if(!document.hidden&&m&&(m.idCheck==='review'||m.idCheck==='pending')&&!document.getElementById('kyc-fr'))refreshD(true);},15000);
-window.addEventListener('hashchange',()=>{refreshD(false);ST.err='';ST.errOk=false;render();window.scrollTo(0,0);});
+window.addEventListener('hashchange',()=>{if(/^confirm\?t=/.test(route())){boot();return;}refreshD(false);ST.err='';ST.errOk=false;render();window.scrollTo(0,0);}); /* the emailed link opened in a tab that already has the portal open: confirm it there too */
 boot();
 /* back from the Smile ID check in this tab (the "open in a new tab" route): thank them, tidy the address, pick the result up */
 if(/[?&]kyc-done/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}

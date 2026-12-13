@@ -288,7 +288,10 @@ async function handleResult(body) {
   await db('kyc_checks').where({ id: chk.id }).update({ status: ok ? 'verified' : 'review', smile_job_id: body.SmileJobID || body.smile_job_id || null, result_code: code, result_text: String(body.ResultText || body.result_text || (Array.isArray(body.reasons) ? body.reasons.join(', ') : body.reason) || '').slice(0, 160), confidence: Number.isFinite(+body.ConfidenceValue) ? Math.round(+body.ConfidenceValue) : null, actions: JSON.stringify(body.Actions || {}), raw: JSON.stringify(body).slice(0, 60000), completed_at: now(), id_type: (body.IDType || chk.id_type || null) });
   const u = await db('users').where({ id: chk.user_id }).first();
   if (ok && u.kyc_status !== 'verified') {
-    await db('users').where({ id: u.id }).update({ kyc_status: 'verified', updated_at: new Date() });
+    // Smile ID can deliver the same result twice in the same instant: only the copy that changes the member's status
+    // goes on to confirm their units and send the one "verified" email
+    const won = await db('users').where({ id: u.id }).whereNot({ kyc_status: 'verified' }).update({ kyc_status: 'verified', updated_at: new Date() });
+    if (!won) return chk;
     await activity.log({ type: 'system' }, 'kyc.verified', { type: 'user', id: u.id }, { provider: 'Smile ID', code });
     const certs = await require('./units').onKycVerified(u.id, { type: 'system' }, { quiet: true });
     await sendVerified(u, 'Smile ID', certs);
