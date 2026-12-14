@@ -380,6 +380,7 @@ select.input{cursor:pointer}
 /* ===== Portal navigation: the sidebar on a computer, one menu button on a phone ===== */
 .navb{display:none}.navl{display:contents}
 @media (max-width:900px){
+ .app{align-content:flex-start} /* on a short page the spare height stays below the content, not inside the top bar */
  .nav{position:sticky;top:0;z-index:30;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px!important;box-shadow:0 6px 18px -10px rgba(13,36,4,.55)}
  .nav .logo{height:24px;margin:2px 4px!important}
  .navb{position:relative;display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 10px 0 14px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1039,12 +1040,14 @@ function pReferrals(){const L=ST.D.members,t=ST.D.totals,f=ST.mf||'all';
  const owed=L.filter(x=>x.stage==='selected').reduce((a,x)=>a+x.amountOpen,0);
  const tile=(k,label,v,sub)=>`<button class="ftile ${f===k?'on':''}" data-a="mfilter" data-v="${k}" aria-pressed="${f===k}"><small>${label}</small><b class="num">${v}</b><span>${sub}</span></button>`;
  return shell('referrals',`${head('My members','Everyone who joined Tafiki through your link. Follow up and track each one.',L.length?`<button class="btn lt" data-a="csv">${ic('copy')}Download list (CSV)</button>`:'')}
- ${L.length?`<div class="ftiles">${tile('all','All members',cnt.all,'joined through your link')}${tile('paid','Bought and paid',cnt.paid,N(L.reduce((a,x)=>a+x.amountPaid,0))+' paid')}${tile('selected','Selected, not paid',cnt.selected,N(owed)+' waiting')}${tile('joined','Not selected units yet',cnt.joined,'need help choosing')}</div>
- <div class="msearch"><label class="sr" for="mq">Search members</label>${ic('users')}<input class="input" id="mq" placeholder="Search by name, phone or email" data-in="mq" autocomplete="off"></div>
- <div class="mlist" id="mlist">${L.map(mRow).join('')}<div class="empty" id="mnone" hidden>${ic('users')}<b>No members match</b>Try another filter or search.</div></div>`
- :`<section class="card">${empty('users','No members yet','People who register through your link show here, with their contact details and progress.')}</section>`}
- <p class="hint">Keep members’ details private. Use them only to help members with their FOODCORE units, and never share them.</p>`);}
-function mApply(){const f=ST.mf||'all',q=(ST.mq||'').trim().toLowerCase();let n=0;document.querySelectorAll('.mrow').forEach(r=>{const ok=(f==='all'||r.dataset.stage===f)&&(!q||r.dataset.q.includes(q));r.hidden=!ok;if(ok)n++;});const e=document.getElementById('mnone');if(e)e.hidden=n>0;}
+ ${`<div class="ftiles">${tile('all','All members',cnt.all,'joined through your link')}${tile('paid','Bought and paid',cnt.paid,N(L.reduce((a,x)=>a+x.amountPaid,0))+' paid')}${tile('selected','Selected, not paid',cnt.selected,N(owed)+' waiting')}${tile('joined','Not selected units yet',cnt.joined,'need help choosing')}</div>
+ ${L.length?`<div class="msearch"><label class="sr" for="mq">Search members</label>${ic('users')}<input class="input" id="mq" placeholder="Search by name, phone or email" data-in="mq" autocomplete="off"></div>`:''}
+  <div class="mlist" id="mlist">${L.map(mRow).join('')}<div class="empty card" id="mnone" ${L.length?'hidden':''}>${mNone(f,'',L.length)}</div></div>`}
+  <p class="hint">Keep members’ details private. Use them only to help members with their FOODCORE units, and never share them.</p>`);}
+/* what an empty group says: every group is always on screen, and an empty one says so in its own words */
+function mNone(f,q,any){const G={all:['No members yet','People who register through your link show here, with their contact details and progress.'],paid:['No member has bought and paid yet','Members whose payment has been confirmed show here.'],selected:['No member is waiting to pay','Members who have chosen units but not yet paid show here.'],joined:['No member is still choosing','Members who have joined but not yet chosen units show here.']};
+ const t=q&&any?['No members match','Try another search or group.']:G[f]||G.all;return ic('users')+'<b>'+t[0]+'</b>'+t[1];}
+function mApply(){const f=ST.mf||'all',q=(ST.mq||'').trim().toLowerCase();let n=0,any=0;document.querySelectorAll('.mrow').forEach(r=>{any++;const ok=(f==='all'||r.dataset.stage===f)&&(!q||r.dataset.q.includes(q));r.hidden=!ok;if(ok)n++;});const e=document.getElementById('mnone');if(e){e.hidden=n>0;if(!n)e.innerHTML=mNone(f,q,any);}}
 function pCommissions(){const L=ST.D.commissions,t=ST.D.totals;
  return shell('commissions',`${head('Wallet history',`Everything added to your wallet: ${ST.D.rules.commissionPct}% of a member\u2019s first stake (a number of units), ${ST.D.rules.repeatPct===undefined?2:ST.D.rules.repeatPct}% of their later stakes, and any bonus you take as cash. The yearly membership fee never counts.`,`<button class="btn dk" data-a="payout" ${t.available?'':'disabled'}>${ic('wallet')}Request payout${t.available?' · '+N(t.available):''}</button>`)}
  <section class="card">${L.length?`<div class="tw"><table class="t" style="min-width:680px"><thead><tr><th scope="col" style="width:15%">Date</th><th scope="col" style="width:22%">From</th><th scope="col" style="width:13%">Stake</th><th scope="col" class="r" style="width:9%">Units</th><th scope="col" class="r" style="width:15%">Unit capital</th><th scope="col" class="r" style="width:13%">Added</th><th scope="col" style="width:13%">Status</th></tr></thead>
