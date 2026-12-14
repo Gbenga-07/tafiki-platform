@@ -31,7 +31,7 @@ test('approved by Smile ID and the name on the account matches: verified, approv
     const c = await apply('Gbenga', 'Eyiolawi'); assert.equal((await signed(shape(c))).status, 200); await settle();
     const m = await me(c); assert.equal(m.idCheck, 'verified', 'shape ' + i); assert.equal(m.status, 'active', 'shape ' + i + ' is approved at once');
     assert.equal(await mails(c, /You are now a Tafiki Company Marketing Executive/), 1, 'shape ' + i + ': one welcome email');
-    const chk = await db('marketer_kyc_checks').where({ marketer_id: c.id }).first(); assert.equal(chk.status, 'verified'); assert.equal(chk.id_type, 'BANK_ACCOUNT'); assert.match(chk.result_text, /name on the account matches/);
+    const chk = await db('marketer_kyc_checks').where({ marketer_id: c.id }).first(); assert.equal(chk.status, 'verified'); assert.equal(chk.id_type, 'BANK_ACCOUNT'); assert.match(chk.result_text, /at least two names match the account/);
   }
 });
 
@@ -108,6 +108,7 @@ test('a real case: applied as "Favour Promise", the account is in the name "Amen
   // exactly what the Smile ID dashboard showed: job type 5, Smile ID's own job id, approved 1012, ID type BANK_ACCOUNT
   assert.equal((await signed({ PartnerParams: { job_id: '1000000036', user_id: c.id, job_type: 5 }, ResultCode: '1012', ResultText: 'ID Number Validated', IDType: 'BANK_ACCOUNT', FullName: 'Amenaghawon Favour Oghogho', FirstName: 'Favour', LastName: 'Amenaghawon', OtherName: 'Oghogho', Country: 'NG', SmileJobID: '1000000036', Source: 'Smile Links - 2.0.0', Actions: { Verify_ID_Number: 'Verified', Return_Personal_Info: 'Returned' } })).status, 200); await settle();
   const m = await me(c); assert.equal(m.idCheck, 'review'); assert.equal(m.status, 'pending'); assert.equal(m.idWhy, 'name'); // her screen says the name differs
+  const told = await db('emails').where({ to_email: c.email, subject: 'We could not match your name to that bank account' }); assert.equal(told.length, 1, 'she is emailed the reason'); assert.ok(!/Amenaghawon/.test(told[0].body_text + told[0].body_html)); assert.match(told[0].body_text, /Favour Promise/);
   assert.ok(!JSON.stringify(m).includes('Amenaghawon'), 'the name on the account is never sent to the CME screen');
   assert.deepEqual((await c.a.get('/api/marketers/me/id-status')).body, { idCheck: 'review', status: 'pending' });
   const row = (await ms.get('/api/admin/marketers')).body.marketers.find((x) => x.id === c.id); // the team sees the reason in the console list
@@ -118,4 +119,29 @@ test('a real case: applied as "Favour Promise", the account is in the name "Amen
   assert.deepEqual((await c.a.get('/api/marketers/me/id-status')).body, { idCheck: 'verified', status: 'active' });
   const after = await me(c); assert.equal(after.idWhy, undefined); assert.equal(await mails(c, /You are now a Tafiki Company Marketing Executive/), 1);
   assert.equal((await agent(app).get('/api/marketers/me/id-status')).status, 401); // only for the signed-in CME
+});
+
+test('the rule: at least two of the names we hold are among the official names', () => {
+  const yes = [['Gbenga Eyiolawi', 'EYIOLAWI GBENGA PETER'], ['Gbenga Peter Eyiolawi', 'Eyiolawi Gbenga'], ['Favour Oghogho Promise', 'Amenaghawon Favour Oghogho'], ['Gbenga Eyiolawi', 'Olugbenga Eyiolawi'], ['Chief Tunde Bakare', 'BAKARE, Tunde'], ['Adé Òkáfor', 'OKAFOR ADE JOHN'], ["Chidi O'Neil", 'ONEIL CHIDI']];
+  const no = [['Favour Promise', 'Amenaghawon Favour Oghogho'], ['Favour Promise', 'Favour'], ['Favour', 'Favour Promise'], ['Ade Ade', 'Ade Bello'], ['Gbenga Olugbenga', 'Olugbenga Musa'], ['Bola Ahmed', 'TINUBU BOLA'], ['Favour Promise', ''], ['', 'Favour Promise'], ['Mr Dr', 'Mr Dr']];
+  for (const [a, b] of yes) assert.equal(kyc.sameName(a, b), true, a + ' / ' + b); for (const [a, b] of no) assert.equal(kyc.sameName(a, b), false, a + ' / ' + b);
+});
+
+test('members too: a bank-account result verifies a member when two names match, and goes to the team when they do not', async () => {
+  const join = async (first, last, email) => { const a = agent(app); const r = await a.post('/api/auth/register').send({ role: 'investor', firstName: first, lastName: last, email, phone: '0805444' + String(1000 + (++n)), password: 'Secret123', agreeTerms: true }); assert.equal(r.status, 201, JSON.stringify(r.body));
+    assert.equal((await a.post('/api/me/kyc/start').send({ product: 'biometric_kyc', idType: 'NIN' })).status, 200); return { a, id: r.body.user.id, email }; };
+  const bank = (id, name) => signed({ PartnerParams: { job_id: 'smile-m' + (++n), user_id: id, job_type: 5 }, ResultCode: '1012', ResultText: 'ID Number Validated', IDType: 'BANK_ACCOUNT', ...(name ? { FullName: name } : {}), SmileJobID: '10000' + n });
+  const st = async (id) => (await db('users').where({ id }).first()).kyc_status; const verifiedMails = async (email) => (await db('emails').where({ to_email: email }).select('subject')).filter((x) => /account is verified/.test(x.subject)).length;
+  const ada = await join('Ada', 'Nwosu', 'ada.bank@example.com'); await Promise.all([bank(ada.id, 'NWOSU ADA CHIOMA'), bank(ada.id, 'NWOSU ADA CHIOMA')]); await settle();
+  assert.equal(await st(ada.id), 'verified'); assert.equal(await verifiedMails(ada.email), 1, 'one email though the result came twice');
+  assert.match((await db('kyc_checks').where({ user_id: ada.id }).first()).result_text, /at least two names match the account/);
+  const bola = await join('Bola', 'Ahmed', 'bola.bank@example.com'); await bank(bola.id, 'TINUBU BOLA'); await settle();
+  assert.notEqual(await st(bola.id), 'verified'); const chk = await db('kyc_checks').where({ user_id: bola.id }).first(); assert.equal(chk.status, 'review'); assert.match(chk.result_text, /name on it \(TINUBU BOLA\) does not match Bola Ahmed/);
+  const mine = (await bola.a.get('/api/me/kyc')).body.checks[0]; assert.equal(mine.why, 'name'); assert.ok(!JSON.stringify(mine).includes('TINUBU'), 'the name on the account is never sent to the member');
+  const told = await db('emails').where({ to_email: bola.email, subject: 'We could not match your name to that bank account' }); assert.equal(told.length, 1); assert.ok(!/TINUBU/.test(told[0].body_text + told[0].body_html), 'nor put in the email'); assert.match(told[0].body_text, /fewer than two of your names/); assert.match(told[0].body_text, /NIN and a selfie/);
+  await bank(bola.id, 'TINUBU BOLA'); await settle(); assert.equal((await db('emails').where({ to_email: bola.email, subject: 'We could not match your name to that bank account' })).length, 1, 'told once');
+  assert.equal((await ms.get('/api/admin/kyc?status=review')).body.checks.some((x) => x.userId === bola.id || (x.user && x.user.id === bola.id) || x.user_id === bola.id || JSON.stringify(x).includes(bola.id)), true, 'the team sees it to review');
+  const cy = await join('Chi', 'Obi', 'chi.bank@example.com'); await bank(cy.id, ''); await settle(); assert.notEqual(await st(cy.id), 'verified'); // no name came back
+  process.env.MEMBER_BANK_VERIFY = 'off'; const dan = await join('Dan', 'Musa', 'dan.bank@example.com'); await bank(dan.id, 'MUSA DAN'); await settle(); delete process.env.MEMBER_BANK_VERIFY;
+  assert.notEqual(await st(dan.id), 'verified', 'switched off: every member bank-account check goes to the team');
 });

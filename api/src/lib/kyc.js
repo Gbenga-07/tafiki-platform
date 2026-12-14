@@ -196,17 +196,29 @@ async function startMarketer(m, via) {
   return startLink(m, cmeMode() === 'own-screen' ? ['BANK_ACCOUNT'] : null, { marketer: true, label: 'CME ' + m.code, redirect: M.portalUrl() + '?kyc-done' });
 }
 // ---- a bank-account check (Smile ID Enhanced KYC): there is no selfie to match, so what proves it is the same person is the
-// NAME ON THE ACCOUNT. When Smile ID approves the account and the account holder's name matches the name the CME applied
-// with, the check passes by itself. No name in the result, or a different name: it goes to the team as before.
+// NAME ON THE ACCOUNT. When Smile ID approves the account and at least two of the names the CME applied with are on the
+// account, the check passes by itself. No name in the result, or a different name: it goes to the team as before.
 // CME_BANK_VERIFY=off sends every bank-account check to the team.
 const bankVerifyOn = () => !/^(off|0|false|no|manual)$/i.test((process.env.CME_BANK_VERIFY || '').trim());
 const nameIn = (body) => { const g = (...k) => { for (const x of k) { const v = body[x] ?? (body.id_info && body.id_info[x]) ?? (body.personal_info && body.personal_info[x]) ?? (body.result && body.result[x]); if (v && String(v).trim() && !/^not (available|applicable|provided)$/i.test(String(v).trim())) return String(v).trim(); } return ''; };
   return g('FullName', 'full_name', 'fullName', 'AccountName', 'account_name', 'name') || [g('FirstName', 'first_name'), g('OtherName', 'MiddleName', 'other_name', 'middle_name'), g('LastName', 'last_name', 'Surname', 'surname')].filter(Boolean).join(' '); };
 const nameTokens = (n) => [...new Set(String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z\s'-]/g, ' ').replace(/['-]/g, '').split(/\s+/).filter((t) => t.length >= 2 && !['mr', 'mrs', 'miss', 'ms', 'dr', 'chief', 'alhaji', 'alhaja', 'prof', 'engr', 'pastor', 'rev'].includes(t)))];
-// the same person: every part of the name we hold appears on the account (any order, extra names allowed); a short form
-// inside a longer one counts (Gbenga in Olugbenga) when it is at least 5 letters
-const sameName = (ours, theirs) => { const a = nameTokens(ours), b = nameTokens(theirs); if (a.length < 2 || !b.length) return false;
-  const hit = (t) => b.some((x) => x === t || (Math.min(x.length, t.length) >= 5 && (x.includes(t) || t.includes(x)))); return a.every(hit); };
+// the same person (the owner's rule, Dec 2026): at least TWO of the names we hold are among the official names, in any
+// order, with extra names allowed on either side. Each official name counts once. A short form inside a longer one
+// counts (Gbenga in Olugbenga) when it is at least 5 letters.
+const sameName = (ours, theirs) => { const a = nameTokens(ours), b = nameTokens(theirs); if (a.length < 2 || b.length < 2) return false;
+  const used = new Set(); let n = 0; const take = (fit) => { for (const t of a) { if (t === null) continue; const i = b.findIndex((x, k) => !used.has(k) && fit(x, t)); if (i >= 0) { used.add(i); a[a.indexOf(t)] = null; n++; } } };
+  take((x, t) => x === t); take((x, t) => Math.min(x.length, t.length) >= 5 && (x.includes(t) || t.includes(x))); return n >= 2; };
+// "Fewer than two of your names are on that bank account": told once, in plain words, with what to do next. The name on the
+// account itself is never put in the email.
+async function sendNameDiffers(to, name, ref, url, team) { const db = getDb(); const subject = 'We could not match your name to that bank account';
+  if (await db('emails').where({ to_email: to, subject }).first('id')) return;
+  await sendEmail({ to, name: name.split(' ')[0], category: 'account', ...(team ? { team } : {}), ref, subject, title: 'The name on that bank account is different',
+    lead: `Smile ID confirmed the bank account, but **fewer than two of your names** on Tafiki (${name}) are on that account, so you could not be verified automatically.`,
+    blocks: [{ type: 'kv', title: 'Identity check', rows: [['Your name on Tafiki', name], ['Checked by', 'Smile ID'], ['Checked with', 'Bank account'], ['Result', 'Names do not match']] },
+      { type: 'note', tone: 'info', text: 'A bank account check passes when at least two of your names on Tafiki are on the account.' }],
+    next: ['Verify with your NIN and a selfie instead. It takes about two minutes and is checked at once.', 'Or use a bank account that is in your own name.', 'If the account is yours under another name, reply to this email and our team will confirm it by hand.'], cta: { label: 'Verify another way', url } }); }
+const memberBankOn = () => !/^(off|0|false|no|manual)$/i.test((process.env.MEMBER_BANK_VERIFY || '').trim());
 async function marketerResult(chk, body) {
   const db = getDb(); const e = env(); if (chk.status === 'verified') return chk;
   const status = String(body.status || '').toLowerCase(); const code = String(body.ResultCode || body.result_code || status || ''); const idType = String(body.IDType || body.id_type || (body.id_info && body.id_info.id_type) || '').toUpperCase();
@@ -216,7 +228,7 @@ async function marketerResult(chk, body) {
   if (passed && idType === 'BANK_ACCOUNT' && m0) { const onAcct = nameIn(body);
     if (!bankVerifyOn()) note = 'Bank account approved by Smile ID; the team confirms bank-account checks';
     else if (!onAcct) note = 'Bank account approved by Smile ID, but no account name came back to compare';
-    else if (sameName(m0.name, onAcct)) { ok = true; note = 'Bank account approved; name on the account matches'; }
+    else if (sameName(m0.name, onAcct)) { ok = true; note = 'Bank account approved; at least two names match the account'; }
     else note = `Bank account approved, but the name on it (${onAcct.slice(0, 60)}) does not match ${m0.name}`; }
   // the check row moves forward only: once a claim on the row wins, a duplicate or late callback changes nothing
   const text = (note || String(body.ResultText || body.result_text || (Array.isArray(body.reasons) ? body.reasons.join(', ') : body.reason) || '')).slice(0, 160);
@@ -229,6 +241,7 @@ async function marketerResult(chk, body) {
   await activity.log({ type: 'system' }, ok ? 'marketer.kyc_verified' : 'marketer.kyc_review', { type: 'marketer', id: m.id }, { provider: 'Smile ID', code, idType, note: note || undefined });
   const M = require('./marketers');
   // verified and still waiting: approved at once (one email says both). Otherwise the plain "verified" email.
+  if (!ok && /does not match/.test(note)) { await sendNameDiffers(m.email, m.name, m.code, M.portalUrl(), 'Tafiki Marketing'); return fresh(); }
   if (ok && m.status === 'pending' && await M.autoApprove(m.id)) return fresh();
   if (ok) await sendEmail({ to: m.email, name: m.name.split(' ')[0], category: 'account', team: 'Tafiki Marketing', ref: m.code, subject: 'Your identity is verified', title: 'Your identity is verified',
     lead: 'Smile ID has confirmed your identity. Thank you.', blocks: [{ type: 'kv', title: 'Identity check', rows: [['Name', m.name], ['CME code', M.codeLabel(m.code)], ['Checked by', 'Smile ID'], ['Result', 'Verified']] }],
@@ -283,9 +296,14 @@ async function handleResult(body) {
   }
   if (!chk || chk.status === 'verified') return chk;
   const status = String(body.status || '').toLowerCase(); const code = String(body.ResultCode || body.result_code || (status ? status : '')); const idType = String(body.IDType || body.id_type || (body.id_info && body.id_info.id_type) || '').toUpperCase();
-  // a bank-account (or phone) check has no selfie match, so it goes to the team even when the number is confirmed
-  const ok = (e.approved.includes(code) || (!body.ResultCode && status === 'clear')) && !NO_FACE.includes(idType);
-  await db('kyc_checks').where({ id: chk.id }).update({ status: ok ? 'verified' : 'review', smile_job_id: body.SmileJobID || body.smile_job_id || null, result_code: code, result_text: String(body.ResultText || body.result_text || (Array.isArray(body.reasons) ? body.reasons.join(', ') : body.reason) || '').slice(0, 160), confidence: Number.isFinite(+body.ConfidenceValue) ? Math.round(+body.ConfidenceValue) : null, actions: JSON.stringify(body.Actions || {}), raw: JSON.stringify(body).slice(0, 60000), completed_at: now(), id_type: (body.IDType || chk.id_type || null) });
+  // a bank-account (or phone) check has no selfie match. A bank account passes by itself when Smile ID approves it and at
+  // least two of the member's names are on the account (MEMBER_BANK_VERIFY=off sends them all to the team); the rest go to the team.
+  const passed = e.approved.includes(code) || (!body.ResultCode && status === 'clear'); let ok = passed && !NO_FACE.includes(idType); let note = '';
+  if (passed && idType === 'BANK_ACCOUNT' && memberBankOn()) { const u0 = await db('users').where({ id: chk.user_id }).first('name'); const onAcct = nameIn(body);
+    if (!onAcct) note = 'Bank account approved by Smile ID, but no account name came back to compare';
+    else if (u0 && sameName(u0.name, onAcct)) { ok = true; note = 'Bank account approved; at least two names match the account'; }
+    else note = `Bank account approved, but the name on it (${onAcct.slice(0, 60)}) does not match ${u0 ? u0.name : 'the member'}`; }
+  await db('kyc_checks').where({ id: chk.id }).update({ status: ok ? 'verified' : 'review', smile_job_id: body.SmileJobID || body.smile_job_id || null, result_code: code, result_text: (note || String(body.ResultText || body.result_text || (Array.isArray(body.reasons) ? body.reasons.join(', ') : body.reason) || '')).slice(0, 160), confidence: Number.isFinite(+body.ConfidenceValue) ? Math.round(+body.ConfidenceValue) : null, actions: JSON.stringify(body.Actions || {}), raw: JSON.stringify(body).slice(0, 60000), completed_at: now(), id_type: (body.IDType || chk.id_type || null) });
   const u = await db('users').where({ id: chk.user_id }).first();
   if (ok && u.kyc_status !== 'verified') {
     // Smile ID can deliver the same result twice in the same instant: only the copy that changes the member's status
@@ -295,6 +313,9 @@ async function handleResult(body) {
     await activity.log({ type: 'system' }, 'kyc.verified', { type: 'user', id: u.id }, { provider: 'Smile ID', code });
     const certs = await require('./units').onKycVerified(u.id, { type: 'system' }, { quiet: true });
     await sendVerified(u, 'Smile ID', certs);
+  } else if (!ok && /does not match/.test(note)) { // told the real reason, not a general "being reviewed"
+    await activity.log({ type: 'system' }, 'kyc.review', { type: 'user', id: u.id }, { provider: 'Smile ID', code, text: note });
+    if (u.kyc_status !== 'verified') await sendNameDiffers(u.email, u.name, u.id, config.appUrl + '/#me');
   } else if (!ok) {
     await activity.log({ type: 'system' }, 'kyc.review', { type: 'user', id: u.id }, { provider: 'Smile ID', code, text: body.ResultText });
     const told = await db('emails').where({ to_email: u.email, subject: 'We are reviewing your identity check' }).first('id');
