@@ -32,7 +32,7 @@ test('Smile Link: personal link is issued and its callback verifies the member',
     assert.equal((await agent(app).get('/api/health')).body.modes.identityLink, true);
     const st = await m.post('/api/me/kyc/start').send({}); assert.equal(st.status, 200, JSON.stringify(st.body));
     assert.equal(st.body.link, 'https://links.usesmileid.com/0000/personal-1'); assert.equal(st.body.personal, true);
-    assert.equal(calls[0][0], '/abc-ref'); assert.equal(calls[1][1].user_id, uid); assert.equal(calls[1][1].is_single_use, true); assert.deepEqual(calls[1][1].id_types, [{ country: 'NG', id_type: 'NIN_V2', verification_method: 'biometric_kyc' }, { country: 'NG', id_type: 'BANK_ACCOUNT', verification_method: 'enhanced_kyc' }], 'the member is offered NIN by Biometric KYC and bank account');
+    assert.equal(calls[0][0], '/abc-ref'); assert.equal(calls[1][1].user_id, uid); assert.equal(calls[1][1].is_single_use, true); assert.deepEqual(calls[1][1].id_types, [{ country: 'NG', id_type: 'NIN_V2', verification_method: 'biometric_kyc' }], 'the member is offered NIN by Biometric KYC (number + selfie) only');
     // Smile ID answers with its own job id: the member is found by user id
     const sig = new smile.Signature(process.env.SMILE_PARTNER_ID, process.env.SMILE_API_KEY).generate_signature();
     const cb = await agent(app).raw.post('/webhooks/smileid').send({ ...sig, ResultCode: '0810', ResultText: 'Enroll User', SmileJobID: '0000999', PartnerParams: { job_id: 'smile-made-this', user_id: uid, job_type: 1 }, Actions: {} });
@@ -51,7 +51,7 @@ test('Smile Link: personal link is issued and its callback verifies the member',
       assert.equal((await db('kyc_checks').where({ user_id: rv.body.user.id }).first()).status, want, stt);
     }
     // if Smile ID refuses our ID options (a type not enabled on the account), the portal link's own settings are used
-    calls.length = 0; kyc.setLinkImpl(async (path, body) => { calls.push([path, body]); if (!path && body.id_types.some((i) => i.id_type === 'BANK_ACCOUNT')) throw new Error('id type not enabled'); return path ? { id_types: [{ country: 'NG', id_type: 'VOTER_ID', verification_method: 'biometric_kyc' }] } : { link: 'https://links.usesmileid.com/0000/personal-2' }; });
+    calls.length = 0; kyc.setLinkImpl(async (path, body) => { calls.push([path, body]); if (!path && body.id_types.some((i) => i.id_type === 'NIN_V2')) throw new Error('id type not enabled'); return path ? { id_types: [{ country: 'NG', id_type: 'VOTER_ID', verification_method: 'biometric_kyc' }] } : { link: 'https://links.usesmileid.com/0000/personal-2' }; });
     const mf = agent(app); await mf.post('/api/auth/register').send({ role: 'investor', firstName: 'Fall', lastName: 'Back', email: 'fall@example.com', phone: '08061234570', password: 'Secret123', agreeTerms: true });
     const sf = await mf.post('/api/me/kyc/start').send({}); assert.equal(sf.body.link, 'https://links.usesmileid.com/0000/personal-2'); assert.equal(sf.body.personal, true);
     assert.deepEqual(calls[calls.length - 1][1].id_types, [{ country: 'NG', id_type: 'VOTER_ID', verification_method: 'biometric_kyc' }]);

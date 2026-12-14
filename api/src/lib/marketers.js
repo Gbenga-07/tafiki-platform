@@ -161,9 +161,10 @@ const viewMarketer = (m) => m && ({ id: m.id, name: m.name, email: m.closed_emai
   hasPhoto: !!m.photo, idCheck: m.kyc_status || 'none', calledAt: m.called_at || null, autoApprove: autoApproveOn(), termsVersion: m.terms_version || null, agreedAt: m.agreed_at || null, createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
 
 // The latest Smile ID result on a CME's identity check, for the team: what was checked and what Smile ID said.
-// why: the plain reason a result is waiting for the team. 'name' = the bank account is in a different name from the one applied with.
-const idWhy = (c) => (!c || c.status !== 'review' ? '' : /does not match/i.test(c.result_text || '') ? 'name' : /no account name/i.test(c.result_text || '') ? 'noname' : 'other');
+// why: the plain reason a result is waiting for the team. 'name' = fewer than two names match the ID; 'noselfie' = a check with no selfie (bank account).
+const idWhy = (c) => (!c || c.status !== 'review' ? '' : /does not match/i.test(c.result_text || '') ? 'name' : /selfie check is needed/i.test(c.result_text || '') ? 'noselfie' : 'other');
 const idInfoOf = (c) => (c ? { status: c.status, idType: c.id_type || null, code: c.result_code || null, text: c.result_text || null, at: c.completed_at || c.created_at, why: idWhy(c) } : null);
+async function idAt(marketerId) { const r = await getDb()('marketer_kyc_checks').where({ marketer_id: marketerId }).whereNotNull('completed_at').max({ at: 'completed_at' }).first(); return r && r.at ? new Date(r.at).toISOString() : null; }
 async function idInfo(marketerId) { const db = getDb(); // the newest check that has a result, else the newest one opened
   const c = await db('marketer_kyc_checks').where({ marketer_id: marketerId }).whereNotNull('completed_at').orderBy('completed_at', 'desc').first() || await db('marketer_kyc_checks').where({ marketer_id: marketerId }).orderBy('created_at', 'desc').first();
   return idInfoOf(c); }
@@ -210,7 +211,7 @@ async function summary(m, opts = {}) {
   const idc = m.kyc_status && m.kyc_status !== 'verified' ? await idInfo(m.id) : null;
   return {
     // idWhy tells the CME's own screen why a result is waiting (never the name on the account); idInfo is the full note, for the console only
-    marketer: { ...viewMarketer(m), ...(m.kyc_status === 'review' && idc ? { idWhy: idc.why } : {}), ...(opts.full && idc ? { idInfo: idc } : {}) }, rules: R,
+    marketer: { ...viewMarketer(m), idAt: await idAt(m.id), ...(m.kyc_status === 'review' && idc ? { idWhy: idc.why } : {}), ...(opts.full && idc ? { idInfo: idc } : {}) }, rules: R,
     totals: { members: members.length, buyers: Object.keys(byMember).length, ...stageCounts(members, stakes), units: sold, commission: sum(), available: sum(['earned']), requested: sum(['requested']), paid: sum(['paid']),
       bonusUnits: bonuses.reduce((a, b) => a + Number(b.bonus_units), 0), bonusValue: bonuses.reduce((a, b) => a + Number(b.value), 0), nextMilestone: next, toNext: next - sold },
     members: members.map((x) => memberView(x, stakes.filter((h) => h.user_id === x.id), inReview, byMember[x.id], R)),
@@ -389,4 +390,4 @@ async function forMember(userId) {
   return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code, verified: m.kyc_status === 'verified', called: !!m.called_at } : null;
 }
 
-module.exports = { idInfo, idInfoOf, rules, newCode, slugFor, codeLabel, autoApprove, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
+module.exports = { idAt, idInfo, idInfoOf, rules, newCode, slugFor, codeLabel, autoApprove, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
