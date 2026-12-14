@@ -19,10 +19,13 @@ r.get('/marketers', async (req, res) => {
   const buyers = await db('marketer_commissions').whereNot({ status: 'void' }).whereNot({ kind: 'bonus' }).groupBy('marketer_id').select('marketer_id').countDistinct({ n: 'user_id' });
   const bons = await db('marketer_bonuses').groupBy('marketer_id').select('marketer_id').sum({ u: 'bonus_units', v: 'value' });
   const by = (rows, id) => rows.filter((x) => x.marketer_id === id);
+  // what Smile ID said on each identity check still waiting, so the team sees the reason beside the name
+  const open = ms.filter((m) => m.kyc_status && m.kyc_status !== 'verified').map((m) => m.id); const checks = open.length ? await db('marketer_kyc_checks').whereIn('marketer_id', open).orderBy('created_at', 'desc') : [];
+  const latest = (id) => { const c = by(checks, id); return M.idInfoOf(c.find((x) => x.completed_at) || c[0]); };
   const list = ms.map((m) => {
     const c = by(comms, m.id); const s = (st) => c.filter((x) => !st || st.includes(x.status)).reduce((a, x) => a + Number(x.amount), 0);
     const b = by(bons, m.id)[0];
-    return { ...M.viewMarketer(m), how: m.how, members: Number((by(members, m.id)[0] || {}).n || 0), buyers: Number((by(buyers, m.id)[0] || {}).n || 0),
+    return { ...M.viewMarketer(m), ...(open.includes(m.id) && latest(m.id) ? { idInfo: latest(m.id) } : {}), how: m.how, members: Number((by(members, m.id)[0] || {}).n || 0), buyers: Number((by(buyers, m.id)[0] || {}).n || 0),
       units: c.reduce((a, x) => a + Number(x.units), 0), sales: c.reduce((a, x) => a + Number(x.purchase), 0), commission: s(), available: s(['earned']), requested: s(['requested']), paid: s(['paid']),
       bonusUnits: b ? Number(b.u) : 0, bonusValue: b ? Number(b.v) : 0 };
   });

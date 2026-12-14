@@ -125,6 +125,12 @@ r.get('/me', requireMarketer, async (req, res) => { // a Smile ID result whose c
   await require('../lib/kyc').refreshV3Marketer(req.marketer);
   res.json(await M.summary(await getDb()('marketers').where({ id: req.marketer.id }).first()));
 });
+// The portal asks this every few seconds while an identity result is awaited, so the CME's screen turns to "verified" by itself.
+// It is one small read; the full summary is fetched only when this answer changes.
+r.get('/me/id-status', requireMarketer, async (req, res) => {
+  const m = await getDb()('marketers').where({ id: req.marketer.id }).first('kyc_status', 'status');
+  res.set('Cache-Control', 'no-store'); res.json({ idCheck: (m && m.kyc_status) || 'none', status: m ? m.status : 'closed' });
+});
 r.get('/me/photo', requireMarketer, async (req, res) => res.json({ photo: req.marketer.photo || null }));
 const Profile = z.object({ phone: z.string().trim().min(7).max(40).optional(), city: z.string().trim().max(80).optional(), state: z.string().trim().max(60).optional(),
   bank: z.object({ name: z.string().trim().min(2).max(80), account: z.string().regex(/^\d{10}$/, 'Enter the 10-digit account number.'), accountName: z.string().trim().min(3).max(120) }).optional(),

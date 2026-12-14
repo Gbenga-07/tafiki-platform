@@ -160,6 +160,14 @@ const viewMarketer = (m) => m && ({ id: m.id, name: m.name, email: m.closed_emai
   bank: m.bank_name ? { name: m.bank_name, accountLast4: String(m.bank_account || '').slice(-4), accountName: m.bank_account_name } : null,
   hasPhoto: !!m.photo, idCheck: m.kyc_status || 'none', calledAt: m.called_at || null, autoApprove: autoApproveOn(), termsVersion: m.terms_version || null, agreedAt: m.agreed_at || null, createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
 
+// The latest Smile ID result on a CME's identity check, for the team: what was checked and what Smile ID said.
+// why: the plain reason a result is waiting for the team. 'name' = the bank account is in a different name from the one applied with.
+const idWhy = (c) => (!c || c.status !== 'review' ? '' : /does not match/i.test(c.result_text || '') ? 'name' : /no account name/i.test(c.result_text || '') ? 'noname' : 'other');
+const idInfoOf = (c) => (c ? { status: c.status, idType: c.id_type || null, code: c.result_code || null, text: c.result_text || null, at: c.completed_at || c.created_at, why: idWhy(c) } : null);
+async function idInfo(marketerId) { const db = getDb(); // the newest check that has a result, else the newest one opened
+  const c = await db('marketer_kyc_checks').where({ marketer_id: marketerId }).whereNotNull('completed_at').orderBy('completed_at', 'desc').first() || await db('marketer_kyc_checks').where({ marketer_id: marketerId }).orderBy('created_at', 'desc').first();
+  return idInfoOf(c); }
+
 // One referred member as the CME sees them, with full contact details and every stake, for follow-up.
 // stage: paid (at least one paid stake) · selected (units chosen, payment not made or not yet confirmed) · joined (no units chosen yet)
 const PAID = ['reserved', 'active', 'redeem', 'closed']; // or any stake whose payment is verified ('confirming' alone means a transfer waiting for Finance)
@@ -199,8 +207,10 @@ async function summary(m, opts = {}) {
   const sold = live.reduce((a, c) => a + Number(c.units), 0);
   const byMember = {}; live.filter((c) => c.kind !== 'bonus').forEach((c) => { const x = byMember[c.user_id] || (byMember[c.user_id] = { units: 0, purchase: 0, commission: 0 }); x.units += Number(c.units); x.purchase += Number(c.purchase); x.commission += Number(c.amount); });
   const step = R.bonusEvery || 50, next = (Math.floor(sold / step) + 1) * step;
+  const idc = m.kyc_status && m.kyc_status !== 'verified' ? await idInfo(m.id) : null;
   return {
-    marketer: viewMarketer(m), rules: R,
+    // idWhy tells the CME's own screen why a result is waiting (never the name on the account); idInfo is the full note, for the console only
+    marketer: { ...viewMarketer(m), ...(m.kyc_status === 'review' && idc ? { idWhy: idc.why } : {}), ...(opts.full && idc ? { idInfo: idc } : {}) }, rules: R,
     totals: { members: members.length, buyers: Object.keys(byMember).length, ...stageCounts(members, stakes), units: sold, commission: sum(), available: sum(['earned']), requested: sum(['requested']), paid: sum(['paid']),
       bonusUnits: bonuses.reduce((a, b) => a + Number(b.bonus_units), 0), bonusValue: bonuses.reduce((a, b) => a + Number(b.value), 0), nextMilestone: next, toNext: next - sold },
     members: members.map((x) => memberView(x, stakes.filter((h) => h.user_id === x.id), inReview, byMember[x.id], R)),
@@ -379,4 +389,4 @@ async function forMember(userId) {
   return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code, verified: m.kyc_status === 'verified', called: !!m.called_at } : null;
 }
 
-module.exports = { rules, newCode, slugFor, codeLabel, autoApprove, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
+module.exports = { idInfo, idInfoOf, rules, newCode, slugFor, codeLabel, autoApprove, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };

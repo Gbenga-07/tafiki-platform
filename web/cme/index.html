@@ -886,7 +886,8 @@ function kycFit(){const box=document.querySelector('#kyc-fr .kf-b'),f=box&&box.q
  f.style.width=(w/s)+'px';f.style.height=Math.max(h/s,NEED)+'px';f.style.transform='scale('+s+')';f.style.maxWidth='none';f.style.minWidth='0';}
 window.addEventListener('resize',()=>{if(document.getElementById('kyc-fr'))kycFit();});
 function kycZoom(lock){const v=document.querySelector('meta[name="viewport"]');if(!v)return;if(lock){if(v.dataset.was===undefined)v.dataset.was=v.content;v.content='width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover';}else if(v.dataset.was!==undefined){v.content=v.dataset.was;delete v.dataset.was;}}
-function kycFrameClose(quiet){const d=document.getElementById('kyc-fr');if(!d)return;d.remove();document.documentElement.style.overflow='';kycZoom(false);if(!quiet)kycPoll();}
+function kycFrameClose(quiet){const d=document.getElementById('kyc-fr');if(!d)return;d.remove();document.documentElement.style.overflow='';kycZoom(false);if(!quiet){kycPoll();try{if(ST.D)render();}catch(e){}} /* show at once what the page already knows: the check has been opened */
+ try{idW.opened=true;setTimeout(()=>idWatch(true),300);}catch(e){}}
 /* Smile ID v3, the same screen members use on the main website: the CME types the NIN and takes a selfie; no card photo. */
 function kycCamStop(){try{(window.KCS&&window.KCS.getTracks()||[]).forEach(t=>t.stop());}catch(e){}window.KCS=null;}
 function kycCam(k){kycFrame('about:blank');const d=document.getElementById('kyc-fr');if(!d)return;const b=d.querySelector('.kf-b');d.querySelector('.kf-f').innerHTML='Checked securely by Smile ID. Tafiki does not keep your NIN.';
@@ -913,12 +914,12 @@ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='t
 /* ---------- identity (Smile ID): the same check members take, NIN or bank account ---------- */
 function idCard(m,tight){const st=m.idCheck||'none';
  if(st==='verified')return `<div class="bank" style="margin-top:${tight?12:18}px"><div class="ic" style="background:#E4F2D6;color:#1D4107">${ic('check')||'✓'}</div><div><b>Identity verified</b><div class="hint">Checked by Smile ID. Nothing more is needed.</div></div></div>`;
- const txt=st==='review'?['Your identity check is being reviewed','Smile ID could not confirm every detail automatically, so our team is checking it by hand. You can also try again.','Try again']:st==='pending'?['Finish your identity check','You opened the check but we have no result yet. If you completed it, the result arrives within a minute or two.','Open the check again']:['Verify your identity','Choose your NIN (number and selfie, no card photo) or your bank account number. It takes about two minutes and is checked securely by Smile ID.','Verify my identity'];
+ const txt=st==='review'?(m.idWhy==='name'?['The name on that bank account is different','Smile ID confirmed the account, but it is not in the name you applied with ('+esc(m.name)+'). Our team is checking it and will email you. To be verified straight away, use your NIN with a selfie instead.','Verify with my NIN instead']:['Your identity check is being reviewed','Smile ID could not confirm every detail automatically, so our team is checking it by hand. You can also try again.','Try again']):st==='pending'?['Finish your identity check','You opened the check but we have no result yet. If you completed it, the result arrives within a minute or two. This page updates by itself, so there is no need to reload.','Open the check again']:['Verify your identity','Choose your NIN (number and selfie, no card photo) or your bank account number. It takes about two minutes and is checked securely by Smile ID.','Verify my identity'];
  return `<section class="card pad" style="margin-top:${tight?12:18}px;text-align:left"><div class="sec-h" style="margin:0 0 6px"><h2>${txt[0]}</h2></div><p style="color:var(--ink3);margin:0 0 14px">${txt[1]}</p><button class="btn dk" data-a="kyc">${txt[2]}</button><div class="hint" style="margin-top:10px">Tafiki does not keep your NIN. A bank account check passes when the name on the account matches the name you applied with.</div></section>`;}
 /* ---------- pending ---------- */
 function pPending(){const m=ST.D.marketer,first=esc(m.name.split(' ')[0]),st=m.idCheck||'none',idOk=st==='verified',auto=m.autoApprove!==false;
  const url=(m.link||('https://tafiki.com/cme/'+CD(m.code).toLowerCase())).replace(/^https?:\/\//,''),cut=url.lastIndexOf('/')+1;
- const idT=st==='review'?['Your identity check is being reviewed','Smile ID could not confirm every detail automatically, so our team is checking it by hand. You can also try again.','Try again']:st==='pending'?['Finish your identity check','You opened the check but we have no result yet. If you completed it, the result arrives within a minute or two.','Open the check again']:['Verify your identity','Use your NIN with a selfie, or your bank account number. It takes about two minutes on Smile ID’s secure page.','Verify my identity'];
+ const idT=st==='review'?(m.idWhy==='name'?['The name on that bank account is different','Smile ID confirmed the account, but it is not in the name you applied with ('+esc(m.name)+'). Our team is checking it and will email you. To be verified straight away, use your NIN with a selfie instead.','Verify with my NIN instead']:['Your identity check is being reviewed','Smile ID could not confirm every detail automatically, so our team is checking it by hand. You can also try again.','Try again']):st==='pending'?['Finish your identity check','You opened the check but we have no result yet. If you completed it, the result arrives within a minute or two. This page updates by itself, so there is no need to reload.','Open the check again']:['Verify your identity','Use your NIN with a selfie, or your bank account number. It takes about two minutes on Smile ID’s secure page.','Verify my identity'];
  /* one card says who you are and what is reserved; one list says where the application stands and the single thing to do now */
  return `${LIVE?'':'<div class="demo"><b>Preview</b> · this is what an applicant sees before approval. <a href="#" data-a="demoApprove">See the approved portal</a></div>'}
  <div class="pendbar"><img src="${LOGO_DARK}" alt="Tafiki" style="height:26px"><button class="btn lt sm" data-a="logout">Sign out</button></div>
@@ -1170,14 +1171,34 @@ document.addEventListener('click',e=>{if(!e.target.closest('.nav'))menuShut();el
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menuShut();});
 /* Keep a signed-in CME's numbers fresh: approval, new members, payments and payouts show without a reload
    (when they move between pages, come back to the tab, and every minute while the tab is open). */
-let refreshing=false,lastRefresh=0;
-async function refreshD(force){if(!LIVE||!ST.D||refreshing||ST.busy)return;if(!force&&Date.now()-lastRefresh<5000)return;refreshing=true;
+let refreshing=false,lastRefresh=0,refreshAt=0;
+async function refreshD(force){if(!LIVE||!ST.D||ST.busy)return;if(refreshing&&Date.now()-refreshAt<20000)return; /* a request that hangs on a weak connection must not stop every later refresh */
+ if(!force&&Date.now()-lastRefresh<5000)return;refreshing=true;refreshAt=Date.now();
  try{const d=await api('/api/marketers/me');lastRefresh=Date.now();const before=JSON.stringify(ST.D),wasId=ST.D.marketer.idCheck;setD(d);if(wasId!=='verified'&&d.marketer.idCheck==='verified')toast(d.marketer.status==='active'?'Your identity is verified. Your portal is open.':'Your identity is verified.');if(JSON.stringify(ST.D)!==before&&!document.querySelector('.modal')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render();}
  catch(e){if(e.status===401){ST.D=null;render();}}refreshing=false;}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshD(true);});
 window.addEventListener('focus',()=>refreshD(true));
 setInterval(()=>{if(!document.hidden)refreshD(true);},60000);
-/* while an identity result is awaited (just submitted, or being reviewed) the portal checks every 15 seconds, so the screen changes by itself */
+/* Identity watch. While an identity result is awaited the portal asks the server by itself: every 4 seconds for the first ten minutes, then every 15
+   (and every 15 while the team is reviewing). It runs whether or not the Smile ID window is open and whatever else the page is doing, and each ask gives
+   up after 10 seconds, so one that hangs on a weak phone connection cannot stop the next. When the answer changes the screen changes: the Smile ID
+   window closes, "verified" shows, and the portal opens if the account is approved. */
+const idW={busy:0,since:0,last:0};
+async function idWatch(now){if(!LIVE||!ST.D||!ST.D.marketer)return;const m=ST.D.marketer,st=m.idCheck||'none',open=!!document.getElementById('kyc-fr');
+ const waitingTeam=st==='verified'&&m.status==='pending';if(open)idW.opened=true; /* once the check has been opened on this visit, keep asking even if this page has not yet heard that it is open */
+ if(!(st==='pending'||st==='review'||open||waitingTeam||(idW.opened&&st!=='verified')))return;if(document.hidden&&!now)return;
+ if(idW.busy&&Date.now()-idW.busy<12000)return;const gap=st==='review'||waitingTeam||(idW.since&&Date.now()-idW.since>600000)?15000:4000;if(!now&&Date.now()-idW.last<gap-300)return;
+ if(!idW.since)idW.since=Date.now();idW.busy=idW.last=Date.now();
+ try{let j=null,gone=false;const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+  try{const r=await fetch(API_BASE+'/api/marketers/me/id-status',{credentials:'include',cache:'no-store',headers:{'X-Tafiki-Client':'1'},signal:c.signal});if(r.ok)j=await r.json();else gone=r.status===404;}finally{clearTimeout(t);}
+  if(gone||(j&&(j.idCheck!==st||j.status!==m.status))){const d=await api('/api/marketers/me'),nowOk=d.marketer.idCheck==='verified'&&st!=='verified';
+   if(nowOk||d.marketer.idCheck!==st||d.marketer.status!==m.status){setD(d);idW.since=0;
+    if(nowOk){kycCamStop();kycFrameClose(true);toast(d.marketer.status==='active'?'Your identity is verified. Your portal is open.':'Your identity is verified.');}
+    if(!document.getElementById('kyc-fr'))render();}}
+ }catch(e){}idW.busy=0;}
+setInterval(()=>idWatch(false),2000);
+['focus','pageshow','online'].forEach(ev=>window.addEventListener(ev,()=>idWatch(true)));document.addEventListener('visibilitychange',()=>{if(!document.hidden)idWatch(true);});
+/* the fuller refresh below still runs every 15 seconds while a result is awaited */
 setInterval(()=>{const m=ST.D&&ST.D.marketer;if(!document.hidden&&m&&(m.idCheck==='review'||m.idCheck==='pending')&&!document.getElementById('kyc-fr'))refreshD(true);},15000);
 window.addEventListener('hashchange',()=>{if(/^confirm\?t=/.test(route())){boot();return;}refreshD(false);ST.err='';ST.errOk=false;render();window.scrollTo(0,0);}); /* the emailed link opened in a tab that already has the portal open: confirm it there too */
 boot();

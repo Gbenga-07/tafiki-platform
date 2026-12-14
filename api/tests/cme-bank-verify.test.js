@@ -102,3 +102,20 @@ test('the NIN check is unchanged: a pass verifies with no name needed, and a pho
   c = await apply('Gbenga', 'Eyiolawi'); await signed({ PartnerParams: { job_id: 'ph1', user_id: c.id }, ResultCode: '1012', IDType: 'PHONE_NUMBER', FullName: 'GBENGA EYIOLAWI' }); await settle();
   m = await me(c); assert.equal(m.idCheck, 'review'); assert.equal(m.status, 'pending');
 });
+
+test('a real case: applied as "Favour Promise", the account is in the name "Amenaghawon Favour Oghogho": held for the team, each side told why', async () => {
+  const c = await apply('Favour', 'Promise');
+  // exactly what the Smile ID dashboard showed: job type 5, Smile ID's own job id, approved 1012, ID type BANK_ACCOUNT
+  assert.equal((await signed({ PartnerParams: { job_id: '1000000036', user_id: c.id, job_type: 5 }, ResultCode: '1012', ResultText: 'ID Number Validated', IDType: 'BANK_ACCOUNT', FullName: 'Amenaghawon Favour Oghogho', FirstName: 'Favour', LastName: 'Amenaghawon', OtherName: 'Oghogho', Country: 'NG', SmileJobID: '1000000036', Source: 'Smile Links - 2.0.0', Actions: { Verify_ID_Number: 'Verified', Return_Personal_Info: 'Returned' } })).status, 200); await settle();
+  const m = await me(c); assert.equal(m.idCheck, 'review'); assert.equal(m.status, 'pending'); assert.equal(m.idWhy, 'name'); // her screen says the name differs
+  assert.ok(!JSON.stringify(m).includes('Amenaghawon'), 'the name on the account is never sent to the CME screen');
+  assert.deepEqual((await c.a.get('/api/marketers/me/id-status')).body, { idCheck: 'review', status: 'pending' });
+  const row = (await ms.get('/api/admin/marketers')).body.marketers.find((x) => x.id === c.id); // the team sees the reason in the console list
+  assert.equal(row.idInfo.why, 'name'); assert.equal(row.idInfo.idType, 'BANK_ACCOUNT'); assert.match(row.idInfo.text, /name on it \(Amenaghawon Favour Oghogho\) does not match Favour Promise/);
+  assert.match((await ms.get('/api/admin/marketers/' + c.id)).body.marketer.idInfo.text, /does not match Favour Promise/);
+  // the team is satisfied (say, Promise is a name she goes by) and confirms: verified, approved, one welcome email
+  assert.equal((await ms.post('/api/admin/marketers/' + c.id + '/verify-id').send({ note: 'Spoke with her; Promise is her middle name' })).status, 200);
+  assert.deepEqual((await c.a.get('/api/marketers/me/id-status')).body, { idCheck: 'verified', status: 'active' });
+  const after = await me(c); assert.equal(after.idWhy, undefined); assert.equal(await mails(c, /You are now a Tafiki Company Marketing Executive/), 1);
+  assert.equal((await agent(app).get('/api/marketers/me/id-status')).status, 401); // only for the signed-in CME
+});
