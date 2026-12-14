@@ -3257,9 +3257,9 @@ const legend=(mine)=>`<div class="legend">${mine?'<span><i class="mine"></i>Your
 /* A referral link (tafiki.com/surname.initial or ?ref=CODE) is read here, before the live site tidies the address bar. */
 const refNorm=v=>{v=String(v||'').trim().replace(/^\/+|\/+$/g,'');return v.includes('.')?v.toLowerCase().replace(/[^a-z0-9.-]/g,''):v.toUpperCase().replace(/[^A-Z0-9]/g,'');};
 (()=>{try{const m=location.pathname.match(/^\/([A-Za-z][A-Za-z-]*\.[A-Za-z]\d*)\/?$/),q=m?m[1]:new URLSearchParams(location.search).get('ref');if(!q)return;
- localStorage.setItem('tfk_ref',refNorm(q).slice(0,60));history.replaceState(null,'',(m?'/':location.pathname)+(location.hash&&location.hash!=='#'?location.hash:'#register'));}catch(e){}})();
+ localStorage.setItem('tfk_ref',refNorm(q).slice(0,60));localStorage.removeItem('tfk_mref');history.replaceState(null,'',(m?'/':location.pathname)+(location.hash&&location.hash!=='#'?location.hash:'#register'));}catch(e){}})();
 /* A CME's link (tafiki.com/?m=MKXXXXXX) ties the new member to that CME: kept until sign-up. */
-(()=>{try{const q=new URLSearchParams(location.search).get('m');if(!q)return;localStorage.setItem('tfk_mref',String(q).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12));history.replaceState(null,'',location.pathname+(location.hash&&location.hash!=='#'?location.hash:'#register'));}catch(e){}})();
+(()=>{try{const q=new URLSearchParams(location.search).get('m');if(!q)return;localStorage.setItem('tfk_mref',String(q).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12));localStorage.removeItem('tfk_ref');history.replaceState(null,'',location.pathname+(location.hash&&location.hash!=='#'?location.hash:'#register'));}catch(e){}})();
 const CLEAN=(()=>{const m=document.querySelector('meta[name="tafiki-api"]');return !!(m&&m.content);})();
 window.__R='';
 const cleanPath=r=>/^(admin|console)/.test(r)?'/console':/^shop/.test(r)?'/mart':r==='privacy'?'/privacy':/^test(er|ing)$/.test(r)?'/tester':'/';
@@ -3653,6 +3653,10 @@ let REG={step:1,path:'investor',d:{}};
 const refCode=()=>{try{return localStorage.getItem('tfk_ref')||'';}catch(e){return '';}};
 const mrefCode=()=>{try{return localStorage.getItem('tfk_mref')||'';}catch(e){return '';}};
 const refOk=v=>/^[a-z][a-z-]*\.[a-z]\d*$/.test(v)||/^TF[A-Z0-9]{6}$/.test(v);
+/* The code that came with the invitation link the visitor opened, as it is printed on that link: a CME's (tafiki.com/cme/okafor.a)
+   or a member's (tafiki.com/okafor.a). It fills the referral box at sign-up by itself. */
+const mrefSlug=()=>{const c=mrefCode(),m=/^([A-Z]+?)([A-Z])(\d*)$/.exec(c);return m&&!/^MK[A-Z0-9]{6}$/.test(c)?(m[1]+'.'+m[2]+m[3]).toLowerCase():c;};
+const linkRef=()=>mrefCode()?mrefSlug():refCode();
 
 function pRegister(){
   const s=REG.step,d=REG.d;
@@ -3662,7 +3666,7 @@ function pRegister(){
    <div class="grid g2"><div class="field"><label for="r-first">First name</label><input class="input" id="r-first" value="${esc(d.first||'')}" autocomplete="given-name"></div><div class="field"><label for="r-last">Last name</label><input class="input" id="r-last" value="${esc(d.last||'')}" autocomplete="family-name"></div></div>
    <div class="field"><label for="r-email">Email</label><input class="input" id="r-email" type="email" value="${esc(d.email||'')}" autocomplete="email"></div>
    <div class="field"><label for="r-phone">Phone</label><input class="input" id="r-phone" type="tel" value="${esc(d.phone||'')}" placeholder="+234" autocomplete="tel"></div>
-   <div class="field"><label for="r-ref">Referral code <span class="muted">(optional)</span></label><input class="input rf-in" id="r-ref" value="${esc(d.ref!==undefined?d.ref:refCode())}" placeholder="e.g. okafor.a" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false"><span class="note">If a Tafiki member invited you, enter their code (the end of their link, like okafor.a). Leave it empty if not.</span></div>
+   <div class="field"><label for="r-ref">Referral code <span class="muted">(optional)</span></label><input class="input rf-in" id="r-ref" value="${esc(d.ref!==undefined?d.ref:linkRef())}" placeholder="e.g. okafor.a" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false"${linkRef()&&(d.ref===undefined||d.ref===linkRef())?' readonly':''}><span class="note" id="r-ref-n">${linkRef()&&(d.ref===undefined||d.ref===linkRef())?`Filled in from the invitation link you opened. <button type="button" data-a="refEdit" style="background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer">Use a different code</button>`:'If a Tafiki member or Company Marketing Executive invited you, enter their code (the end of their link, like okafor.a). Leave it empty if not.'}</span></div>
    <button class="btn dark" data-a="reg1">Continue</button>`;
   else if(s===2)inner=`<span class="eyebrow">Step 2 of 4</span><h2 style="font-size:28px">What would you like to do?</h2>
    <button class="choice ${REG.path==='investor'?'on':''}" data-a="regPath" data-v="investor"><div><b>Invest in FOODCORE Marts</b><span class="muted small">Buy ₦1M units backed by mart stock and earn every 90 days.</span></div></button>
@@ -4068,10 +4072,13 @@ const A={
  /* register */
  reg1:async()=>{const v=id=>document.getElementById(id).value.trim();const d={first:v('r-first'),last:v('r-last'),email:v('r-email'),phone:v('r-phone'),ref:refNorm(v('r-ref'))};
    if(!d.first||!d.last)return toast('Add your first and last name.');if(!/^\S+@\S+\.\S+$/.test(d.email))return toast('Enter a valid email, like name@example.com.');if(d.phone.replace(/\D/g,'').length<10)return toast('Enter a phone number with at least 10 digits.');
-   if(d.ref){let ok=refOk(d.ref),by='';if(window.LIVE){try{const r=await API('/api/auth/referral?code='+encodeURIComponent(d.ref));ok=r.valid;by=r.by||'';}catch(e){return toast('We could not check the referral code. Try again.');}}
-    if(!ok)return toast('We could not find that referral code. Check it, or leave the box empty.');toast(by?'Referral code accepted. Invited by '+by+'.':'Referral code accepted.');}
-   try{d.ref?localStorage.setItem('tfk_ref',d.ref):localStorage.removeItem('tfk_ref');}catch(e){}
+   /* where the code came from: the CME link or member link the visitor opened (box left as filled), or typed by hand */
+   d.refSrc=d.ref&&d.ref===linkRef()?(mrefCode()?'cme':'member'):d.ref?'typed':'';
+   if(d.ref){let ok=refOk(d.ref)||d.refSrc==='cme',by='';if(window.LIVE){try{const r=await API('/api/auth/referral?code='+encodeURIComponent(d.refSrc==='cme'?mrefCode():d.ref)+(d.refSrc==='member'?'&kind=member':''));ok=r.valid;by=r.by||'';}catch(e){return toast('We could not check the referral code. Try again.');}}
+    if(!ok&&d.refSrc!=='typed'){try{localStorage.removeItem('tfk_ref');localStorage.removeItem('tfk_mref');}catch(e){}d.ref='';d.refSrc='';toast('That invitation link is no longer active, so its code was removed. You can still sign up.');}
+    else if(!ok)return toast('We could not find that referral code. Check it, or leave the box empty.');else toast(by?'Referral code accepted. Invited by '+by+'.':'Referral code accepted.');}
    Object.assign(REG.d,d);REG.step=2;render();},
+ refEdit:()=>{const i=document.getElementById('r-ref'),n=document.getElementById('r-ref-n');if(!i)return;i.readOnly=false;i.removeAttribute('readonly');if(n)n.textContent='Enter the code of the member or Company Marketing Executive who invited you, or leave it empty.';i.focus();try{i.select();}catch(e){}},
  regPath:d=>{const sh=document.getElementById('r-shop');if(sh)REG.d.shop=sh.value;REG.path=d.v;render();},
  regBack:()=>{REG.step--;render();},
  reg2:()=>{if(REG.path==='retailer'){REG.d.shop=document.getElementById('r-shop').value.trim();REG.d.route=document.getElementById('r-area').value;if(!REG.d.shop)return toast('Add your shop name.');}REG.step=3;render();},
@@ -7077,8 +7084,9 @@ A.reg3=act(async()=>{LV.regging=true;const d=REG.d;if(!document.getElementById('
  const body={role:REG.path,firstName:d.first,lastName:d.last,email:d.email,phone:d.phone,password:pw,city:val('r-city')||undefined,dob:val('r-dob')||undefined,agreeTerms:true,termsVersion:typeof TERMS_V2!=='undefined'?TERMS_V2:undefined,photo:REG.photo};
  if(REG.path==='retailer'){body.shop=/^FOODCORE\s/i.test(d.shop||'')?d.shop:'FOODCORE '+(d.shop||'');body.area=d.route||d.shop;}
  if(d.bank&&d.acct)body.bank={name:d.bank,account:d.acct,accountName:d.aname};
- if(REG.path==='investor'&&(d.ref!==undefined?d.ref:refCode()))body.ref=d.ref!==undefined?d.ref:refCode();
- if(REG.path==='investor'&&mrefCode())body.mref=mrefCode();
+ /* one referrer per sign-up: the CME whose link was opened, the member whose link was opened, or the code typed in the box */
+ if(REG.path==='investor'){const src=d.refSrc!==undefined?d.refSrc:linkRef()?(mrefCode()?'cme':'member'):'';
+  if(src==='cme')body.mref=mrefCode();else if(src==='member'){body.ref=d.ref||refCode();body.refMember=true;}else if(src==='typed'&&d.ref)body.ref=d.ref;}
  const r=await API('/api/auth/register',{method:'POST',body});try{localStorage.removeItem('tfk_ref');localStorage.removeItem('tfk_mref');}catch(e){}REG={step:1,path:'investor',d:{}};LV.me=null;try{await API('/api/auth/logout',{method:'POST'});}catch(e){}
  location.hash='#home';cwShow(r.email||(r.user&&r.user.email),r.user&&r.user.name);return false;});
 const _pRegL=pRegister;pRegister=function(){let h=_pRegL();if(REG.step!==4)return h;
