@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#1D4107">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="manifest" href="/cme-manifest.json">
-<link rel="apple-touch-icon" href="/img/app/apple-180.png">
+<link rel="apple-touch-icon" href="/img/app/cme-apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tafiki CME">
@@ -1249,7 +1249,7 @@ if(/[?&]kyc-done/.test(location.search)){try{history.replaceState(null,'',locati
  const inApp=/FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|Twitter|; wv\)|WhatsApp/.test(ua);
  const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
- const T0=Date.now(),NAME='Tafiki CME',ICON='/img/app/icon-192.png',KEY='tfk-app-hide-cme';let deferred=null;
+ const T0=Date.now(),NAME='Tafiki CME',ICON='/img/app/cme-192.png',KEY='tfk-app-hide-cme';let deferred=null;
  const how=()=>deferred?'prompt':inApp&&(isIOS||isAndroid)?'inapp':isIOS?(/CriOS|EdgiOS|OPiOS/.test(ua)?'ios-chrome':/FxiOS/.test(ua)?'ios-firefox':'ios-safari'):isAndroid&&Date.now()-T0>3500?'android':'';
  /* opened from the home-screen icon and not signed in: straight to Sign in, not the public page */
  if(standalone()&&!location.hash){try{location.hash='#signin';}catch(e){}}
