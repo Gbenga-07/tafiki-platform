@@ -21,89 +21,769 @@
 - [Agritech investment](https://tafiki.com/agritech-investment-nigeria/): How Tafiki applies technology to Nigeria's food supply chain, where losses and middlemen eat into value, and how investors earn from the stock it moves through FOODCORE Mart Units from ₦1M.
 - [Food tech investment](https://tafiki.com/food-tech-investment-nigeria/): Tafiki is Nigerian food tech you can see on the shelf: every bag tracked from processor to till, every sale recorded, and investor capital tied to real stock. How it works, what you see, the terms and the risks.
 - [Farm investment](https://tafiki.com/farm-investment-nigeria/): Thinking about a farm investment in Nigeria? How farm schemes and FOODCORE Mart Units differ, the questions to ask before any food or farm investment, and the warning signs regulators highlight.
-- [FAQ](https://tafiki.com/faq/): answers on cost, returns, protection, lock-in, payouts and risks
+- [FAQ](https://tafiki.com/faq/): the complete guide for shoppers, bulk buyers and members: membership, units, payouts, protection, risks, legality and support
 
 ## Questions and answers
 
 ### What is Tafiki?
 
-Tafiki is a food logistics and investment platform. It moves Made-in-Nigeria staples such as garri, rice, beans and yam flour from processors to supermarket shelves without warehouses or middlemen, and records every sale. Through Tafiki, members buy FOODCORE Mart Units: a stake in the stock on a FOODCORE supermarket's shelves in Ibadan or Lagos.
+Tafiki is a food logistics and member platform. It moves Made-in-Nigeria staples such as garri, rice, beans and yam flour from processors to supermarket shelves. Through it, members buy FOODCORE Mart Units, follow their stake and receive their payouts.
+
+### What is FOODCORE?
+
+FOODCORE is a chain of food marts in Ibadan and Lagos and a product of FOODCORE Cooperative Limited. It is a member-owned food store: anyone can shop there, and cooperative members can co-own the stock on its shelves.
 
 ### What are FOODCORE Mart Units?
 
-A FOODCORE Mart Unit is a ₦1 million stake in the stock of one FOODCORE Mart. Each mart has 50 units, so a fully funded mart holds ₦50 million of staples. FOODCORE owns and runs the shop; unit holders own a stake in the stock, receive a payout every 90 days and get a Certificate of Stake in their name.
+Each unit is a ₦1 million stake in the stock of one mart. A mart has 50 units, so a full mart holds ₦50 million of staples. FOODCORE runs the shop, and you receive a payout every 90 days and a Certificate of Stake. Unit price: ₦1,000,000 per unit. Units per mart: 50, so a full mart holds ₦50 million of staple foods. How many you can buy: From 1 to 50 units in a mart. Target profit share: 8.33% of unit capital every 90 days, about ₦83,333 per unit. A target, not a guarantee. Yearly cap: Payouts are capped below 35% a year. Minimum hold: 12 months, then redemption on 90 days' notice at the close of a trade cycle. Proof of holding: A Certificate of Stake and a signed unit agreement. Membership fee: ₦50,000 a year, non-refundable, added to your first stake of each membership year. Extras: An annual food package sized to your units.
 
-### How much do I need to start investing?
+### How much do I need to start?
 
-One unit costs ₦1 million, and you can buy any number from 1 to 50 in a mart. Investing is open to members of FOODCORE Cooperative Limited: creating an account makes you a member. A yearly membership fee of ₦50,000 is added once to your first stake and then once a year. The fee is non-refundable and earns no returns.
+One unit costs ₦1 million and you can buy from 1 to 50 units in a mart. You must be a member of FOODCORE Cooperative Limited, which creating an account makes you. The ₦50,000 yearly membership fee is added to your first stake.
 
 ### How do I start?
 
-Create a Tafiki account and confirm your email, then verify your identity with your NIN or BVN. Choose a mart and a number of units, sign the unit subscription and security agreement on screen, and pay. Your units are confirmed and your Certificate of Stake is issued once your payment is matched and your identity is verified.
+Create an account on tafiki.com, confirm your email and verify your identity with your NIN or BVN. Choose a mart and the number of units, read and sign the agreements on screen, then pay. Your units are confirmed and your certificate issued once payment is matched and your identity is verified.
 
-### Who can invest?
+### Who can take part?
 
-Any adult who becomes a member of FOODCORE Cooperative Limited by creating a Tafiki account, verifies their identity and has a bank account to receive withdrawals. Speak to an independent adviser first if you are unsure whether this suits you.
+Any adult who becomes a member of the cooperative, verifies their identity and has a bank account for withdrawals. If you are unsure whether units suit your circumstances, speak to an independent adviser first.
+
+### I live outside Nigeria. Can I take part?
+
+The cooperative's bye-laws ask that a member lives, works or carries on business in Nigeria. If you are abroad, contact us to confirm your eligibility before you pay anything.
+
+### Do I need to run or manage the shop?
+
+No. FOODCORE operates the mart, employs the attendant and handles supply, sales and restocking. You need no retail experience and you follow everything from your dashboard.
+
+### What do I gain as a unit holder?
+
+A share in real food stock, a target profit share every 90 days, an annual food package sized to your units, a Certificate of Stake, and a member's vote in the cooperative. You can also earn a one-time referral when you introduce a new member.
+
+### What do I gain as a cooperative member?
+
+One vote at General Meetings whatever your holding, the right to inspect the bye-laws, the register and the audited accounts, and access to the cooperative's savings, loan and bulk food services under its bye-laws.
+
+### Can I simply shop at FOODCORE?
+
+Yes. The marts are open to everyone and no membership is needed to buy food. Every product carries a NAFDAC registration number.
+
+### Why must I be a cooperative member before I can buy Mart Units?
+
+Because the units are a cooperative scheme. The bye-laws allow the cooperative to offer Mart Units and state that each offer is open only to members. Someone who is not a member has no right under the bye-laws to take part.
+
+### Why can't I buy units directly from FOODCORE Marts Limited?
+
+FOODCORE Marts Limited is a trading company that runs the marts. It does not collect investment funds from the general public, so it does not sell units to anyone directly.
+
+### Why can the cooperative offer them?
+
+A cooperative society exists to pool its own members' funds for their shared benefit, under cooperative law and its bye-laws. FOODCORE Cooperative Limited pools members' unit funds and puts them into food stock sold through FOODCORE Marts.
+
+### How does the money flow?
+
+You buy units from the cooperative as a member. Your funds are held in escrow, then buy food stock for a mart operated by FOODCORE Marts Limited. Profit from selling that stock is shared with you every 90 days.
+
+### Is membership just an extra charge?
+
+No. Membership makes you part of the body that owns the scheme. It gives you a vote, the right to inspect the accounts, a say in approving each unit scheme and a formal dispute route. A member of the public has none of these.
+
+### How do I become a member?
+
+By creating your account on tafiki.com and accepting the bye-laws and Terms and Conditions. There is no separate membership form. Your admission is confirmed once your identity is verified.
+
+### What does membership cost?
+
+₦50,000 a year. It is added to your first stake of each membership year, is non-refundable, earns no return and is not counted as unit capital.
+
+### What are my rights as a member?
+
+To attend and vote at General Meetings, stand for election, use the cooperative's services, and inspect the bye-laws, the register of members and the audited accounts.
+
+### Does a member with more units have more votes?
+
+No. Each member has one vote, whatever their shares or units, and there is no proxy voting. No member may hold more than one-fifth of the share capital.
+
+### Who runs the cooperative?
+
+A Management Committee elected by the members, with a President, Secretary, Treasurer and other officers serving two-year terms. The General Meeting of all members is the highest authority.
+
+### Does membership guarantee a result on my units?
+
+No. Membership makes you eligible. Your rights on units come from your signed unit agreement, and results depend on how your mart trades.
+
+### What is FOODCORE Cooperative Limited?
+
+A multipurpose cooperative and investment society owned by its members and registered in both Lagos State and Oyo State. Its purposes are to encourage saving, give members loans at fair interest, buy food in bulk for members, and enable members to co-own FOODCORE Mart food stores.
+
+### Are there shares or savings as well as the membership fee?
+
+The ₦50,000 membership fee is the only fee. Separately, the bye-laws provide for member shares of ₦5,000 each, with a minimum of four, and for monthly savings of at least ₦5,000. These are your own money held in your name, not fees, and are refunded when you leave.
+
+### Can a company, club or another cooperative join?
+
+Contact us before registering. Eligibility is decided under the bye-laws.
+
+### What are my duties as a member?
+
+To pay fees, savings and loan repayments on time, attend meetings, obey the bye-laws and lawful decisions, and act in the cooperative's interest.
+
+### Are committee members paid?
+
+No salary. They may receive approved allowances and refunds of proper expenses.
+
+### What is the General Meeting?
+
+The meeting of all members and the cooperative's highest authority. An Annual General Meeting is held within three months of each financial year end.
+
+### How will I hear about meetings?
+
+By written notice, email or the member portal: at least 14 days before an Annual General Meeting and 7 days before a Special General Meeting.
+
+### Can members call a meeting?
+
+Yes. One-fifth of members can require a Special General Meeting in writing.
+
+### Am I liable for the cooperative's debts?
+
+Your liability is limited to the shares you hold.
+
+### Can I join without buying units?
+
+Yes. Joining and buying units are separate decisions. Membership alone gives you no financial interest in a mart's stock.
+
+### Is this a supermarket loyalty scheme?
+
+No. A cooperative gives members rights and duties under its bye-laws. A loyalty scheme only gives discounts.
+
+### How do I leave the cooperative?
+
+Give three months' written notice and clear any debt you owe. Your shares and savings, less any debt, are refunded within 90 days.
+
+### Can a member be expelled?
+
+Yes, by a two-thirds vote at a General Meeting after the member is heard. Grounds include fraud, persistent loan default, missing compulsory savings for three months in a row, or conduct that harms the cooperative.
+
+### What happens if a member dies?
+
+Each member names a nominee in writing. The nominee receives the member's shares and savings, less any debt, within 90 days. Units are dealt with under the unit agreement.
+
+### Can the bye-laws change?
+
+Yes, by a two-thirds vote at a General Meeting with 14 days' notice. A change takes effect only when registered by the Director of Cooperative Services.
+
+### Can someone buy units for me in their name?
+
+No. Units are recorded in the name of the verified member who buys them.
+
+### Must I renew membership to keep my units?
+
+The membership fee is annual. It is charged with your first stake of each year.
+
+### What is a stake?
+
+Your stake is the total number of units you hold in a purchase, for example "your stake: 20 units".
+
+### What is a Mart Owner?
+
+A member who holds all 50 units of one mart.
+
+### What stock stands behind a unit?
+
+Bags of staple foods such as garri and elubo. The exact product mix is set for each scheme and can change as prices change.
+
+### Do I own part of the company?
+
+No. A unit is an interest in food stock under your agreement. It is not a share in FOODCORE Marts Limited.
+
+### Who holds the stock?
+
+Under the bye-laws, stock held for a scheme remains the property of the cooperative until it is sold, and it is charged to the independent trustee for the benefit of unit holders. Your interest is the one set out in your unit agreement.
+
+### Do I take the food home?
+
+No. The stock is sold through the mart. Your unit is a share in that trading stock.
+
+### Does co-ownership give me a say in daily store decisions?
+
+No. Your economic interest is separate from running the store. Your voice is exercised as a member at General Meetings.
+
+### Which mart will my units be in?
+
+Once a package of 50 units is fully subscribed, it is approved and assigned to a store. The stock shows in that store when delivery is confirmed.
+
+### Can I choose the mart?
+
+Packages are assigned to stores by FOODCORE.
+
+### How are units released?
+
+In releases of 100 units, which is two marts of 50 units each.
+
+### Can I buy units in more than one mart?
+
+Yes. Each purchase is recorded as its own stake.
+
+### Is a unit the same as a cooperative share?
+
+No. A cooperative share costs ₦5,000 and is part of the cooperative's share capital. A Mart Unit is a share in the stock of a mart.
 
 ### What return can I expect?
 
-The target is 8.33% of your unit capital every 90 days, which is 33.33% a year. On one ₦1M unit that is about ₦83,333 a quarter and ₦333,333 a year. Returns are targets, not guaranteed: payouts come from realised profit, a slow quarter can pay less, and payouts are capped below 35% a year.
+The target is 8.33% of unit capital every 90 days, which is 33.33% a year. On one ₦1 million unit that is about ₦83,333 a quarter or ₦333,333 a year. These are targets, not guarantees: payouts come from realised profit, a slow quarter may pay less, and payouts are capped below 35% a year.
 
 ### Where does the return come from?
 
-FOODCORE Marts buy staples at producer prices, sell them at a 15% mark-up and restock every month. On Tafiki's model figures a full mart with ₦50M of stock makes about ₦22.5M profit a quarter, which covers what unit holders are owed about 3.6 times after tax. Unit holders are paid first from each quarter's profit. These are model figures per mart, not guarantees.
+From selling food. Staples are bought at producer prices, sold at a 15% mark-up and restocked every month. On the model figures, a full ₦50 million mart earns about ₦22.5 million profit a quarter, which covers unit holders about 3.6 times after tax. Unit holders are paid first from each quarter's profit. These are model figures, not guarantees.
 
 ### How are payouts made?
 
-Every 90 days you receive a payout to your Tafiki wallet together with a sales report for your mart. You can withdraw from the wallet to your bank account.
+Every 90 days into your Tafiki wallet, with a sales report for your mart. You withdraw from your wallet to your bank account. No returns are paid in cash.
 
-### When does my first payout arrive?
+### When is my first payout?
 
-Your mart starts trading once all 50 units are filled and FOODCORE has fitted it out and stocked it. The first payout comes at the end of the first 90-day trade cycle after that.
+A mart starts trading once all 50 units are filled and the shop is fitted out and stocked. Your first payout comes at the end of the first 90-day cycle after that.
 
 ### How long is my money tied up?
 
-Units have a minimum hold of 12 months. After that you can redeem with 90 days' notice at the close of a trade cycle, and your capital is returned under the unit terms.
+For a minimum of 12 months. After that you can redeem by giving 90 days' notice, effective at the close of a trade cycle, and your capital is returned under the unit terms.
+
+### Do I pay again when stock is restocked?
+
+No. Stock is replenished every 30 days from sales after the accounts are reconciled. Restocking continues your original stake, with no new payment, certificate or agreement.
+
+### What is the annual food package?
+
+A package of food given once a year to members who hold units. Its size depends on the number of units you hold.
+
+### Can I sell or transfer my units?
+
+Not at present. Transfers between members are not yet available, so plan to hold for at least the 12-month minimum.
+
+### Is the profit share a fixed interest rate?
+
+No. It is a share of trading profit, with a target and a cap. It rises or falls with what the mart actually sells.
+
+### Are payouts taxed?
+
+FOODCORE does not give tax advice. Keep your agreement and payout records, and speak to a tax adviser about your own position, especially if you pay tax outside Nigeria.
 
 ### How is my money protected?
 
-Unit money buys saleable stock only, never fit-out, rent or salaries. Stock plus cash is kept at no less than 110% of unit capital. A charge over each mart's stock and takings is registered on Nigeria's National Collateral Registry and held by an independent trustee for unit holders. Takings go to a dedicated account the trustee can see, and if cover breaks or two payouts are missed the trustee can take and sell the stock. Deliveries are covered by Leadway Assurance goods-in-transit insurance. Recourse is limited to that mart's stock and takings.
+In five ways. Unit money buys saleable stock only. Stock plus cash must stay at 110% of unit capital or more. A charge over each mart's stock and takings is registered and held by an independent trustee. Takings go into a dedicated account the trustee can view. Stock is insured with Leadway Assurance.
+
+### What does "saleable stock only" mean?
+
+Your unit money is spent on food that can be sold. It is not used for shop fit-out, rent or salaries, which FOODCORE funds separately.
+
+### What is the 110% cover?
+
+The value of stock plus cash in your mart must be at least 110% of the unit capital behind it. For a full mart that means at least ₦55 million of stock and cash against ₦50 million of units. Your dashboard shows the cover ratio.
+
+### What does the independent trustee do?
+
+The trustee holds a charge over each mart's stock and takings, registered on the National Collateral Registry, on behalf of unit holders. If cover falls below the required level or two payouts are missed, the trustee can seize and sell the stock.
 
 ### What happens to my money before the mart opens?
 
-It is held in a trustee-controlled escrow account until all 50 units in the mart are filled. Only then does it buy stock for that mart.
+It sits in a trustee-controlled escrow account until all 50 units of the mart are filled. Only then is it used to buy stock.
+
+### Is the stock insured?
+
+Yes. Goods in transit and stock on the shelf are insured with Leadway Assurance. You may ask us what the cover includes.
+
+### How are deliveries and sales controlled?
+
+Each mart confirms every delivery in the portal. Sales are audited and accounts reconciled each cycle before stock is replenished, and you see each delivery and daily sales on your dashboard.
+
+### Are unit funds mixed with other cooperative money?
+
+No. Under the bye-laws each unit scheme is accounted for separately from members' savings and loans.
+
+### Who audits the cooperative?
+
+An auditor approved by the Director of Cooperative Services audits the accounts every year. The audited accounts go to the Annual General Meeting and members may inspect them.
+
+### What do I hold in writing?
+
+A signed unit agreement, the Terms and Conditions and a Certificate of Stake. You must read the terms in full before signing, and you can download your signed copy.
+
+### What if I have a dispute?
+
+Raise it with us first. If it is not resolved it goes to the cooperative's Management Committee, and then to the Director of Cooperative Services for decision under the Co-operative Societies Law.
+
+### What is the limit of this protection?
+
+Recourse is limited to the stock and takings of your own mart. The safeguards reduce risk but do not remove it.
+
+### How is the cooperative's own money handled?
+
+All cooperative money is kept in its bank account, and every withdrawal needs two signatories, one of them the Treasurer.
+
+### What happens if a mart underperforms?
+
+Payouts come from realised profit, so a slow quarter may pay less than the target. If cover falls below 110% or two payouts are missed, the trustee can step in and sell the stock for unit holders.
 
 ### What are the risks?
 
-Returns are targets and a slow quarter can pay less. Stock can lose value through spoilage, theft or price falls; insurance and the 110% cover reduce this but do not remove it. Food inflation, power costs and the naira exchange rate affect mart margins. Your money is tied up for at least 12 months. Seek independent financial advice before investing.
+Returns are targets and may fall in slow quarters. Stock can lose value through spoilage, theft or price falls; insurance and the 110% cover reduce this but do not remove it. Food inflation, power costs and the naira exchange rate affect margins. Your money is tied up for at least 12 months.
 
-### Can I visit the mart I invest in?
+### Are returns guaranteed?
 
-Yes. Each mart is a real FOODCORE supermarket with an address in Ibadan or Lagos, and your dashboard shows your share of its shelf, its daily sales, the cover ratio and every delivery.
+No. Payouts depend on the realised profit of your mart.
 
-### How do I pay for units?
+### Are payouts funded from new members' money?
 
-You choose a mart and a number of units, sign the unit subscription and security agreement on screen, then pay online by card, bank transfer or USSD, or by bank transfer to the escrow account. The money is held in a trustee-controlled escrow account until all 50 units in the mart are filled.
+No. Payouts come from the profit on food sold in your mart, and each mart's money is held and accounted for separately.
 
-### What fees are there?
+### Is FOODCORE a referral scheme?
 
-The yearly FOODCORE Cooperative membership fee is ₦50,000, added to your first stake of each membership year. It is non-refundable, earns no returns and is never counted as unit capital.
-
-### How does the referral bonus work?
-
-Every member has a personal link, tafiki.com/surname.initial. When someone joins through it, the member earns 1.5% of the unit capital in that person's first paid purchase (never the membership fee). Half goes into their wallet ready to withdraw as soon as the payment is confirmed; the other half unlocks when that purchase gets its first 90-day payout.
+No. Income comes from selling food, not from recruiting. The referral is a one-time 1.5% on a new member's first purchase only, at a single level, paid from the company's marketing budget.
 
 ### Is Tafiki a farm or farmland investment?
 
-No. Tafiki does not sell farmland, crops or livestock. Your money buys processed food staples that are already on a supermarket shelf, sourced from partner processors who buy from Nigerian farmers. It is a farm-to-shelf food retail investment rather than a farming project.
+No. Tafiki does not sell farmland, crops or livestock, and nothing depends on a harvest. Your money buys processed staples already on supermarket shelves, sourced from partner processors who buy from Nigerian farmers.
+
+### Is there pressure to pay by a deadline?
+
+No. Take the time you need to read the bye-laws, the Terms and Conditions and the agreement, and to ask questions.
+
+### Can I get answers in writing?
+
+Yes. The terms are in the written agreement and the Terms and Conditions, and you may ask for any answer by email.
+
+### Can I visit my mart?
+
+Yes. Each is a real FOODCORE supermarket in Ibadan or Lagos. Your dashboard also shows your share of the shelf, daily sales, the cover ratio and every delivery.
+
+### Should I take independent advice?
+
+Yes, if you are unsure. Mart Units are a stake in a trading business and should suit your circumstances.
+
+### What do I need to register?
+
+Your personal details, a passport-sized photograph and a working email address.
+
+### Why do you need my photograph?
+
+It forms part of your member record and appears on your profile page.
+
+### How is my identity verified?
+
+Through an identity check using your NIN or BVN, followed by a confirmation call from our team. You then receive a verified badge and a confirmation email.
+
+### What if my names do not match exactly?
+
+At least two of your names must match your official record. If fewer than two match, you will see an error and should contact support.
+
+### Why do I need a working email address?
+
+Confirmation links, verification messages and security codes are sent by email only.
+
+### What do I sign?
+
+The full Terms and Conditions and your unit agreement. You must read them through before you can sign, and you receive a Certificate of Stake once your units are confirmed.
+
+### How do I sign?
+
+By typing your name. It appears as your signature on the downloadable copy.
+
+### Do I get a copy?
+
+Yes. You can download your signed copy, and a link is included in your welcome email.
+
+### When does my stake start?
+
+Your units are confirmed once payment is matched and your identity is verified. The mart starts trading when all 50 units are filled and the shop is fitted out and stocked.
+
+### What happens while a package is still filling?
+
+Your payment sits in a trustee-controlled escrow account until all 50 units of the mart are filled. Only then is it used to buy stock.
+
+### Is there a limit on how many units I can buy?
+
+You can buy from 1 unit up to all 50 units of a mart, subject to the units available in the current release.
+
+### How does USDT payment work?
+
+The naira price is converted at the live market rate. You send to the wallet shown at checkout and our team confirms receipt before your units are confirmed.
+
+### How do I pay?
+
+After choosing your mart and units and signing the agreements, pay by card, bank transfer or USSD, by transfer to the escrow account, or in USDT at the live market rate. Funds stay in escrow until all 50 units are filled.
+
+### Should I ever pay cash or pay an individual?
+
+No. Pay only through the checkout in your own tafiki.com account. No staff member or Company Marketing Executive may collect your payment.
+
+### What fees are there?
+
+One: the ₦50,000 yearly FOODCORE Cooperative membership fee, added to your first stake of each membership year. It is non-refundable, earns no returns and is not counted as unit capital.
+
+### How does the referral bonus work?
+
+Each member has a personal link in the form tafiki.com/surname.initial. You earn 1.5% of the unit capital in a new member's first paid purchase, excluding the membership fee. Half reaches your wallet when their payment is confirmed and half unlocks at that purchase's first 90-day payout.
+
+### Do I earn on a referred member's later purchases?
+
+No. The referral applies only to the first units the new member buys, and only to members who join through you directly.
+
+### Who pays the referral?
+
+FOODCORE does, from the company's client acquisition marketing budget. It is not taken from the new member's payment, from any member's stake or from profit sharing.
+
+### Who are Company Marketing Executives?
+
+Verified representatives of FOODCORE who introduce new members and are paid commission by FOODCORE. Each has a referral link at tafiki.com/cme. You never pay a Company Marketing Executive directly.
+
+### How is my identity and account protected?
+
+Every member and Company Marketing Executive is identity-verified. Confirmation links and security codes go only to your email, and FOODCORE staff will never ask for your password.
+
+### What can I see on my dashboard?
+
+Your stake and units, your share of the shelf in your mart, daily sales, the cover ratio, every delivery, your wallet and your payout reports.
+
+### Is the dashboard a stock exchange?
+
+No. It records your participation in food stock. It does not trade company shares.
+
+### Does seeing my stake mean I can cash it out at once?
+
+No. Payouts arrive every 90 days and can be withdrawn from your wallet to your bank. Your capital follows the 12-month minimum hold and the 90-day redemption notice.
+
+### What does the verified badge mean?
+
+That your identity check and the confirmation call from our team are complete.
+
+### What if a figure looks wrong?
+
+Contact support with the date and the figure. We check it against the mart's records and tell you the outcome.
+
+### Can I use it on my phone?
+
+Yes. tafiki.com works in a phone browser.
+
+### What is Ewaife?
+
+The live-chat assistant on tafiki.com. It answers questions first and refers you to a live agent on WhatsApp when it cannot help further.
+
+### I did not receive my confirmation email. What should I do?
+
+Check your spam folder and that your email address is correct, then contact support.
+
+### How do I keep my account safe?
+
+Use a strong password, keep your email account secure, and never share any code sent to you. FOODCORE staff will not ask for your password.
+
+### How is my information handled?
+
+Your details are used to verify your identity and to administer your membership and units, as set out in the Terms and Conditions.
+
+### Can I visit the mart my units are in?
+
+Yes. Marts are open to the public.
+
+### What is a CME?
+
+A Company Marketing Executive: a verified representative of FOODCORE Cooperative Limited who explains the offer and introduces new members.
+
+### How do I know a CME is genuine?
+
+Every CME is identity-verified and has a personal referral link at tafiki.com/cme. Ask for it, and contact us if in doubt.
+
+### Do I pay the CME?
+
+No. You never pay a CME. All payments go through the checkout in your own tafiki.com account.
+
+### Does a CME's commission reduce my units or profit share?
+
+No. FOODCORE pays CME commission. It is not taken from your stake.
+
+### What can a CME see about me?
+
+Only your name, phone number, email and unit details.
+
+### Can I join without a CME?
+
+Yes. You can register directly on tafiki.com.
+
+### Can a CME promise me a return?
+
+No. The terms are those in the Terms and Conditions and your signed agreement. Report any promise that goes beyond them.
+
+### How do I become a CME?
+
+Register at tafiki.com/cme, read and accept the CME Terms and Conditions, and complete the same identity check as members.
+
+### Can I save with the cooperative?
+
+Yes. The bye-laws provide for compulsory savings of at least ₦5,000 a month and voluntary savings on top.
+
+### Can I withdraw my savings?
+
+Voluntary savings can be withdrawn with two weeks' notice. Compulsory savings are withdrawn only when you leave the cooperative.
+
+### Can I buy food in bulk as a member?
+
+Yes. The cooperative may buy goods in bulk and sell them to members at fair prices.
+
+### How is the cooperative's surplus shared?
+
+After audit, at least 25% goes to the Reserve Fund. The rest may go to a dividend on shares of up to 10%, a patronage rebate, an education fund of up to 5%, and as the General Meeting decides.
+
+### Does the cooperative offer member education?
+
+Yes. Educating members on savings, business and cooperation is one of its objects.
+
+### Do I need to be a member to shop?
+
+No. Shopping is open to everyone. Membership is needed only for FOODCORE Mart Units and other cooperative services.
+
+### Are the products certified?
+
+Every FOODCORE product carries a NAFDAC registration number on the pack.
+
+### What pack sizes are available?
+
+Packs are sized for everyday household buying, including 5 kg bags of garri and elubo. Ask at the mart for the sizes in stock.
+
+### How do I know I am getting value?
+
+Compare the weight printed on the pack with the shelf price. The weight, not the size of the bag, tells you what you are paying for.
+
+### How do I check quality?
+
+Look for an intact seal, the NAFDAC number, the producer's name and the best-before date on the pack.
+
+### How should I store what I buy?
+
+Keep dry staples sealed, off the floor and away from moisture and heat. Follow any storage guidance on the pack.
+
+### What if the checkout price differs from the shelf price?
+
+Tell the attendant before you pay so it can be corrected.
+
+### Will I get a receipt?
+
+Yes. Keep it. It shows what you bought and is needed for any return or complaint.
+
+### Can I return a damaged or faulty item?
+
+Bring the item and your receipt back to the mart, or contact us. We will explain how the matter is being handled.
+
+### What if an item is out of stock?
+
+The attendant will tell you plainly. We would rather say an item is unavailable than promise something we cannot supply.
+
+### How do I check stock or opening hours before travelling?
+
+Call or message us on the numbers at the end of this document.
+
+### How can I pay at the mart?
+
+Ask the attendant at your mart which payment methods are accepted there.
+
+### Can I suggest a product?
+
+Yes. Tell the attendant or contact us. Customer requests help decide what each mart stocks.
+
+### Who can order in bulk?
+
+Cooperatives, corporate buyers, caterers, restaurants, canteens, market traders and resellers.
+
+### Do I need to be a cooperative member to buy in bulk?
+
+No. Bulk buying is a purchase of food, not a purchase of Mart Units.
+
+### How do I place a bulk order?
+
+Send us the products, pack sizes and quantities you need. We confirm availability, price and collection or delivery in writing before you pay.
+
+### What discount can I expect?
+
+Up to 5%, depending on the order. We confirm the price in your quotation.
+
+### Is there a minimum order?
+
+Ask us when you enquire. We will tell you whether your quantity qualifies for bulk pricing.
+
+### Can I mix products in one order?
+
+Yes. We quote for the mix you need.
+
+### Can I set up a repeat order?
+
+Yes. Tell us your usual products and quantities so that reordering is quick.
+
+### Can I order ahead for an event or a festive period?
+
+Yes. Order as early as you can so that stock can be reserved.
+
+### What if the delivery is short or damaged?
+
+Check the goods on receipt and report any shortage or damage immediately with your order details.
+
+### Will I be told before prices change?
+
+Your written quotation states the price for that order. Ask us for a fresh quotation each time you reorder.
+
+### Will I get documents for my accounts?
+
+Yes. Each order comes with a receipt showing products, quantities and prices.
+
+### I am a food processor. Can I supply FOODCORE?
+
+Contact us with your products, NAFDAC registration details, pack sizes and capacity.
+
+### I own a shop. Can it become a Partner Co-Branded Store?
+
+Contact us with your shop's location and details. We will explain the requirements.
+
+### What kind of legal body offers Mart Units?
+
+FOODCORE Cooperative Limited, a multipurpose cooperative and investment society. It is not a bank and does not hold itself out as one.
+
+### Is the cooperative registered?
+
+Yes. FOODCORE Cooperative Limited is registered as a cooperative society with both the Lagos State and Oyo State Governments, the two states where the marts operate. Ask us for the certificates, and confirm them with each state's Director of Cooperatives if you wish.
+
+### Is a cooperative allowed by law to invest for its members, do business and share profit?
+
+Yes. Cooperative law allows a registered society to carry on business for the benefit of its members, to invest its funds as the law and its bye-laws permit, and to share its net surplus among members after setting aside the statutory reserve. FOODCORE Cooperative Limited's bye-laws put this into its objects: to buy food in bulk, to invest the society's funds in ventures that benefit members, and to enable members to co-own FOODCORE Mart food stores.
+
+### How does FOODCORE use those powers?
+
+The cooperative pools members' unit funds, puts them into food stock traded through FOODCORE Marts, and shares the profit from that trade with unit holders every 90 days. Each scheme is approved by the members' General Meeting and accounted for separately.
+
+### How is profit shared under the bye-laws?
+
+Unit holders receive their profit share under the written unit scheme and their signed agreement. Separately, the cooperative's own audited net surplus is shared as the General Meeting decides: at least 25% to the Reserve Fund, then a dividend on shares of up to 10%, a patronage rebate and an education fund.
+
+### Which law governs it?
+
+The cooperative societies laws of Lagos State and Oyo State, the regulations made under them and the cooperative's own bye-laws.
+
+### Who registers and supervises each part of FOODCORE?
+
+Each part answers to its own authority. Lagos State and Oyo State cooperative authorities: Register and supervise FOODCORE Cooperative Limited. In Lagos this is the Ministry of Commerce, Cooperatives, Trade and Investment, through the Director of Cooperative Services, who also approves the auditor and decides unresolved disputes. Corporate Affairs Commission (CAC): Incorporated FOODCORE Marts Limited (RC 10043475, 1 December 2026), which operates the marts, and Foodcore Properties Limited (RC 10072583, 15 December 2026), FOODCORE's property company. Special Control Unit against Money Laundering (SCUML): Registered FOODCORE Marts Limited (RN: SC 251309245, 15 December 2026) under the Money Laundering (Prevention and Prohibition) Act 2022. NAFDAC: Registers the packaged food products sold in the marts. National Collateral Registry: Holds the registered charge over each mart's stock and takings in favour of the independent trustee.
+
+### Is the company that runs the marts registered?
+
+Yes. FOODCORE Marts Limited is a private company limited by shares, incorporated by the Corporate Affairs Commission on 1 December 2026 with registration number 10043475. You can confirm it on the CAC public search.
+
+### Is FOODCORE registered for anti-money laundering purposes?
+
+Yes. FOODCORE Marts Limited holds SCUML certificate of registration SC 251309245, issued on 15 December 2026. It means the company follows customer identification and reporting rules. It is not a licence to take investments.
+
+### Is FOODCORE regulated by the SEC?
+
+No. Cooperative societies are supervised by the Director of Cooperatives, and the SEC has stated publicly that it does not regulate multipurpose cooperative societies. Your regulator and your route for complaints is the Director of Cooperative Services.
+
+### Is a CAC certificate enough to take investments?
+
+No. CAC registration creates a company; it does not license that company to collect investments from the public. That is exactly why units are offered by the cooperative to its members, and not by FOODCORE Marts Limited to the public.
+
+### Is this a public investment offer?
+
+No. Units are not offered to the general public. The portal, the offers and the partnerships are open only to verified members of the cooperative.
+
+### Who approves each unit scheme?
+
+The members' General Meeting. The unit price, units per store, stock, term and returns are set out in a written scheme, and each participating member signs a separate agreement.
+
+### What is Tafiki's legal role?
+
+Tafiki Technology LLC, a company incorporated in Wyoming in the United States, runs the platform and logistics. It does not issue the units.
+
+### Should I treat this document as legal advice?
+
+No. It explains how FOODCORE is set up. Take independent legal advice if you need it.
+
+### What can I check, and what will I find?
+
+The main checks are below. The cooperative's registration: FOODCORE Cooperative Limited is registered as a cooperative society in both Lagos State and Oyo State. Ask us for the certificates and confirm them with each state's Director of Cooperatives. The operating company: FOODCORE Marts Limited, RC 10043475, on the CAC public search. Anti-money laundering registration: SCUML registration number SC 251309245. The rules: The bye-laws, the Terms and Conditions and the unit agreement, all available before you pay. The security over stock: The charge registered on the National Collateral Registry and the name of the independent trustee. The insurance: Leadway Assurance. Ask us what the cover includes. The shop itself: Every mart is a real supermarket in Ibadan or Lagos that you can walk into. The products: A NAFDAC registration number on every pack. Where your payment goes: Through the checkout in your own account, into escrow. Never to an individual.
+
+### What documents can I ask for?
+
+The cooperative's Lagos and Oyo certificates of registration, the bye-laws, the Terms and Conditions, the unit agreement, the CAC and SCUML certificates, and the insurer's and trustee's names.
+
+### What should I ask in writing?
+
+Where your mart is, how the profit share is calculated, how your money is held before stock is bought, what the trustee can do, and what happens if sales fall short.
+
+### How do I confirm a Company Marketing Executive is genuine?
+
+Ask for their referral link at tafiki.com/cme and contact us to confirm it.
 
 ### Who is behind Tafiki and FOODCORE?
 
-Tafiki Technology LLC builds and runs the platform and the logistics. FOODCORE is a product of FOODCORE Cooperative Limited, registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment, which issues the units. FOODCORE Marts Limited is registered with the Corporate Affairs Commission. Products on the shelves include FOODCORE, Food Hybrid and Green Oasis staples processed in HACCP-certified facilities.
+Tafiki Technology LLC runs the platform and logistics. FOODCORE is a product of FOODCORE Cooperative Limited, registered in Lagos and Oyo States, which issues the units. FOODCORE Marts Limited, registered with the Corporate Affairs Commission, operates the marts.
 
-### Where are the FOODCORE Marts?
+### Where are the marts?
 
-FOODCORE Marts are in Ibadan and Lagos, at busy market junctions, bus terminals and neighbourhood centres. The marts open for investment are listed on tafiki.com.
+In Ibadan and Lagos, at busy market junctions, bus terminals and neighbourhood centres. Open marts are listed on tafiki.com.
+
+### What do the marts sell?
+
+Packaged Nigerian staples such as garri, rice, beans, yam flour, plantain flour and beans flour, under the FOODCORE, Food Hybrid and Green Oasis brands. Products are processed in HACCP-certified facilities and carry NAFDAC registration numbers.
+
+### What kinds of marts are there?
+
+Flagship marts owned by FOODCORE, and Foodcore Partner Co-Branded Stores inside partner shops, where FOODCORE supplies the stock and employs the attendant.
+
+### Can I buy food in bulk?
+
+Yes. FOODCORE supplies cooperatives, companies and resellers, with discounts of up to 5% on qualifying orders. Send us your products and quantities for a written quotation.
+
+### Which documents govern my membership and units?
+
+The bye-laws of FOODCORE Cooperative Limited, the Terms and Conditions and your unit agreement. If this FAQ and those documents differ, those documents apply.
+
+### How do FOODCORE and Tafiki differ?
+
+FOODCORE is the food business and the cooperative. Tafiki is the technology that records and coordinates it.
+
+### How does a Partner Co-Branded Store work?
+
+FOODCORE uses space in the partner's shop, supplies the stock and employs the attendant who handles sales directly. The store is monitored regularly.
+
+### Where does the food come from?
+
+From food processors and suppliers that FOODCORE works with directly, so that goods move from processor to mart with fewer middle steps.
+
+### What is FOODCORE aiming to become?
+
+Nigeria's leading member-owned foodstuff mart and food cooperative, with marts opened in stages as each is fully subscribed.
+
+### How do I contact FOODCORE?
+
+Through any of these channels. Phone: +234 814 774 5595, +234 815 777 1019. Email: info@foodcore.com. Website: www.tafiki.com. Live chat: Ewaife, the assistant on tafiki.com, answers first and passes you to a live agent on WhatsApp when needed. Instagram: @foodcorebytafiki. Cooperative address: 63, Sonola Street, opposite Excellence Hotel, Aguda, Ogba, Ikeja, Lagos.
+
+### How do I make a complaint?
+
+Contact us with your name, the date and what happened. We will tell you who is handling it and update you until it is closed.
+
+### What if I am not satisfied with the answer?
+
+Ask for the matter to be escalated to the cooperative's Management Committee.
+
+### What if the Committee cannot resolve it?
+
+Under the bye-laws, an unresolved dispute goes to the Director of Cooperative Services for decision under the Co-operative Societies Law of Lagos State.
+
+### Can I raise a matter at a meeting?
+
+Yes. Members can raise matters at a General Meeting.
+
+### I applied for membership and was refused. What can I do?
+
+A refused applicant may appeal to the next General Meeting.
+
+### Where can I read the rules in full?
+
+The bye-laws and the Terms and Conditions are available at registration and in your account. Read them in full before you pay anything.
 
 ## Important
 

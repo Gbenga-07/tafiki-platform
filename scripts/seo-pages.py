@@ -137,16 +137,10 @@ for p in PAGES:
     os.makedirs(os.path.join(WEB, p['slug']), exist_ok=True)
     open(os.path.join(WEB, p['slug'], 'index.html'), 'w').write(page(p['slug'], p['title'], p['desc'], p['h1'], p['lead'], inner, ld))
 
-# FAQ page
-fq = [q for q,_ in FAQ]
-ld = [ORG, PRODUCT, dict(faq_ld(fq), url=SITE+'/faq/'),
-      {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Tafiki','item':SITE+'/'},{'@type':'ListItem','position':2,'name':'FAQ','item':SITE+'/faq/'}]}]
+# FAQ page: the full guide (scripts/faq-content.json), built by scripts/faq-page.py
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'faq-page.py'), encoding='utf-8').read())
 os.makedirs(os.path.join(WEB, 'faq'), exist_ok=True)
-open(os.path.join(WEB, 'faq', 'index.html'), 'w').write(page('faq', 'Investing in Nigeria with Tafiki: questions and answers | Tafiki',
-   'Answers about FOODCORE Mart Units: how to start, how much you need, the 8.33% quarterly target, payouts, protection, fees, referrals, lock-in and risks.',
-   'Questions about investing with Tafiki', 'Plain answers about FOODCORE Mart Units, how they pay and how your capital is protected.',
-   '<nav class="toc" aria-label="Topics"><b>Topics</b><ol>' + ''.join(f'<li><a href="#{slugify(g)}">{esc(g)}</a></li>' for g, _ in FAQ_GROUPS) + '</ol></nav>' +
-   ''.join(f'<section class="faqg"><h2 id="{slugify(g)}">{esc(g)}</h2>' + faq_html([q for q, _ in qs], i == 0) + '</section>' for i, (g, qs) in enumerate(FAQ_GROUPS)), ld))
+open(os.path.join(WEB, 'faq', 'index.html'), 'w', encoding='utf-8').write(faq_page_html())
 
 # robots.txt
 bots = ['GPTBot','OAI-SearchBot','ChatGPT-User','ClaudeBot','Claude-User','Claude-SearchBot','anthropic-ai','PerplexityBot','Perplexity-User',
@@ -181,9 +175,9 @@ L = ['# Tafiki', '',
      '## Pages', '',
      f'- [Home]({SITE}/): co-own a FOODCORE Mart, open marts, packages and protection',
      *[f"- [{p['nav']}]({SITE}/{p['slug']}/): {p['desc']}" for p in PAGES],
-     f'- [FAQ]({SITE}/faq/): answers on cost, returns, protection, lock-in, payouts and risks', '',
+     f'- [FAQ]({SITE}/faq/): the complete guide for shoppers, bulk buyers and members: membership, units, payouts, protection, risks, legality and support', '',
      '## Questions and answers', '',
-     *[f'### {q}\n\n{a}\n' for q,a in FAQ],
+     *[f'### {x["q"]}\n\n{faq_plain(x)}\n' for sec in FAQ_FULL for x in sec['qs']],
      '## Important', '', DISCLAIMER, '']
 open(os.path.join(WEB, 'llms.txt'), 'w').write('\n'.join(L))
 print('ok', len(PAGES)+1, 'pages')
