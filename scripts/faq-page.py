@@ -25,55 +25,55 @@ def faq_plain(x):
 def faq_qid(i): return 'q-' + i.replace('.', '-')
 
 FAQ_CSS = '''
-body,input,button{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-body{word-spacing:.06em}.fq-hero h1,.fq-sec h2,.fq-ask h2{word-spacing:0}
-header a.logo,.fq-hero h1,.fq-sec h2,.fq-ask h2,.fq-none b,.fq-roles button b,.fq-calc .o b,.fq-sec .num{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+body,input,button{font-family:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif}
+
+header a.logo,.fq-hero h1,.fq-sec h2,.fq-ask h2,.fq-none b,.fq-roles button b,.fq-calc .o b,.fq-sec .num{font-family:Outfit,system-ui,sans-serif}
 .fq-hero h1{font-weight:800;letter-spacing:-.025em}.fq-sec h2{letter-spacing:-.015em}
-main p,main li{font-size:15.5px}
+main p,main li{font-size:16px}.fq .ans p{font-size:16.5px;line-height:1.6}.fq summary{font-weight:600;font-size:16.5px}
 .fq-hero{position:relative;overflow:hidden;margin:8px 0 18px;padding:26px 20px 22px;border-radius:24px;color:#fff;border:1px solid #0E2405;
  background:radial-gradient(90% 70% at 100% 0%,rgba(255,170,80,.20),transparent 60%),radial-gradient(120% 70% at 0% 0%,rgba(150,210,110,.25),transparent 55%),linear-gradient(160deg,#2F6418 0%,#1C4209 50%,#0F2A05 100%);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 16px 32px -14px rgba(15,42,5,.7)}
-.fq-hero h1{font:700 clamp(26px,6vw,40px)/1.08 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 8px;letter-spacing:-.02em}
+.fq-hero h1{font:700 clamp(26px,6vw,40px)/1.08 Outfit,system-ui,sans-serif;margin:0 0 8px;letter-spacing:-.02em}
 .fq-hero p{margin:0 0 16px;color:#D6EBC4;font-size:15px;line-height:1.5;max-width:56ch}
 .fq-search{position:relative}
-.fq-search input{width:100%;font:500 16px/1.2 "Plus Jakarta Sans",system-ui,sans-serif;color:#1E2A17;background:#fff;border:0;border-radius:16px;padding:16px 46px 16px 48px;box-shadow:0 10px 24px -12px rgba(0,0,0,.6);outline:0}
+.fq-search input{width:100%;font:500 16px/1.2 Outfit,system-ui,sans-serif;color:#1E2A17;background:#fff;border:0;border-radius:16px;padding:16px 46px 16px 48px;box-shadow:0 10px 24px -12px rgba(0,0,0,.6);outline:0}
 .fq-search input:focus{box-shadow:0 0 0 3px #F2A65A,0 10px 24px -12px rgba(0,0,0,.6)}
 .fq-search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#5A6B4E;pointer-events:none}
 .fq-search button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:#EEF3E8;color:#1D4107;font-size:15px;cursor:pointer;display:none}
 .fq-search.has button{display:block}
 .fq-count{margin:10px 2px 0;font-size:13px;color:#C2DFA8;min-height:18px}
 .fq-try{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.fq-try button{font:600 12.5px/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#EAF6DD;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 12px;cursor:pointer}
+.fq-try button{font:600 12.5px/1 Outfit,system-ui,sans-serif;color:#EAF6DD;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 12px;cursor:pointer}
 .fq-try button:hover{background:rgba(255,255,255,.22)}
-.fq-h{font:700 13px/1.2 "Plus Jakarta Sans",system-ui,sans-serif;color:#5A6B4E;margin:22px 2px 8px}
+.fq-h{font:700 13px/1.2 Outfit,system-ui,sans-serif;color:#5A6B4E;margin:22px 2px 8px}
 .fq-roles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .fq-roles button{text-align:left;font:inherit;color:#1E2A17;background:#fff;border:1.5px solid #E3ECD9;border-radius:16px;padding:12px 14px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
-.fq-roles button b{display:block;font:700 15px/1.25 "Bricolage Grotesque",system-ui,sans-serif;color:#1D4107}
+.fq-roles button b{display:block;font:700 15px/1.25 Outfit,system-ui,sans-serif;color:#1D4107}
 .fq-roles button span{display:block;font-size:12.5px;line-height:1.35;color:#5A6B4E;margin-top:3px}
 .fq-roles button:hover{border-color:#9FD873}
 .fq-roles button[aria-pressed="true"]{background:#1D4107;border-color:#1D4107;transform:translateY(-1px)}
 .fq-roles button[aria-pressed="true"] b{color:#fff}.fq-roles button[aria-pressed="true"] span{color:#C9E7B0}
 .fq-pop{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.fq-pop a{display:flex;align-items:flex-start;gap:8px;text-decoration:none;color:#1E2A17;background:linear-gradient(180deg,#fff,#F1F7EA);border:1px solid #DDE9D0;border-radius:14px;padding:11px 12px;font:600 13.5px/1.35 "Plus Jakarta Sans",system-ui,sans-serif}
-.fq-pop a i{font-style:normal;flex:none;font:700 11px/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#B65A12;background:#FDEBD6;border-radius:999px;padding:4px 7px;margin-top:1px}
+.fq-pop a{display:flex;align-items:flex-start;gap:8px;text-decoration:none;color:#1E2A17;background:linear-gradient(180deg,#fff,#F1F7EA);border:1px solid #DDE9D0;border-radius:14px;padding:11px 12px;font:600 13.5px/1.35 Outfit,system-ui,sans-serif}
+.fq-pop a i{font-style:normal;flex:none;font:700 11px/1 Outfit,system-ui,sans-serif;color:#B65A12;background:#FDEBD6;border-radius:999px;padding:4px 7px;margin-top:1px}
 .fq-pop a:hover{border-color:#9FD873}
 .fq-tabs{position:sticky;top:0;z-index:5;margin:22px -20px 0;padding:10px 20px;background:rgba(246,248,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid #E3ECD9;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .fq-tabs::-webkit-scrollbar{display:none}
-.fq-tabs a{flex:none;text-decoration:none;font:600 13px/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#2F5D1A;background:#fff;border:1px solid #DDE9D0;border-radius:999px;padding:9px 12px;white-space:nowrap}
+.fq-tabs a{flex:none;text-decoration:none;font:600 13px/1 Outfit,system-ui,sans-serif;color:#2F5D1A;background:#fff;border:1px solid #DDE9D0;border-radius:999px;padding:9px 12px;white-space:nowrap}
 .fq-tabs a small{font-size:11px;color:#7A8A6E;margin-left:4px}
 .fq-tabs a.on{background:#1D4107;border-color:#1D4107;color:#fff}.fq-tabs a.on small{color:#C9E7B0}
 .fq-sec{scroll-margin-top:84px;margin-top:30px}
 .fq-sec header{display:flex;align-items:flex-start;gap:12px;padding:0;max-width:none}
-.fq-sec .num{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font:700 17px/1 "Bricolage Grotesque",system-ui,sans-serif;color:#fff;background:linear-gradient(160deg,#3B7A1E,#1D4107);box-shadow:0 6px 12px -6px rgba(15,42,5,.7)}
-.fq-sec h2{font:700 21px/1.2 "Bricolage Grotesque",system-ui,sans-serif;color:#1D4107;margin:0}
+.fq-sec .num{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font:700 17px/1 Outfit,system-ui,sans-serif;color:#fff;background:linear-gradient(160deg,#3B7A1E,#1D4107);box-shadow:0 6px 12px -6px rgba(15,42,5,.7)}
+.fq-sec h2{font:700 21px/1.2 Outfit,system-ui,sans-serif;color:#1D4107;margin:0}
 .fq-sec .in{margin:4px 0 0;font-size:14px;line-height:1.5;color:#5A6B4E}
 .fq-sec .bar{display:flex;align-items:center;justify-content:space-between;margin:10px 2px 4px;font-size:12.5px;color:#7A8A6E}
-.fq-sec .bar button{font:600 12.5px/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#2F5D1A;background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.fq-sec .bar button{font:600 12.5px/1 Outfit,system-ui,sans-serif;color:#2F5D1A;background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .fq details{background:#fff;border:1px solid #E3ECD9;border-radius:16px;padding:0;margin:8px 0;scroll-margin-top:84px;transition:border-color .15s,box-shadow .15s}
 .fq details[open]{border-color:#9FD873;box-shadow:0 10px 22px -16px rgba(15,42,5,.55)}
-.fq summary{list-style:none;display:flex;align-items:flex-start;gap:10px;padding:14px 14px;cursor:pointer;font:700 15.5px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;color:#1E2A17}
+.fq summary{list-style:none;display:flex;align-items:flex-start;gap:10px;padding:14px 14px;cursor:pointer;font:700 15.5px/1.4 Outfit,system-ui,sans-serif;color:#1E2A17}
 .fq summary::-webkit-details-marker{display:none}
-.fq summary i{font-style:normal;flex:none;min-width:38px;text-align:center;font:700 11.5px/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#2F5D1A;background:#EEF5E6;border-radius:999px;padding:5px 7px;margin-top:2px}
+.fq summary i{font-style:normal;flex:none;min-width:38px;text-align:center;font:700 11.5px/1 Outfit,system-ui,sans-serif;color:#2F5D1A;background:#EEF5E6;border-radius:999px;padding:5px 7px;margin-top:2px}
 .fq summary span{flex:1}
 .fq summary::after{content:"";flex:none;width:9px;height:9px;margin:6px 4px 0 0;border-right:2px solid #2F5D1A;border-bottom:2px solid #2F5D1A;transform:rotate(45deg);transition:transform .2s}
 .fq details[open] summary::after{transform:rotate(-135deg);margin-top:10px}
@@ -83,26 +83,26 @@ main p,main li{font-size:15.5px}
 .fq .ans .tw{margin:4px 0 12px}
 .fq .ans td:first-child{font-weight:700;color:#1D4107;width:36%}
 .fq .tools{display:flex;gap:14px;align-items:center}
-.fq .tools button,.fq .tools a{font:600 12.5px/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#5A6B4E;background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:none}
+.fq .tools button,.fq .tools a{font:600 12.5px/1 Outfit,system-ui,sans-serif;color:#5A6B4E;background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:none}
 .fq .tools button:hover,.fq .tools a:hover{color:#1D4107}
 .fq mark{background:#FFE7A8;color:inherit;border-radius:3px;padding:0 1px}
 .fq-calc{margin:2px 0 12px;padding:14px;border-radius:14px;background:#F1F8E9;border:1px solid #D5E8C2}
-.fq-calc label{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;font:700 14px/1.2 "Plus Jakarta Sans",system-ui,sans-serif;color:#1D4107}
+.fq-calc label{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;font:700 14px/1.2 Outfit,system-ui,sans-serif;color:#1D4107}
 .fq-calc input{width:100%;margin:10px 0 8px;accent-color:#E07B1A}
 .fq-calc .o{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fq-calc .o div{background:#fff;border-radius:11px;padding:9px 10px;border:1px solid #DDE9D0}
-.fq-calc .o b{display:block;font:700 17px/1.2 "Bricolage Grotesque",system-ui,sans-serif;color:#1D4107}
+.fq-calc .o b{display:block;font:700 17px/1.2 Outfit,system-ui,sans-serif;color:#1D4107}
 .fq-calc .o span{font-size:11.5px;color:#5A6B4E}
 .fq-calc small{display:block;margin-top:8px;font-size:12px;line-height:1.45;color:#5A6B4E}
 .fq-none{display:none;text-align:center;background:#fff;border:1px dashed #C9D8BA;border-radius:18px;padding:26px 18px;margin-top:22px}
-.fq-none b{display:block;font:700 18px/1.3 "Bricolage Grotesque",system-ui,sans-serif;color:#1D4107;margin-bottom:6px}
+.fq-none b{display:block;font:700 18px/1.3 Outfit,system-ui,sans-serif;color:#1D4107;margin-bottom:6px}
 .fq-ask{margin-top:34px;padding:22px 18px;border-radius:22px;background:linear-gradient(160deg,#FFF6E8,#FDEBD6);border:1px solid #F3D3AC}
-.fq-ask h2{margin:0 0 4px;font:700 21px/1.2 "Bricolage Grotesque",system-ui,sans-serif;color:#7A3D0B}
+.fq-ask h2{margin:0 0 4px;font:700 21px/1.2 Outfit,system-ui,sans-serif;color:#7A3D0B}
 .fq-ask p{margin:0 0 12px;font-size:14.5px;color:#6B4A2A}
 .fq-ask .cta{margin-top:6px}
 .fq-top{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;width:44px;height:44px;border-radius:50%;border:0;background:#1D4107;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 10px 20px -8px rgba(15,42,5,.7);opacity:0;pointer-events:none;transition:opacity .2s}
 .fq-top.on{opacity:1;pointer-events:auto}
-.fq-toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1E2A17;color:#fff;font:600 13px/1 "Plus Jakarta Sans",system-ui,sans-serif;padding:10px 14px;border-radius:999px;z-index:7;opacity:0;transition:opacity .2s;pointer-events:none}
+.fq-toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1E2A17;color:#fff;font:600 13px/1 Outfit,system-ui,sans-serif;padding:10px 14px;border-radius:999px;z-index:7;opacity:0;transition:opacity .2s;pointer-events:none}
 .fq-toast.on{opacity:1}
 .fq [hidden]{display:none!important}
 .fq :focus-visible,.fq-roles button:focus-visible,.fq-tabs a:focus-visible,.fq-try button:focus-visible{outline:3px solid #F2A65A;outline-offset:2px}
@@ -274,7 +274,7 @@ def faq_page_html():
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{OG}">
 <meta name="geo.region" content="NG">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script type="application/ld+json">{json.dumps({'@context': 'https://schema.org', '@graph': ld}, ensure_ascii=False)}</script>
 <style>{CSS}{FAQ_CSS}</style>
 </head>
