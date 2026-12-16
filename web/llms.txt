@@ -305,25 +305,9 @@ FOODCORE Cooperative Limited, a multipurpose cooperative and investment society.
 
 Yes. It is registered as a cooperative society with both the Lagos State and Oyo State Governments, the two states where the marts operate. A certificate of registration is the formal proof of that registration, and you can confirm ours with each state's Director of Cooperatives. Ask us for the certificates.
 
-### Does the cooperative meet the basic rules for a society?
-
-Yes. It has 20 foundation members. Its name includes the word Cooperative and ends in Limited. No member may hold more than one-fifth of the share capital, and at least a quarter of its net surplus goes to the Reserve Fund. These are the conditions a society must meet to be registered.
-
-### Who approves each unit scheme?
-
-The General Meeting of members. The unit price, units per store, stock, term and returns are set out in a written scheme, and each scheme is accounted for separately. Your signed unit agreement then applies the scheme to your stake.
-
 ### Which law governs it?
 
 The cooperative societies laws of Lagos State and Oyo State, the regulations made under them, and the society's bye-laws. The Director of Cooperative Services in each state supervises registered societies, registers their bye-laws and approves their auditors.
-
-### Is a cooperative allowed by law to invest for its members, do business and share profit?
-
-Yes. Cooperative law allows a registered society to do business for its members, invest its funds as the law and its bye-laws permit, and share its surplus. FOODCORE's bye-laws make this its purpose: buying food in bulk, investing in ventures that benefit members and co-owning FOODCORE Mart food stores. In practice the cooperative pools members' unit funds, puts them into food stock traded through FOODCORE Marts and shares the profit with unit holders. Each scheme is approved by the General Meeting and accounted for separately. This is the reason members join: the cooperative is allowed to do for its members what an individual could not easily do alone, which is to pool money, buy at scale and share the result.
-
-### How is the cooperative's own surplus shared?
-
-After the annual audit, at least 25% goes to the Reserve Fund, which cannot be shared out. The rest may fund a dividend on shares of up to 10%, a patronage rebate, an education fund of up to 5%, and whatever the General Meeting decides. This is separate from the profit sharing on your units. The Reserve Fund protects the cooperative, and it stays in the cooperative.
 
 ### Is the company that runs the marts registered?
 
@@ -340,6 +324,22 @@ Different bodies cover different parts of the structure. State Director of Coope
 ### How can I check FOODCORE myself?
 
 You should, and we make it easy. If you cannot confirm something, ask us in writing and we will answer in writing. Cooperative registration: Ask us for the Lagos and Oyo certificates and confirm each with that state's Director of Cooperatives. The marts company: Look it up on the CAC public search. Charge over stock: Ask for the National Collateral Registry entry and the trustee's name. Insurance: Ask what the Leadway Assurance cover includes. A mart: Visit one, look at the products and speak to the attendant. The rules: Read the bye-laws, Terms and Conditions and unit agreement before you pay.
+
+### Does the cooperative meet the basic rules for a society?
+
+Yes. It has 20 foundation members. Its name includes the word Cooperative and ends in Limited. No member may hold more than one-fifth of the share capital, and at least a quarter of its net surplus goes to the Reserve Fund. These are the conditions a society must meet to be registered.
+
+### Who approves each unit scheme?
+
+The General Meeting of members. The unit price, units per store, stock, term and returns are set out in a written scheme, and each scheme is accounted for separately. Your signed unit agreement then applies the scheme to your stake.
+
+### Is a cooperative allowed by law to invest for its members, do business and share profit?
+
+Yes. Cooperative law allows a registered society to do business for its members, invest its funds as the law and its bye-laws permit, and share its surplus. FOODCORE's bye-laws make this its purpose: buying food in bulk, investing in ventures that benefit members and co-owning FOODCORE Mart food stores. In practice the cooperative pools members' unit funds, puts them into food stock traded through FOODCORE Marts and shares the profit with unit holders. Each scheme is approved by the General Meeting and accounted for separately. This is the reason members join: the cooperative is allowed to do for its members what an individual could not easily do alone, which is to pool money, buy at scale and share the result.
+
+### How is the cooperative's own surplus shared?
+
+After the annual audit, at least 25% goes to the Reserve Fund, which cannot be shared out. The rest may fund a dividend on shares of up to 10%, a patronage rebate, an education fund of up to 5%, and whatever the General Meeting decides. This is separate from the profit sharing on your units. The Reserve Fund protects the cooperative, and it stays in the cooperative.
 
 ### What can I see on my dashboard?
 
