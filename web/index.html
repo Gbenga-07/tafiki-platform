@@ -3354,7 +3354,7 @@ function titleFor(r){const T={home:'Tafiki | Invest in Nigeria: co-own a FOODCOR
 function publicShell(r){
   const nav=[['invest','Open marts'],['how','How it works'],['delivery','How stock moves'],['protection','Protection']];
   const on=k=>r===k||(k==='invest'&&r.startsWith('store-'));
-  const navHtml=nav.map(([k,t])=>`<a href="#${k}" class="${on(k)?'on':''}">${t}</a>`).join('');
+  const navHtml=nav.map(([k,t])=>`<a href="#${k}" class="${on(k)?'on':''}">${t}</a>`).join('')+'<a href="/faq/">FAQ</a>';
   let body;
   if(r==='invest')body=pInvest();else if(r==='how')body=pHow();else if(r==='delivery')body=pDelivery();else if(r==='protection')body=pProtection();
   else if(r.startsWith('store-')&&store(r.slice(6)))body=pStore(store(r.slice(6)));else if(r==='register')body=pRegister();else if(r==='login')body=pLogin();else if(r==='terms'){location.replace('#home');body=pHome();}else if(r==='privacy')body=pPrivacy();else body=pHome();

@@ -7,17 +7,23 @@ FAQ_COUNT = sum(len(s['qs']) for s in FAQ_FULL)
 
 # who each topic is for (topic numbers)
 FAQ_ROLES = [
-    ('member', 'Becoming a member', 'Units, payouts, protection and your rights', [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 14, 15, 17]),
-    ('shop', 'Shopping at a mart', 'Products, prices, returns and opening hours', [12, 16, 17]),
-    ('bulk', 'Buying in bulk', 'Quotes, discounts, delivery and supply', [13, 16, 17]),
-    ('cme', 'Marketing Executive', 'Working as a CME and what members can expect', [10, 8, 7, 17]),
+    ('member', 'Becoming a member', 'Units, payouts, protection and your rights', [1, 3, 4, 5, 6, 7, 8, 10, 11]),
+    ('shop', 'Shopping at a mart', 'What the marts sell, quality and returns', [1, 2, 11]),
+    ('bulk', 'Buying in bulk', 'Bulk orders, discounts and supplying us', [2, 11]),
+    ('cme', 'Marketing Executive', 'Referrals, CMEs and what members can expect', [9, 8, 3, 11]),
 ]
-FAQ_POPULAR = ['1.3', '4.1', '5.1', '6.2', '2.1', '14.2', '8.2', '12.1']
-FAQ_SHORT = {1: 'Getting started', 2: 'Membership', 3: 'Mart Units', 4: 'Returns', 5: 'Protection', 6: 'Risks', 7: 'Registering', 8: 'Payments',
-             9: 'Dashboard', 10: 'CMEs', 11: 'Savings and loans', 12: 'Shopping', 13: 'Bulk orders', 14: 'Legality', 15: 'Verify us', 16: 'About', 17: 'Support'}
+FAQ_POPULAR = ['1.4', '6.1', '7.1', '6.2', '4.1', '10.2', '8.4', '2.1']
+FAQ_SHORT = {1: 'Start here', 2: 'Shopping', 3: 'Joining', 4: 'Why membership', 5: 'Mart Units', 6: 'Returns', 7: 'Protection',
+             8: 'Buying units', 9: 'Referrals and CMEs', 10: 'Legality', 11: 'Account and support'}
+FAQ_CALC_ON = '6.1'
+
 
 def faq_plain(x):
     t = x['a']
+    if x.get('list'):
+        t += ' ' + ' '.join(x['list']['items'])
+    if x.get('after'):
+        t += ' ' + x['after']
     if x.get('table'):
         t += ' ' + ' '.join(f"{r[0]}: {r[1]}" + ('' if r[1].rstrip().endswith('.') else '.') for r in x['table']['rows'])
     return t
@@ -81,6 +87,7 @@ main p,main li{font-size:16px}.fq .ans p{font-size:16.5px;line-height:1.6}.fq su
 .fq .ans{padding:0 14px 12px 62px}
 .fq .ans p{margin:0 0 10px;font-size:15.5px;line-height:1.6}
 .fq .ans .tw{margin:4px 0 12px}
+.fq .fl{margin:0 0 12px;padding-left:22px;font-size:16px;line-height:1.55}.fq .fl li{margin:0 0 6px;padding-left:2px}.fq ul.fl li::marker{color:#4C9425}.fq ol.fl li::marker{color:#D2691B;font-weight:700}
 .fq .ans td:first-child{font-weight:700;color:#1D4107;width:36%}
 .fq .tools{display:flex;gap:14px;align-items:center}
 .fq .tools button,.fq .tools a{font:600 12.5px/1 Outfit,system-ui,sans-serif;color:#5A6B4E;background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:none}
@@ -230,16 +237,20 @@ FAQ_JS = r'''
 
 FAQ_CALC = ('<div class="fq-calc"><label for="fq-u"><span>Try it with your number of units</span><span id="fq-un">1 unit</span></label>'
             '<input id="fq-u" type="range" min="1" max="50" value="1" aria-describedby="fq-un-note">'
-            '<div class="o"><div><b id="fq-uq">₦83,300</b><span>target every 90 days</span></div><div><b id="fq-uy">₦333,300</b><span>target a year</span></div></div>'
-            '<small id="fq-un-note">The 8.33% target worked out for you. A target, not a guarantee: payouts come from realised profit and a slow quarter may pay less. The ₦50,000 yearly membership fee is separate.</small></div>')
+            '<div class="o"><div><b id="fq-uq">₦83,300</b><span>projected every 90 days</span></div><div><b id="fq-uy">₦333,300</b><span>projected a year</span></div></div>'
+            '<small id="fq-un-note">The 8.33% projection worked out for you. A projection, not a promise: payouts come from realised profit, a slow quarter may pay less, and terms and conditions apply. The ₦50,000 yearly membership fee is separate.</small></div>')
 
 def faq_item(x):
-    body = f'<p>{esc(x["a"])}</p>'
+    body = f'<p>{esc(x["a"])}</p>' if x['a'] else ''
+    if x.get('list'):
+        tg = x['list']['type']
+        body += f'<{tg} class="fl">' + ''.join(f'<li>{esc(i)}</li>' for i in x['list']['items']) + f'</{tg}>'
     if x.get('table'):
         t = x['table']
         body += ('<div class="tw"><table><thead><tr>' + ''.join(f'<th>{esc(h)}</th>' for h in t['head']) + '</tr></thead><tbody>' +
                  ''.join('<tr>' + ''.join(f'<td>{esc(c)}</td>' for c in r) + '</tr>' for r in t['rows']) + '</tbody></table></div>')
-    if x['id'] == '4.1': body += FAQ_CALC
+    if x.get('after'): body += f'<p>{esc(x["after"])}</p>'
+    if x['id'] == FAQ_CALC_ON: body += FAQ_CALC
     return (f'<details id="{faq_qid(x["id"])}"><summary><i>{x["id"]}</i><span>{esc(x["q"])}</span></summary>'
             f'<div class="ans">{body}<div class="tools"><button type="button">Share this answer</button></div></div></details>')
 
