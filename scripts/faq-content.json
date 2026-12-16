@@ -522,31 +522,11 @@
    },
    {
     "id": "10.9",
-    "q": "What does SCUML registration mean?",
-    "a": "SCUML is the Special Control Unit against Money Laundering. FOODCORE Marts Limited holds registration number SC 251309245, issued on 15 December 2026 under the Money Laundering (Prevention and Prohibition) Act 2022. It means the company follows customer identification and reporting rules, which is one reason we verify every member's identity. It is not a licence to take investments and not an endorsement of any return."
-   },
-   {
-    "id": "10.10",
-    "q": "Is a CAC certificate or SCUML registration enough to take investments from the public?",
-    "a": "No. CAC registration creates a company so that it can trade, and SCUML registration puts it under anti-money laundering rules. Neither licenses a company to collect investment funds from the public. That is why FOODCORE Marts Limited does not sell units to the public, and why units are offered by the cooperative to its members."
-   },
-   {
-    "id": "10.11",
     "q": "What is Tafiki's legal role?",
     "a": "Tafiki Technology LLC, a company incorporated in the US State of Wyoming, operates the tafiki.com platform. It does not issue the units. The cooperative does. Tafiki Technology LLC is a platform and logistics provider. It is not the regulator of the cooperative."
    },
    {
-    "id": "10.12",
-    "q": "Is FOODCORE regulated by the SEC?",
-    "a": "No. The SEC has stated that it does not regulate multipurpose cooperative societies, so a cooperative does not need an SEC licence to operate as a cooperative. Cooperatives and their activities are under the authority of the state Director of Cooperatives. Your regulator and your route for complaints is the Director of Cooperative Services. This is why FOODCORE can be offered through a cooperative to its members without an SEC licence, and why the cooperative's own approvals and audits matter so much."
-   },
-   {
-    "id": "10.13",
-    "q": "What does that mean for me in practice?",
-    "a": "Your regulator and your route for complaints is the state Director of Cooperative Services, not the SEC. You can confirm our registration with that office, ask it about the cooperative, and take a complaint to it if it is not resolved with us. Question 10.15 shows how to verify FOODCORE yourself."
-   },
-   {
-    "id": "10.14",
+    "id": "10.10",
     "q": "Who regulates FOODCORE?",
     "a": "Different bodies cover different parts of the structure.",
     "table": {
@@ -575,7 +555,7 @@
     }
    },
    {
-    "id": "10.15",
+    "id": "10.11",
     "q": "How can I check FOODCORE myself?",
     "a": "You should, and we make it easy. If you cannot confirm something, ask us in writing and we will answer in writing.",
     "table": {
@@ -612,7 +592,7 @@
     }
    },
    {
-    "id": "10.16",
+    "id": "10.12",
     "q": "What documents should I ask for, and what should I put in writing?",
     "a": "Ask for the cooperative's certificates of registration, its bye-laws, the latest audited accounts once the first financial year closes, the unit agreement, the Terms and Conditions and the insurer's name. Then ask in writing which registration covers the offer and under what name, where the stock is held, how the profit share is earned, how money is held before stock is bought, and what happens if sales fall short. You can also contact the cooperative to speak to its officers."
    }
