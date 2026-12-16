@@ -625,11 +625,16 @@
    },
    {
     "id": "11.6",
-    "q": "Can I get answers in writing, and is there pressure to join?",
-    "a": "Yes to the first and no to the second. There are no deadlines. Take the time to read the bye-laws, the Terms and Conditions and your agreement, and ask us by email for any answer in writing."
+    "q": "Can I get answers in writing?",
+    "a": "Yes. Ask us by email for any answer in writing."
    },
    {
     "id": "11.7",
+    "q": "Is there any pressure to join?",
+    "a": "No. There are no deadlines. Take the time to read the bye-laws, the Terms and Conditions and your agreement before you decide."
+   },
+   {
+    "id": "11.8",
     "q": "How do I contact FOODCORE?",
     "a": "Through any of these channels.",
     "table": {
@@ -662,12 +667,12 @@
     }
    },
    {
-    "id": "11.8",
+    "id": "11.9",
     "q": "How do I make a complaint?",
     "a": "Contact us with your name, the date and what happened. If it is not resolved, ask for it to go to the cooperative's Management Committee, and then to the Director of Cooperative Services, who decides under cooperative law. You can also raise a matter at a General Meeting, and a refused applicant may appeal to the next one."
    },
    {
-    "id": "11.9",
+    "id": "11.10",
     "q": "Which documents decide my rights?",
     "a": "The bye-laws for your membership, and the Terms and Conditions and your signed unit agreement for your units. If this FAQ differs from them, they apply. This FAQ is not legal advice, so take independent advice if you need it."
    }
