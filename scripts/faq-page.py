@@ -295,7 +295,7 @@ FAQ_JS = r'''
  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){tabs.forEach(function(a){var on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);
    if(on&&a.parentNode.scrollTo)a.parentNode.scrollTo({left:a.offsetLeft-60,behavior:'smooth'});});}});},{rootMargin:'-20% 0px -70% 0px'});secs.forEach(function(s){io.observe(s);});}
  var top=$('#fq-top');window.addEventListener('scroll',function(){top.classList.toggle('on',window.scrollY>900);},{passive:true});top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
- /* units slider: the stated target, worked out for a number of units */
+ /* units slider: the stated projection, worked out for a number of units */
  var r=$('#fq-u');if(r){var f=function(n){return '₦'+Math.round(n).toLocaleString('en-NG');},up=function(){var u=+r.value;$('#fq-un').textContent=u+(u===1?' unit':' units')+' · '+f(u*1e6);
    $('#fq-uq').textContent=f(u*1e6*0.0833);$('#fq-uy').textContent=f(u*1e6*0.3333);};r.addEventListener('input',up);up();}
  try{var saved=localStorage.getItem('tfk-faq-role');if(saved&&!location.hash){var sb=$('.fq-roles button[data-r="'+saved+'"]');if(sb){role=saved;sb.setAttribute('aria-pressed','true');}}}catch(e){}

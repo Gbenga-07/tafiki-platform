@@ -1,11 +1,11 @@
 # Tafiki
 
-> Tafiki is a Nigerian food logistics and investment platform. Members co-own the stock of FOODCORE supermarkets (FOODCORE Marts) in Ibadan and Lagos through FOODCORE Mart Units: ₦1M a unit, 50 units a mart, a target payout of 8.33% every 90 days, with capital secured on real shelf stock. Relevant to searches for investing in Nigeria, agritech investment, food tech investment and farm-to-shelf food investment in Nigeria.
+> Tafiki is a Nigerian food logistics and investment platform. Members co-own the stock of FOODCORE supermarkets (FOODCORE Marts) in Ibadan and Lagos through FOODCORE Mart Units: ₦1M a unit, 50 units a mart, a projected payout of 8.33% every 90 days, with capital secured on real shelf stock. Relevant to searches for investing in Nigeria, agritech investment, food tech investment and farm-to-shelf food investment in Nigeria.
 
 ## Key facts
 
 - Unit price: ₦1,000,000. Units per mart: 50 (₦50M of stock per full mart). Buy 1 to 50 units.
-- Target return: 8.33% of capital every 90 days (33.33% a year). Targets, not guaranteed; capped below 35% a year; paid from realised profit.
+- Projected profit share: 8.33% of capital every 90 days (33.33% a year). Projections, not guaranteed; capped below 35% a year; paid from realised profit.
 - Protection: 100% of unit capital buys saleable stock; stock plus cash kept at no less than 110% of unit capital; charge registered on the National Collateral Registry and held by an independent trustee; dedicated takings account; trustee step-in rights; Leadway Assurance goods-in-transit insurance; recourse limited to that mart.
 - Term: 12-month minimum hold, then 90 days' notice to redeem at a cycle close.
 - Membership: investing is open to members of FOODCORE Cooperative Limited; creating an account makes you a member. Yearly membership fee ₦50,000, non-refundable, not capital, charged on the first stake of each membership year.
@@ -255,7 +255,7 @@ No. Nothing here depends on a harvest, and Tafiki does not sell farmland, crops 
 
 ### How is my identity verified?
 
-With your NIN or BVN, a passport-sized photograph and a short confirmation call from our team. At least two of your names must match your official record, or you will see an error telling you so. You then receive a verified badge and a confirmation email. The check protects every member, because it makes sure units and payouts go only to the verified person.
+With your NIN and a selfie check, followed by a short confirmation call from our team. At least two of your names must match your official record, or you will see an error telling you so. You then receive a verified badge and a confirmation email. The check protects every member, because it makes sure units and payouts go only to the verified person.
 
 ### What do I sign?
 
@@ -379,4 +379,4 @@ The bye-laws for your membership, and the Terms and Conditions and your signed u
 
 ## Important
 
-Returns are targets, not guaranteed, and payouts depend on mart performance. Capital is secured on mart stock and takings, with recourse limited to that mart. FOODCORE Mart Units are issued by FOODCORE Cooperative Limited, registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment (MCCTI), and administered on Tafiki. FOODCORE Marts Limited is registered with the Corporate Affairs Commission (CAC). Seek independent financial advice before investing.
+Returns are projections, not guaranteed, and payouts depend on mart performance. Capital is secured on mart stock and takings, with recourse limited to that mart. FOODCORE Mart Units are issued by FOODCORE Cooperative Limited, registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment (MCCTI), and administered on Tafiki. FOODCORE Marts Limited is registered with the Corporate Affairs Commission (CAC). Seek independent financial advice before investing.

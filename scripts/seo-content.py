@@ -16,14 +16,14 @@ SOURCES = {
   'sec-online': ('AllAfrica: SEC warns against unregistered online investment schemes (May 2026)', 'https://allafrica.com/stories/202605180114.html'),
 }
 
-PKG_TABLE = ('table', ['Package', 'Units', 'You put in', 'Target each quarter', 'Target a year', 'Back after 1 year'], [
+PKG_TABLE = ('table', ['Package', 'Units', 'You put in', 'Projected each quarter', 'Projected a year', 'Back after 1 year'], [
   ['Starter', '1', '₦1,000,000', '₦83,333', '₦333,333', '₦1,333,333'],
   ['Partner', '5', '₦5,000,000', '₦416,667', '₦1,666,667', '₦6,666,667'],
   ['Anchor', '10', '₦10,000,000', '₦833,333', '₦3,333,333', '₦13,333,333'],
   ['Cornerstone', '25', '₦25,000,000', '₦2,083,333', '₦8,333,333', '₦33,333,333'],
   ['Mart Owner', '50', '₦50,000,000', '₦4,166,667', '₦16,666,667', '₦66,666,667'],
 ])
-PKG_NOTE = ('note', 'Figures assume the 8.33% quarterly target is met in every quarter. Returns are targets, not guaranteed, and are capped below 35% a year. "Back after 1 year" adds your capital, returned under the unit terms, to four payouts. The yearly ₦50,000 membership fee is not included and is never counted as capital.')
+PKG_NOTE = ('note', 'Figures assume the 8.33% quarterly projection is met in every quarter. Returns are projections, not guaranteed, and are capped below 35% a year. "Back after 1 year" adds your capital, returned under the unit terms, to four payouts. The yearly ₦50,000 membership fee is not included and is never counted as capital.')
 
 PROTECTION = ('ul', [
   '**100% stock.** Unit money buys saleable stock only. It never pays for fit-out, rent or salaries; FOODCORE funds those itself.',
@@ -36,7 +36,7 @@ PROTECTION = ('ul', [
 ])
 
 RISKS = ('ul', [
-  '**Returns are targets.** A slow quarter can pay less than 8.33%, and payouts only come from realised profit.',
+  '**Returns are projections.** A slow quarter can pay less than 8.33%, and payouts only come from realised profit.',
   '**Stock risk.** Stock can lose value through spoilage, theft or falling prices. Insurance and the 110% cover reduce this but do not remove it.',
   '**Economic risk.** Food inflation, power and transport costs and the naira exchange rate all affect mart margins.',
   '**Liquidity.** Units have a 12-month minimum hold, then 90 days\' notice to redeem at a cycle close. Do not invest money you may need at short notice.',
@@ -58,7 +58,7 @@ FAQ_GROUPS = [
  ]),
  ('Returns and payouts', [
   ('What return can I expect?',
-   'The target is 8.33% of your unit capital every 90 days, which is 33.33% a year. On one ₦1M unit that is about ₦83,333 a quarter and ₦333,333 a year. Returns are targets, not guaranteed: payouts come from realised profit, a slow quarter can pay less, and payouts are capped below 35% a year.'),
+   'The projection is 8.33% of your unit capital every 90 days, which is 33.33% a year. On one ₦1M unit that is about ₦83,333 a quarter and ₦333,333 a year. Returns are projections, not guaranteed: payouts come from realised profit, a slow quarter can pay less, and payouts are capped below 35% a year.'),
   ('Where does the return come from?',
    'FOODCORE Marts buy staples at producer prices, sell them at a 15% mark-up and restock every month. On Tafiki\'s model figures a full mart with ₦50M of stock makes about ₦22.5M profit a quarter, which covers what unit holders are owed about 3.6 times after tax. Unit holders are paid first from each quarter\'s profit. These are model figures per mart, not guarantees.'),
   ('How are payouts made?',
@@ -74,7 +74,7 @@ FAQ_GROUPS = [
   ('What happens to my money before the mart opens?',
    'It is held in a trustee-controlled escrow account until all 50 units in the mart are filled. Only then does it buy stock for that mart.'),
   ('What are the risks?',
-   'Returns are targets and a slow quarter can pay less. Stock can lose value through spoilage, theft or price falls; insurance and the 110% cover reduce this but do not remove it. Food inflation, power costs and the naira exchange rate affect mart margins. Your money is tied up for at least 12 months. Seek independent financial advice before investing.'),
+   'Returns are projections and a slow quarter can pay less. Stock can lose value through spoilage, theft or price falls; insurance and the 110% cover reduce this but do not remove it. Food inflation, power costs and the naira exchange rate affect mart margins. Your money is tied up for at least 12 months. Seek independent financial advice before investing.'),
   ('Can I visit the mart I invest in?',
    'Yes. Each mart is a real FOODCORE supermarket with an address in Ibadan or Lagos, and your dashboard shows your share of its shelf, its daily sales, the cover ratio and every delivery.'),
  ]),
@@ -145,7 +145,7 @@ PAGES = [
    ]),
    ('Risks to weigh first', [RISKS]),
    ('Is it right for you?', [
-    'FOODCORE Mart Units may suit you if you want income from a real, visible business in Nigeria, can leave the money for at least a year, and are comfortable with returns that are targets rather than promises.',
+    'FOODCORE Mart Units may suit you if you want income from a real, visible business in Nigeria, can leave the money for at least a year, and are comfortable with returns that are projections rather than promises.',
     'They are not suitable for money you may need at short notice, for anyone who needs a guaranteed return, or as your only investment. Spread your savings and seek independent financial advice.',
    ]),
   ],
@@ -232,7 +232,7 @@ PAGES = [
    ('The terms', [
     ('ul', [
      '**Unit price:** ₦1,000,000. Buy 1 to 50 units in a mart.',
-     '**Target payout:** 8.33% of capital every 90 days (33.33% a year). Targets, not guaranteed; capped below 35% a year.',
+     '**Projected payout:** 8.33% of capital every 90 days (33.33% a year). Projections, not guaranteed; capped below 35% a year.',
      '**Minimum hold:** 12 months, then 90 days\' notice to redeem at a cycle close.',
      '**Membership:** ₦50,000 a year, non-refundable, never counted as capital.',
      '**Recourse:** limited to that mart\'s stock and takings.',
@@ -267,7 +267,7 @@ PAGES = [
      '**What exactly does my money buy, and can I see it?** You should be able to see the asset, not just a promise.',
      '**What secures my capital, and who holds that security for me?** A registered charge held by an independent trustee is stronger than a promise.',
      '**Where do payouts come from?** They should come from the business\'s own profit, not from new investors\' money.',
-     '**Are returns targets or promises?** Be wary of anything presented as guaranteed and risk-free.',
+     '**Are returns projections or promises?** Be wary of anything presented as guaranteed and risk-free.',
      '**How long is my money tied up, and how do I get it back?** Get the exit terms in writing.',
     ]),
     'For FOODCORE Mart Units, the answers are on this page and in the FAQ.',

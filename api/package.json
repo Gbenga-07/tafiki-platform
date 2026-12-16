@@ -41,5 +41,8 @@
   "private": true,
   "engines": {
     "node": ">=20"
+  },
+  "optionalDependencies": {
+    "bcrypt": "^6.0.0"
   }
 }
