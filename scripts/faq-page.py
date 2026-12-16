@@ -12,7 +12,8 @@ FAQ_ROLES = [
     ('bulk', 'Buying in bulk', 'Bulk orders, discounts and supplying us', [2, 11]),
     ('cme', 'Marketing Executive', 'Referrals, CMEs and what members can expect', [9, 8, 3, 11]),
 ]
-FAQ_POPULAR = ['1.4', '6.1', '7.1', '6.2', '4.1', '10.2', '8.4', '2.1']
+FAQ_POPULAR = ['1.4', '6.1', '7.1', '6.2', '4.1', '3.2', '8.4', '2.1']
+FAQ_LEGAL = ['10.2', '10.8', '10.12', '10.14', '10.10', '10.9', '10.1', '10.15']
 FAQ_SHORT = {1: 'Start here', 2: 'Shopping', 3: 'Joining', 4: 'Why membership', 5: 'Mart Units', 6: 'Returns', 7: 'Protection',
              8: 'Buying units', 9: 'Referrals and CMEs', 10: 'Legality', 11: 'Account and support'}
 FAQ_CALC_ON = '6.1'
@@ -158,6 +159,9 @@ main p,main li{font-size:16px}.fq .ans p{font-size:16.5px;line-height:1.6}.fq su
 .fq-pop a:hover::after{animation:fq-shine .9s ease-out 1}
 .fq-pop a:active{transform:translateY(1px)}
 .fq-pop a i{color:#fff;background:linear-gradient(160deg,#F7A24B,#D2691B);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 #9A4A0E}
+.fq-lh{display:flex;align-items:center;gap:8px}.fq-lh::before{content:"";flex:none;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D4107' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z'/%3E%3Cpath d='M8.5 12l2.4 2.4 4.6-4.8'/%3E%3C/svg%3E") center/contain no-repeat}
+.fq-legal a{background:linear-gradient(180deg,#FFFFFF 0%,#EEF6E6 100%)}
+.fq-legal a i{background:linear-gradient(160deg,#4C9425,#1D4107);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 #123004}
 /* topic number tiles, tabs, slider panel, ask box */
 .fq-sec .num{border-radius:14px;background:radial-gradient(90% 60% at 30% 10%,rgba(255,255,255,.35),transparent 60%),linear-gradient(160deg,#4C9425,#1D4107);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.25),0 3px 0 #123004,0 10px 16px -8px rgba(15,42,5,.7)}
@@ -264,6 +268,7 @@ def faq_page_html():
           {'@type': 'FAQPage', 'url': url, 'mainEntity': [{'@type': 'Question', 'name': x['q'], 'acceptedAnswer': {'@type': 'Answer', 'text': faq_plain(x)}} for s in FAQ_FULL for x in s['qs']]},
           {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Tafiki', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': 'FAQ', 'item': url}]}]
     roles = ''.join(f'<button type="button" data-r="{k}" data-t="{",".join(str(n) for n in ts)}" aria-pressed="false"><b>{esc(t)}</b><span>{esc(d)}</span></button>' for k, t, d, ts in FAQ_ROLES)
+    legal = ''.join(f'<a href="#{faq_qid(i)}"><i>{i}</i>{esc(byid[i]["q"])}</a>' for i in FAQ_LEGAL)
     pop = ''.join(f'<a href="#{faq_qid(i)}"><i>{i}</i>{esc(byid[i]["q"])}</a>' for i in FAQ_POPULAR)
     tabs = ''.join(f'<a href="#t{s["n"]}">{esc(FAQ_SHORT[s["n"]])}<small>{len(s["qs"])}</small></a>' for s in FAQ_FULL)
     secs = ''.join(
@@ -303,6 +308,8 @@ def faq_page_html():
 <div class="fq-roles" role="group" aria-labelledby="fq-roles-h">{roles}</div>
 <h2 class="fq-h">The questions people ask first</h2>
 <div class="fq-pop">{pop}</div>
+<h2 class="fq-h fq-lh">Legal and licences: registration, regulators and how to check us</h2>
+<div class="fq-pop fq-legal">{legal}</div>
 <nav class="fq-tabs" aria-label="Topics">{tabs}</nav>
 <div class="fq">
 {secs}
