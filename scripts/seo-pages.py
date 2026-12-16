@@ -29,31 +29,31 @@ def block(b):
     raise ValueError(k)
 def slugify(h): return _re.sub(r'[^a-z0-9]+', '-', h.lower()).strip('-')
 
-CSS = '''*{box-sizing:border-box}body{margin:0;font:16px/1.65 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E2A17;background:#F6F8F2}
+CSS = '''*{box-sizing:border-box}body{margin:0;font:16px/1.65 Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E2A17;background:#F6F8F2}
 a{color:#2F5D1A}header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px;padding-bottom:18px}
-header a.logo{display:inline-flex;align-items:center;text-decoration:none;line-height:0}header a.logo img{height:40px;width:auto;display:block}
+header a.logo{display:inline-flex;align-items:center;text-decoration:none;line-height:0}header a.logo img{height:30px;width:auto;display:block}
 header nav a{margin-left:14px;font-size:14px;font-weight:600;text-decoration:none}
 .hero{position:relative;overflow:hidden;margin:8px 0 22px;padding:18px 18px 16px;border-radius:20px;color:#fff;border:1px solid #0E2405;
  background:radial-gradient(120% 70% at 0% 0%,rgba(150,210,110,.25),transparent 55%),linear-gradient(160deg,#2F6418 0%,#1C4209 50%,#0F2A05 100%);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.35),0 2px 0 #0B2004,0 16px 32px -14px rgba(15,42,5,.7)}
 .hero::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0));pointer-events:none}
 .hero>*{position:relative}
-.hero h1{font:700 clamp(21px,4.2vw,30px)/1.15 Poppins,system-ui,sans-serif;margin:0 0 8px;letter-spacing:-.01em}
+.hero h1{font:700 clamp(21px,4.2vw,30px)/1.15 Outfit,system-ui,sans-serif;margin:0 0 8px;letter-spacing:-.01em}
 .hero p{margin:0;color:#D6EBC4;font-size:14px;line-height:1.55}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 0;padding:0;list-style:none}
 .facts li{padding:8px 10px;border-radius:11px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 10px rgba(0,0,0,.25)}
 .facts b{display:block;font-size:17px;line-height:1.2}.facts span{display:block;font-size:10.5px;line-height:1.3;color:#C2DFA8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-h2{font:700 24px/1.25 Poppins,system-ui,sans-serif;color:#1D4107;margin:34px 0 10px}
+h2{font:700 24px/1.25 Outfit,system-ui,sans-serif;color:#1D4107;margin:34px 0 10px}
 .cta{display:inline-block;margin:6px 10px 0 0;padding:12px 20px;border-radius:999px;background:#1D4107;color:#fff;text-decoration:none;font-weight:700}
 .cta.ghost{background:#fff;color:#1D4107;border:1px solid #D6E3C8}
 details{background:#fff;border:1px solid #E3ECD9;border-radius:14px;padding:14px 16px;margin:8px 0}summary{cursor:pointer;font-weight:700}
 .note{font-size:13px;color:#5A6B4E;border-top:1px solid #E3ECD9;margin-top:36px;padding-top:16px}
 footer{padding-bottom:40px;font-size:13px;color:#5A6B4E}footer nav a{margin-right:12px}
-h3{font:700 18px/1.3 Poppins,system-ui,sans-serif;color:#1D4107;margin:26px 0 8px}
+h3{font:700 18px/1.3 Outfit,system-ui,sans-serif;color:#1D4107;margin:26px 0 8px}
 main p,main li{font-size:16px}main ul,main ol{padding-left:22px}main li{margin:6px 0}main strong{color:#1D4107}
 .toc{margin:0 0 8px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid #E3ECD9}.toc b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5A6B4E;margin-bottom:6px}.toc ol{margin:0;padding-left:20px}.toc li{margin:3px 0;font-size:14.5px}.toc a{text-decoration:none}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}.stats div{padding:12px;border-radius:14px;background:linear-gradient(180deg,#fff,#F1F7EA);border:1px solid #DDE9D0;box-shadow:inset 0 1px 0 #fff,0 6px 14px -8px rgba(29,65,7,.35)}.stats b{display:block;font:800 22px/1.1 Poppins,system-ui,sans-serif;color:#1D4107}.stats span{display:block;margin-top:4px;font-size:12px;line-height:1.35;color:#5A6B4E}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}.stats div{padding:12px;border-radius:14px;background:linear-gradient(180deg,#fff,#F1F7EA);border:1px solid #DDE9D0;box-shadow:inset 0 1px 0 #fff,0 6px 14px -8px rgba(29,65,7,.35)}.stats b{display:block;font:800 22px/1.1 Outfit,system-ui,sans-serif;color:#1D4107}.stats span{display:block;margin-top:4px;font-size:12px;line-height:1.35;color:#5A6B4E}
 .tw{overflow-x:auto;margin:12px 0;border-radius:14px;border:1px solid #E3ECD9;background:#fff}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:linear-gradient(180deg,#2F6418,#1C4209);padding:10px 12px;white-space:nowrap}td{padding:10px 12px;border-top:1px solid #EEF3E8;vertical-align:top}tbody tr:nth-child(even) td{background:#F8FBF4}td:first-child{font-weight:700;color:#1D4107}
 .callout{font-size:13.5px!important;line-height:1.55;color:#4E5E44;padding:10px 14px;border-left:3px solid #9FD873;background:#F1F8E9;border-radius:0 10px 10px 0}
 .src{font-size:13px;color:#5A6B4E}.src ol{padding-left:20px}.src li{font-size:13px;margin:4px 0}
@@ -95,6 +95,8 @@ def page(slug, title, desc, h1, lead, inner, ld):
 <meta property="og:url" content="{url}"><meta property="og:image" content="{OG}"><meta property="og:locale" content="en_NG">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{OG}">
 <meta name="geo.region" content="NG">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':ld}, ensure_ascii=False)}</script>
 <style>{CSS}</style>
 </head>
