@@ -90,7 +90,7 @@ FAQ_GROUPS = [
   ('Is Tafiki a farm or farmland investment?',
    'No. Tafiki does not sell farmland, crops or livestock. Your money buys processed food staples that are already on a supermarket shelf, sourced from partner processors who buy from Nigerian farmers. It is a farm-to-shelf food retail investment rather than a farming project.'),
   ('Who is behind Tafiki and FOODCORE?',
-   'Tafiki Technology LLC builds and runs the platform and the logistics. FOODCORE is a product of FOODCORE Cooperative Limited, registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment, which issues the units. FOODCORE Marts Limited is registered with the Corporate Affairs Commission. Products on the shelves include FOODCORE, Food Hybrid and Green Oasis staples processed in HACCP-certified facilities.'),
+   'Tafiki builds and runs the platform and the logistics. FOODCORE is a product of FOODCORE Cooperative Limited, registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment, which issues the units. FOODCORE Marts Limited is registered with the Corporate Affairs Commission. Products on the shelves include FOODCORE, Food Hybrid and Green Oasis staples processed in HACCP-certified facilities.'),
   ('Where are the FOODCORE Marts?',
    'FOODCORE Marts are in Ibadan and Lagos, at busy market junctions, bus terminals and neighbourhood centres. The marts open for investment are listed on tafiki.com.'),
  ]),

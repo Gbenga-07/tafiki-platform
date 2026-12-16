@@ -11,7 +11,7 @@ OG = SITE + '/img/hero-truck.jpg'
 DISCLAIMER = ('Returns are targets, not guaranteed, and payouts depend on mart performance. Capital is secured on mart stock '
               'and takings, with recourse limited to that mart. FOODCORE Mart Units are issued by FOODCORE Cooperative Limited, '
               'registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment (MCCTI), and administered '
-              'on Tafiki. Tafiki Technology LLC is a US company incorporated in the State of Wyoming. FOODCORE Marts Limited is '
+              'on Tafiki. FOODCORE Marts Limited is '
               'registered with the Corporate Affairs Commission (CAC). Seek independent financial advice before investing.')
 
 # ---------- content lives in scripts/seo-content.py ----------
@@ -63,7 +63,7 @@ main p,main li{font-size:16px}main ul,main ol{padding-left:22px}main li{margin:6
 
 def esc(t): return html.escape(t, quote=True)
 
-ORG = {'@type':'Organization','@id':SITE+'/#org','name':'Tafiki','legalName':'Tafiki Technology LLC','url':SITE+'/',
+ORG = {'@type':'Organization','@id':SITE+'/#org','name':'Tafiki','url':SITE+'/',
        'logo':SITE+'/img/app/icon-512.png','email':'info@tafiki.com','telephone':['+234-814-774-5595','+234-815-777-1019'],
        'description':'Tafiki moves Made-in-Nigeria food staples from processors to supermarket shelves without warehouses or middlemen, tracks every sale, and lets members co-own the stock of FOODCORE Marts in Nigeria.',
        'areaServed':[{'@type':'Country','name':'Nigeria'}],
@@ -171,7 +171,7 @@ L = ['# Tafiki', '',
      '- Term: 12-month minimum hold, then 90 days\' notice to redeem at a cycle close.',
      '- Membership: investing is open to members of FOODCORE Cooperative Limited; creating an account makes you a member. Yearly membership fee ₦50,000, non-refundable, not capital, charged on the first stake of each membership year.',
      '- Payments: card, bank transfer or USSD online, or bank transfer to a trustee-controlled escrow account. Payouts go to a Tafiki wallet every 90 days and can be withdrawn to a bank.',
-     '- Issuer: FOODCORE Cooperative Limited (Lagos State MCCTI). Platform: Tafiki Technology LLC (Wyoming, USA). FOODCORE Marts Limited (CAC).',
+     '- Issuer: FOODCORE Cooperative Limited (Lagos State MCCTI). Platform: Tafiki. FOODCORE Marts Limited (CAC).',
      '- Not a farmland or crop scheme: capital funds processed staples (garri, rice, beans, yam flour, plantain flour) already on supermarket shelves.',
      '- Contact: info@tafiki.com', '',
      '## Pages', '',

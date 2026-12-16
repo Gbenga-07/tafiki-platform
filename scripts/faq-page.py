@@ -13,7 +13,7 @@ FAQ_ROLES = [
     ('cme', 'Marketing Executive', 'Referrals, CMEs and what members can expect', [9, 8, 3, 11]),
 ]
 FAQ_POPULAR = ['1.4', '6.1', '7.1', '6.2', '4.1', '3.2', '8.4', '2.1']
-FAQ_LEGAL = ['10.1', '10.2', '10.3', '10.4', '10.5', '10.6', '10.7']
+FAQ_LEGAL = ['10.1', '10.2', '10.3', '10.4', '10.5', '10.6']
 FAQ_SHORT = {1: 'Start here', 2: 'Shopping', 3: 'Joining', 4: 'Why membership', 5: 'Mart Units', 6: 'Returns', 7: 'Protection',
              8: 'Buying units', 9: 'Referrals and CMEs', 10: 'Legality', 11: 'Account and support'}
 FAQ_CALC_ON = '6.1'
