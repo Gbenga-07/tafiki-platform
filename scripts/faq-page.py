@@ -187,6 +187,28 @@ main p,main li{font-size:16px}.fq .ans p{font-size:16.5px;line-height:1.6}.fq su
 .fq-hub-l{margin:0 4px 10px!important;font:600 14px/1.4 Outfit,system-ui,sans-serif!important;color:#5A6B4E}
 .fq-hub .fq-pop{grid-template-columns:1fr}
 @media (min-width:700px){.fq-hub-tabs button{flex-direction:row;font-size:14.5px;min-height:50px}.fq-hub .fq-pop{grid-template-columns:repeat(2,1fr)}.fq-hub{padding:10px 10px 18px}}
+
+/* ---------- tidy layout ---------- */
+header a.logo img{height:30px!important}
+.fq-sec{margin-top:34px}
+.fq-sh{display:flex;align-items:center;gap:12px;text-align:left}
+.fq-sh .tx{flex:1;min-width:0}
+.fq-sec .num{width:40px;height:40px;font-size:16px;border-radius:12px}
+.fq-sec h2{font-size:20px;line-height:1.2;margin:0}
+.fq-sec .in{margin:3px 0 0;font-size:14px;line-height:1.45}
+.fq-sec .bar{margin:12px 2px 6px;padding-top:10px;border-top:1px solid #E3ECD9}
+.fq details{margin:7px 0;border-radius:16px;box-shadow:inset 0 1px 0 #fff,0 2px 0 #DCE8CF,0 6px 14px -12px rgba(15,42,5,.45)}
+.fq details:hover{box-shadow:inset 0 1px 0 #fff,0 2px 0 #C6DBB0,0 10px 18px -12px rgba(15,42,5,.5)}
+.fq details[open]{box-shadow:inset 0 1px 0 #fff,0 2px 0 #9BC977,0 14px 24px -16px rgba(15,42,5,.55)}
+.fq details::before{height:34px}
+.fq summary{align-items:center;gap:12px;padding:13px 12px 13px 14px;font-size:16px;font-weight:600;line-height:1.35}
+.fq summary i{min-width:42px;margin:0;padding:5px 0;text-align:center;font-size:11.5px}
+.fq summary::after{width:28px;height:28px;align-self:center}
+.fq details[open] summary::after{margin:0}
+.fq .ans{padding:12px 16px 14px 72px}
+.fq .ans p{font-size:15.5px;line-height:1.6}
+.fq-tabs{margin-top:26px}
+@media (max-width:420px){.fq .ans{padding:12px 14px 14px}.fq summary{font-size:15.5px}}
 @media (min-width:700px){.fq-roles{grid-template-columns:repeat(4,1fr)}.fq-hero{padding:34px 30px 28px}}
 @media (max-width:420px){.fq .ans{padding-left:14px}.fq-pop{grid-template-columns:1fr}}
 @media (max-width:600px){.fq .ans .tw{border:0;background:none;overflow:visible}.fq .ans table,.fq .ans tbody,.fq .ans tr,.fq .ans td{display:block;width:auto!important}
@@ -290,7 +312,7 @@ def faq_page_html():
     pop = ''.join(f'<a href="#{faq_qid(i)}"><i>{i}</i>{esc(byid[i]["q"])}</a>' for i in FAQ_POPULAR)
     tabs = ''.join(f'<a href="#t{s["n"]}">{esc(FAQ_SHORT[s["n"]])}<small>{len(s["qs"])}</small></a>' for s in FAQ_FULL)
     secs = ''.join(
-        f'<section class="fq-sec" id="t{s["n"]}" data-n="{s["n"]}" data-c="{len(s["qs"])}"><header><div class="num">{s["n"]}</div><div><h2>{esc(s["title"])}</h2><p class="in">{esc(s["intro"])}</p></div></header>'
+        f'<section class="fq-sec" id="t{s["n"]}" data-n="{s["n"]}" data-c="{len(s["qs"])}"><div class="fq-sh"><div class="num">{s["n"]}</div><div class="tx"><h2>{esc(s["title"])}</h2><p class="in">{esc(s["intro"])}</p></div></div>'
         f'<div class="bar"><span>{len(s["qs"])} questions</span><button type="button">Open all</button></div>' + ''.join(faq_item(x) for x in s['qs']) + '</section>' for s in FAQ_FULL)
     return f'''<!DOCTYPE html>
 <html lang="en-NG">
