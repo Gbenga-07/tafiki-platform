@@ -172,6 +172,21 @@ main p,main li{font-size:16px}.fq .ans p{font-size:16.5px;line-height:1.6}.fq su
 .fq-ask{box-shadow:inset 0 1px 0 #fff,0 3px 0 #EFC696,0 16px 26px -16px rgba(150,70,10,.45)}
 .fq .ans tr{box-shadow:inset 0 1px 0 #fff,0 1px 0 #DCE8CF}
 @media (prefers-reduced-motion:reduce){.fq details,.fq-roles button,.fq-pop a{transform:none!important;transition:none}.fq details::after,.fq-roles button::after,.fq-pop a::after{display:none}}
+
+/* one box, three tabs: Which are you? / Asked first / Legal and licences */
+.fq-hub{margin:22px 0 0;padding:8px 8px 14px;border-radius:24px;border:1px solid #D9E6CB;background:linear-gradient(180deg,#FFFFFF,#F3F8EC);
+ box-shadow:inset 0 1px 0 #fff,0 3px 0 #D3E2C2,0 16px 28px -18px rgba(15,42,5,.5)}
+.fq-hub-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:18px;background:#E8F1DE;box-shadow:inset 0 2px 4px rgba(15,42,5,.12)}
+.fq-hub-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;padding:8px 4px;border:0;border-radius:14px;background:none;cursor:pointer;
+ font:700 13px/1.2 Outfit,system-ui,sans-serif;color:#3F6B28;text-align:center;transition:background .18s,color .18s,box-shadow .18s}
+.fq-hub-tabs svg{width:20px;height:20px}
+.fq-hub-tabs button[aria-selected="true"]{color:#fff;background:radial-gradient(120% 80% at 0% 0%,rgba(150,210,110,.35),transparent 60%),linear-gradient(160deg,#3B7A1E,#1D4107 60%,#102D05);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 #0B2004,0 8px 14px -8px rgba(15,42,5,.8)}
+.fq-hub-tabs button:focus-visible{outline:3px solid #F2A65A;outline-offset:2px}
+.fq-hub-p{padding:14px 6px 0}
+.fq-hub-l{margin:0 4px 10px!important;font:600 14px/1.4 Outfit,system-ui,sans-serif!important;color:#5A6B4E}
+.fq-hub .fq-pop{grid-template-columns:1fr}
+@media (min-width:700px){.fq-hub-tabs button{flex-direction:row;font-size:14.5px;min-height:50px}.fq-hub .fq-pop{grid-template-columns:repeat(2,1fr)}.fq-hub{padding:10px 10px 18px}}
 @media (min-width:700px){.fq-roles{grid-template-columns:repeat(4,1fr)}.fq-hero{padding:34px 30px 28px}}
 @media (max-width:420px){.fq .ans{padding-left:14px}.fq-pop{grid-template-columns:1fr}}
 @media (max-width:600px){.fq .ans .tw{border:0;background:none;overflow:visible}.fq .ans table,.fq .ans tbody,.fq .ans tr,.fq .ans td{display:block;width:auto!important}
@@ -214,6 +229,9 @@ FAQ_JS = r'''
   box.value='';apply();try{localStorage.setItem('tfk-faq-role',role);}catch(e){}});});
  document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==box&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();box.focus();}
   if(e.key==='Escape'&&document.activeElement===box){box.value='';apply();}});
+ /* the three tabs at the top */
+ var hts=$$('.fq-hub-tabs [role=tab]');function hub(t,focus){hts.forEach(function(b){var on=b===t;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on;});if(focus)t.focus();}
+ hts.forEach(function(b,i){b.addEventListener('click',function(){hub(b);});b.addEventListener('keydown',function(e){var n=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(n){e.preventDefault();hub(hts[(i+n+hts.length)%hts.length],true);}});});
  /* open all / close all in a topic */
  $$('.fq-sec .bar button').forEach(function(b){b.addEventListener('click',function(){var ds=$$('details',b.closest('.fq-sec')).filter(function(d){return !d.hidden;}),open=ds.some(function(d){return !d.open;});
   ds.forEach(function(d){d.open=open;});b.textContent=open?'Close all':'Open all';});});
@@ -304,12 +322,12 @@ def faq_page_html():
 <p class="fq-count" id="fq-count" aria-live="polite">{FAQ_COUNT} answers in {len(FAQ_FULL)} topics.</p>
 <div class="fq-try" aria-label="Searches to try"><button type="button">payout</button><button type="button">membership fee</button><button type="button">escrow</button><button type="button">NIN</button><button type="button">trustee</button><button type="button">bulk</button><button type="button">referral</button></div>
 </section>
-<h2 class="fq-h" id="fq-roles-h">Which are you? Pick one to see the answers that matter to you.</h2>
-<div class="fq-roles" role="group" aria-labelledby="fq-roles-h">{roles}</div>
-<h2 class="fq-h">The questions people ask first</h2>
-<div class="fq-pop">{pop}</div>
-<h2 class="fq-h fq-lh">Legal and licences: registration, regulators and how to check us</h2>
-<div class="fq-pop fq-legal">{legal}</div>
+<section class="fq-hub" aria-label="Find your answer">
+<div class="fq-hub-tabs" role="tablist" aria-label="Find your answer"><button type="button" role="tab" id="hub-t1" aria-controls="hub-p1" aria-selected="true"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/></svg><span>Which are you?</span></button><button type="button" role="tab" id="hub-t2" aria-controls="hub-p2" aria-selected="false" tabindex="-1"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linejoin='round' aria-hidden='true'><path d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/></svg><span>Asked first</span></button><button type="button" role="tab" id="hub-t3" aria-controls="hub-p3" aria-selected="false" tabindex="-1"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z'/><path d='M8.5 12l2.4 2.4 4.6-4.8'/></svg><span>Legal and licences</span></button></div>
+<div class="fq-hub-p" role="tabpanel" id="hub-p1" aria-labelledby="hub-t1"><p class="fq-hub-l" id="fq-roles-h">Pick one to see the answers that matter to you.</p><div class="fq-roles" role="group" aria-labelledby="fq-roles-h">{roles}</div></div>
+<div class="fq-hub-p" role="tabpanel" id="hub-p2" aria-labelledby="hub-t2" hidden><p class="fq-hub-l">The questions people ask first.</p><div class="fq-pop">{pop}</div></div>
+<div class="fq-hub-p" role="tabpanel" id="hub-p3" aria-labelledby="hub-t3" hidden><p class="fq-hub-l">Registration, regulators and how to check us yourself.</p><div class="fq-pop fq-legal">{legal}</div></div>
+</section>
 <nav class="fq-tabs" aria-label="Topics">{tabs}</nav>
 <div class="fq">
 {secs}
