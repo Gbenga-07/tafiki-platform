@@ -19,7 +19,7 @@
 <style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E2A17;background:#F6F8F2}
 a{color:#2F5D1A}header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px;padding-bottom:18px}
-header a.logo{font:800 26px/1 Poppins,system-ui,sans-serif;color:#1D4107;text-decoration:none}
+header a.logo{display:inline-flex;align-items:center;text-decoration:none;line-height:0}header a.logo img{height:40px;width:auto;display:block}
 header nav a{margin-left:14px;font-size:14px;font-weight:600;text-decoration:none}
 .hero{position:relative;overflow:hidden;margin:8px 0 22px;padding:18px 18px 16px;border-radius:20px;color:#fff;border:1px solid #0E2405;
  background:radial-gradient(120% 70% at 0% 0%,rgba(150,210,110,.25),transparent 55%),linear-gradient(160deg,#2F6418 0%,#1C4209 50%,#0F2A05 100%);
@@ -194,7 +194,7 @@ main p,main li{font-size:16px}.fq .ans p{font-size:16.5px;line-height:1.6}.fq su
 </style>
 </head>
 <body>
-<header><a class="logo" href="/">tafiki</a><nav><a href="/#invest">Open marts</a><a href="/#how">How it works</a><a href="/faq/">FAQ</a></nav></header>
+<header><a class="logo" href="/" aria-label="Tafiki home"><img src="/img/tafiki-logo.png" alt="Tafiki" width="140" height="40"></a><nav><a href="/#invest">Open marts</a><a href="/#how">How it works</a><a href="/faq/">FAQ</a></nav></header>
 <main>
 <section class="fq-hero"><h1>Ask FOODCORE anything</h1>
 <p>The complete guide for shoppers, buyers and members. Type a word, pick who you are, or jump to a topic.</p>

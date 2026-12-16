@@ -290,7 +290,7 @@ def faq_page_html():
 <style>{CSS}{FAQ_CSS}</style>
 </head>
 <body>
-<header><a class="logo" href="/">tafiki</a><nav><a href="/#invest">Open marts</a><a href="/#how">How it works</a><a href="/faq/">FAQ</a></nav></header>
+<header><a class="logo" href="/" aria-label="Tafiki home"><img src="/img/tafiki-logo.png" alt="Tafiki" width="140" height="40"></a><nav><a href="/#invest">Open marts</a><a href="/#how">How it works</a><a href="/faq/">FAQ</a></nav></header>
 <main>
 <section class="fq-hero"><h1>Ask FOODCORE anything</h1>
 <p>The complete guide for shoppers, buyers and members. Type a word, pick who you are, or jump to a topic.</p>
