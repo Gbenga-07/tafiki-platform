@@ -273,6 +273,10 @@ It is one optional way to pay, alongside card and bank transfer. Our team confir
 
 From 1 to 50 units in a mart. Common stakes are 1, 5, 10, 25 and 50 units, and 50 is a whole mart. You can select any available store. You can buy in more than one mart, and each purchase is its own stake. There is no obligation to buy more later, and each purchase is recorded as its own stake.
 
+### Can I buy more units after I already have some?
+
+Yes, you can. Your new units are a separate stake with their own dates.
+
 ### How does the referral bonus work?
 
 Each member has a personal link in the form tafiki.com/surname.initial. You earn 1.5% of the unit capital in a new member's first paid purchase, excluding the membership fee. Half reaches your wallet when their payment is confirmed and half unlocks at that purchase's first 90-day payout. Nothing is earned on later purchases or on people they refer. FOODCORE pays it from its client acquisition marketing budget, so it never reduces the new member's stake, payment or profit sharing. Your referral earnings show in your wallet, so you can follow each one from confirmation to the second half.

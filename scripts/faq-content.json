@@ -435,6 +435,11 @@
     "id": "8.6",
     "q": "How many units can I buy, and in which mart?",
     "a": "From 1 to 50 units in a mart. Common stakes are 1, 5, 10, 25 and 50 units, and 50 is a whole mart. You can select any available store. You can buy in more than one mart, and each purchase is its own stake. There is no obligation to buy more later, and each purchase is recorded as its own stake."
+   },
+   {
+    "id": "8.7",
+    "q": "Can I buy more units after I already have some?",
+    "a": "Yes, you can. Your new units are a separate stake with their own dates."
    }
   ]
  },
