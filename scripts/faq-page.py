@@ -13,7 +13,7 @@ FAQ_ROLES = [
     ('cme', 'Marketing Executive', 'Referrals, CMEs and what members can expect', [9, 8, 3, 11]),
 ]
 FAQ_POPULAR = ['1.4', '6.1', '7.1', '6.2', '4.1', '3.2', '8.4', '2.1']
-FAQ_LEGAL = ['10.1', '10.2', '10.5', '10.8', '10.9', '10.10', '10.11']
+FAQ_LEGAL = None  # the Legal and licences tab lists every question in topic 10, in order
 FAQ_SHORT = {1: 'Start here', 2: 'Shopping', 3: 'Joining', 4: 'Why membership', 5: 'Mart Units', 6: 'Returns', 7: 'Protection',
              8: 'Buying units', 9: 'Referrals and CMEs', 10: 'Legality', 11: 'Account and support'}
 FAQ_CALC_ON = '6.1'
@@ -232,6 +232,7 @@ header a.logo img{height:30px!important}
 .fq-wa{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:#fff;background:linear-gradient(160deg,#3BD16F,#1E9E4F);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 #157A3B,0 8px 14px -8px rgba(21,122,59,.8)}
 .fq-wa svg{width:24px;height:24px}
 .fq-ask-n{margin:4px 0 0!important;font-size:13px!important;color:#6B4A2A}
+.fq-pop a i{flex:none;min-width:48px;box-sizing:border-box;text-align:center}
 @media (min-width:700px){.fq-roles{grid-template-columns:repeat(4,1fr)}.fq-hero{padding:34px 30px 28px}}
 @media (max-width:420px){.fq .ans{padding-left:14px}.fq-pop{grid-template-columns:1fr}}
 @media (max-width:600px){.fq .ans .tw{border:0;background:none;overflow:visible}.fq .ans table,.fq .ans tbody,.fq .ans tr,.fq .ans td{display:block;width:auto!important}
@@ -331,7 +332,8 @@ def faq_page_html():
           {'@type': 'FAQPage', 'url': url, 'mainEntity': [{'@type': 'Question', 'name': x['q'], 'acceptedAnswer': {'@type': 'Answer', 'text': faq_plain(x)}} for s in FAQ_FULL for x in s['qs']]},
           {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Tafiki', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': 'FAQ', 'item': url}]}]
     roles = ''.join(f'<button type="button" data-r="{k}" data-t="{",".join(str(n) for n in ts)}" aria-pressed="false"><b>{esc(t)}</b><span>{esc(d)}</span></button>' for k, t, d, ts in FAQ_ROLES)
-    legal = ''.join(f'<a href="#{faq_qid(i)}"><i>{i}</i>{esc(byid[i]["q"])}</a>' for i in FAQ_LEGAL)
+    legal_ids = FAQ_LEGAL or [x['id'] for sec in FAQ_FULL if sec['n'] == 10 for x in sec['qs']]
+    legal = ''.join(f'<a href="#{faq_qid(i)}"><i>{i}</i>{esc(byid[i]["q"])}</a>' for i in legal_ids)
     pop = ''.join(f'<a href="#{faq_qid(i)}"><i>{i}</i>{esc(byid[i]["q"])}</a>' for i in FAQ_POPULAR)
     tabs = ''.join(f'<a href="#t{s["n"]}">{esc(FAQ_SHORT[s["n"]])}<small>{len(s["qs"])}</small></a>' for s in FAQ_FULL)
     secs = ''.join(
