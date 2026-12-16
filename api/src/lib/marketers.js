@@ -27,6 +27,8 @@ const slugFor = (code) => { const m = /^([A-Z]+?)([A-Z])(\d*)$/.exec(String(code
 // how a code is written for people: surname.initial in small letters (eyiolawi.g), the same as the end of their link
 const codeLabel = (code) => slugFor(code);
 const linkFor = (code) => `${siteUrl()}/cme/${slugFor(code)}`;
+// The link a CME shares to recruit other CMEs: it opens the CME application with their code filled in.
+const recruitLinkFor = (code) => `${siteUrl()}/cme/join/?r=${slugFor(code)}`;
 const cleanCode = (c) => String(c || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 const shortName = (name) => { const p = String(name || '').trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0] || 'Member'; };
 const first = (m) => String((m && m.name) || '').split(' ')[0] || 'there';
@@ -35,7 +37,9 @@ const TEAM = 'Tafiki Marketing';
 async function rules() {
   const s = await getSetting('marketers'); const t = await getTerms();
   // commissionPct: on a member's first stake. repeatPct: on every stake that member buys after it.
-  return { commissionPct: Number(s.commissionPct), repeatPct: s.repeatPct === undefined || s.repeatPct === null || s.repeatPct === '' ? 2 : Number(s.repeatPct), bonusEvery: Number(s.bonusEvery), bonusUnits: Number(s.bonusUnits), extraAt100: Number(s.extraAt100) || 0,
+  // overridePct / overrideRepeatPct: what a recruiting CME earns on the same two kinds of stake made by members of the CMEs they recruited.
+  const pick = (v, d) => (v === undefined || v === null || v === '' ? d : Number(v));
+  return { commissionPct: Number(s.commissionPct), repeatPct: pick(s.repeatPct, 2), overridePct: pick(s.overridePct, 0.5), overrideRepeatPct: pick(s.overrideRepeatPct, 0.2), bonusEvery: Number(s.bonusEvery), bonusUnits: Number(s.bonusUnits), extraAt100: Number(s.extraAt100) || 0,
     minPayout: Number(s.minPayout) || 0, open: s.open !== false, unitPrice: Number(t.unitPrice) || 1000000 };
 }
 
@@ -85,7 +89,7 @@ async function attach(user, code) {
 
 // Units sold so far by a CME (every confirmed purchase that is not void).
 async function unitsSold(marketerId, trx) {
-  const r = await (trx || getDb())('marketer_commissions').where({ marketer_id: marketerId }).whereNot({ status: 'void' }).sum({ s: 'units' }).first();
+  const r = await (trx || getDb())('marketer_commissions').where({ marketer_id: marketerId, kind: 'commission' }).whereNot({ status: 'void' }).sum({ s: 'units' }).first();
   return Number(r.s) || 0;
 }
 
@@ -125,13 +129,11 @@ async function onPaid(buyer, holding, payment, stakePart) {
   const R = await rules();
   // The rate: the member's first stake earns commissionPct, whatever its size; every stake they buy after it earns repeatPct.
   // A stake keeps the rate of its first payment, so a first stake paid in parts earns the first-stake rate on all of it.
-  const same = await db('marketer_commissions').where({ holding_id: holding.id, user_id: buyer.id }).whereNot({ kind: 'bonus' }).orderBy('created_at', 'asc').first('pct');
-  let repeat = false;
-  if (!same) {
-    const earlier = await db('marketer_commissions').where({ user_id: buyer.id }).whereNot({ holding_id: holding.id }).whereNot({ status: 'void' }).whereNot({ kind: 'bonus' }).first('id');
-    const paidBefore = earlier ? null : await db('holdings').where({ user_id: buyer.id }).whereNot({ id: holding.id }).where((q) => q.whereIn('status', PAID).orWhere({ payment_verified: true })).first('id');
-    repeat = !!(earlier || paidBefore);
-  }
+  const same = await db('marketer_commissions').where({ holding_id: holding.id, user_id: buyer.id, marketer_id: m.id, kind: 'commission' }).orderBy('created_at', 'asc').first('pct');
+  // is this a later stake (the member already bought another stake before)? Decided once per stake, and shared with the recruiter's override
+  const earlier = await db('marketer_commissions').where({ user_id: buyer.id, kind: 'commission' }).whereNot({ holding_id: holding.id }).whereNot({ status: 'void' }).first('id');
+  const paidBefore = earlier ? null : await db('holdings').where({ user_id: buyer.id }).whereNot({ id: holding.id }).where((q) => q.whereIn('status', PAID).orWhere({ payment_verified: true })).first('id');
+  const repeat = !same && !!(earlier || paidBefore);
   const pct = same ? Number(same.pct) : repeat ? R.repeatPct : R.commissionPct;
   const amount = Math.round(stakePart * pct / 100);
   const units = Math.max(1, Math.round(Number(holding.units) || 0));
@@ -148,6 +150,34 @@ async function onPaid(buyer, holding, payment, stakePart) {
     blocks: [{ type: 'kv', title: 'Sale', rows: [['Member', shortName(buyer.name)], ['FOODCORE Mart', pkg ? pkg.name : ''], ['Units', K.units(units)], ['Unit capital', K.N(stakePart)], ['Your commission', K.N(amount)]].filter((r) => r[1]) }],
     next: ['The commission is in your portal now. Request a payout whenever you are ready.'], cta: { label: 'Open my portal', url: portalUrl() } });
   await awardBonuses(m, R, held);
+  await overrideFor(m, buyer, holding, payment, stakePart, R, !!(earlier || paidBefore), pkg);
+  return amount;
+}
+
+// The recruiter's override: when a member of a CME someone recruited pays, the recruiter earns overridePct on that
+// member's first stake (whatever its size) and overrideRepeatPct on every later stake. One level only: the recruiter's
+// own recruiter earns nothing from it. FOODCORE pays it; the selling CME's commission is unchanged.
+// A stake keeps the rate of its first payment, so a first stake paid in parts earns the first-stake rate on all of it.
+async function overrideFor(m, buyer, holding, payment, stakePart, R, later, pkg) {
+  const db = getDb();
+  if (!m.recruited_by || m.recruited_by === m.id) return null;
+  const a = await db('marketers').where({ id: m.recruited_by }).first();
+  if (!a || !['active', 'suspended'].includes(a.status)) return null; // a closed or rejected recruiter earns nothing
+  const same = await db('marketer_commissions').where({ holding_id: holding.id, user_id: buyer.id, marketer_id: a.id, kind: 'override' }).orderBy('created_at', 'asc').first('pct');
+  const pct = same ? Number(same.pct) : later ? R.overrideRepeatPct : R.overridePct;
+  const amount = Math.round(stakePart * pct / 100);
+  if (!(amount > 0)) return null;
+  try {
+    await db('marketer_commissions').insert({ id: uuid(), marketer_id: a.id, kind: 'override', via_marketer_id: m.id, user_id: buyer.id, holding_id: holding.id, holding_ref: holding.ref, payment_id: payment.id,
+      units: 0, purchase: 0, base: stakePart, pct, amount, status: 'earned', created_at: now() });
+  } catch (e) { return null; } // this payment already earned its override
+  await activity.log({ type: 'system' }, 'marketer.override', { type: 'marketer', id: a.id }, { via: m.id, member: buyer.id, holding: holding.ref, amount });
+  if (a.status === 'active') await sendEmail({ to: a.email, name: first(a), category: 'payouts', team: TEAM, ref: holding.ref, subject: `Override earned: ${K.N(amount)}`,
+    title: 'You earned an override', preheader: `A member of ${shortName(m.name)} bought units`,
+    lead: `**${shortName(m.name)}**, the CME you recruited, made a sale: **${shortName(buyer.name)}** has paid for **${K.units(holding.units)}**.`,
+    hero: { label: 'Override', value: K.N(amount), sub: `${pct}% of ${K.N(stakePart)} unit capital · ${later && !same ? 'a later stake' : 'their first stake'}`, tone: 'in' },
+    blocks: [{ type: 'kv', title: 'Sale', rows: [['Recruited CME', shortName(m.name)], ['Member', shortName(buyer.name)], ['FOODCORE Mart', pkg ? pkg.name : ''], ['Unit capital', K.N(stakePart)], ['Your override', K.N(amount)]].filter((r) => r[1]) }],
+    next: ['The override is in your portal now, beside your commission. Request a payout whenever you are ready.', `${shortName(m.name)} keeps their full commission: FOODCORE pays your override.`], cta: { label: 'Open my portal', url: portalUrl() } });
   return amount;
 }
 
@@ -205,17 +235,32 @@ async function summary(m, opts = {}) {
   const payouts = await db('marketer_payouts').where({ marketer_id: m.id }).orderBy('created_at', 'desc');
   const live = comms.filter((c) => c.status !== 'void');
   const sum = (st) => live.filter((c) => !st || st.includes(c.status)).reduce((a, c) => a + Number(c.amount), 0);
-  const sold = live.reduce((a, c) => a + Number(c.units), 0);
-  const byMember = {}; live.filter((c) => c.kind !== 'bonus').forEach((c) => { const x = byMember[c.user_id] || (byMember[c.user_id] = { units: 0, purchase: 0, commission: 0 }); x.units += Number(c.units); x.purchase += Number(c.purchase); x.commission += Number(c.amount); });
+  const sold = live.filter((c) => (c.kind || 'commission') === 'commission').reduce((a, c) => a + Number(c.units), 0);
+  const byMember = {}; live.filter((c) => (c.kind || 'commission') === 'commission').forEach((c) => { const x = byMember[c.user_id] || (byMember[c.user_id] = { units: 0, purchase: 0, commission: 0 }); x.units += Number(c.units); x.purchase += Number(c.purchase); x.commission += Number(c.amount); });
   const step = R.bonusEvery || 50, next = (Math.floor(sold / step) + 1) * step;
   const idc = m.kyc_status && m.kyc_status !== 'verified' ? await idInfo(m.id) : null;
+  // CMEs this CME recruited, with the sales their members made and the override earned on them
+  const recruits = await db('marketers').where({ recruited_by: m.id }).orderBy('recruited_at', 'desc').select('id', 'name', 'code', 'closed_code', 'status', 'recruited_at', 'created_at');
+  const ovr = live.filter((c) => c.kind === 'override');
+  const rIds = recruits.map((x) => x.id);
+  const rSales = rIds.length ? await db('marketer_commissions').whereIn('marketer_id', rIds).where({ kind: 'commission' }).whereNot({ status: 'void' }).groupBy('marketer_id').select('marketer_id').sum({ units: 'units', purchase: 'purchase' }).countDistinct({ buyers: 'user_id' }) : [];
+  const rMembers = rIds.length ? await db('users').whereIn('marketer_id', rIds).groupBy('marketer_id').select('marketer_id').count({ n: '*' }) : [];
+  const recruitView = recruits.map((x) => { const sl = rSales.find((y) => y.marketer_id === x.id) || {}; const mm = rMembers.find((y) => y.marketer_id === x.id) || {};
+    const o = ovr.filter((c) => c.via_marketer_id === x.id);
+    return { name: shortName(x.name), code: codeLabel(x.closed_code || x.code), status: x.status, joinedAt: x.recruited_at || x.created_at, members: Number(mm.n || 0), buyers: Number(sl.buyers || 0),
+      units: Number(sl.units || 0), sales: Number(sl.purchase || 0), override: o.reduce((a, c) => a + Number(c.amount), 0) }; });
+  const ovrBuyers = ovr.length ? await db('users').whereIn('id', [...new Set(ovr.map((c) => c.user_id))]).select('id', 'name') : [];
+  const viaName = (id) => { const x = recruits.find((y) => y.id === id); return x ? shortName(x.name) : 'a recruited CME'; };
+  const recruiter = m.recruited_by ? await db('marketers').where({ id: m.recruited_by }).first('name', 'code', 'closed_code') : null;
   return {
     // idWhy tells the CME's own screen why a result is waiting (never the name on the account); idInfo is the full note, for the console only
-    marketer: { ...viewMarketer(m), idAt: await idAt(m.id), ...(m.kyc_status === 'review' && idc ? { idWhy: idc.why } : {}), ...(opts.full && idc ? { idInfo: idc } : {}) }, rules: R,
+    marketer: { ...viewMarketer(m), recruitLink: recruitLinkFor(m.closed_code || m.code), recruitedBy: recruiter ? { name: shortName(recruiter.name), code: codeLabel(recruiter.closed_code || recruiter.code) } : null, idAt: await idAt(m.id), ...(m.kyc_status === 'review' && idc ? { idWhy: idc.why } : {}), ...(opts.full && idc ? { idInfo: idc } : {}) }, rules: R,
     totals: { members: members.length, buyers: Object.keys(byMember).length, ...stageCounts(members, stakes), units: sold, commission: sum(), available: sum(['earned']), requested: sum(['requested']), paid: sum(['paid']),
-      bonusUnits: bonuses.reduce((a, b) => a + Number(b.bonus_units), 0), bonusValue: bonuses.reduce((a, b) => a + Number(b.value), 0), nextMilestone: next, toNext: next - sold },
+      override: ovr.reduce((a, c) => a + Number(c.amount), 0), recruits: recruits.length, bonusUnits: bonuses.reduce((a, b) => a + Number(b.bonus_units), 0), bonusValue: bonuses.reduce((a, b) => a + Number(b.value), 0), nextMilestone: next, toNext: next - sold },
     members: members.map((x) => memberView(x, stakes.filter((h) => h.user_id === x.id), inReview, byMember[x.id], R)),
-    commissions: comms.map((c) => { const who = members.find((x) => x.id === c.user_id); return { id: c.id, at: c.created_at, kind: c.kind || 'commission', member: c.kind === 'bonus' ? 'Unit bonus taken as cash' : who ? who.name : 'Member', holdingRef: c.holding_ref, units: Number(c.units), purchase: Number(c.purchase), pct: Number(c.pct), amount: Number(c.amount), status: c.status, payoutId: c.payout_id }; }),
+    recruits: recruitView,
+    commissions: comms.map((c) => { const who = members.find((x) => x.id === c.user_id); const ob = c.kind === 'override' ? ovrBuyers.find((x) => x.id === c.user_id) : null;
+      return { id: c.id, at: c.created_at, kind: c.kind || 'commission', member: c.kind === 'bonus' ? 'Unit bonus taken as cash' : c.kind === 'override' ? (ob ? shortName(ob.name) : 'Member') : who ? who.name : 'Member', via: c.kind === 'override' ? viaName(c.via_marketer_id) : undefined, holdingRef: c.holding_ref, units: Number(c.units), purchase: c.kind === 'override' ? Number(c.base || 0) : Number(c.purchase), pct: Number(c.pct), amount: Number(c.amount), status: c.status, payoutId: c.payout_id }; }),
     bonuses: bonuses.map((b) => ({ id: b.id, milestone: b.milestone, units: Number(b.bonus_units), value: Number(b.value), choice: b.choice, status: b.status, at: b.created_at, chosenAt: b.chosen_at, fulfilledAt: b.fulfilled_at, note: b.note })),
     payouts: payouts.map((p) => ({ id: p.id, amount: Number(p.amount), status: p.status, reference: p.reference, reason: p.reason, at: p.created_at, decidedAt: p.decided_at })),
   };
@@ -378,6 +423,7 @@ async function voidCommission(id, admin, reason) {
   const c = await db('marketer_commissions').where({ id }).first(); if (!c) throw new HttpError(404, 'Commission not found.');
   if (c.status !== 'earned') throw bad('Only a commission that has not been requested or paid can be voided.');
   await db('marketer_commissions').where({ id, status: 'earned' }).update({ status: 'void' });
+  if ((c.kind || 'commission') === 'commission') await db('marketer_commissions').where({ payment_id: c.payment_id, kind: 'override', status: 'earned' }).update({ status: 'void' });
   await activity.log({ type: 'admin', id: admin.id }, 'marketer.commission_void', { type: 'marketer', id: c.marketer_id }, { commission: id, reason: reason || null });
   return db('marketer_commissions').where({ id }).first();
 }
@@ -390,4 +436,4 @@ async function forMember(userId) {
   return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code, verified: m.kyc_status === 'verified', called: !!m.called_at } : null;
 }
 
-module.exports = { idAt, idInfo, idInfoOf, rules, newCode, slugFor, codeLabel, autoApprove, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
+module.exports = { recruitLinkFor, overrideFor, idAt, idInfo, idInfoOf, rules, newCode, slugFor, codeLabel, autoApprove, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };

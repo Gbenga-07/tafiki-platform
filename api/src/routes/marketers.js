@@ -14,7 +14,7 @@ const activity = require('../lib/activity');
 const M = require('../lib/marketers');
 const r = express.Router();
 const SESSION_MIN = 7 * 24 * 60;
-const MARKETER_TERMS = 'CME Terms 2.1 · December 2026'; // the full text is in web/cme/index.html (cmeTerms); change both together
+const MARKETER_TERMS = 'CME Terms 2.2 · December 2026'; // the full text is in web/cme/index.html (cmeTerms); change both together
 
 // Public: the earning rules for the sign-up page, and a check that a CME code is live.
 r.get('/config', async (req, res) => { const R = await M.rules(); res.json({ rules: R, termsVersion: MARKETER_TERMS }); });
@@ -25,6 +25,7 @@ const Register = z.object({
   email: z.string().trim().email().max(190), phone: z.string().trim().min(7).max(40), password: z.string().min(8).max(200),
   city: z.string().trim().max(80).optional(), state: z.string().trim().max(60).optional(), how: z.string().trim().max(600).optional(),
   photo: z.string().max(300000).optional(),
+  recruiter: z.string().trim().max(40).optional(), // the code or link name of the CME who invited them (from tafiki.com/cme/join/?r=…)
   bank: z.object({ name: z.string().trim().min(2).max(80), account: z.string().regex(/^\d{10}$/), accountName: z.string().trim().min(3).max(120) }).optional(),
   agreeTerms: z.literal(true, { errorMap: () => ({ message: 'Read and agree to the Company Marketing Executive Terms and Conditions.' }) }),
 });
@@ -36,11 +37,13 @@ r.post('/auth/register', async (req, res) => {
   const db = getDb(); const email = lower(d.email);
   if (await db('marketers').where({ email }).first('id')) throw new HttpError(409, 'A CME account already exists for this email. Try signing in.');
   const id = uuid(); const code = await M.newCode(d.firstName, d.lastName);
+  // recruited through another CME's recruitment link: only an active CME can recruit; an unknown or inactive code is ignored
+  const rec = d.recruiter ? await M.findActive(d.recruiter) : null;
   await db('marketers').insert({ id, name: `${d.firstName} ${d.lastName}`, email, phone: d.phone, city: d.city || null, state: d.state || null, how: d.how || null, photo,
     password_hash: await pw.hash(d.password), code, status: 'pending', bank_name: d.bank ? d.bank.name : null, bank_account: d.bank ? d.bank.account : null, bank_account_name: d.bank ? (require('../lib/banklookup').confirmed(d.bank.name, d.bank.account) || d.bank.accountName) : null,
-    terms_version: MARKETER_TERMS, agreed_at: now(), created_at: now() });
+    terms_version: MARKETER_TERMS, agreed_at: now(), created_at: now(), ...(rec ? { recruited_by: rec.id, recruited_at: now() } : {}) });
   const m = await db('marketers').where({ id }).first();
-  await activity.log({ type: 'marketer', id }, 'marketer.applied', { type: 'marketer', id }, { code });
+  await activity.log({ type: 'marketer', id }, 'marketer.applied', { type: 'marketer', id }, { code, ...(rec ? { recruitedBy: rec.code } : {}) });
   // one email at sign-up, as for members: the application is received, and the button confirms the email and signs them in
   await sendConfirm(m, true);
   await require('../lib/alerts').send('registrations', { ref: code, subject: `New CME application: ${m.name}`, title: 'A new CME has applied',

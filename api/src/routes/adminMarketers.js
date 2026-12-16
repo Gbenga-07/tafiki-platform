@@ -16,7 +16,8 @@ r.get('/marketers', async (req, res) => {
   const ms = await db('marketers').orderBy('created_at', 'desc');
   const members = await db('users').whereNotNull('marketer_id').groupBy('marketer_id').select('marketer_id').count({ n: '*' });
   const comms = await db('marketer_commissions').whereNot({ status: 'void' }).groupBy('marketer_id', 'status').select('marketer_id', 'status').sum({ amount: 'amount', units: 'units', purchase: 'purchase' });
-  const buyers = await db('marketer_commissions').whereNot({ status: 'void' }).whereNot({ kind: 'bonus' }).groupBy('marketer_id').select('marketer_id').countDistinct({ n: 'user_id' });
+  const buyers = await db('marketer_commissions').whereNot({ status: 'void' }).where({ kind: 'commission' }).groupBy('marketer_id').select('marketer_id').countDistinct({ n: 'user_id' });
+  const ovr = await db('marketer_commissions').whereNot({ status: 'void' }).where({ kind: 'override' }).groupBy('marketer_id').select('marketer_id').sum({ a: 'amount' });
   const bons = await db('marketer_bonuses').groupBy('marketer_id').select('marketer_id').sum({ u: 'bonus_units', v: 'value' });
   const by = (rows, id) => rows.filter((x) => x.marketer_id === id);
   // what Smile ID said on each identity check still waiting, so the team sees the reason beside the name
@@ -27,7 +28,9 @@ r.get('/marketers', async (req, res) => {
     const b = by(bons, m.id)[0];
     return { ...M.viewMarketer(m), ...(open.includes(m.id) && latest(m.id) ? { idInfo: latest(m.id) } : {}), how: m.how, members: Number((by(members, m.id)[0] || {}).n || 0), buyers: Number((by(buyers, m.id)[0] || {}).n || 0),
       units: c.reduce((a, x) => a + Number(x.units), 0), sales: c.reduce((a, x) => a + Number(x.purchase), 0), commission: s(), available: s(['earned']), requested: s(['requested']), paid: s(['paid']),
-      bonusUnits: b ? Number(b.u) : 0, bonusValue: b ? Number(b.v) : 0 };
+      bonusUnits: b ? Number(b.u) : 0, bonusValue: b ? Number(b.v) : 0,
+      override: Number((by(ovr, m.id)[0] || {}).a || 0), recruits: ms.filter((x) => x.recruited_by === m.id).length,
+      recruitedBy: (() => { const a = m.recruited_by && ms.find((x) => x.id === m.recruited_by); return a ? { id: a.id, name: a.name, code: M.codeLabel(a.closed_code || a.code) } : null; })() };
   });
   const payouts = await db('marketer_payouts as p').join('marketers as m', 'm.id', 'p.marketer_id').orderBy('p.created_at', 'desc').limit(500)
     .select('p.*', 'm.name', 'm.code', 'm.bank_name', 'm.bank_account', 'm.bank_account_name');
@@ -75,7 +78,7 @@ r.post('/marketer-bonuses/:id/fulfil', requirePerm('payouts'), async (req, res) 
 r.post('/marketer-commissions/:id/void', requirePerm('payouts'), async (req, res) => res.json({ commission: await M.voidCommission(req.params.id, req.admin, note(req)) }));
 r.get('/settings/marketers', async (req, res) => res.json({ rules: await M.rules() }));
 r.put('/settings/marketers', requirePerm('settings'), async (req, res) => {
-  const d = z.object({ commissionPct: z.number().min(0).max(20), repeatPct: z.number().min(0).max(20).optional(), bonusEvery: z.number().int().min(1).max(10000), bonusUnits: z.number().min(0).max(100), extraAt100: z.number().min(0).max(100).optional(),
+  const d = z.object({ commissionPct: z.number().min(0).max(20), repeatPct: z.number().min(0).max(20).optional(), overridePct: z.number().min(0).max(5).optional(), overrideRepeatPct: z.number().min(0).max(5).optional(), bonusEvery: z.number().int().min(1).max(10000), bonusUnits: z.number().min(0).max(100), extraAt100: z.number().min(0).max(100).optional(),
     minPayout: z.number().int().min(0).max(100000000).optional(), open: z.boolean().optional() }).parse(req.body);
   await putSetting('marketers', d);
   await activity.log({ type: 'admin', id: req.admin.id }, 'settings.marketers', { type: 'settings', id: 'marketers' }, d);

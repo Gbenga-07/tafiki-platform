@@ -19,6 +19,8 @@
 <script>
 (function(){try{
   var seg=decodeURIComponent(location.pathname.replace(/^.*\/cme\/?/i,'').replace(/\/+$/,''));
+  // tafiki.com/cme/join/<name> typed by hand: the CME application with that recruiter's code
+  var j=/^join\/([A-Za-z0-9.]{3,20})$/i.exec(seg); if(j){location.replace(location.origin+'/cme/?r='+encodeURIComponent(j[1])+'#apply');return;}
   var code=/[\/]/.test(seg)?'':seg.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
   // a real personal link goes to the member website with the CME's code; anything else goes to the CME page
   location.replace(code.length>=3&&!/^(INDEX|LINK)(HTML?)?$/.test(code)?location.origin+'/?m='+code:location.origin+'/cme/');
