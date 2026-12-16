@@ -225,6 +225,13 @@ header a.logo img{height:30px!important}
 .fq .ans{padding:12px 16px 14px 63px}
 @media (max-width:420px){.fq .ans{padding:12px 14px 14px}.fq summary{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.fq details:hover{transform:none}}
+
+.fq-cw{display:inline-flex;align-items:center;gap:8px;margin:0 10px 10px 0;vertical-align:middle}
+.fq-cw .cta{margin:0;white-space:nowrap;font-size:15px;padding:13px 18px}
+@media (max-width:380px){.fq-cw .cta{font-size:14px;padding:12px 14px}}
+.fq-wa{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:#fff;background:linear-gradient(160deg,#3BD16F,#1E9E4F);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 #157A3B,0 8px 14px -8px rgba(21,122,59,.8)}
+.fq-wa svg{width:24px;height:24px}
+.fq-ask-n{margin:4px 0 0!important;font-size:13px!important;color:#6B4A2A}
 @media (min-width:700px){.fq-roles{grid-template-columns:repeat(4,1fr)}.fq-hero{padding:34px 30px 28px}}
 @media (max-width:420px){.fq .ans{padding-left:14px}.fq-pop{grid-template-columns:1fr}}
 @media (max-width:600px){.fq .ans .tw{border:0;background:none;overflow:visible}.fq .ans table,.fq .ans tbody,.fq .ans tr,.fq .ans td{display:block;width:auto!important}
@@ -370,10 +377,10 @@ def faq_page_html():
 <div class="fq">
 {secs}
 <div class="fq-none" id="fq-none"><b>No answer matches “<span id="fq-none-q"></span>”</b><p>Try a shorter word, or ask us directly and we will answer you.</p>
-<p><a class="cta" href="tel:+2348147745595">Call +234 814 774 5595</a><a class="cta ghost" href="/">Chat with Ewaife</a></p></div>
+<p><span class="fq-cw"><a class="cta" href="tel:+2348147745595">Call/WhatsApp +234 814 774 5595</a><a class="fq-wa" href="https://wa.me/2348147745595" aria-label="WhatsApp +234 814 774 5595"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg></a></span><a class="cta ghost" href="/?chat=1">Chat with Ewaife, our AI assistant</a></p></div>
 </div>
 <section class="fq-ask"><h2>Still have a question?</h2><p>Tell us whether it is about shopping, bulk orders, membership or units, and a person will answer you.</p>
-<a class="cta" href="tel:+2348147745595">Call +234 814 774 5595</a><a class="cta ghost" href="tel:+2348157771019">Call +234 815 777 1019</a><a class="cta ghost" href="/">Chat with Ewaife on tafiki.com</a></section>
+<span class="fq-cw"><a class="cta" href="tel:+2348147745595">Call/WhatsApp +234 814 774 5595</a><a class="fq-wa" href="https://wa.me/2348147745595" aria-label="WhatsApp +234 814 774 5595"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg></a></span><span class="fq-cw"><a class="cta ghost" href="tel:+2348157771019">Call/WhatsApp +234 815 777 1019</a><a class="fq-wa" href="https://wa.me/2348157771019" aria-label="WhatsApp +234 815 777 1019"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg></a></span><a class="cta ghost" href="/?chat=1">Chat with Ewaife, our AI assistant</a><p class="fq-ask-n">Ewaife answers members straight away. If you are not signed in, you will be asked to sign in first.</p></section>
 <p><a class="cta" href="/#invest">See open marts</a><a class="cta ghost" href="/#protection">How your money is protected</a></p>
 <p class="note">Last updated {TODAY}. The bye-laws of FOODCORE Cooperative Limited, the Terms and Conditions and your unit agreement govern your membership and units. If this page and those documents differ, those documents apply. This page is not legal, tax or financial advice. {esc(DISCLAIMER)}</p>
 </main>

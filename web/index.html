@@ -7643,11 +7643,15 @@ A.tcKeep=()=>{};A.tcAsk=()=>{T.confirm=true;paint();};A.tcNo=()=>{T.confirm=fals
 A.tcNew=()=>{T.chat=null;T.msgs=[];T.ended=null;T.topic=null;T.err='';paint(true);};
 A.tcHintX=()=>{T.hint=false;try{sessionStorage.setItem('lq-hint','1');}catch(e){}paint();};
 /* show on member and mart pages only; refresh after every page render */
+/* tafiki.com/?chat=1 (the FAQ's "Chat with Ewaife" button) opens the chat as soon as the member is signed in */
+try{const q=new URLSearchParams(location.search);if(q.get('chat')==='1'){sessionStorage.setItem('lq-open','1');history.replaceState(null,'',location.pathname+(location.hash&&location.hash.length>1?location.hash:'#me'));}}catch(e){}
+function lqWanted(){try{if(sessionStorage.getItem('lq-open')!=='1')return false;sessionStorage.removeItem('lq-open');return true;}catch(e){return false;}}
 function sync(){const was=!!el('lq-root')&&!!el('lq-root').innerHTML,show=onUserRoute();
  if(show&&!was){(async()=>{try{await load();}catch(e){}if(T.chat&&T.chat.status==='open'){const lastA=[...T.msgs].reverse().find(m=>m.from!=='system');}paint();startPoll();
    try{if(!sessionStorage.getItem('lq-hint')&&!T.chat){setTimeout(()=>{if(onUserRoute()&&!T.open){T.hint=true;paint();setTimeout(()=>{T.hint=false;paint();},7000);try{sessionStorage.setItem('lq-hint','1');}catch(e){}}},2500);}}catch(e){}})();}
  if(!show){stopPoll();T.open=false;T.chat=null;T.msgs=[];T.ended=null;}
- paint();}
+ paint();
+ if(show&&!T.open&&lqWanted())A.tcToggle();}
 {const _rTC=render;render=function(){_rTC();try{sync();}catch(e){}};}
 window.addEventListener('storage',e=>{if(e.key===DK&&T.chat){refresh().then(ch=>{if(ch){const a=T.msgs.filter(m=>m.from==='agent').length;paint(true);}});}});
 setTimeout(()=>{try{sync();}catch(e){}},300);
