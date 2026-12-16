@@ -209,6 +209,22 @@ header a.logo img{height:30px!important}
 .fq .ans p{font-size:15.5px;line-height:1.6}
 .fq-tabs{margin-top:26px}
 @media (max-width:420px){.fq .ans{padding:12px 14px 14px}.fq summary{font-size:15.5px}}
+
+/* ---------- sleek, darker, glowing 3D question cards ---------- */
+.fq details{margin:8px 0;border-radius:15px;border:1px solid rgba(110,170,70,.45);
+ background:linear-gradient(165deg,#F1F8E8 0%,#E2EFD3 55%,#D3E6BE 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 0 rgba(29,65,7,.08),0 0 0 1px rgba(255,255,255,.35),0 2px 0 #B5D296,0 10px 22px -12px rgba(46,110,20,.55),0 0 18px -6px rgba(127,191,78,.45)}
+.fq details::before{height:30px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0))}
+.fq details:hover{transform:translateY(-1px);border-color:rgba(110,170,70,.7);box-shadow:inset 0 1px 0 #fff,0 2px 0 #A6C985,0 14px 26px -12px rgba(46,110,20,.6),0 0 24px -4px rgba(127,191,78,.6)}
+.fq details[open]{border-color:#6FB043;background:linear-gradient(180deg,#F6FBF0,#EEF6E5);
+ box-shadow:inset 0 1px 0 #fff,0 2px 0 #8DBF66,0 16px 30px -14px rgba(46,110,20,.6),0 0 0 3px rgba(127,191,78,.18),0 0 28px -4px rgba(127,191,78,.55)}
+.fq details[open] summary{background:linear-gradient(180deg,#DCEDCB,#CFE5B8);border-bottom:1px solid #BCD8A0;border-radius:14px 14px 0 0}
+.fq summary{padding:11px 10px 11px 12px;font-size:15.5px;color:#16300A;gap:11px}
+.fq summary i{min-width:40px;font-size:11.5px;padding:5px 0;background:linear-gradient(160deg,#3F8A1F,#17400A);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 #0D2805,0 0 10px -2px rgba(76,148,37,.55)}
+.fq summary::after{width:26px;height:26px;background-color:#FBFEF7;box-shadow:inset 0 1px 0 #fff,0 1px 0 #B5D296,0 2px 6px -2px rgba(15,42,5,.35)}
+.fq .ans{padding:12px 16px 14px 63px}
+@media (max-width:420px){.fq .ans{padding:12px 14px 14px}.fq summary{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.fq details:hover{transform:none}}
 @media (min-width:700px){.fq-roles{grid-template-columns:repeat(4,1fr)}.fq-hero{padding:34px 30px 28px}}
 @media (max-width:420px){.fq .ans{padding-left:14px}.fq-pop{grid-template-columns:1fr}}
 @media (max-width:600px){.fq .ans .tw{border:0;background:none;overflow:visible}.fq .ans table,.fq .ans tbody,.fq .ans tr,.fq .ans td{display:block;width:auto!important}
