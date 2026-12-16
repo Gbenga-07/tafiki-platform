@@ -3,8 +3,8 @@ const assert = require('node:assert');
 const { setup, addAdmin, agent, lastEmail } = require('./helpers');
 let app, db, sup, fin, ada, bola, pkgId, code, bolaId;
 const reg = (a, first, email, extra = {}) => a.post('/api/auth/register').send({ role: 'investor', firstName: first, lastName: 'Test', email, phone: '0803000' + Math.floor(1000 + Math.random() * 8999), password: 'Secret123', agreeTerms: true, bank: { name: 'GTBank', account: '0123456789', accountName: first + ' Test' }, ...extra });
-async function buyAndConfirm(a, units) {
-  const h = await a.post('/api/holdings').send({ packageId: pkgId, units, signedName: 'Bola Test', agree: true }); assert.equal(h.status, 201, JSON.stringify(h.body));
+async function buyAndConfirm(a, units, pkg = pkgId) {
+  const h = await a.post('/api/holdings').send({ packageId: pkg, units, signedName: 'Bola Test', agree: true }); assert.equal(h.status, 201, JSON.stringify(h.body));
   await a.post('/api/holdings/' + h.body.holding.id + '/pay').send({ method: 'transfer' }); await a.post('/api/holdings/' + h.body.holding.id + '/transfer-sent');
   const pay = (await fin.get('/api/admin/payments?status=pending_review')).body.payments.find((p) => p.holding_id === h.body.holding.id || p.holdingId === h.body.holding.id) || (await fin.get('/api/admin/payments?status=pending_review')).body.payments[0];
   assert.equal((await fin.post('/api/admin/payments/' + pay.id + '/confirm')).status, 200);
@@ -67,6 +67,17 @@ test('the bonus unlocks at the first payout on that purchase, and only once', as
   const s = (await ada.get('/api/me/referrals')).body; assert.equal(s.referrals[0].status, 'released'); assert.equal(s.totals.unlocked, 1200000);
   const wd = await ada.post('/api/me/wallet/withdrawals').send({ amount: 1200000 }); assert.equal(wd.status, 201, JSON.stringify(wd.body));
   assert.equal(Number((await db('wallet_tx').where({ type: 'referral' }).count({ n: '*' }).first()).n), 2);
+});
+
+test('a member referral pays only on the first purchase: a later purchase earns the referrer nothing (the 2% follow-up is for CMEs only)', async () => {
+  const before = await db('wallet_tx').where({ type: 'referral' }).select('id', 'amount');
+  const pkg2 = (await sup.post('/api/admin/packages').send({ name: 'FOODCORE Bodija', area: 'Bodija market', city: 'Ibadan', unitsTotal: 40 })).body.package.id;
+  await buyAndConfirm(bola, 5, pkg2);
+  const after = await db('wallet_tx').where({ type: 'referral' }).select('id', 'amount');
+  assert.deepEqual(after.map((t) => t.id).sort(), before.map((t) => t.id).sort(), 'no new referral credit for a second purchase');
+  assert.equal(Number((await db('referrals').count({ n: '*' }).first()).n), 1);
+  assert.equal(Number((await db('marketer_commissions').count({ n: '*' }).first()).n), 0, 'a member referral never creates CME commission');
+  const s = (await ada.get('/api/me/referrals')).body; assert.equal(s.referrals.length, 1); assert.equal(s.referrals[0].bonus, 1200000);
 });
 
 test('the console lists every referral with both members, the purchase and the bonus', async () => {
