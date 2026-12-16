@@ -215,7 +215,7 @@ Once a package of 50 units is fully subscribed, it is approved and assigned to a
 
 ### Can I choose the mart?
 
-Packages are assigned to stores by FOODCORE.
+Yes. You can select any available store when you buy your units.
 
 ### How are units released?
 
