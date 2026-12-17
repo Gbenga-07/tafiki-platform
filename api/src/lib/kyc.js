@@ -341,4 +341,4 @@ async function handleResult(body) {
   }
   return db('kyc_checks').where({ id: chk.id }).first();
 }
-module.exports = { settleV3, paused, sendVerified, start, startMarketer, cmeMode, sameName, nameIn, validCallback, handleResult, setTokenImpl, setLinkImpl, v3On, submitV3, handleV3, refreshV3, refreshV3Marketer, setV3Impl };
+module.exports = { settleV3, settleV3Marketer, paused, sendVerified, start, startMarketer, cmeMode, sameName, nameIn, validCallback, handleResult, setTokenImpl, setLinkImpl, v3On, submitV3, handleV3, refreshV3, refreshV3Marketer, setV3Impl };
