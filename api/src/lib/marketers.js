@@ -213,7 +213,7 @@ const viewMarketer = (m) => m && ({ id: m.id, name: m.name, email: m.closed_emai
 // The latest Smile ID result on a CME's identity check, for the team: what was checked and what Smile ID said.
 // why: the plain reason a result is waiting for the team. 'name' = fewer than two names match the ID or bank account; 'noselfie' = a phone number check.
 const idWhy = (c) => (!c || c.status !== 'review' ? '' : /does not match/i.test(c.result_text || '') ? 'name' : /(selfie|NIN or bank account) check is needed/i.test(c.result_text || '') ? 'noselfie' : 'other');
-const idInfoOf = (c) => (c ? { status: c.status, idType: c.id_type || null, code: c.result_code || null, text: c.result_text || null, at: c.completed_at || c.created_at, why: idWhy(c) } : null);
+const idInfoOf = (c) => (c ? { status: c.status, idType: c.id_type || null, code: c.result_code || null, text: c.result_text || null, smile: c.smile_text || null, at: c.completed_at || c.created_at, why: idWhy(c) } : null);
 async function idAt(marketerId) { const r = await getDb()('marketer_kyc_checks').where({ marketer_id: marketerId }).whereNotNull('completed_at').max({ at: 'completed_at' }).first(); return r && r.at ? new Date(r.at).toISOString() : null; }
 async function idInfo(marketerId) { const db = getDb(); // the newest check that has a result, else the newest one opened
   const c = await db('marketer_kyc_checks').where({ marketer_id: marketerId }).whereNotNull('completed_at').orderBy('completed_at', 'desc').first() || await db('marketer_kyc_checks').where({ marketer_id: marketerId }).orderBy('created_at', 'desc').first();
@@ -355,11 +355,7 @@ async function decide(id, action, admin, note) {
   if (to !== 'active') await db('sessions').where({ actor_type: 'marketer', actor_id: id }).whereNull('revoked_at').update({ revoked_at: now() });
   await activity.log({ type: 'admin', id: admin.id }, 'marketer.' + action, { type: 'marketer', id }, note ? { note } : null);
   const fresh = await db('marketers').where({ id }).first();
-  if (action === 'approve') await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'You are now a Tafiki Company Marketing Executive', title: 'Welcome to the Tafiki marketing team',
-    lead: 'Your application has been approved. Your personal link is ready to share.',
-    blocks: [{ type: 'link', title: 'Your CME link', label: linkFor(m.code), url: linkFor(m.code), sub: `Code ${codeLabel(m.code)}` }],
-    next: ['Share your link with people who want to co-own a FOODCORE Mart.', 'Everyone who joins through it is tied to you, and every unit they buy earns you commission.', 'Track your sales, bonuses and payouts in your portal.'],
-    cta: { label: 'Open my portal', url: portalUrl() } });
+  if (action === 'approve') await welcome(m, 'Your application has been approved. Your personal link is ready to share.', false);
   if (action === 'reject') await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'Your Company Marketing Executive application', title: 'About your application',
     lead: 'Thank you for applying to market FOODCORE Mart Units. We are not able to approve your application at this time.', next: note ? [String(note)] : ['Write to info@tafiki.com if you have any questions.'] });
   if (action === 'suspend') await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'Your Tafiki CME account is suspended', title: 'Your CME account is suspended',
@@ -391,6 +387,25 @@ async function closeOwn(m, reason) {
     lead: `**${m.name}** (${codeLabel(m.code)}) closed their CME account.${why ? ' Reason given: ' + why : ''}`, next: [owed > 0 ? `Finance: ${K.N(owed)} is waiting to be paid to them in Console > CMEs.` : 'Nothing is owed to them.', 'You can reopen the account with Reactivate in Console > CMEs.'] }); } catch (e) { console.error(e); }
   return { ok: true, finalPayout: owed };
 }
+// The welcome email every CME gets once their account is open (approved, automatically or by the team).
+const WELCOME_SUBJECT = 'You are now a Tafiki Company Marketing Executive';
+// Launch (owner, 17 Dec 2026): Tafiki opens to members on 4 January 2027. Until then the welcome email says so: CMEs
+// market now, units can be bought from that day. CME_MEMBERS_OPEN=YYYY-MM-DD changes the date; after it the note is left out.
+const membersOpen = () => { const d = new Date((process.env.CME_MEMBERS_OPEN || '2027-01-04') + 'T00:00:00+01:00'); return isNaN(d) ? null : d; };
+const openDay = (d) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' }).replace(',', '');
+async function welcome(m, lead, callNext) {
+  const open = membersOpen(); const before = open && Date.now() < open.getTime(); const day = before ? openDay(open) : ''; const R = await rules();
+  const blocks = [{ type: 'link', title: 'Your CME link', label: linkFor(m.code), url: linkFor(m.code), sub: `Code ${codeLabel(m.code)}` },
+    { type: 'link', title: 'Your recruitment link', label: recruitLinkFor(m.code), url: recruitLinkFor(m.code), sub: 'For people who want to become CMEs themselves' }];
+  if (before) blocks.unshift({ type: 'note', tone: 'info', title: 'What comes next', text: `Tafiki opens officially for members on **${day}**. You can start your marketing activities now. FOODCORE Mart Units become available to buy from **${day}**, and you earn commission when your members' payments are confirmed from then on.` });
+  const next = before
+    ? ['Start now: share your link and tell people about FOODCORE Mart Units.', `People can sign up through your link and get verified before ${day}, so they are ready to buy on the day.`, `From ${day}, every first stake your members buy earns you ${R.commissionPct}%, and every stake after earns you ${R.repeatPct}%.`, callNext ? 'A member of our team will still call to welcome you and walk you through FOODCORE Mart Units.' : 'Track your members, sales and commission in your portal.']
+    : ['Share your link with people who want to co-own a FOODCORE Mart.', 'Everyone who joins through it is tied to you, and every unit they buy earns you commission.', callNext ? 'A member of our team will still call to welcome you and walk you through FOODCORE Mart Units.' : 'Track your sales, bonuses and payouts in your portal.'];
+  await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: WELCOME_SUBJECT, title: 'Welcome to the Tafiki marketing team',
+    lead: lead || 'Your account is open. Your personal link is ready to share.', blocks, next, cta: { label: 'Open my portal', url: portalUrl() } });
+}
+// Has this CME already had the welcome email? (sent, or waiting in the outbox)
+const hadWelcome = async (m) => !!(await getDb()('emails').where({ to_email: m.email, subject: WELCOME_SUBJECT }).whereNot({ status: 'failed' }).first('id'));
 // A pending CME whose identity Smile ID has verified is approved at once, so they can start before the welcome call.
 // CME_AUTO_APPROVE=off keeps approval with the team. A result that needs review never approves.
 const autoApproveOn = () => !/^(off|0|false|no|manual)$/i.test((process.env.CME_AUTO_APPROVE || '').trim());
@@ -399,11 +414,7 @@ async function autoApprove(id) {
   const k = await db('marketers').where({ id, status: 'pending', kyc_status: 'verified', email_verified: true }).update({ status: 'active', decided_by: null, decided_at: now(), decision_note: 'Approved automatically: identity verified by Smile ID', updated_at: now() });
   if (!k) return false; const m = await db('marketers').where({ id }).first(); live.add(m.code);
   await activity.log({ type: 'system' }, 'marketer.approve', { type: 'marketer', id }, { auto: true, reason: 'Identity verified by Smile ID' });
-  await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: 'You are now a Tafiki Company Marketing Executive', title: 'Welcome to the Tafiki marketing team',
-    lead: 'Smile ID has confirmed your identity and your account is open. Your personal link is ready to share.',
-    blocks: [{ type: 'link', title: 'Your CME link', label: linkFor(m.code), url: linkFor(m.code), sub: `Code ${codeLabel(m.code)}` }],
-    next: ['Share your link with people who want to co-own a FOODCORE Mart.', 'Everyone who joins through it is tied to you, and every unit they buy earns you commission.', 'A member of our team will still call to welcome you and walk you through FOODCORE Mart Units.'],
-    cta: { label: 'Open my portal', url: portalUrl() } });
+  await welcome(m, 'Smile ID has confirmed your identity and your account is open. Your personal link is ready to share.', true);
   try { await require('./alerts').send('registrations', { ref: m.code, subject: `CME approved automatically: ${m.name}`, title: 'A CME was approved after their identity check',
     lead: `**${m.name}** (${codeLabel(m.code)}) passed the Smile ID identity check and is now active.`, next: ['Call them to welcome them. You can suspend the account in Console > CMEs if anything is wrong.'] }); } catch (e) { console.error(e); }
   return true;
@@ -460,4 +471,4 @@ async function forMember(userId) {
   return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code, verified: m.kyc_status === 'verified', called: !!m.called_at } : null;
 }
 
-module.exports = { recruitLinkFor, overrideFor, idAt, idInfo, idInfoOf, rules, newCode, slugFor, codeLabel, autoApprove, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
+module.exports = { recruitLinkFor, overrideFor, idAt, idInfo, idInfoOf, rules, newCode, slugFor, codeLabel, autoApprove, welcome, hadWelcome, WELCOME_SUBJECT, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };

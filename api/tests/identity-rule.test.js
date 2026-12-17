@@ -126,3 +126,24 @@ test('members follow the same rule, and an admin can verify a member whose names
   assert.equal((await bo.a.get('/api/me/kyc')).body.checks[0].why, 'name'); assert.equal((await mails(bo, NAMES)).length, 1);
   const cy = await join('Chi', 'Obi'); await signed(nin(cy.id, '')); await settle(); assert.equal(await kst(cy.id), 'verified'); // approved with no name sent back
 });
+
+test('the console always shows why someone is not verified: Smile ID\'s own reason, and Tafiki\'s note when our rule held it', async () => {
+  // a CME whose names do not match: Smile ID approved, Tafiki held it
+  const c = await apply('Kola', 'Adisa'); await signed(nin(c.id, 'OKON EMEKA')); await settle();
+  const ck = await db('marketer_kyc_checks').where({ marketer_id: c.id }).orderBy('created_at', 'desc').first();
+  assert.equal(ck.smile_text, 'Enroll User', "Smile ID's own words are kept"); assert.match(ck.result_text, /does not match/, "Tafiki's note is kept apart");
+  // a member Smile ID turned down
+  const m = await join('Tade', 'Ogun'); await signed({ ...nin(m.id, 'TADE OGUN'), ResultCode: '1022', ResultText: 'No Face Match', Actions: { Selfie_To_ID_Authority_Compare: 'Failed' } }); await settle();
+  assert.notEqual(await kst(m.id), 'verified');
+  // someone who never took the check
+  const n2 = await join('Never', 'Started');
+  const admin = ms;
+  const users = (await admin.get('/api/admin/users?role=investor')).body.users;
+  const um = users.find((u) => u.id === m.id), un = users.find((u) => u.id === n2.id);
+  assert.equal(um.idReason.smile, 'No Face Match'); assert.equal(um.idReason.code, '1022');
+  assert.match(un.idReason.said, /Has not taken the Smile ID check yet|Started the Smile ID check/);
+  assert.ok(!users.filter((u) => u.kycStatus === 'verified').some((u) => u.idReason), 'verified members carry no reason');
+  const cm = (await admin.get('/api/admin/marketers')).body.marketers.find((x) => x.id === c.id);
+  assert.equal(cm.idReason.smile, 'Enroll User'); assert.match(cm.idReason.ours, /does not match/);
+  const det = (await admin.get('/api/admin/marketers/' + c.id)).body.marketer; assert.equal(det.idInfo.smile, 'Enroll User');
+});

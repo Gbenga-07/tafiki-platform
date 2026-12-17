@@ -69,6 +69,7 @@ function createApp() {
   app.use('/api/admin', wrap(require('./routes/adminMisc')));
   app.use('/api/admin', wrap(require('./routes/adminData')));
   app.use('/api/admin', wrap(require('./routes/adminMarketers')));
+  app.use('/api/admin', wrap(require('./routes/adminIncomplete')));
   app.use('/api/chat-share', wrap(require('./routes/chatShare')));
   app.use('/api/chat', wrap(require('./routes/chat')));
   app.use('/api/admin', wrap(require('./routes/adminChat')));

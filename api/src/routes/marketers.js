@@ -72,6 +72,8 @@ r.post('/auth/confirm-email', async (req, res) => {
   if (!m || !['active', 'pending'].includes(m.status)) throw new HttpError(403, 'This CME account is not available. Write to info@tafiki.com.');
   await db('marketers').where({ id: m.id }).update({ email_verified: true, last_login_at: now(), updated_at: now() });
   if (!m.email_verified) await activity.log({ type: 'marketer', id: m.id }, 'marketer.email_confirmed', { type: 'marketer', id: m.id });
+  // identity already verified before the email was confirmed: the account opens now (with its welcome email)
+  if (m.status === 'pending' && m.kyc_status === 'verified') await M.autoApprove(m.id);
   await startSession(res, req, 'marketer', m.id, SESSION_MIN);
   res.json(await M.summary(await db('marketers').where({ id: m.id }).first()));
 });

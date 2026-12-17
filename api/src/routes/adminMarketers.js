@@ -37,6 +37,9 @@ r.get('/marketers', async (req, res) => {
     .select('p.*', 'm.name', 'm.code', 'm.bank_name', 'm.bank_account', 'm.bank_account_name');
   const bonuses = await db('marketer_bonuses as b').join('marketers as m', 'm.id', 'b.marketer_id').orderBy('b.created_at', 'desc').limit(500).select('b.*', 'm.name', 'm.code');
   const T = (k) => list.reduce((a, x) => a + (x[k] || 0), 0);
+  // under every CME not verified by Smile ID: Smile ID's reason, and Tafiki's note when ours held the result
+  const why = await require('../lib/idreason').reasons('marketer', list.filter((x) => x.idCheck !== 'verified').map((x) => x.id));
+  list.forEach((x) => { if (why[x.id]) x.idReason = why[x.id]; });
   res.json({ rules: R,
     totals: { marketers: list.length, active: list.filter((x) => x.status === 'active').length, pending: list.filter((x) => x.status === 'pending').length, members: T('members'), units: T('units'), sales: T('sales'), commission: T('commission'), own: T('own'), override: T('override'), recruited: list.filter((x) => x.recruitedBy).length, requested: T('requested'), paid: T('paid'), bonusUnits: T('bonusUnits') },
     marketers: list,

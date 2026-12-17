@@ -20,7 +20,11 @@ r.get('/', async (req, res) => {
   let x = db('users').orderBy('created_at', 'desc').limit(500);
   if (role) x = x.where({ role }); if (kyc) x = x.where({ kyc_status: kyc });
   if (q) x = x.where((b) => b.where('name', 'like', `%${q}%`).orWhere('email', 'like', `%${q}%`).orWhere('closed_email', 'like', `%${q}%`).orWhere('shop', 'like', `%${q}%`));
-  res.json({ users: (await x).map(present.user) });
+  const rows = await x; const out = rows.map(present.user);
+  // under every unverified member's name the console shows why: Smile ID's reason, and Tafiki's note when ours held it
+  const why = await require('../lib/idreason').reasons('user', rows.filter((u) => u.kyc_status !== 'verified').map((u) => u.id));
+  out.forEach((u) => { if (why[u.id]) u.idReason = why[u.id]; });
+  res.json({ users: out });
 });
 r.get('/:id/photo', async (req, res) => res.json({ photo: await require('../lib/photos').get(req.params.id) }));
 r.get('/:id', async (req, res) => {

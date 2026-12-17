@@ -14,7 +14,8 @@
     "sim:advance": "node scripts/simulate-time.js",
     "email-templates": "node scripts/email-templates.js",
     "backup": "node scripts/backup.js",
-    "launch-reset": "node scripts/launch-reset.js"
+    "launch-reset": "node scripts/launch-reset.js",
+    "cme-welcome": "node scripts/cme-welcome.js"
   },
   "license": "UNLICENSED",
   "dependencies": {

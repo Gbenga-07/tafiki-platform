@@ -198,6 +198,8 @@ async function startMarketer(m, via) {
   // As for members, an approved bank account verifies them when two names match the account.
   return startLink(m, cmeMode() === 'own-screen' ? ['BANK_ACCOUNT'] : null, { marketer: true, label: 'CME ' + m.code, redirect: M.portalUrl() + '?kyc-done' });
 }
+// Smile ID's own words for a result (kept apart from Tafiki's note, so the console can always show what Smile ID said)
+const smileSaid = (body) => { const t = String(body.ResultText || body.result_text || (Array.isArray(body.reasons) ? body.reasons.join(', ') : body.reason) || '').trim(); return t ? t.slice(0, 250) : null; };
 // ---- Who is verified automatically (the owner's rules, Dec 2026):
 //   NIN: Smile ID approves the NIN and the selfie matched to it, the number is not unverified, and at least two of the names
 //        we hold are among the names on the ID.
@@ -250,7 +252,7 @@ async function marketerResult(chk, body) {
   const J = judge(body, m0 ? m0.name : '', e.approved); const { code, idType, ok, note } = J;
   // the check row moves forward only: once a claim on the row wins, a duplicate or late callback changes nothing
   const text = (note || String(body.ResultText || body.result_text || (Array.isArray(body.reasons) ? body.reasons.join(', ') : body.reason) || '')).slice(0, 160);
-  const won = await db('marketer_kyc_checks').where({ id: chk.id }).whereNot({ status: 'verified' }).update({ status: ok ? 'verified' : 'review', smile_job_id: String(body.SmileJobID || body.smile_job_id || '').slice(0, 60) || null, id_type: idType.slice(0, 30) || null, result_code: code.slice(0, 20), result_text: text, completed_at: new Date() });
+  const won = await db('marketer_kyc_checks').where({ id: chk.id }).whereNot({ status: 'verified' }).update({ status: ok ? 'verified' : 'review', smile_job_id: String(body.SmileJobID || body.smile_job_id || '').slice(0, 60) || null, id_type: idType.slice(0, 30) || null, result_code: code.slice(0, 20), result_text: text, smile_text: smileSaid(body), completed_at: new Date() });
   if (!won) return db('marketer_kyc_checks').where({ id: chk.id }).first();
   const fresh = () => db('marketer_kyc_checks').where({ id: chk.id }).first();
   // the CME moves forward only too: a later doubtful result never takes back a pass, and only one caller sends the emails
@@ -315,7 +317,7 @@ async function handleResult(body) {
   if (!chk || chk.status === 'verified') return chk;
   const status = String(body.status || '').toLowerCase(); const code = String(body.ResultCode || body.result_code || (status ? status : '')); const idType = String(body.IDType || body.id_type || (body.id_info && body.id_info.id_type) || '').toUpperCase();
   const u0 = await db('users').where({ id: chk.user_id }).first('name'); const J = judge(body, u0 ? u0.name : '', e.approved); const { ok, note } = J;
-  await db('kyc_checks').where({ id: chk.id }).update({ status: ok ? 'verified' : 'review', smile_job_id: body.SmileJobID || body.smile_job_id || null, result_code: code, result_text: (note || String(body.ResultText || body.result_text || (Array.isArray(body.reasons) ? body.reasons.join(', ') : body.reason) || '')).slice(0, 160), confidence: Number.isFinite(+body.ConfidenceValue) ? Math.round(+body.ConfidenceValue) : null, actions: JSON.stringify(body.Actions || {}), raw: JSON.stringify(body).slice(0, 60000), completed_at: now(), id_type: (body.IDType || chk.id_type || null) });
+  await db('kyc_checks').where({ id: chk.id }).update({ status: ok ? 'verified' : 'review', smile_job_id: body.SmileJobID || body.smile_job_id || null, result_code: code, smile_text: smileSaid(body), result_text: (note || String(body.ResultText || body.result_text || (Array.isArray(body.reasons) ? body.reasons.join(', ') : body.reason) || '')).slice(0, 160), confidence: Number.isFinite(+body.ConfidenceValue) ? Math.round(+body.ConfidenceValue) : null, actions: JSON.stringify(body.Actions || {}), raw: JSON.stringify(body).slice(0, 60000), completed_at: now(), id_type: (body.IDType || chk.id_type || null) });
   const u = await db('users').where({ id: chk.user_id }).first();
   if (ok && u.kyc_status !== 'verified') {
     // Smile ID can deliver the same result twice in the same instant: only the copy that changes the member's status
