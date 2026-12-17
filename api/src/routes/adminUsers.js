@@ -71,6 +71,24 @@ r.patch('/:id', requirePerm('members'), async (req, res) => {
     next: ['Sign in to Tafiki and check that your details are correct.', 'If anything is wrong, reply to this email and we will fix it.'] });
   res.json({ user: present.userFull(await db('users').where({ id: u.id }).first()), changed });
 });
+// "Re-run check": ask Smile ID for the latest on this member's check. A finished Smile ID job never changes, so
+// a new result needs the member to take the check again; nothing here makes up or changes a result by hand.
+r.post('/:id/kyc/refresh', requirePerm('members'), async (req, res) => {
+  const db = getDb(); const u = await db('users').where({ id: req.params.id }).first(); if (!u) return res.status(404).json({ error: 'Member not found.' });
+  const kyc = require('../lib/kyc'); let chk = await db('kyc_checks').where({ user_id: u.id }).orderBy('created_at', 'desc').first();
+  if (!chk) return res.json({ state: 'none', message: `${u.name} has not taken the Smile ID check yet.` });
+  if (chk.status === 'pending') {
+    if (chk.product === 'biometric_kyc_v3' && chk.smile_job_id && kyc.v3On()) {
+      try { await kyc.settleV3(chk); } catch (e) { return res.json({ state: 'error', message: 'Smile ID did not answer just now. Try again in a minute.' }); }
+      chk = await db('kyc_checks').where({ id: chk.id }).first();
+    }
+    if (chk.status === 'pending') return res.json({ state: 'pending', message: 'Smile ID is still working on this check. Try again in a few minutes.' });
+    await require('../lib/activity').log(me(req), 'kyc.refreshed', { type: 'user', id: u.id }, { status: chk.status });
+    return res.json({ state: 'updated', status: chk.status, message: `Smile ID's result is in: ${chk.status === 'verified' ? 'verified' : chk.status === 'review' ? 'needs your review' : 'not verified'}.` });
+  }
+  const when = new Date(chk.completed_at || chk.updated_at || chk.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  res.json({ state: 'final', status: chk.status, message: `Smile ID gave its final result on ${when}. To check again, ${u.name.split(' ')[0]} takes the check again from their dashboard.` });
+});
 r.post('/:id/reset-link', requirePerm('members'), async (req, res) => {
   const u = await getDb()('users').where({ id: req.params.id }).first(); if (!u) throw new HttpError(404, 'Member not found.');
   const { value } = await codes.issue('password_reset', 'user', u.id, { minutes: 30, token: true });

@@ -147,3 +147,14 @@ test('the console always shows why someone is not verified: Smile ID\'s own reas
   assert.equal(cm.idReason.smile, 'Enroll User'); assert.match(cm.idReason.ours, /does not match/);
   const det = (await admin.get('/api/admin/marketers/' + c.id)).body.marketer; assert.equal(det.idInfo.smile, 'Enroll User');
 });
+
+test('console "Re-run check" asks Smile ID for the latest and never invents a result', async () => {
+  const m = await join('Rerun', 'Member');
+  let r = await ms.post('/api/admin/users/' + m.id + '/kyc/refresh').send({}); assert.equal(r.status, 200); assert.ok(['none', 'pending'].includes(r.body.state), r.body.state); assert.match(r.body.message, /has not taken the Smile ID check yet|still working on this check/);
+  await signed(nin(m.id, 'RERUN MEMBER')); await settle();
+  r = await ms.post('/api/admin/users/' + m.id + '/kyc/refresh').send({}); assert.equal(r.body.state, 'final'); assert.match(r.body.message, /final result on .*takes the check again/);
+  const before = await db('kyc_checks').where({ user_id: m.id }).count({ n: '*' }).first();
+  r = await ms.post('/api/admin/users/' + m.id + '/kyc/refresh').send({}); const after = await db('kyc_checks').where({ user_id: m.id }).count({ n: '*' }).first();
+  assert.equal(Number(after.n), Number(before.n), 'no check is created or changed');
+  assert.equal((await ms.post('/api/admin/users/nope/kyc/refresh').send({})).status, 404);
+});

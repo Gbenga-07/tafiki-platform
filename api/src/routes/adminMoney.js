@@ -36,7 +36,7 @@ r.get('/referrals', async (req, res) => {
     referrers: new Set(referrals.map((x) => x.referrer.id)).size }, referrals });
 });
 r.get('/wallet-tx', async (req, res) => { let q = getDb()('wallet_tx').orderBy('created_at', 'desc').limit(Math.min(5000, +(req.query.limit || 2000))); if (req.query.userId) q = q.where({ user_id: req.query.userId }); res.json({ transactions: await q }); });
-r.get('/kyc', async (req, res) => { let q = getDb()('kyc_checks as k').join('users as u', 'u.id', 'k.user_id').select('k.id', 'k.user_id', 'u.name', 'u.role', 'k.product', 'k.id_type', 'k.status', 'k.result_code', 'k.result_text', 'k.confidence', 'k.actions', 'k.created_at', 'k.completed_at').orderBy('k.created_at', 'desc').limit(500); if (req.query.status) q = q.where('k.status', req.query.status); res.json({ checks: await q }); });
+r.get('/kyc', async (req, res) => { let q = getDb()('kyc_checks as k').join('users as u', 'u.id', 'k.user_id').select('k.id', 'k.user_id', 'u.name', 'u.role', 'k.product', 'k.smile_job_id', 'k.job_id', 'k.id_type', 'k.status', 'k.result_code', 'k.result_text', 'k.confidence', 'k.actions', 'k.created_at', 'k.completed_at').orderBy('k.created_at', 'desc').limit(500); if (req.query.status) q = q.where('k.status', req.query.status); res.json({ checks: await q }); });
 r.get('/analytics', async (req, res) => {
   const db = getDb(); const months = []; const d = new Date(); d.setUTCDate(1);
   for (let i = 9; i >= 0; i--) { const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i, 1)); months.push(m.toISOString().slice(0, 7)); }
