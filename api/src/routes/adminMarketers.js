@@ -18,6 +18,7 @@ r.get('/marketers', async (req, res) => {
   const comms = await db('marketer_commissions').whereNot({ status: 'void' }).groupBy('marketer_id', 'status').select('marketer_id', 'status').sum({ amount: 'amount', units: 'units', purchase: 'purchase' });
   const buyers = await db('marketer_commissions').whereNot({ status: 'void' }).where({ kind: 'commission' }).groupBy('marketer_id').select('marketer_id').countDistinct({ n: 'user_id' });
   const ovr = await db('marketer_commissions').whereNot({ status: 'void' }).where({ kind: 'override' }).groupBy('marketer_id').select('marketer_id').sum({ a: 'amount' });
+  const ownC = await db('marketer_commissions').whereNot({ status: 'void' }).where({ kind: 'commission' }).groupBy('marketer_id').select('marketer_id').sum({ a: 'amount' });
   const bons = await db('marketer_bonuses').groupBy('marketer_id').select('marketer_id').sum({ u: 'bonus_units', v: 'value' });
   const by = (rows, id) => rows.filter((x) => x.marketer_id === id);
   // what Smile ID said on each identity check still waiting, so the team sees the reason beside the name
@@ -29,7 +30,7 @@ r.get('/marketers', async (req, res) => {
     return { ...M.viewMarketer(m), ...(open.includes(m.id) && latest(m.id) ? { idInfo: latest(m.id) } : {}), how: m.how, members: Number((by(members, m.id)[0] || {}).n || 0), buyers: Number((by(buyers, m.id)[0] || {}).n || 0),
       units: c.reduce((a, x) => a + Number(x.units), 0), sales: c.reduce((a, x) => a + Number(x.purchase), 0), commission: s(), available: s(['earned']), requested: s(['requested']), paid: s(['paid']),
       bonusUnits: b ? Number(b.u) : 0, bonusValue: b ? Number(b.v) : 0,
-      override: Number((by(ovr, m.id)[0] || {}).a || 0), recruits: ms.filter((x) => x.recruited_by === m.id).length,
+      own: Number((by(ownC, m.id)[0] || {}).a || 0), override: Number((by(ovr, m.id)[0] || {}).a || 0), recruits: ms.filter((x) => x.recruited_by === m.id).length,
       recruitedBy: (() => { const a = m.recruited_by && ms.find((x) => x.id === m.recruited_by); return a ? { id: a.id, name: a.name, code: M.codeLabel(a.closed_code || a.code) } : null; })() };
   });
   const payouts = await db('marketer_payouts as p').join('marketers as m', 'm.id', 'p.marketer_id').orderBy('p.created_at', 'desc').limit(500)
@@ -37,7 +38,7 @@ r.get('/marketers', async (req, res) => {
   const bonuses = await db('marketer_bonuses as b').join('marketers as m', 'm.id', 'b.marketer_id').orderBy('b.created_at', 'desc').limit(500).select('b.*', 'm.name', 'm.code');
   const T = (k) => list.reduce((a, x) => a + (x[k] || 0), 0);
   res.json({ rules: R,
-    totals: { marketers: list.length, active: list.filter((x) => x.status === 'active').length, pending: list.filter((x) => x.status === 'pending').length, members: T('members'), units: T('units'), sales: T('sales'), commission: T('commission'), requested: T('requested'), paid: T('paid'), bonusUnits: T('bonusUnits') },
+    totals: { marketers: list.length, active: list.filter((x) => x.status === 'active').length, pending: list.filter((x) => x.status === 'pending').length, members: T('members'), units: T('units'), sales: T('sales'), commission: T('commission'), own: T('own'), override: T('override'), recruited: list.filter((x) => x.recruitedBy).length, requested: T('requested'), paid: T('paid'), bonusUnits: T('bonusUnits') },
     marketers: list,
     payouts: payouts.map((p) => ({ id: p.id, marketerId: p.marketer_id, name: p.name, code: p.code, amount: Number(p.amount), status: p.status, reference: p.reference, reason: p.reason, at: p.created_at, decidedAt: p.decided_at,
       bank: p.bank_name ? { name: p.bank_name, account: p.bank_account, accountName: p.bank_account_name } : null })),

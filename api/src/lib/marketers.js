@@ -183,13 +183,13 @@ async function overrideFor(m, buyer, holding, payment, stakePart, R, later, pkg)
   if (!m.recruited_by || m.recruited_by === m.id) return null;
   const a = await db('marketers').where({ id: m.recruited_by }).first();
   if (!a || !['active', 'suspended'].includes(a.status)) return null; // a closed or rejected recruiter earns nothing
-  const same = await db('marketer_commissions').where({ holding_id: holding.id, user_id: buyer.id, marketer_id: a.id, kind: 'override' }).orderBy('created_at', 'asc').first('pct');
+  const same = await db('marketer_commissions').where({ holding_id: holding.id, user_id: buyer.id, marketer_id: a.id, kind: 'override' }).orderBy('created_at', 'asc').first('pct', 'first_stake');
   const pct = same ? Number(same.pct) : later ? R.overrideRepeatPct : R.overridePct;
   const amount = Math.round(stakePart * pct / 100);
   if (!(amount > 0)) return null;
   try {
     await db('marketer_commissions').insert({ id: uuid(), marketer_id: a.id, kind: 'override', via_marketer_id: m.id, user_id: buyer.id, holding_id: holding.id, holding_ref: holding.ref, payment_id: payment.id,
-      units: 0, purchase: 0, base: stakePart, pct, amount, status: 'earned', created_at: now() });
+      units: 0, purchase: 0, base: stakePart, pct, amount, status: 'earned', first_stake: same ? !!same.first_stake : !later, created_at: now() });
   } catch (e) { return null; } // this payment already earned its override
   await activity.log({ type: 'system' }, 'marketer.override', { type: 'marketer', id: a.id }, { via: m.id, member: buyer.id, holding: holding.ref, amount });
   if (a.status === 'active') await sendEmail({ to: a.email, name: first(a), category: 'payouts', team: TEAM, ref: holding.ref, subject: `Override earned: ${K.N(amount)}`,
@@ -260,27 +260,28 @@ async function summary(m, opts = {}) {
   const step = R.bonusEvery || 50, next = (Math.floor(sold / step) + 1) * step;
   const idc = m.kyc_status && m.kyc_status !== 'verified' ? await idInfo(m.id) : null;
   // CMEs this CME recruited, with the sales their members made and the override earned on them
-  const recruits = await db('marketers').where({ recruited_by: m.id }).orderBy('recruited_at', 'desc').select('id', 'name', 'code', 'closed_code', 'status', 'recruited_at', 'created_at');
+  const recruits = await db('marketers').where({ recruited_by: m.id }).orderBy('recruited_at', 'desc').select('id', 'name', 'email', 'phone', 'code', 'closed_code', 'status', 'recruited_at', 'created_at');
   const ovr = live.filter((c) => c.kind === 'override');
   const rIds = recruits.map((x) => x.id);
   const rSales = rIds.length ? await db('marketer_commissions').whereIn('marketer_id', rIds).where({ kind: 'commission' }).whereNot({ status: 'void' }).groupBy('marketer_id').select('marketer_id').sum({ units: 'units', purchase: 'purchase' }).countDistinct({ buyers: 'user_id' }) : [];
   const rMembers = rIds.length ? await db('users').whereIn('marketer_id', rIds).groupBy('marketer_id').select('marketer_id').count({ n: '*' }) : [];
   const recruitView = recruits.map((x) => { const sl = rSales.find((y) => y.marketer_id === x.id) || {}; const mm = rMembers.find((y) => y.marketer_id === x.id) || {};
     const o = ovr.filter((c) => c.via_marketer_id === x.id);
-    return { name: shortName(x.name), code: codeLabel(x.closed_code || x.code), status: x.status, joinedAt: x.recruited_at || x.created_at, members: Number(mm.n || 0), buyers: Number(sl.buyers || 0),
+    // the console (full) sees who the recruit is; the recruiter's own portal sees only a shortened name
+    return { ...(opts.full ? { id: x.id, name: x.name, email: x.email, phone: x.phone } : { name: shortName(x.name) }), code: codeLabel(x.closed_code || x.code), status: x.status, joinedAt: x.recruited_at || x.created_at, members: Number(mm.n || 0), buyers: Number(sl.buyers || 0),
       units: Number(sl.units || 0), sales: Number(sl.purchase || 0), override: o.reduce((a, c) => a + Number(c.amount), 0) }; });
   const ovrBuyers = ovr.length ? await db('users').whereIn('id', [...new Set(ovr.map((c) => c.user_id))]).select('id', 'name') : [];
-  const viaName = (id) => { const x = recruits.find((y) => y.id === id); return x ? shortName(x.name) : 'a recruited CME'; };
-  const recruiter = m.recruited_by ? await db('marketers').where({ id: m.recruited_by }).first('name', 'code', 'closed_code') : null;
+  const viaName = (id) => { const x = recruits.find((y) => y.id === id); return x ? (opts.full ? x.name : shortName(x.name)) : 'a recruited CME'; };
+  const recruiter = m.recruited_by ? await db('marketers').where({ id: m.recruited_by }).first('id', 'name', 'code', 'closed_code', 'status') : null;
   return {
     // idWhy tells the CME's own screen why a result is waiting (never the name on the account); idInfo is the full note, for the console only
-    marketer: { ...viewMarketer(m), recruitLink: recruitLinkFor(m.closed_code || m.code), recruitedBy: recruiter ? { name: shortName(recruiter.name), code: codeLabel(recruiter.closed_code || recruiter.code) } : null, idAt: await idAt(m.id), ...(m.kyc_status === 'review' && idc ? { idWhy: idc.why } : {}), ...(opts.full && idc ? { idInfo: idc } : {}) }, rules: R,
+    marketer: { ...viewMarketer(m), recruitLink: recruitLinkFor(m.closed_code || m.code), recruitedBy: recruiter ? { name: opts.full ? recruiter.name : shortName(recruiter.name), code: codeLabel(recruiter.closed_code || recruiter.code), ...(opts.full ? { id: recruiter.id, status: recruiter.status, at: m.recruited_at } : {}) } : null, idAt: await idAt(m.id), ...(m.kyc_status === 'review' && idc ? { idWhy: idc.why } : {}), ...(opts.full && idc ? { idInfo: idc } : {}) }, rules: R,
     totals: { members: members.length, buyers: Object.keys(byMember).length, ...stageCounts(members, stakes), units: sold, commission: sum(), available: sum(['earned']), requested: sum(['requested']), paid: sum(['paid']),
-      override: ovr.reduce((a, c) => a + Number(c.amount), 0), recruits: recruits.length, bonusUnits: bonuses.reduce((a, b) => a + Number(b.bonus_units), 0), bonusValue: bonuses.reduce((a, b) => a + Number(b.value), 0), nextMilestone: next, toNext: next - sold },
+      own: live.filter((c) => (c.kind || 'commission') === 'commission').reduce((a, c) => a + Number(c.amount), 0), override: ovr.reduce((a, c) => a + Number(c.amount), 0), recruits: recruits.length, bonusUnits: bonuses.reduce((a, b) => a + Number(b.bonus_units), 0), bonusValue: bonuses.reduce((a, b) => a + Number(b.value), 0), nextMilestone: next, toNext: next - sold },
     members: members.map((x) => memberView(x, stakes.filter((h) => h.user_id === x.id), inReview, byMember[x.id], R)),
     recruits: recruitView,
     commissions: comms.map((c) => { const who = members.find((x) => x.id === c.user_id); const ob = c.kind === 'override' ? ovrBuyers.find((x) => x.id === c.user_id) : null;
-      return { id: c.id, at: c.created_at, kind: c.kind || 'commission', member: c.kind === 'bonus' ? 'Unit bonus taken as cash' : c.kind === 'override' ? (ob ? shortName(ob.name) : 'Member') : who ? who.name : 'Member', via: c.kind === 'override' ? viaName(c.via_marketer_id) : undefined, holdingRef: c.holding_ref, units: Number(c.units), purchase: c.kind === 'override' ? Number(c.base || 0) : Number(c.purchase), pct: Number(c.pct), amount: Number(c.amount), status: c.status, payoutId: c.payout_id }; }),
+      return { id: c.id, at: c.created_at, kind: c.kind || 'commission', member: c.kind === 'bonus' ? 'Unit bonus taken as cash' : c.kind === 'override' ? (ob ? (opts.full ? ob.name : shortName(ob.name)) : 'Member') : who ? who.name : 'Member', via: c.kind === 'override' ? viaName(c.via_marketer_id) : undefined, ...(opts.full && c.kind === 'override' ? { viaId: c.via_marketer_id } : {}), first: !!c.first_stake, holdingRef: c.holding_ref, units: Number(c.units), purchase: c.kind === 'override' ? Number(c.base || 0) : Number(c.purchase), pct: Number(c.pct), amount: Number(c.amount), status: c.status, payoutId: c.payout_id }; }),
     bonuses: bonuses.map((b) => ({ id: b.id, milestone: b.milestone, units: Number(b.bonus_units), value: Number(b.value), choice: b.choice, status: b.status, at: b.created_at, chosenAt: b.chosen_at, fulfilledAt: b.fulfilled_at, note: b.note })),
     payouts: payouts.map((p) => ({ id: p.id, amount: Number(p.amount), status: p.status, reference: p.reference, reason: p.reason, at: p.created_at, decidedAt: p.decided_at })),
   };

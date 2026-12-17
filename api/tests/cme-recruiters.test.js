@@ -117,3 +117,20 @@ test('two first stakes confirmed at the same moment: exactly one earns 3% (and 0
     assert.equal(ovr.length, 2); assert.ok(ovr.every((o) => o.marketer_id === RA.id)); for (const o of ovr) assert.equal(Number(o.pct), Number(com.find((x) => x.payment_id === o.payment_id).pct) === 3 ? 0.5 : 0.2);
   }
 });
+
+test('the console shows each CME in full: recruiter, recruits with contacts, overrides labelled, own commission apart', async () => {
+  const RA = await db('marketers').where({ email: 'rachel@example.com' }).first(), RB = await db('marketers').where({ email: 'remi@example.com' }).first();
+  const a = (await ms.get('/api/admin/marketers/' + RA.id)).body;
+  assert.equal(a.recruits.length, 1); assert.equal(a.recruits[0].id, RB.id); assert.equal(a.recruits[0].name, 'Remi Duo'); assert.equal(a.recruits[0].email, 'remi@example.com');
+  assert.ok(a.recruits[0].override > 0); assert.equal(a.totals.override, a.recruits[0].override); assert.equal(a.totals.own, 0);
+  const o = a.commissions.filter((c) => c.kind === 'override'); assert.equal(o.length, 4); assert.ok(o.every((c) => c.viaId === RB.id && c.via === 'Remi Duo' && / /.test(c.member)));
+  assert.equal(o.filter((c) => c.first).length, 2);
+  assert.match(a.marketer.recruitLink, /\/cme\/join\/\?r=/);
+  const b = (await ms.get('/api/admin/marketers/' + RB.id)).body;
+  assert.equal(b.marketer.recruitedBy.id, RA.id); assert.equal(b.marketer.recruitedBy.name, 'Rachel Uno'); assert.ok(b.marketer.recruitedBy.at);
+  assert.equal(b.totals.own, b.commissions.filter((c) => c.kind === 'commission' && c.status !== 'void').reduce((x, c) => x + c.amount, 0));
+  // the recruiter's own portal still sees only a short name and no contacts
+  const own = await M.summary(RA); assert.equal(own.recruits[0].name, 'Remi D.'); assert.equal(own.recruits[0].email, undefined); assert.equal(own.recruits[0].id, undefined);
+  const l = (await ms.get('/api/admin/marketers')).body; const la = l.marketers.find((x) => x.id === RA.id);
+  assert.equal(la.own, 0); assert.equal(la.override, a.totals.override); assert.ok(l.totals.override >= la.override); assert.ok(l.totals.recruited >= 1);
+});
