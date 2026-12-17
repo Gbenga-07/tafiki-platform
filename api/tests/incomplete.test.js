@@ -103,3 +103,12 @@ test('CME welcome email: sent once to every confirmed and verified CME, includin
   m = await db('marketers').where({ id: b }).first(); assert.equal(m.status, 'active'); assert.equal(await M.hadWelcome(m), true);
   assert.equal((await db('emails').where({ to_email: 'bisi@cme.test', subject: M.WELCOME_SUBJECT })).length, 1, 'exactly one welcome email');
 });
+
+test('a CME who got the old welcome (no 4 January note) is still due the new one, once', async () => {
+  const M = require('../src/lib/marketers'); const k = db;
+  const m = { email: 'oldwelcome@example.com', name: 'Old Welcome', code: 'OLDW' };
+  await k('emails').insert({ id: require('crypto').randomUUID(), to_email: m.email, subject: M.WELCOME_SUBJECT, status: 'sent', category: 'account', body_text: 'Welcome to the Tafiki marketing team. Your account is open.', created_at: new Date() });
+  assert.equal(await M.hadWelcome(m), false, 'the old welcome does not count before the opening day');
+  await k('emails').insert({ id: require('crypto').randomUUID(), to_email: m.email, subject: M.WELCOME_SUBJECT, status: 'sent', category: 'account', body_text: 'What comes next: Tafiki opens officially for members on Monday 4 January 2027.', created_at: new Date() });
+  assert.equal(await M.hadWelcome(m), true, 'the new welcome counts');
+});

@@ -91,7 +91,7 @@ function textVersion(m) {
   const out = [m.title || '', `Hello ${m.name || 'there'},`, plain(m.lead || ''), m.hero ? `${m.hero.label}: ${m.hero.value}${m.hero.sub ? ' (' + plain(m.hero.sub) + ')' : ''}` : '', ...(m.paragraphs || []).map(plain)];
   for (const b of (m.blocks || []).filter(Boolean)) {
     if (b.type === 'link') out.push(`${(b.title || 'Your link').toUpperCase()}: ${b.url}${b.sub ? ' (' + b.sub + ')' : ''}`);
-    if (b.type === 'code') out.push(`${(b.title || 'Your code').toUpperCase()}: ${b.code}${b.sub ? ' (' + b.sub + ')' : ''}`);
+    else if (b.type === 'code') out.push(`${(b.title || 'Your code').toUpperCase()}: ${b.code}${b.sub ? ' (' + b.sub + ')' : ''}`);
     else if (b.type === 'note') out.push((b.title ? b.title + ': ' : '') + plain(b.text));
     else if (b.type === 'chat') out.push([(b.title || 'Conversation').toUpperCase(), ...(b.lines || []).map((l) => (l.side === 'sys' ? `-- ${l.text} --` : `[${new Date(l.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' })}] ${l.who}: ${l.text}`))].join('\n'));
     else if (b.type === 'button') out.push(`${b.label}: ${b.url}`);

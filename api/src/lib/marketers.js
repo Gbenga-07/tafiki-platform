@@ -401,11 +401,14 @@ async function welcome(m, lead, callNext) {
   const next = before
     ? ['Start now: share your link and tell people about FOODCORE Mart Units.', `People can sign up through your link and get verified before ${day}, so they are ready to buy on the day.`, `From ${day}, every first stake your members buy earns you ${R.commissionPct}%, and every stake after earns you ${R.repeatPct}%.`, callNext ? 'A member of our team will still call to welcome you and walk you through FOODCORE Mart Units.' : 'Track your members, sales and commission in your portal.']
     : ['Share your link with people who want to co-own a FOODCORE Mart.', 'Everyone who joins through it is tied to you, and every unit they buy earns you commission.', callNext ? 'A member of our team will still call to welcome you and walk you through FOODCORE Mart Units.' : 'Track your sales, bonuses and payouts in your portal.'];
-  await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: m.code, subject: WELCOME_SUBJECT, title: 'Welcome to the Tafiki marketing team',
+  await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: codeLabel(m.code), subject: WELCOME_SUBJECT, title: 'Welcome to the Tafiki marketing team',
     lead: lead || 'Your account is open. Your personal link is ready to share.', blocks, next, cta: { label: 'Open my portal', url: portalUrl() } });
 }
 // Has this CME already had the welcome email? (sent, or waiting in the outbox)
-const hadWelcome = async (m) => !!(await getDb()('emails').where({ to_email: m.email, subject: WELCOME_SUBJECT }).whereNot({ status: 'failed' }).first('id'));
+// Before the members-open date only a welcome that carries the opening note counts, so CMEs welcomed before the note existed get it too
+const hadWelcome = async (m) => { const open = membersOpen(); const q = getDb()('emails').where({ to_email: m.email, subject: WELCOME_SUBJECT }).whereNot({ status: 'failed' });
+  if (open && Date.now() < open.getTime()) q.where('body_text', 'like', '%opens officially for members%');
+  return !!(await q.first('id')); };
 // A pending CME whose identity Smile ID has verified is approved at once, so they can start before the welcome call.
 // CME_AUTO_APPROVE=off keeps approval with the team. A result that needs review never approves.
 const autoApproveOn = () => !/^(off|0|false|no|manual)$/i.test((process.env.CME_AUTO_APPROVE || '').trim());
