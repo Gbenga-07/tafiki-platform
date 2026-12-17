@@ -13,7 +13,8 @@
     "whatsapp:test": "node scripts/whatsapp-test.js",
     "sim:advance": "node scripts/simulate-time.js",
     "email-templates": "node scripts/email-templates.js",
-    "backup": "node scripts/backup.js"
+    "backup": "node scripts/backup.js",
+    "launch-reset": "node scripts/launch-reset.js"
   },
   "license": "UNLICENSED",
   "dependencies": {
