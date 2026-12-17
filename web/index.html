@@ -58,6 +58,29 @@
 .so-card b{display:block;font:600 18px/1.3 "Poppins",sans-serif;color:var(--x9,#132D04)}
 .so-card span{display:block;font-size:14px;line-height:1.5;color:#6b7a62;max-width:30em}
 .so-card .btn{margin-top:10px}
+/* launch countdown under the sold-out picture */
+.cd{--cdl:#B7DB8A;--cdb:#8DB36A;position:relative;width:100%;max-width:560px;margin:2px auto 14px;padding:22px 18px 20px;border-radius:26px;overflow:hidden;color:#F2F7EC;
+ background:radial-gradient(120% 90% at 50% 0%,#2C5A40 0%,#173826 48%,#0E2217 100%);box-shadow:0 18px 40px rgba(14,34,23,.28),inset 0 0 0 1px rgba(183,219,138,.45),inset 0 0 0 7px rgba(14,34,23,.0)}
+.cd:before{content:"";position:absolute;inset:7px;border-radius:20px;border:1px solid rgba(183,219,138,.28);pointer-events:none}
+.cd:after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 0%,rgba(214,240,170,.16),transparent 70%);pointer-events:none}
+.so-card .cd .cd-k{position:relative;font:600 12px/1 "Poppins",sans-serif;letter-spacing:.42em;text-indent:.42em;color:#F2F7EC}
+.cd-d{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 16px;max-width:300px}
+.cd-d i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--cdb))}.cd-d i:last-child{background:linear-gradient(90deg,var(--cdb),transparent)}
+.so-card .cd .cd-d b{width:9px;height:9px;background:var(--cdl);transform:rotate(45deg);box-shadow:0 0 12px rgba(183,219,138,.7)}
+.cd-g{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,2vw,12px)}
+.cd-u{position:relative;padding:1.5px;background:var(--cdb);clip-path:polygon(14% 0,86% 0,100% 18%,100% 82%,86% 100%,14% 100%,0 82%,0 18%)}
+.cd-u>div{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(10px,2.6vw,16px) 4px clamp(9px,2.2vw,13px);
+ background:linear-gradient(180deg,#183A28,#0C1E14);clip-path:polygon(14% 0,86% 0,100% 18%,100% 82%,86% 100%,14% 100%,0 82%,0 18%)}
+.so-card .cd .cd-n{display:block;font:800 clamp(28px,8vw,50px)/1 "Playfair Display",Georgia,serif;color:var(--cdl);font-variant-numeric:lining-nums tabular-nums;text-shadow:0 2px 14px rgba(183,219,138,.25)}
+.so-card .cd .cd-l{display:block;max-width:none;margin-top:7px;font:600 clamp(8px,2.2vw,11px)/1 "Poppins",sans-serif;letter-spacing:.18em;text-indent:.18em;color:#E9F1E1}
+.so-card .cd .cd-u.tick .cd-n{animation:cdTick .5s ease-out}
+@keyframes cdTick{0%{transform:translateY(-3px);opacity:.55}100%{transform:none;opacity:1}}
+.so-card .cd .cd-p{position:relative;display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 8px;margin-top:16px;padding:9px 18px;border-radius:999px;border:1px solid var(--cdb);background:rgba(8,22,14,.55);font:600 14px/1.2 "Poppins",sans-serif;color:#fff}
+.so-card .cd .cd-p em{display:inline;font-style:normal;font-weight:500;color:#B8C9AC;font-size:12.5px}
+.so-card .cd .cd-s{display:block;max-width:none;position:relative;margin-top:10px;font-size:13px;color:#C9D8BE}
+@media (max-width:420px){.so-card .cd{padding:18px 12px 16px}.so-card .cd .cd-l{letter-spacing:.08em;text-indent:.08em}.so-card .cd .cd-p{font-size:13px;padding:8px 14px}.so-card .cd .cd-s{padding:0 10px}}
+@media (prefers-reduced-motion:reduce){.so-card .cd .cd-u.tick .cd-n{animation:none}}
+
 .so-inline{display:inline-flex;align-items:center;gap:12px;background:rgba(255,255,255,.95);border-radius:18px;padding:8px 16px 8px 8px;color:#132D04}
 .so-inline img{width:76px;height:68px;object-fit:contain}
 .so-inline b{display:block;font:700 17px "Poppins",sans-serif;color:#5A1640}.so-inline span{display:block;font-size:13px;color:#5d6b55}
@@ -641,7 +664,7 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 <script>if(!location.hash||location.hash==="#home"){var l=document.createElement("link");l.rel="preload";l.as="image";l.href="img/3d/s2.webp";l.fetchPriority="high";document.head.appendChild(l);}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Poppins:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Poppins:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Poppins:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Space+Grotesk:wght@600;700&family=Poppins:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Poppins:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Poppins:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 
 <style id="tafiki-unified-redesign">
   :root {
@@ -3516,7 +3539,17 @@ function returnEngine(){
 </div>`;}
 
 const SOLD_IMG='img/sold-out.webp?v=2';
-const soldOut=(t,sub,cta)=>`<div class="so-card"><img src="${SOLD_IMG}" alt="Sold out" width="180" height="180" loading="lazy"><b>${t}</b><span>${sub}</span>${cta||''}</div>`;
+/* Countdown to members opening: Monday 4 January 2027, 00:00 in Lagos (WAT). It disappears on the day. */
+const LAUNCH_AT=new Date('2027-01-04T00:00:00+01:00').getTime();
+const cdParts=ms=>{const t=Math.max(0,Math.floor(ms/1000));return [Math.floor(t/86400),Math.floor(t%86400/3600),Math.floor(t%3600/60),t%60];};
+const launchCountdown=()=>{const left=LAUNCH_AT-Date.now();if(left<=0)return '';const v=cdParts(left),L=['Days','Hours','Minutes','Seconds'];
+ return `<div class="cd" role="timer" aria-label="Units go on sale on Monday 4 January 2027"><div class="cd-k">LAUNCHING IN</div><div class="cd-d" aria-hidden="true"><i></i><b></b><i></i></div>
+ <div class="cd-g">${v.map((n,i)=>`<div class="cd-u" data-cd="${i}"><div><span class="cd-n">${String(n).padStart(2,'0')}</span><span class="cd-l">${L[i].toUpperCase()}</span></div></div>`).join('')}</div>
+ <div class="cd-p">Monday 4 January 2027 <em>12:00 am WAT</em></div><div class="cd-s">FOODCORE Mart Units go on sale to members.</div></div>`;};
+if(!window.__cdTimer)window.__cdTimer=setInterval(()=>{const els=document.querySelectorAll('.cd');if(!els.length)return;const left=LAUNCH_AT-Date.now();
+ if(left<=0){els.forEach(e=>e.remove());return;}const v=cdParts(left);
+ els.forEach(c=>c.querySelectorAll('[data-cd]').forEach(u=>{const n=u.querySelector('.cd-n'),x=String(v[+u.dataset.cd]).padStart(2,'0');if(n.textContent!==x){n.textContent=x;u.classList.remove('tick');void u.offsetWidth;u.classList.add('tick');}}));},1000);
+const soldOut=(t,sub,cta)=>`<div class="so-card"><img src="${SOLD_IMG}" alt="Sold out" width="180" height="180" loading="lazy">${launchCountdown()}<b>${t}</b><span>${sub}</span>${cta||''}</div>`;
 function fundingSlides(id){
  const fs=S.stores.filter(s=>s.stage==='funding'&&freeSlots(s)>0).sort((a,b)=>taken(b)-taken(a));
  if(!fs.length)return '';
