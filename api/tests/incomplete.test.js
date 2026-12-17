@@ -112,3 +112,22 @@ test('a CME who got the old welcome (no 4 January note) is still due the new one
   await k('emails').insert({ id: require('crypto').randomUUID(), to_email: m.email, subject: M.WELCOME_SUBJECT, status: 'sent', category: 'account', body_text: 'What comes next: Tafiki opens officially for members on Monday 4 January 2027.', created_at: new Date() });
   assert.equal(await M.hadWelcome(m), true, 'the new welcome counts');
 });
+
+test('"What next?" email for approved CMEs: the opening note, links, the call line; once; none after the opening day', async () => {
+  const M = require('../src/lib/marketers');
+  const a = await applyCme('Ade', 'Approved', 'ade.approved@cme.test'); await db('marketers').where({ id: a }).update({ email_verified: true, kyc_status: 'verified', status: 'active' });
+  const m = await db('marketers').where({ id: a }).first();
+  assert.equal(await M.hadWhatNext(m), false); assert.equal(await M.whatNext(m), true); assert.equal(await M.hadWhatNext(m), true);
+  const e = await db('emails').where({ to_email: m.email, subject: 'What next?' }).first(); assert.ok(e, 'subject is "What next?"');
+  assert.match(e.body_text, /opens officially for members on Monday 4 January 2027/); assert.match(e.body_text, /start your marketing activities now/);
+  assert.match(e.body_text, /Expect a call from one of our team members/); assert.match(e.body_text, /\/cme\/join\/\?r=/);
+  // the welcome email for a CME approved before the day carries the same call line, whoever approved them
+  await M.welcome({ ...m, email: 'new.cme@cme.test' }, 'Open.', false);
+  assert.match((await db('emails').where({ to_email: 'new.cme@cme.test' }).first()).body_text, /Expect a call from one of our team members/);
+  // after the opening day: no "What next?", and the welcome is the original one
+  process.env.CME_MEMBERS_OPEN = '2020-01-01';
+  assert.equal(await M.whatNext({ ...m, email: 'late@cme.test' }), false);
+  await M.welcome({ ...m, email: 'late2@cme.test' }, 'Open.', false); delete process.env.CME_MEMBERS_OPEN;
+  assert.equal((await db('emails').where({ to_email: 'late@cme.test' })).length, 0);
+  const w = (await db('emails').where({ to_email: 'late2@cme.test' }).first()).body_text; assert.ok(!/opens officially|Expect a call/.test(w)); assert.match(w, /Share your link with people who want to co-own/);
+});

@@ -393,17 +393,32 @@ const WELCOME_SUBJECT = 'You are now a Tafiki Company Marketing Executive';
 // market now, units can be bought from that day. CME_MEMBERS_OPEN=YYYY-MM-DD changes the date; after it the note is left out.
 const membersOpen = () => { const d = new Date((process.env.CME_MEMBERS_OPEN || '2027-01-04') + 'T00:00:00+01:00'); return isNaN(d) ? null : d; };
 const openDay = (d) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' }).replace(',', '');
+const CALL_LINE = 'Expect a call from one of our team members, who will welcome you and walk you through FOODCORE Mart Units.';
+// Before the members-open date: what a CME does now, and what changes on the day. Shared by the welcome email and the "What next?" email.
+async function launchContent(m) {
+  const open = membersOpen(); if (!open || Date.now() >= open.getTime()) return null; const day = openDay(open); const R = await rules();
+  return { note: { type: 'note', tone: 'info', title: 'What comes next', text: `Tafiki opens officially for members on **${day}**. You can start your marketing activities now. FOODCORE Mart Units become available to buy from **${day}**, and you earn commission when your members' payments are confirmed from then on.` },
+    next: ['Start now: share your link and tell people about FOODCORE Mart Units.', `People can sign up through your link and get verified before ${day}, so they are ready to buy on the day.`, `From ${day}, every first stake your members buy earns you ${R.commissionPct}%, and every stake after earns you ${R.repeatPct}%.`, CALL_LINE] };
+}
+const linkBlocks = (m) => [{ type: 'link', title: 'Your CME link', label: linkFor(m.code), url: linkFor(m.code), sub: `Code ${codeLabel(m.code)}` },
+  { type: 'link', title: 'Your recruitment link', label: recruitLinkFor(m.code), url: recruitLinkFor(m.code), sub: 'For people who want to become CMEs themselves' }];
+// The welcome email. Until the members-open date it carries the "What next?" content; after that it is the original welcome.
 async function welcome(m, lead, callNext) {
-  const open = membersOpen(); const before = open && Date.now() < open.getTime(); const day = before ? openDay(open) : ''; const R = await rules();
-  const blocks = [{ type: 'link', title: 'Your CME link', label: linkFor(m.code), url: linkFor(m.code), sub: `Code ${codeLabel(m.code)}` },
-    { type: 'link', title: 'Your recruitment link', label: recruitLinkFor(m.code), url: recruitLinkFor(m.code), sub: 'For people who want to become CMEs themselves' }];
-  if (before) blocks.unshift({ type: 'note', tone: 'info', title: 'What comes next', text: `Tafiki opens officially for members on **${day}**. You can start your marketing activities now. FOODCORE Mart Units become available to buy from **${day}**, and you earn commission when your members' payments are confirmed from then on.` });
-  const next = before
-    ? ['Start now: share your link and tell people about FOODCORE Mart Units.', `People can sign up through your link and get verified before ${day}, so they are ready to buy on the day.`, `From ${day}, every first stake your members buy earns you ${R.commissionPct}%, and every stake after earns you ${R.repeatPct}%.`, callNext ? 'A member of our team will still call to welcome you and walk you through FOODCORE Mart Units.' : 'Track your members, sales and commission in your portal.']
+  const L = await launchContent(m); const blocks = linkBlocks(m); if (L) blocks.unshift(L.note);
+  const next = L ? L.next
     : ['Share your link with people who want to co-own a FOODCORE Mart.', 'Everyone who joins through it is tied to you, and every unit they buy earns you commission.', callNext ? 'A member of our team will still call to welcome you and walk you through FOODCORE Mart Units.' : 'Track your sales, bonuses and payouts in your portal.'];
   await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: codeLabel(m.code), subject: WELCOME_SUBJECT, title: 'Welcome to the Tafiki marketing team',
     lead: lead || 'Your account is open. Your personal link is ready to share.', blocks, next, cta: { label: 'Open my portal', url: portalUrl() } });
 }
+// "What next?": for CMEs approved before this content was in the welcome email. Only before the members-open date.
+const WHATNEXT_SUBJECT = 'What next?';
+async function whatNext(m) {
+  const L = await launchContent(m); if (!L) return false;
+  await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: codeLabel(m.code), subject: WHATNEXT_SUBJECT, title: 'What next?',
+    lead: 'Thank you for joining the Tafiki marketing team. Here is what happens between now and the official opening.', blocks: [L.note, ...linkBlocks(m)], next: L.next, cta: { label: 'Open my portal', url: portalUrl() } });
+  return true;
+}
+const hadWhatNext = async (m) => !!(await getDb()('emails').where({ to_email: m.email, subject: WHATNEXT_SUBJECT }).whereNot({ status: 'failed' }).first('id'));
 // Has this CME already had the welcome email? (sent, or waiting in the outbox)
 // Before the members-open date only a welcome that carries the opening note counts, so CMEs welcomed before the note existed get it too
 const hadWelcome = async (m) => { const open = membersOpen(); const q = getDb()('emails').where({ to_email: m.email, subject: WELCOME_SUBJECT }).whereNot({ status: 'failed' });
@@ -474,4 +489,4 @@ async function forMember(userId) {
   return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code, verified: m.kyc_status === 'verified', called: !!m.called_at } : null;
 }
 
-module.exports = { recruitLinkFor, overrideFor, idAt, idInfo, idInfoOf, rules, newCode, slugFor, codeLabel, autoApprove, welcome, hadWelcome, WELCOME_SUBJECT, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
+module.exports = { recruitLinkFor, overrideFor, idAt, idInfo, idInfoOf, rules, newCode, slugFor, codeLabel, autoApprove, welcome, hadWelcome, WELCOME_SUBJECT, whatNext, hadWhatNext, WHATNEXT_SUBJECT, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
