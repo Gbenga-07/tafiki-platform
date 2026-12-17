@@ -10,7 +10,7 @@ OG = SITE + '/img/hero-truck.jpg'
 
 DISCLAIMER = ('Returns are projections, not guaranteed, and payouts depend on mart performance. Capital is secured on mart stock '
               'and takings, with recourse limited to that mart. FOODCORE Mart Units are issued by FOODCORE Cooperative Limited, '
-              'registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment (MCCTI), and administered '
+              'registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment (MCCTI) and with the Oyo State Government, and administered '
               'on Tafiki. FOODCORE Marts Limited is '
               'registered with the Corporate Affairs Commission (CAC). Seek independent financial advice before investing.')
 
