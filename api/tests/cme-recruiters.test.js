@@ -98,3 +98,22 @@ test('a closed recruiter earns nothing more; the console can change the two rate
   const m6 = agent(app); await reg(m6, 'Tade', 'tade@example.com', { mref: B.code }); const q = await buy(m6, 1, pkg2);
   assert.equal((await rows({ payment_id: q, kind: 'override' })).length, 0); assert.equal((await rows({ payment_id: q, kind: 'commission' })).length, 1);
 });
+
+test('two first stakes confirmed at the same moment: exactly one earns 3% (and 0.5%), the other 2% (and 0.2%), in either order', async () => {
+  assert.equal((await sup.put('/api/admin/settings/marketers').send({ commissionPct: 3, repeatPct: 2, overridePct: 0.5, overrideRepeatPct: 0.2, bonusEvery: 50, bonusUnits: 0.5 })).status, 200);
+  const RA = await cme('Rachel', 'Uno', 'rachel@example.com'); const RB = await cme('Remi', 'Duo', 'remi@example.com', { recruiter: RA.code });
+  for (const order of ['together', 'reverse']) {
+    const m = agent(app); assert.equal((await reg(m, 'Race', 'race-' + order + '@example.com', { mref: RB.code })).status, 201);
+    const me = (await m.get('/api/me')).body; const nm = (me.user || me).name; const ids = [];
+    for (const [u, p] of [[4, pkgId], [6, pkg2]]) { const h = await m.post('/api/holdings').send({ packageId: p, units: u, signedName: nm, agree: true }); assert.equal(h.status, 201);
+      await m.post('/api/holdings/' + h.body.holding.id + '/pay').send({ method: 'transfer' }); await m.post('/api/holdings/' + h.body.holding.id + '/transfer-sent'); ids.push(h.body.holding.ref); }
+    const list = (await fin.get('/api/admin/payments?status=pending_review')).body.payments.filter((p) => ids.includes(p.ref));
+    assert.equal(list.length, 2, 'pending ' + JSON.stringify((await fin.get('/api/admin/payments?status=pending_review')).body.payments.map((p) => p.ref)) + ' want ' + ids); if (order === 'reverse') list.reverse();
+    const r = await Promise.all(list.map((p) => fin.post('/api/admin/payments/' + p.id + '/confirm'))); assert.ok(r.every((x) => x.status === 200));
+    const u = await db('users').where({ email: 'race-' + order + '@example.com' }).first();
+    const com = await rows({ user_id: u.id, kind: 'commission' }); const ovr = await rows({ user_id: u.id, kind: 'override' });
+    assert.equal(com.length, 2); assert.deepEqual(com.map((x) => Number(x.pct)).sort(), [2, 3]); assert.equal(com.filter((x) => x.first_stake).length, 1);
+    assert.equal(Number(com.find((x) => x.first_stake).pct), 3);
+    assert.equal(ovr.length, 2); assert.ok(ovr.every((o) => o.marketer_id === RA.id)); for (const o of ovr) assert.equal(Number(o.pct), Number(com.find((x) => x.payment_id === o.payment_id).pct) === 3 ? 0.5 : 0.2);
+  }
+});

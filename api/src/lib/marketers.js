@@ -129,18 +129,38 @@ async function onPaid(buyer, holding, payment, stakePart) {
   const R = await rules();
   // The rate: the member's first stake earns commissionPct, whatever its size; every stake they buy after it earns repeatPct.
   // A stake keeps the rate of its first payment, so a first stake paid in parts earns the first-stake rate on all of it.
-  const same = await db('marketer_commissions').where({ holding_id: holding.id, user_id: buyer.id, marketer_id: m.id, kind: 'commission' }).orderBy('created_at', 'asc').first('pct');
-  // is this a later stake (the member already bought another stake before)? Decided once per stake, and shared with the recruiter's override
-  const earlier = await db('marketer_commissions').where({ user_id: buyer.id, kind: 'commission' }).whereNot({ holding_id: holding.id }).whereNot({ status: 'void' }).first('id');
-  const paidBefore = earlier ? null : await db('holdings').where({ user_id: buyer.id }).whereNot({ id: holding.id }).where((q) => q.whereIn('status', PAID).orWhere({ payment_verified: true })).first('id');
-  const repeat = !same && !!(earlier || paidBefore);
-  const pct = same ? Number(same.pct) : repeat ? R.repeatPct : R.commissionPct;
-  const amount = Math.round(stakePart * pct / 100);
+  // The decision and the row are made one member at a time (the member's row is locked), and exactly one stake per member
+  // earns the first-stake rate, even when two stakes are confirmed at the same moment:
+  // - a stake already paid in part keeps the rate of its first payment;
+  // - if another stake has already claimed the first-stake rate (first_stake), this one is a later stake;
+  // - otherwise this stake is the first one if it is the member's earliest paid stake (by first payment; a stake paid
+  //   without a payment row, or before the member joined through a CME, counts as earlier).
   const units = Math.max(1, Math.round(Number(holding.units) || 0));
+  let pct, repeat;
   try {
-    await db('marketer_commissions').insert({ id: uuid(), marketer_id: m.id, user_id: buyer.id, holding_id: holding.id, holding_ref: holding.ref, payment_id: payment.id,
-      units, purchase: stakePart, pct, amount, status: 'earned', created_at: now() });
+    ({ pct, repeat } = await db.transaction(async (trx) => {
+      await trx('users').where({ id: buyer.id }).forUpdate().first('id');
+      const same = await trx('marketer_commissions').where({ holding_id: holding.id, user_id: buyer.id, marketer_id: m.id, kind: 'commission' }).orderBy('created_at', 'asc').first('pct', 'first_stake');
+      let first;
+      if (same) first = !!same.first_stake;
+      else if (await trx('marketer_commissions').where({ user_id: buyer.id, kind: 'commission', first_stake: true }).whereNot({ holding_id: holding.id }).whereNot({ status: 'void' }).first('id')) first = false;
+      else {
+        const mine = await trx('payments').where({ holding_id: holding.id, status: 'success' }).orderBy([{ column: 'created_at' }, { column: 'id' }]).first('created_at', 'id');
+        const at = mine ? mine.created_at : (payment.created_at || new Date()), atId = mine ? mine.id : payment.id;
+        const before = await trx('holdings as h').where('h.user_id', buyer.id).whereNot('h.id', holding.id)
+          .where((q) => q.whereIn('h.status', PAID).orWhere('h.payment_verified', true))
+          .where((q) => q.whereNotExists(function () { this.select('*').from('payments as p').whereRaw('p.holding_id = h.id').where('p.status', 'success'); })
+            .orWhereExists(function () { this.select('*').from('payments as p').whereRaw('p.holding_id = h.id').where('p.status', 'success').where((w) => w.where('p.created_at', '<', at).orWhere((x) => x.where('p.created_at', at).where('p.id', '<', atId))); }))
+          .first('h.id');
+        first = !before;
+      }
+      const p = same ? Number(same.pct) : first ? R.commissionPct : R.repeatPct;
+      await trx('marketer_commissions').insert({ id: uuid(), marketer_id: m.id, user_id: buyer.id, holding_id: holding.id, holding_ref: holding.ref, payment_id: payment.id,
+        units, purchase: stakePart, pct: p, amount: Math.round(stakePart * p / 100), status: 'earned', first_stake: first, created_at: now() });
+      return { pct: p, repeat: !first };
+    }));
   } catch (e) { return null; } // this payment already earned its commission
+  const amount = Math.round(stakePart * pct / 100);
   await activity.log({ type: 'system' }, 'marketer.commission', { type: 'marketer', id: m.id }, { member: buyer.id, holding: holding.ref, units, amount });
   const pkg = await db('packages').where({ id: holding.package_id }).first();
   if (!held) await sendEmail({ to: m.email, name: first(m), category: 'payouts', team: TEAM, ref: holding.ref, subject: `Commission earned: ${K.N(amount)}`,
@@ -150,7 +170,7 @@ async function onPaid(buyer, holding, payment, stakePart) {
     blocks: [{ type: 'kv', title: 'Sale', rows: [['Member', shortName(buyer.name)], ['FOODCORE Mart', pkg ? pkg.name : ''], ['Units', K.units(units)], ['Unit capital', K.N(stakePart)], ['Your commission', K.N(amount)]].filter((r) => r[1]) }],
     next: ['The commission is in your portal now. Request a payout whenever you are ready.'], cta: { label: 'Open my portal', url: portalUrl() } });
   await awardBonuses(m, R, held);
-  await overrideFor(m, buyer, holding, payment, stakePart, R, !!(earlier || paidBefore), pkg);
+  await overrideFor(m, buyer, holding, payment, stakePart, R, repeat, pkg);
   return amount;
 }
 
