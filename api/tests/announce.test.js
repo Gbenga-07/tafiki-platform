@@ -37,3 +37,18 @@ test('the admin can add a package quietly, and a member who joins later is not s
   const n = await fin.post('/api/admin/packages').send({ name: 'FOODCORE Mart Ikeja', area: 'Ikeja under bridge', city: 'Lagos' });
   assert.equal(n.body.announced, 3); assert.deepEqual((await sentFor('FOODCORE Mart Ikeja')).map((m) => m.to_email), ['ada@example.com', 'bola@example.com', 'dayo@example.com']);
 });
+
+test('approved CMEs get their own version with their link and commission; waiting or closed CMEs do not', async () => {
+  const id = () => require('crypto').randomUUID(), t = new Date();
+  const cme = (n, e, c, st, ev) => ({ id: id(), name: n, email: e, phone: '0809' + String(Math.floor(Math.random() * 1e7)).padStart(7, '0'), code: c, status: st, kyc_status: 'verified', email_verified: ev, password_hash: 'x', created_at: t, updated_at: t });
+  await db('marketers').insert([cme('Tolu Adeyemi', 'tolu@cme.test', 'ADEYEMIT', 'active', true), cme('Wale Waiting', 'wale@cme.test', 'WALEW', 'pending', true), cme('Kemi Closed', 'kemi@cme.test', 'KEMIC', 'closed', true), cme('Uche Unconfirmed', 'uche@cme.test', 'UCHEU', 'active', false)]);
+  const r = await fin.post('/api/admin/packages').send({ name: 'FOODCORE Mart Bodija', area: 'Bodija market', city: 'Ibadan' });
+  assert.equal(r.status, 201); assert.equal(r.body.announcedCmes, 1);
+  const c = await db('emails').where({ subject: 'New mart to share: FOODCORE Mart Bodija' }).select('to_email', 'body_text', 'audience');
+  assert.deepEqual(c.map((x) => x.to_email), ['tolu@cme.test']);
+  assert.match(c[0].body_text, /Bodija market, Ibadan/); assert.match(c[0].body_text, /\/cme\/adeyemi\.t/i); assert.match(c[0].body_text, /3% on each member's first stake and 2% on every stake after/);
+  assert.match(c[0].body_text, /share early/); assert.ok(!/investor/i.test(c[0].body_text));
+  assert.equal(await db('emails').where({ to_email: 'tolu@cme.test' }).where('subject', 'like', 'Now open:%').first(), undefined, 'CMEs get the CME version, not the member one');
+  assert.ok((await sentFor('FOODCORE Mart Bodija')).length >= 3, 'members still get theirs');
+  const log = await db('activity_log').where({ action: 'package.announced', target_id: r.body.package.id }).first(); assert.equal(JSON.parse(log.detail).cmeSent, 1);
+});

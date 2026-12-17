@@ -489,4 +489,4 @@ async function forMember(userId) {
   return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code, verified: m.kyc_status === 'verified', called: !!m.called_at } : null;
 }
 
-module.exports = { recruitLinkFor, overrideFor, idAt, idInfo, idInfoOf, rules, newCode, slugFor, codeLabel, autoApprove, welcome, hadWelcome, WELCOME_SUBJECT, whatNext, hadWhatNext, WHATNEXT_SUBJECT, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
+module.exports = { linkFor, portalUrl, recruitLinkFor, overrideFor, idAt, idInfo, idInfoOf, rules, newCode, slugFor, codeLabel, autoApprove, welcome, hadWelcome, WELCOME_SUBJECT, whatNext, hadWhatNext, WHATNEXT_SUBJECT, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };

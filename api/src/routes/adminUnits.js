@@ -30,9 +30,9 @@ r.post('/packages', requirePerm('packages'), async (req, res) => {
   const made = await require('../lib/marts').ensureMart(getDb(), await getDb()('packages').where({ id }).first());
   if (made.created) await activity.log(me(req), 'mart.auto_created', { type: 'user', id: made.store.id }, { package: id, shop: made.store.shop });
   // a new package is open for funding straight away: tell every member once, unless the admin unticked it
-  const announced = req.body && req.body.announce === false ? 0 : await require('../lib/announce').announcePackage(id, me(req));
+  const told = req.body && req.body.announce === false ? { members: 0, cmes: 0 } : await require('../lib/announce').announceCounts(id, me(req)); const announced = told.members;
   const pkg = await getDb()('packages').where({ id }).first();
-  res.status(201).json({ package: { ...(await shape(pkg)), storeUserId: pkg.store_user_id }, mart: { id: made.store.id, name: made.store.shop, created: made.created }, announced });
+  res.status(201).json({ package: { ...(await shape(pkg)), storeUserId: pkg.store_user_id }, mart: { id: made.store.id, name: made.store.shop, created: made.created }, announced, announcedCmes: told.cmes });
 });
 r.patch('/packages/:id', requirePerm('packages'), async (req, res) => {
   const d = Pkg.partial().parse(req.body); const db = getDb(); const p = await db('packages').where({ id: req.params.id }).first(); if (!p) throw new HttpError(404, 'Package not found.');
