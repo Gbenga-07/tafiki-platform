@@ -270,6 +270,9 @@ async function summary(m, opts = {}) {
     // the console (full) sees who the recruit is; the recruiter's own portal sees only a shortened name
     return { ...(opts.full ? { id: x.id, name: x.name, email: x.email, phone: x.phone } : { name: shortName(x.name) }), code: codeLabel(x.closed_code || x.code), status: x.status, joinedAt: x.recruited_at || x.created_at, members: Number(mm.n || 0), buyers: Number(sl.buyers || 0),
       units: Number(sl.units || 0), sales: Number(sl.purchase || 0), override: o.reduce((a, c) => a + Number(c.amount), 0) }; });
+  // the units of each stake an override came from (an override row itself carries no units)
+  const ovrRefs = [...new Set(comms.filter((c) => c.kind === 'override' && c.holding_ref).map((c) => c.holding_ref))];
+  const ovrUnits = ovrRefs.length ? Object.fromEntries((await db('holdings').whereIn('ref', ovrRefs).select('ref', 'units')).map((h) => [h.ref, Number(h.units)])) : {};
   const ovrBuyers = ovr.length ? await db('users').whereIn('id', [...new Set(ovr.map((c) => c.user_id))]).select('id', 'name') : [];
   const viaName = (id) => { const x = recruits.find((y) => y.id === id); return x ? (opts.full ? x.name : shortName(x.name)) : 'a recruited CME'; };
   const recruiter = m.recruited_by ? await db('marketers').where({ id: m.recruited_by }).first('id', 'name', 'code', 'closed_code', 'status') : null;
@@ -281,7 +284,7 @@ async function summary(m, opts = {}) {
     members: members.map((x) => memberView(x, stakes.filter((h) => h.user_id === x.id), inReview, byMember[x.id], R)),
     recruits: recruitView,
     commissions: comms.map((c) => { const who = members.find((x) => x.id === c.user_id); const ob = c.kind === 'override' ? ovrBuyers.find((x) => x.id === c.user_id) : null;
-      return { id: c.id, at: c.created_at, kind: c.kind || 'commission', member: c.kind === 'bonus' ? 'Unit bonus taken as cash' : c.kind === 'override' ? (ob ? (opts.full ? ob.name : shortName(ob.name)) : 'Member') : who ? who.name : 'Member', via: c.kind === 'override' ? viaName(c.via_marketer_id) : undefined, ...(opts.full && c.kind === 'override' ? { viaId: c.via_marketer_id } : {}), first: !!c.first_stake, holdingRef: c.holding_ref, units: Number(c.units), purchase: c.kind === 'override' ? Number(c.base || 0) : Number(c.purchase), pct: Number(c.pct), amount: Number(c.amount), status: c.status, payoutId: c.payout_id }; }),
+      return { id: c.id, at: c.created_at, kind: c.kind || 'commission', member: c.kind === 'bonus' ? 'Unit bonus taken as cash' : c.kind === 'override' ? (ob ? (opts.full ? ob.name : shortName(ob.name)) : 'Member') : who ? who.name : 'Member', via: c.kind === 'override' ? viaName(c.via_marketer_id) : undefined, ...(opts.full && c.kind === 'override' ? { viaId: c.via_marketer_id } : {}), first: !!c.first_stake, holdingRef: c.holding_ref, units: Number(c.units), stakeUnits: c.kind === 'override' ? (ovrUnits[c.holding_ref] || 0) : Number(c.units), purchase: c.kind === 'override' ? Number(c.base || 0) : Number(c.purchase), pct: Number(c.pct), amount: Number(c.amount), status: c.status, payoutId: c.payout_id }; }),
     bonuses: bonuses.map((b) => ({ id: b.id, milestone: b.milestone, units: Number(b.bonus_units), value: Number(b.value), choice: b.choice, status: b.status, at: b.created_at, chosenAt: b.chosen_at, fulfilledAt: b.fulfilled_at, note: b.note })),
     payouts: payouts.map((p) => ({ id: p.id, amount: Number(p.amount), status: p.status, reference: p.reference, reason: p.reason, at: p.created_at, decidedAt: p.decided_at })),
   };

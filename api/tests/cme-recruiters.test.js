@@ -134,3 +134,11 @@ test('the console shows each CME in full: recruiter, recruits with contacts, ove
   const l = (await ms.get('/api/admin/marketers')).body; const la = l.marketers.find((x) => x.id === RA.id);
   assert.equal(la.own, 0); assert.equal(la.override, a.totals.override); assert.ok(l.totals.override >= la.override); assert.ok(l.totals.recruited >= 1);
 });
+
+test('each override line says which stake it came from: its units, first or later, and the unit capital', async () => {
+  const RA = await db('marketers').where({ email: 'rachel@example.com' }).first();
+  const s = await M.summary(RA); const o = s.commissions.filter((c) => c.kind === 'override');
+  assert.ok(o.length >= 2);
+  for (const c of o) { const h = await db('holdings').where({ ref: c.holdingRef }).first(); assert.equal(c.stakeUnits, Number(h.units)); assert.equal(c.purchase, Number(h.units) * 1000000); assert.equal(typeof c.first, 'boolean'); }
+  assert.equal(s.totals.commission, s.commissions.filter((c) => c.status !== 'void').reduce((a, c) => a + c.amount, 0));
+});

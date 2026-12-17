@@ -493,6 +493,16 @@ body:has(.app),body:has(.pend){background:radial-gradient(900px 420px at 8% -12%
 .lg-row b{display:block;margin-top:3px;font:600 17px/1.2 var(--num);color:var(--ink)}
 @media (max-width:620px){.lg-row{grid-template-columns:1fr 1fr}.lg-row>div{padding:13px 18px}.lg-row>div:nth-child(3){border-left:0}.lg-row>div:nth-child(n+3){border-top:1px solid var(--line)}.lg-main{padding:18px}.lg-main b{font-size:30px}.lg-main .btn{width:100%}}
 
+/* how you earned it */
+.earned .eb-g{border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden;background:#fff}
+.eb-gh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--gx);border-bottom:1px solid var(--line)}
+.eb-gh b{font-size:15px;color:var(--ink)}.eb-gh>b{font:700 17px var(--num);color:var(--g1);white-space:nowrap}.eb-gh small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--ink3)}
+.earned ul{list-style:none;margin:0;padding:0 14px}.earned li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.earned ul li:first-child{border-top:0}
+.earned li b{font-weight:600}.earned li>b{font:600 15px var(--num);color:var(--g2);white-space:nowrap}.earned li small{display:block;margin-top:2px;font-size:13px;color:var(--ink3)}
+.eb-ref{font-size:12px;color:var(--ink3)}.eb-more summary{padding:8px 14px 10px;font-size:13.5px;font-weight:600;color:var(--g2);cursor:pointer}
+.eb-tot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#E7F1DC,#F3F9EC);font-weight:600}.eb-tot b{font:700 20px var(--num);color:var(--g1)}
+.eb-note{margin:8px 2px 0;font-size:12.5px;color:var(--ink3)}
+
 /* next bonus */
 .track .sec-h{flex-wrap:nowrap;align-items:flex-start}.track .sec-h a{white-space:nowrap;margin-top:2px;color:var(--g2)}
 .track .tk-fig{display:flex;align-items:baseline;gap:8px;margin:2px 0 14px}
@@ -760,8 +770,8 @@ const DEMO_RULES={commissionPct:3,repeatPct:2,overridePct:.5,overrideRepeatPct:.
 function demoData(status){
  const D0=Date.now(),dd=n=>new Date(D0-n*864e5).toISOString();
  const sales=[['Adaeze Okafor',dd(2),5,'FC-1188','earned'],['Femi Bello',dd(6),10,'FC-1174','earned'],['Kemi Adebayo',dd(9),1,'FC-1166','earned'],['Tunde Ibrahim',dd(18),25,'FC-1131','paid'],['Ola Martins',dd(25),23,'FC-1119','paid']];
- const commissions=sales.map(([m,at,u,ref,st],i)=>({id:'c'+i,at,kind:'commission',member:m,holdingRef:ref,units:u,purchase:u*1e6,pct:3,amount:u*30000,status:st,payoutId:st==='paid'?'p1':null}));
- commissions.splice(1,0,{id:'o1',at:dd(4),kind:'override',member:'Musa B.',via:'Bola O.',holdingRef:'FC-1181',units:0,purchase:6e6,pct:.5,amount:30000,status:'earned'},{id:'o2',at:dd(11),kind:'override',member:'Lara K.',via:'Bola O.',holdingRef:'FC-1160',units:0,purchase:6e6,pct:.2,amount:12000,status:'earned'});
+ const commissions=sales.map(([m,at,u,ref,st],i)=>({id:'c'+i,at,kind:'commission',member:m,holdingRef:ref,units:u,first:true,purchase:u*1e6,pct:3,amount:u*30000,status:st,payoutId:st==='paid'?'p1':null}));
+ commissions.splice(1,0,{id:'o1',at:dd(4),kind:'override',member:'Musa B.',via:'Bola O.',holdingRef:'FC-1181',units:0,stakeUnits:6,first:true,purchase:6e6,pct:.5,amount:30000,status:'earned'},{id:'o2',at:dd(11),kind:'override',member:'Lara K.',via:'Bola O.',holdingRef:'FC-1160',units:0,stakeUnits:6,first:false,purchase:6e6,pct:.2,amount:12000,status:'earned'});
  const fut=n=>new Date(D0+n*864e5).toISOString(),P=(ref,mart,u,st,sel,paid,payBy)=>({ref,mart:'FOODCORE '+mart,units:u,amount:u*1e6,status:st,selectedAt:dd(sel),paidAt:paid==null?null:dd(paid),payBy:payBy==null?null:fut(payBy)});
  const mem=[
   ['Adaeze Okafor','0803 412 7788','adaeze.okafor@example.com','Ibadan',4,'verified',[P('FC-1188','Bodija',5,'paid',3,2)]],
@@ -1045,9 +1055,22 @@ function track(){const t=ST.D.totals,R=ST.D.rules,step=R.bonusEvery,into=t.units
  <div class="tk-fig"><b class="num">${t.toNext}</b><span>more unit${t.toNext===1?'':'s'} to go</span></div>
  <div class="tk-bar" role="img" aria-label="${into} of ${step} units toward the next bonus"><i style="width:${pct}%"></i></div><div class="tk-scale"><span>${into} sold</span><span>${step} units</span></div>
  ${wait?`<a class="tk-cta" href="#bonuses"><span>${wait===1?'A bonus is':wait+' bonuses are'} waiting. Choose units or cash.</span>${ic('chev')}</a>`:''}</section>`;}
+/* How you earned it: every naira in the wallet, grouped by where it came from */
+function earned(){const D=ST.D,R=D.rules,L=(D.commissions||[]).filter(c=>c.status!=='void');if(!L.length)return '';
+ const sum=a=>a.reduce((n,c)=>n+Number(c.amount||0),0),u=c=>c.stakeUnits||c.units||0,rp=R.repeatPct===undefined?2:R.repeatPct,op=R.overridePct===undefined?.5:R.overridePct,orp=R.overrideRepeatPct===undefined?.2:R.overrideRepeatPct;
+ const line=c=>`<li><div><b>${esc(c.member)}</b> <span class="eb-ref">${esc(c.holdingRef||'')}</span><small>${c.first?'First stake':'Later stake'} · ${NU(u(c))} = ${N(c.purchase)} × ${c.pct}%</small></div><b class="num">${N(c.amount)}</b></li>`;
+ const list=a=>a.length<=6?`<ul>${a.map(line).join('')}</ul>`:`<ul>${a.slice(0,5).map(line).join('')}</ul><details class="eb-more"><summary>Show all ${a.length}</summary><ul>${a.slice(5).map(line).join('')}</ul></details>`;
+ const grp=(t,sub,a,body)=>`<div class="eb-g"><div class="eb-gh"><div><b>${t}</b><small>${sub}</small></div><b class="num">${N(sum(a))}</b></div>${body||list(a)}</div>`;
+ const own=L.filter(c=>c.kind==='commission'),bon=L.filter(c=>c.kind==='bonus'),vias=[...new Set(L.filter(c=>c.kind==='override').map(c=>c.via||'your recruit'))];
+ let h='';
+ if(own.length)h+=grp('Commission on your own members',`${R.commissionPct}% of each member\u2019s first stake, ${rp}% of every stake after`,own);
+ for(const v of vias){const a=L.filter(c=>c.kind==='override'&&(c.via||'your recruit')===v);h+=grp(`Override on ${esc(v)}\u2019s members`,`You recruited ${esc(v)}: you get ${op}% of each first stake and ${orp}% of every stake after, paid by FOODCORE. Your recruit still gets their full commission.`,a);}
+ if(bon.length)h+=grp('Unit bonus taken as cash','A bonus you chose to take as cash',bon,`<ul>${bon.map(c=>`<li><div><b>Unit bonus</b><small>${fd(c.at)}</small></div><b class="num">${N(c.amount)}</b></li>`).join('')}</ul>`);
+ return `<section class="card pad earned"><div class="sec-h"><div><h2>How you earned ${N(sum(L))}</h2><p>Every naira in your wallet, and where it came from</p></div></div>${h}
+ <div class="eb-tot"><span>Total earned</span><b class="num">${N(sum(L))}</b></div><p class="eb-note">The yearly membership fee a member pays never earns commission. Voided sales are not counted.</p></section>`;}
 function pOverview(){const m=ST.D.marketer;
  return shell('overview',`${head('Welcome back, '+esc(m.name.split(' ')[0]),'Here is how your FOODCORE sales are going.')}
- ${xCard()}${ledger()}
+ ${xCard()}${ledger()}${earned()}
  <div class="grid2">${track()}${calcCard()}</div>${feed()}`);}
 /* Refer and earn: the member portal's referral template, with the CME's commission and unit bonus */
 function rfPromo(){const t=ST.D.totals,R=ST.D.rules;
@@ -1118,8 +1141,8 @@ function mNone(f,q,any){const G={all:['No members yet','People who register thro
 function mApply(){const f=ST.mf||'all',q=(ST.mq||'').trim().toLowerCase();let n=0,any=0;document.querySelectorAll('.mrow').forEach(r=>{any++;const ok=(f==='all'||r.dataset.stage===f)&&(!q||r.dataset.q.includes(q));r.hidden=!ok;if(ok)n++;});const e=document.getElementById('mnone');if(e){e.hidden=n>0;if(!n)e.innerHTML=mNone(f,q,any);}}
 function pCommissions(){const L=ST.D.commissions,t=ST.D.totals;
  return shell('commissions',`${head('Wallet history',`Everything added to your wallet: ${ST.D.rules.commissionPct}% of a member\u2019s first stake (a number of units), ${ST.D.rules.repeatPct===undefined?2:ST.D.rules.repeatPct}% of their later stakes, overrides on the sales of CMEs you recruited, and any bonus you take as cash. The yearly membership fee never counts.`,`<button class="btn dk" data-a="payout" ${t.available?'':'disabled'}>${ic('wallet')}Request payout${t.available?' · '+N(t.available):''}</button>`)}
- <section class="card">${L.length?`<div class="tw"><table class="t" style="min-width:680px"><thead><tr><th scope="col" style="width:15%">Date</th><th scope="col" style="width:22%">From</th><th scope="col" style="width:13%">Stake</th><th scope="col" class="r" style="width:9%">Units</th><th scope="col" class="r" style="width:15%">Unit capital</th><th scope="col" class="r" style="width:13%">Added</th><th scope="col" style="width:13%">Status</th></tr></thead>
- <tbody>${L.map(c=>{const s=chipC[c.status]||chipC.earned;return `<tr><td>${fd(c.at)}</td><th scope="row" style="text-align:left;font-weight:600">${esc(c.member)}${c.kind==='override'?`<small class="ovl">Override · via ${esc(c.via||'your recruit')}</small>`:''}</th><td class="num">${esc(c.holdingRef||'')}</td><td class="r num">${c.kind==='bonus'||c.kind==='override'?'—':c.units}</td><td class="r num">${c.kind==='bonus'?'—':N(c.purchase)}</td><td class="r num" style="color:var(--g2)">${N(c.amount)}${c.kind==='bonus'||!c.pct?'':`<small class="rt">${c.pct}%${c.pct<ST.D.rules.commissionPct?' later stake':' first stake'}</small>`}</td><td><span class="chip ${s[0]}">${s[1]}</span></td></tr>`;}).join('')}</tbody>
+ ${earned()}<section class="card">${L.length?`<div class="tw"><table class="t" style="min-width:680px"><thead><tr><th scope="col" style="width:15%">Date</th><th scope="col" style="width:22%">From</th><th scope="col" style="width:13%">Stake</th><th scope="col" class="r" style="width:9%">Units</th><th scope="col" class="r" style="width:15%">Unit capital</th><th scope="col" class="r" style="width:13%">Added</th><th scope="col" style="width:13%">Status</th></tr></thead>
+ <tbody>${L.map(c=>{const s=chipC[c.status]||chipC.earned;return `<tr><td>${fd(c.at)}</td><th scope="row" style="text-align:left;font-weight:600">${esc(c.member)}${c.kind==='override'?`<small class="ovl">Override · via ${esc(c.via||'your recruit')}</small>`:''}</th><td class="num">${esc(c.holdingRef||'')}</td><td class="r num">${c.kind==='bonus'?'—':(c.stakeUnits||c.units)}</td><td class="r num">${c.kind==='bonus'?'—':N(c.purchase)}</td><td class="r num" style="color:var(--g2)">${N(c.amount)}${c.kind==='bonus'||!c.pct?'':`<small class="rt">${c.pct}% ${c.first===undefined?(c.pct<ST.D.rules.commissionPct?'later stake':'first stake'):(c.first?'first stake':'later stake')}</small>`}</td><td><span class="chip ${s[0]}">${s[1]}</span></td></tr>`;}).join('')}</tbody>
  <tfoot><tr><td>Total</td><td><br></td><td><br></td><td class="r num">${t.units}</td><td class="r num">${N(L.filter(c=>c.status!=='void'&&(c.kind||'commission')==='commission').reduce((a,c)=>a+c.purchase,0))}</td><td class="r num">${N(t.commission)}</td><td><br></td></tr></tfoot></table></div>`:empty('coins','Nothing in your wallet yet','When a member who joined through your link buys units, your commission shows here.')}</section>`);}
 function pBonuses(){const L=ST.D.bonuses,R=ST.D.rules,t=ST.D.totals;
  return shell('bonuses',`${head('Bonuses',`${NU(R.bonusUnits)} for every ${R.bonusEvery} units sold${R.extraAt100?`, plus ${NU(R.extraAt100)} more at every 100`:''}. Take each one as units or as its cash value.`)}
