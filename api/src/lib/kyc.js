@@ -30,17 +30,18 @@ const linkCall = async (path, body) => {
 let linkTpl = null;
 // What each member's own link asks for (SMILE_LINK_ID_TYPES, "TYPE:method" pairs). By default:
 //   NIN          -> Biometric KYC: the member types the NIN and takes a selfie, matched to the NIMC photo. No card photo.
-//   Bank account -> Enhanced KYC: the member gives the account number and bank. Smile ID has no Biometric KYC for bank accounts
-//                   (there is no photo on file to match), so a bank-account result is checked by the Tafiki team, not approved automatically.
+//   Bank account -> Enhanced KYC: the member gives the account number and bank, and Smile ID returns the name on the account.
+//                   The owner's choice (Dec 2026): members and CMEs may pick either; a bank account Smile ID approves verifies them
+//                   when at least two of their names match the name on the account.
 // Set SMILE_LINK_ID_TYPES=link to use exactly what the link in the Smile ID portal is set to.
 const METHODS = ['biometric_kyc', 'enhanced_kyc', 'doc_verification', 'enhanced_document_verification'];
-const linkIdTypes = () => { const v = (process.env.SMILE_LINK_ID_TYPES || 'NIN_V2:biometric_kyc').trim(); if (/^(link|portal|template)$/i.test(v)) return null;
+const linkIdTypes = () => { const v = (process.env.SMILE_LINK_ID_TYPES || 'NIN_V2:biometric_kyc,BANK_ACCOUNT:enhanced_kyc').trim(); if (/^(link|portal|template)$/i.test(v)) return null;
   const out = v.split(',').map((x) => x.trim()).filter(Boolean).map((x) => { const [t, m] = x.split(':').map((y) => y.trim()); return { country: 'NG', id_type: t.toUpperCase(), verification_method: METHODS.includes((m || '').toLowerCase()) ? m.toLowerCase() : 'biometric_kyc' }; });
-  // the owner's rule (Dec 2026): a person is verified by ID number + selfie + names, so a check with no selfie is not offered
-  const withFace = out.filter((x) => !NO_FACE.includes(x.id_type)); return withFace.length ? withFace : out.length ? out : null; };
-// ID types with no face match: their result never verifies anyone on its own
-const NO_FACE = ['BANK_ACCOUNT', 'PHONE_NUMBER'];
-const faceOnly = (types) => { const f = (types || []).filter((x) => !NO_FACE.includes(String(x.id_type || '').toUpperCase())); return f.length ? f : types; };
+  // the owner's rule (Dec 2026): NIN with a selfie, or a bank account; a phone number proves nothing about who someone is and is not offered
+  const kept = out.filter((x) => !NOT_OFFERED.includes(x.id_type)); return kept.length ? kept : out.length ? out : null; };
+// ID types never offered, and whose result never verifies anyone: a phone number names no one
+const NOT_OFFERED = ['PHONE_NUMBER'];
+const faceOnly = (types) => { const f = (types || []).filter((x) => !NOT_OFFERED.includes(String(x.id_type || '').toUpperCase())); return f.length ? f : types; };
 async function startLink(user, only, as) {
   const e = env(); const shared = linkUrl(); const ref = shared.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop();
   const jobId = 'tf-' + uuid(); let link = shared; let own = false;
@@ -194,13 +195,15 @@ async function startMarketer(m, via) {
   if (Number(tries.n) >= 5) throw bad('You have opened the identity check several times today. Please try again tomorrow, or write to info@tafiki.com.', 429);
   const M = require('./marketers');
   // exactly the options members get (SMILE_LINK_ID_TYPES): NIN by Biometric KYC, or a bank account by Enhanced KYC.
-  // As for members, a bank-account result has no face match, so it goes to the team to confirm.
+  // As for members, an approved bank account verifies them when two names match the account.
   return startLink(m, cmeMode() === 'own-screen' ? ['BANK_ACCOUNT'] : null, { marketer: true, label: 'CME ' + m.code, redirect: M.portalUrl() + '?kyc-done' });
 }
-// ---- Who is verified automatically (the owner's rule, Dec 2026): ID NUMBER + SELFIE + NAMES.
-// Smile ID must approve the check, the check must include a selfie matched to the ID (so a bank account or phone number
-// alone never verifies), the ID number must not come back unverified, and at least two of the names we hold must be among
-// the names on the ID. Anything else goes to the team, and the person is told the reason.
+// ---- Who is verified automatically (the owner's rules, Dec 2026):
+//   NIN: Smile ID approves the NIN and the selfie matched to it, the number is not unverified, and at least two of the names
+//        we hold are among the names on the ID.
+//   Bank account: Smile ID approves the account and at least two of the names we hold are on the account (names are always
+//        compared for a bank account, since it has no selfie; with no name returned it goes to the team).
+//   A phone number never verifies. Anything else goes to the team, and the person is told the reason.
 // When Smile ID approves a selfie check but sends no name to compare, the person is verified and the note says so.
 // ID_NAME_MATCH=off stops comparing names (number + selfie only).
 const nameMatchOn = () => !/^(off|0|false|no)$/i.test((process.env.ID_NAME_MATCH || '').trim());
@@ -209,7 +212,11 @@ function judge(body, ourName, approved) {
   const passed = approved.includes(code) || (!body.ResultCode && !body.result_code && status === 'clear'); const act = body.Actions || body.actions || {};
   const base = { code, idType, passed, ok: false, why: '', note: '' };
   if (!passed) return { ...base, why: 'other' };
-  if (NO_FACE.includes(idType)) return { ...base, why: 'noselfie', note: `Approved by Smile ID, but a ${idType === 'BANK_ACCOUNT' ? 'bank account' : 'phone number'} check has no selfie: a selfie check is needed` };
+  if (NOT_OFFERED.includes(idType)) return { ...base, why: 'noselfie', note: 'Approved by Smile ID, but a phone number check does not show who someone is: a NIN or bank account check is needed' };
+  if (idType === 'BANK_ACCOUNT') { const acct = nameIn(body);
+    if (!acct) return { ...base, why: 'name', note: 'Bank account approved by Smile ID, but no account name came back to compare' };
+    if (sameName(ourName, acct)) return { ...base, ok: true, note: 'Bank account approved by Smile ID and at least two names match the account' };
+    return { ...base, why: 'name', note: `Bank account approved, but the name on the account (${acct.slice(0, 60)}) does not match ${ourName}` }; }
   if (/^not verified$/i.test(String(act.Verify_ID_Number || ''))) return { ...base, why: 'number', note: 'Selfie taken, but the ID number was not verified' };
   const official = nameIn(body);
   if (!nameMatchOn()) return { ...base, ok: true, note: 'ID number and selfie approved (names not compared)' };
@@ -228,15 +235,15 @@ const sameName = (ours, theirs) => { const a = nameTokens(ours), b = nameTokens(
   take((x, t) => x === t); take((x, t) => Math.min(x.length, t.length) >= 5 && (x.includes(t) || t.includes(x))); return n >= 2; };
 // Told once, in plain words, why they were not verified and what to do next. The name on the ID or account is never put in the email.
 async function sendWhy(why, to, name, ref, url, team) { const db = getDb(); const nameCase = why === 'name';
-  const subject = nameCase ? 'We could not match your name to your ID' : 'A selfie check is needed to verify you';
+  const subject = nameCase ? 'We could not match your name to your ID' : 'Please verify with your NIN or bank account';
   if (await db('emails').where({ to_email: to, subject }).first('id')) return;
-  await sendEmail({ to, name: name.split(' ')[0], category: 'account', ...(team ? { team } : {}), ref, subject, title: nameCase ? 'The name on your ID is different' : 'A selfie check is needed',
-    lead: nameCase ? `Smile ID confirmed your ID number and your selfie, but **fewer than two of your names** on Tafiki (${name}) are on that ID, so you could not be verified automatically.`
-      : 'Smile ID confirmed the bank account, but a bank account has **no selfie**, so it cannot verify you by itself.',
-    blocks: [{ type: 'kv', title: 'Identity check', rows: [['Your name on Tafiki', name], ['Checked by', 'Smile ID'], ['Result', nameCase ? 'Names do not match' : 'Selfie check needed']] },
-      { type: 'note', tone: 'info', text: 'You are verified when three things match: your NIN, your selfie, and at least two of your names on Tafiki.' }],
-    next: nameCase ? ['Our team is checking your details and will email you.', 'If your name on Tafiki is not as it is on your NIN, reply to this email with the correct names.'] : ['Verify with your NIN and a selfie. It takes about two minutes and is checked at once.'],
-    cta: { label: nameCase ? 'Open Tafiki' : 'Verify with my NIN', url } }); }
+  await sendEmail({ to, name: name.split(' ')[0], category: 'account', ...(team ? { team } : {}), ref, subject, title: nameCase ? 'The name on your ID is different' : 'A NIN or bank account check is needed',
+    lead: nameCase ? `Smile ID checked your details, but **fewer than two of your names** on Tafiki (${name}) are on that ID or bank account, so you could not be verified automatically.`
+      : 'Smile ID confirmed a phone number, but a phone number **does not show who you are**, so it cannot verify you.',
+    blocks: [{ type: 'kv', title: 'Identity check', rows: [['Your name on Tafiki', name], ['Checked by', 'Smile ID'], ['Result', nameCase ? 'Names do not match' : 'NIN or bank account check needed']] },
+      { type: 'note', tone: 'info', text: 'You are verified when Smile ID approves your NIN and selfie, or your bank account, and at least two of your names on Tafiki match.' }],
+    next: nameCase ? ['Our team is checking your details and will email you.', 'If your name on Tafiki is not as it is on your NIN or bank account, reply to this email with the correct names.'] : ['Verify with your NIN and a selfie, or with your bank account. It takes about two minutes and is checked at once.'],
+    cta: { label: nameCase ? 'Open Tafiki' : 'Verify my identity', url } }); }
 async function marketerResult(chk, body) {
   const db = getDb(); const e = env(); if (chk.status === 'verified') return chk;
   const m0 = await db('marketers').where({ id: chk.marketer_id }).first();

@@ -32,13 +32,13 @@ test('Smile Link: personal link is issued and its callback verifies the member',
     assert.equal((await agent(app).get('/api/health')).body.modes.identityLink, true);
     const st = await m.post('/api/me/kyc/start').send({}); assert.equal(st.status, 200, JSON.stringify(st.body));
     assert.equal(st.body.link, 'https://links.usesmileid.com/0000/personal-1'); assert.equal(st.body.personal, true);
-    assert.equal(calls[0][0], '/abc-ref'); assert.equal(calls[1][1].user_id, uid); assert.equal(calls[1][1].is_single_use, true); assert.deepEqual(calls[1][1].id_types, [{ country: 'NG', id_type: 'NIN_V2', verification_method: 'biometric_kyc' }], 'the member is offered NIN by Biometric KYC (number + selfie) only');
+    assert.equal(calls[0][0], '/abc-ref'); assert.equal(calls[1][1].user_id, uid); assert.equal(calls[1][1].is_single_use, true); assert.deepEqual(calls[1][1].id_types, [{ country: 'NG', id_type: 'NIN_V2', verification_method: 'biometric_kyc' }, { country: 'NG', id_type: 'BANK_ACCOUNT', verification_method: 'enhanced_kyc' }], 'the member is offered NIN by Biometric KYC (number + selfie) or a bank account by Enhanced KYC');
     // Smile ID answers with its own job id: the member is found by user id
     const sig = new smile.Signature(process.env.SMILE_PARTNER_ID, process.env.SMILE_API_KEY).generate_signature();
     const cb = await agent(app).raw.post('/webhooks/smileid').send({ ...sig, ResultCode: '0810', ResultText: 'Enroll User', SmileJobID: '0000999', PartnerParams: { job_id: 'smile-made-this', user_id: uid, job_type: 1 }, Actions: {} });
     assert.equal(cb.status, 200); await new Promise((r) => setTimeout(r, 300));
     assert.equal((await db('users').where({ id: uid }).first()).kyc_status, 'verified');
-    // a bank-account check has no selfie, so a confirmed number goes to the team instead of verifying the member
+    // a bank account approved with no account name to compare goes to the team instead of verifying the member
     const mb = agent(app); const rb = await mb.post('/api/auth/register').send({ role: 'investor', firstName: 'Bank', lastName: 'Member', email: 'bank@example.com', phone: '08061234569', password: 'Secret123', agreeTerms: true }); await mb.post('/api/me/kyc/start').send({});
     const sig2 = new smile.Signature(process.env.SMILE_PARTNER_ID, process.env.SMILE_API_KEY).generate_signature();
     await agent(app).raw.post('/webhooks/smileid').send({ ...sig2, ResultCode: '1012', ResultText: 'ID Number Validated', IDType: 'BANK_ACCOUNT', SmileJobID: '0001000', PartnerParams: { job_id: 'x', user_id: rb.body.user.id, job_type: 5 }, Actions: {} }); await new Promise((r) => setTimeout(r, 300));

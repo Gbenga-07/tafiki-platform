@@ -255,7 +255,7 @@ No. Nothing here depends on a harvest, and Tafiki does not sell farmland, crops 
 
 ### How is my identity verified?
 
-With your NIN and a selfie check, followed by a short confirmation call from our team. At least two of your names must match your official record, or you will see an error telling you so. You then receive a verified badge and a confirmation email. The check protects every member, because it makes sure units and payouts go only to the verified person.
+Through Smile ID, with your NIN and a selfie check or with your bank account, followed by a short confirmation call from our team. At least two of your names must match your official record or the name on your bank account, or you will see an error telling you so. You then receive a verified badge and a confirmation email. The check protects every member, because it makes sure units and payouts go only to the verified person.
 
 ### What do I sign?
 

@@ -228,7 +228,7 @@ test('identity: a marketer takes the same Smile ID check (NIN and selfie); a pas
     const [a, m] = await apply('id1-cme@example.com'); assert.equal(m.idCheck, 'none');
     assert.equal((await agent(app).post('/api/marketers/me/kyc/start').send({})).status, 401);
     const st = await a.post('/api/marketers/me/kyc/start').send({}); assert.equal(st.status, 200, JSON.stringify(st.body)); assert.match(st.body.link, /own-1$/);
-    const sent = asked[0]; assert.deepEqual(sent.id_types.map((i) => i.id_type + ':' + i.verification_method), ['NIN_V2:biometric_kyc'], 'NIN with a selfie, the same as members get');
+    const sent = asked[0]; assert.deepEqual(sent.id_types.map((i) => i.id_type + ':' + i.verification_method), ['NIN_V2:biometric_kyc', 'BANK_ACCOUNT:enhanced_kyc'], 'NIN with a selfie or a bank account, the same as members get');
     assert.match(sent.redirect_url, /\/cme\/\?kyc-done$/); assert.equal(sent.user_id, m.id);
     assert.equal((await a.get('/api/marketers/me')).body.marketer.idCheck, 'pending');
     // an unsigned callback is refused; a signed pass verifies the marketer and no member record is touched
@@ -259,10 +259,10 @@ test('identity: a marketer takes the same Smile ID check (NIN and selfie); a pas
       assert.match((await lastEmail('id5-cme@example.com')).subject, /You are now a Tafiki Company Marketing Executive/);
       assert.equal(await db('marketer_kyc_checks').where({ marketer_id: m5.id }).count({ n: '*' }).first().then((x) => Number(x.n)), 1, 'one check, updated');
       assert.ok(s5.body.link); }
-    // a bank-account result never verifies by itself; with checks paused the marketer is told the team does it
+    // a bank-account result with no account name to compare goes to the team
     const [c, m3] = await apply('id3-cme@example.com'); const s3 = await c.post('/api/marketers/me/kyc/start').send({});
     await signed({ PartnerParams: { job_id: s3.body.jobId, user_id: m3.id }, ResultCode: '1012', IDType: 'BANK_ACCOUNT' }); await new Promise((r) => setTimeout(r, 300));
-    { const me = (await c.get('/api/marketers/me')).body.marketer; assert.equal(me.idCheck, 'review'); assert.equal(me.status, 'pending', 'a bank-account check approves nobody'); }
+    { const me = (await c.get('/api/marketers/me')).body.marketer; assert.equal(me.idCheck, 'review'); assert.equal(me.status, 'pending', 'a bank account with no name to compare approves nobody'); }
     // CME_AUTO_APPROVE=off: a pass verifies but the team still approves
     process.env.CME_AUTO_APPROVE = 'off'; const [d4, m4] = await apply('id4-cme@example.com'); const s4 = await d4.post('/api/marketers/me/kyc/start').send({});
     await signed({ PartnerParams: { job_id: s4.body.jobId, user_id: m4.id }, ResultCode: '1012', IDType: 'NIN_V2' }); await new Promise((r) => setTimeout(r, 300));

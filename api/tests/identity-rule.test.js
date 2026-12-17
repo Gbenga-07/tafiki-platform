@@ -20,7 +20,7 @@ const join = async (first, last) => { const email = `rulem${++n}@example.com`; c
 const me = async (c) => (await c.a.get('/api/marketers/me')).body.marketer;
 const kst = async (id) => (await db('users').where({ id }).first()).kyc_status;
 const mails = async (c, re) => (await db('emails').where({ to_email: c.email }).select('subject', 'body_text', 'body_html')).filter((x) => re.test(x.subject));
-const WELCOME = /You are now a Tafiki Company Marketing Executive/, NAMES = /We could not match your name to your ID/, SELFIE = /A selfie check is needed to verify you/, VERIFIED = /account is verified/;
+const WELCOME = /You are now a Tafiki Company Marketing Executive/, NAMES = /We could not match your name to your ID/, SELFIE = /Please verify with your NIN or bank account/, VERIFIED = /account is verified/;
 before(async () => { ({ app, db } = await setup()); kyc = require('../src/lib/kyc');
   Object.assign(process.env, { SMILE_PARTNER_ID: '9663', SMILE_API_KEY: 'k', SMILE_LINK_URL: 'https://links.usesmileid.com/9663/abc', IDENTITY_CHECKS: 'on', SMILE_API: '', CME_ID_CHECK: '', CME_AUTO_APPROVE: '', ID_NAME_MATCH: '', SMILE_LINK_ID_TYPES: 'NIN_V2:biometric_kyc,BANK_ACCOUNT:enhanced_kyc' });
   let k = 0; kyc.setLinkImpl(async (path, body) => { if (path) return { id_types: [{ country: 'NG', id_type: 'BANK_ACCOUNT', verification_method: 'enhanced_kyc' }, { country: 'NG', id_type: 'NIN_V2', verification_method: 'biometric_kyc' }] }; asked.push(body); return { link: 'https://links.usesmileid.com/9663/own-' + (++k) }; });
@@ -33,11 +33,13 @@ test('the names rule: at least two of the names we hold are among the names on t
   for (const [a, b] of yes) assert.equal(kyc.sameName(a, b), true, a + ' / ' + b); for (const [a, b] of no) assert.equal(kyc.sameName(a, b), false, a + ' / ' + b);
 });
 
-test('the Smile ID page offers only a check with a selfie: NIN, never a bank account, whatever the settings list', async () => {
+test('the Smile ID page offers NIN with a selfie or a bank account; a phone number is never offered', async () => {
   const c = await apply('Tolu', 'Ade'); const sent = asked[asked.length - 1];
-  assert.deepEqual(sent.id_types.map((i) => i.id_type + ':' + i.verification_method), ['NIN_V2:biometric_kyc']); assert.equal(sent.user_id, c.id);
-  process.env.SMILE_LINK_ID_TYPES = 'link'; await apply('Tolu', 'Bee'); // "use the portal link's own list": its bank-account option is left out too
-  assert.deepEqual(asked[asked.length - 1].id_types.map((i) => i.id_type), ['NIN_V2']); process.env.SMILE_LINK_ID_TYPES = 'NIN_V2:biometric_kyc,BANK_ACCOUNT:enhanced_kyc';
+  assert.deepEqual(sent.id_types.map((i) => i.id_type + ':' + i.verification_method), ['NIN_V2:biometric_kyc', 'BANK_ACCOUNT:enhanced_kyc']); assert.equal(sent.user_id, c.id);
+  process.env.SMILE_LINK_ID_TYPES = 'link'; await apply('Tolu', 'Bee'); // "use the portal link's own list": both of its options
+  assert.deepEqual(asked[asked.length - 1].id_types.map((i) => i.id_type).sort(), ['BANK_ACCOUNT', 'NIN_V2']);
+  process.env.SMILE_LINK_ID_TYPES = 'NIN_V2:biometric_kyc,PHONE_NUMBER:enhanced_kyc'; await apply('Tolu', 'Cee');
+  assert.deepEqual(asked[asked.length - 1].id_types.map((i) => i.id_type), ['NIN_V2'], 'a phone number is left out'); process.env.SMILE_LINK_ID_TYPES = 'NIN_V2:biometric_kyc,BANK_ACCOUNT:enhanced_kyc';
 });
 
 test('CME: number + selfie approved and two names match, in every shape Smile ID sends: verified, approved, one welcome email', async () => {
@@ -67,17 +69,22 @@ test('CME: number + selfie approved but fewer than two names match: held, told w
   assert.equal((await agent(app).get('/api/marketers/me/id-status')).status, 401);
 });
 
-test('CME: a bank account alone never verifies, even when Smile ID approves it and the names match; the NIN and selfie then does', async () => {
-  const c = await apply('Gbenga', 'Eyiolawi'); assert.equal((await signed(bank(c.id, 'EYIOLAWI GBENGA PETER'))).status, 200); await settle();
-  let m = await me(c); assert.equal(m.idCheck, 'review'); assert.equal(m.status, 'pending'); assert.equal(m.idWhy, 'noselfie');
-  const told = await mails(c, SELFIE); assert.equal(told.length, 1); assert.match(told[0].body_text, /no selfie/); assert.match(told[0].body_text, /NIN and a selfie/);
-  assert.match((await db('marketer_kyc_checks').where({ marketer_id: c.id }).first()).result_text, /bank account check has no selfie/);
+test('CME: a bank account Smile ID approves verifies when two names match the account; a wrong name goes to the team; then NIN and selfie verify', async () => {
+  const g = await apply('Gbenga', 'Eyiolawi'); assert.equal((await signed(bank(g.id, 'EYIOLAWI GBENGA PETER'))).status, 200); await settle();
+  let gm = await me(g); assert.equal(gm.idCheck, 'verified'); assert.equal(gm.status, 'active', 'approved at once, like a NIN pass'); assert.equal((await mails(g, WELCOME)).length, 1);
+  assert.match((await db('marketer_kyc_checks').where({ marketer_id: g.id }).first()).result_text, /Bank account approved by Smile ID and at least two names match/);
+  const c = await apply('Gbenga', 'Eyiolawi'); await signed(bank(c.id, 'ADEBAYO TUNDE')); await settle();
+  let m = await me(c); assert.equal(m.idCheck, 'review'); assert.equal(m.status, 'pending'); assert.equal(m.idWhy, 'name');
+  const told = await mails(c, NAMES); assert.equal(told.length, 1); assert.match(told[0].body_text, /bank account/); assert.ok(!/ADEBAYO/.test(told[0].body_text), 'the name on the account is never emailed');
+  assert.match((await db('marketer_kyc_checks').where({ marketer_id: c.id }).first()).result_text, /name on the account \(ADEBAYO TUNDE\) does not match/);
   const at1 = (await c.a.get('/api/marketers/me/id-status')).body.at; assert.ok(at1); await new Promise((r) => setTimeout(r, 1100));
   const again = await c.a.post('/api/marketers/me/kyc/start').send({}); assert.equal(again.status, 200); await signed(nin(c.id, 'SOMEBODY ELSE')); await settle();
   const mid = (await c.a.get('/api/marketers/me/id-status')).body; assert.equal(mid.idCheck, 'review'); assert.notEqual(mid.at, at1, 'a second result that is also a review still changes the stamp'); assert.equal((await me(c)).idWhy, 'name');
+  assert.equal((await mails(c, NAMES)).length, 1, 'told once about names');
   await c.a.post('/api/marketers/me/kyc/start').send({}); assert.equal((await signed(nin(c.id, 'Eyiolawi Gbenga'))).status, 200); await settle();
   m = await me(c); assert.equal(m.idCheck, 'verified'); assert.equal(m.status, 'active'); assert.equal((await mails(c, WELCOME)).length, 1);
-  const p = await apply('Ada', 'Phone'); await signed({ ...nin(p.id, 'PHONE ADA'), IDType: 'PHONE_NUMBER' }); await settle(); assert.equal((await me(p)).idCheck, 'review'); // a phone number has no selfie either
+  const p = await apply('Ada', 'Phone'); await signed({ ...nin(p.id, 'PHONE ADA'), IDType: 'PHONE_NUMBER', ResultCode: '1012', ResultText: 'ID Number Validated' }); await settle(); assert.equal((await me(p)).idCheck, 'review'); assert.equal((await me(p)).idWhy, 'noselfie'); // a phone number never verifies
+  assert.equal((await mails(p, SELFIE)).length, 1);
 });
 
 test('edges: no name sent back, number not verified, not approved, names switched off', async () => {
@@ -113,8 +120,9 @@ test('members follow the same rule, and an admin can verify a member whose names
   const seen = (await ms.get('/api/admin/kyc?status=review')).body.checks.find((x) => x.user_id === fav.id); assert.match(seen.result_text, /name on the ID \(Amenaghawon Favour Oghogho\) does not match Favour Promise/); // the team sees the name and the reason
   assert.equal((await ms.patch('/api/admin/users/' + fav.id).send({ kycStatus: 'verified' })).status, 200); await settle(); // the admin approves
   assert.equal(await kst(fav.id), 'verified'); assert.equal((await mails(fav, VERIFIED)).length, 1, 'verified by the admin, and emailed');
-  // a bank account alone: held, told a selfie is needed
-  const ben = await join('Ben', 'Okafor'); await signed(bank(ben.id, 'OKAFOR BEN')); await settle(); assert.notEqual(await kst(ben.id), 'verified');
-  assert.equal((await ben.a.get('/api/me/kyc')).body.checks[0].why, 'noselfie'); assert.equal((await mails(ben, SELFIE)).length, 1);
+  // a bank account Smile ID approves, with two names matching: verified; with another name: the team checks it
+  const ben = await join('Ben', 'Okafor'); await signed(bank(ben.id, 'OKAFOR BEN')); await settle(); assert.equal(await kst(ben.id), 'verified'); assert.equal((await mails(ben, VERIFIED)).length, 1);
+  const bo = await join('Bola', 'Ige'); await signed(bank(bo.id, 'SOMEONE ELSE')); await settle(); assert.notEqual(await kst(bo.id), 'verified');
+  assert.equal((await bo.a.get('/api/me/kyc')).body.checks[0].why, 'name'); assert.equal((await mails(bo, NAMES)).length, 1);
   const cy = await join('Chi', 'Obi'); await signed(nin(cy.id, '')); await settle(); assert.equal(await kst(cy.id), 'verified'); // approved with no name sent back
 });

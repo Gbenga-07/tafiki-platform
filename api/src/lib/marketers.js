@@ -211,8 +211,8 @@ const viewMarketer = (m) => m && ({ id: m.id, name: m.name, email: m.closed_emai
   hasPhoto: !!m.photo, idCheck: m.kyc_status || 'none', calledAt: m.called_at || null, autoApprove: autoApproveOn(), termsVersion: m.terms_version || null, agreedAt: m.agreed_at || null, createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
 
 // The latest Smile ID result on a CME's identity check, for the team: what was checked and what Smile ID said.
-// why: the plain reason a result is waiting for the team. 'name' = fewer than two names match the ID; 'noselfie' = a check with no selfie (bank account).
-const idWhy = (c) => (!c || c.status !== 'review' ? '' : /does not match/i.test(c.result_text || '') ? 'name' : /selfie check is needed/i.test(c.result_text || '') ? 'noselfie' : 'other');
+// why: the plain reason a result is waiting for the team. 'name' = fewer than two names match the ID or bank account; 'noselfie' = a phone number check.
+const idWhy = (c) => (!c || c.status !== 'review' ? '' : /does not match/i.test(c.result_text || '') ? 'name' : /(selfie|NIN or bank account) check is needed/i.test(c.result_text || '') ? 'noselfie' : 'other');
 const idInfoOf = (c) => (c ? { status: c.status, idType: c.id_type || null, code: c.result_code || null, text: c.result_text || null, at: c.completed_at || c.created_at, why: idWhy(c) } : null);
 async function idAt(marketerId) { const r = await getDb()('marketer_kyc_checks').where({ marketer_id: marketerId }).whereNotNull('completed_at').max({ at: 'completed_at' }).first(); return r && r.at ? new Date(r.at).toISOString() : null; }
 async function idInfo(marketerId) { const db = getDb(); // the newest check that has a result, else the newest one opened
@@ -392,7 +392,7 @@ async function closeOwn(m, reason) {
   return { ok: true, finalPayout: owed };
 }
 // A pending CME whose identity Smile ID has verified is approved at once, so they can start before the welcome call.
-// CME_AUTO_APPROVE=off keeps approval with the team. A result that needs review, or a bank-account check, never approves.
+// CME_AUTO_APPROVE=off keeps approval with the team. A result that needs review never approves.
 const autoApproveOn = () => !/^(off|0|false|no|manual)$/i.test((process.env.CME_AUTO_APPROVE || '').trim());
 async function autoApprove(id) {
   if (!autoApproveOn()) return false; const db = getDb();
