@@ -8,6 +8,8 @@ function start() {
   // restocks are sent only when an admin approves them (Console > Audit and Reconciliation)
   every(15 * 60 * 1000, ops.auditReminders, 'auditReminders');
   every(5 * 60 * 1000, require('./lib/chat').closeIdle, 'chatIdle');
+  // a member or CME who left the Smile ID check unfinished for 24 hours is reminded once
+  every(60 * 60 * 1000, require('./lib/kycnudge').run, 'kycNudge');
   const daily = require('./routes/adminData').dailyBackup; every(60 * 60 * 1000, daily, 'dailyBackup'); setTimeout(() => daily().catch((e) => console.error('job dailyBackup', e.message)), 30 * 1000);
 }
 module.exports = { start };
