@@ -315,7 +315,7 @@
    {
     "id": "6.9",
     "q": "What is the annual food package?",
-    "a": "A package of food given once a year to members who hold units. Its size depends on the number of units you hold. It is separate from the profit share and is not paid in cash."
+    "a": "A package of FOODCORE staples worth 2% of your unit capital, given to every member who holds units at the end of the one-year term. On one ₦1 million unit that is ₦20,000 of food; on 10 units, ₦200,000; on 50 units, ₦1 million. It is given in goods, not cash, cannot be exchanged for cash, and comes on top of your profit share and the return of your capital."
    },
    {
     "id": "6.10",
