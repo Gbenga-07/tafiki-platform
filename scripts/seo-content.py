@@ -18,9 +18,9 @@ SOURCES = {
 
 PKG_TABLE = ('table', ['Package', 'Units', 'You put in', 'Projected each quarter', 'Projected a year', 'Back after 1 year'], [
   ['Starter', '1', '₦1,000,000', '₦83,333', '₦333,333', '₦1,333,333'],
-  ['Partner', '5', '₦5,000,000', '₦416,667', '₦1,666,667', '₦6,666,667'],
-  ['Anchor', '10', '₦10,000,000', '₦833,333', '₦3,333,333', '₦13,333,333'],
-  ['Cornerstone', '25', '₦25,000,000', '₦2,083,333', '₦8,333,333', '₦33,333,333'],
+  ['Builder', '5', '₦5,000,000', '₦416,667', '₦1,666,667', '₦6,666,667'],
+  ['Partner', '10', '₦10,000,000', '₦833,333', '₦3,333,333', '₦13,333,333'],
+  ['Anchor', '25', '₦25,000,000', '₦2,083,333', '₦8,333,333', '₦33,333,333'],
   ['Mart Owner', '50', '₦50,000,000', '₦4,166,667', '₦16,666,667', '₦66,666,667'],
 ])
 PKG_NOTE = ('note', 'Figures assume the 8.33% quarterly projection is met in every quarter. Returns are projections, not guaranteed, and are capped below 35% a year. "Back after 1 year" adds your capital, returned under the unit terms, to four payouts. The yearly ₦50,000 membership fee is not included and is never counted as capital.')
@@ -90,7 +90,7 @@ FAQ_GROUPS = [
   ('Is Tafiki a farm or farmland investment?',
    'No. Tafiki does not sell farmland, crops or livestock. Your money buys processed food staples that are already on a supermarket shelf, sourced from partner processors who buy from Nigerian farmers. It is a farm-to-shelf food retail investment rather than a farming project.'),
   ('Who is behind Tafiki and FOODCORE?',
-   'Tafiki builds and runs the platform and the logistics. FOODCORE is a product of FOODCORE Cooperative Limited, registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment, which issues the units. FOODCORE Marts Limited is registered with the Corporate Affairs Commission. Products on the shelves include FOODCORE, Food Hybrid and Green Oasis staples processed in HACCP-certified facilities.'),
+   'Tafiki builds and runs the platform and the logistics. FOODCORE is a product of FOODCORE Cooperative Limited, registered with and licensed by the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment, which issues the units. FOODCORE Marts Limited is registered with the Corporate Affairs Commission. Products on the shelves include FOODCORE, Food Hybrid and Green Oasis staples processed in HACCP-certified facilities.'),
   ('Where are the FOODCORE Marts?',
    'FOODCORE Marts are in Ibadan and Lagos, at busy market junctions, bus terminals and neighbourhood centres. The marts open for investment are listed on tafiki.com.'),
  ]),

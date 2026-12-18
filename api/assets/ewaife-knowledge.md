@@ -36,7 +36,7 @@ Confirm your identity and bank account. Your member number and certificate appea
 3
 Take part in offers
 Buy units, partner as a mart and access every member offer. Your first stake includes the ₦50,000 yearly membership fee.
-Every account holder is a member of the cooperative. FOODCORE is a product of FOODCORE Cooperative Limited, registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment.
+Every account holder is a member of the cooperative. FOODCORE is a product of FOODCORE Cooperative Limited, registered with and licensed by the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment.
 HOW INVESTING WORKS
 Four steps to your first payout.
 Buy online, sign on screen, and get paid every 90 days.
@@ -525,7 +525,7 @@ Spoilage, theft or price falls cut collateral. Leadway goods-in-transit insuranc
 Market and naira risk
 Food inflation, power costs and exchange rates affect mart margins.
 Regulation
-FOODCORE Mart Units are issued by FOODCORE Cooperative Limited, registered with the Lagos State MCCTI. Seek independent financial advice.
+FOODCORE Mart Units are issued by FOODCORE Cooperative Limited, registered with and licensed by the Lagos State MCCTI. Seek independent financial advice.
 Members only. The Tafiki portal, offers and partnerships are open only to members of FOODCORE Cooperative Limited. Creating an account makes you a member and binds you to its bye-laws. Create an account
 ## Open marts (sample of the public list)
 OPEN MARTS
@@ -640,7 +640,7 @@ info@tafiki.com
 +234 814 774 5595
 +234 815 777 1019
 foodhybrid.com · tafiki.com
-FOODCORE is a product of FOODCORE Cooperative Limited, registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment (MCCTI). FOODCORE Mart Units are issued by the cooperative and administered on Tafiki. Tafiki Technology LLC is a US company incorporated in the State of Wyoming, United States. FOODCORE Marts Limited is registered with the Corporate Affairs Commission (CAC). Returns are targets, not guaranteed, and payouts depend on mart performance. Capital is secured on mart stock and takings, with recourse limited to that mart. Seek independent financial advice before investing.
+FOODCORE is a product of FOODCORE Cooperative Limited, registered with and licensed by the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment (MCCTI). FOODCORE Mart Units are issued by the cooperative and administered on Tafiki. Tafiki Technology LLC is a US company incorporated in the State of Wyoming, United States. FOODCORE Marts Limited is registered with the Corporate Affairs Commission (CAC). Returns are targets, not guaranteed, and payouts depend on mart performance. Capital is secured on mart stock and takings, with recourse limited to that mart. Seek independent financial advice before investing.
 ## Terms and Conditions (full text)
 FOODCORE Mart Units on Tafiki
 Terms and Conditions · Version 2.3 · November 2026
@@ -694,7 +694,7 @@ General Terms
 Definitions and Interpretation
 In these Terms, unless the context requires otherwise:
 "Tafiki", "we", "us", "our" means Tafiki Technology LLC, the operator of the Tafiki platform, a company incorporated in the State of Wyoming, United States, together with its successors and permitted assigns.
-"Cooperative" means FOODCORE Cooperative Limited, a cooperative society registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment (MCCTI).
+"Cooperative" means FOODCORE Cooperative Limited, a cooperative society registered with and licensed by the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment (MCCTI).
 "FOODCORE Marts" means FOODCORE Marts Limited, a company registered with the Corporate Affairs Commission (CAC), which jointly owns the consignment stock with the Cooperative until it is sold.
 "FOODCORE" means the FOODCORE brand, a product of the Cooperative, and "FOODCORE Mart" means a FOODCORE Partner Co-Branded Mart that receives stock under these Terms.
 "Platform" means the Tafiki website, web application, dashboards, portals and any related service through which these Terms are accepted.
@@ -711,7 +711,7 @@ In these Terms, unless the context requires otherwise:
 Headings are for convenience only. Words in the singular include the plural and the reverse. "Including" means "including without limitation". A reference to a law includes that law as amended, re-enacted or replaced, and any regulation made under it.
 2
 About Us and the Parties
-The Platform is operated by Tafiki Technology LLC, a US company incorporated in the State of Wyoming. FOODCORE is a product of FOODCORE Cooperative Limited, registered with the Lagos State MCCTI. FOODCORE Mart Units are issued by the Cooperative. FOODCORE Marts are operated by the Cooperative. Tafiki Technology LLC is a US company incorporated in the State of Wyoming, United States. FOODCORE Marts Limited is registered with the Corporate Affairs Commission (CAC).
+The Platform is operated by Tafiki Technology LLC, a US company incorporated in the State of Wyoming. FOODCORE is a product of FOODCORE Cooperative Limited, registered with and licensed by the Lagos State MCCTI. FOODCORE Mart Units are issued by the Cooperative. FOODCORE Marts are operated by the Cooperative. Tafiki Technology LLC is a US company incorporated in the State of Wyoming, United States. FOODCORE Marts Limited is registered with the Corporate Affairs Commission (CAC).
 Tafiki provides the technology, logistics, distribution, record-keeping and administration that connect Unit Holders, the Cooperative and FOODCORE Marts. Where these Terms give a right or obligation to the Cooperative, Tafiki administers it on its behalf on the Platform.
 3
 Acceptance and Eligibility
@@ -901,6 +901,10 @@ Third parties: the Cooperative and the Trustee may rely on and enforce provision
 38
 Contact
 Tafiki Technology LLC · support@tafiki.com · Data Protection Officer: privacy@tafiki.com
-FOODCORE Cooperative Limited · registered with the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment (MCCTI)
+FOODCORE Cooperative Limited · registered with and licensed by the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment (MCCTI)
 FOODCORE Marts Limited · registered with the Corporate Affairs Commission (CAC)
 By ticking "I agree with the Terms and Conditions" you confirm that you have read and understood these Terms, that you agree to become a member of FOODCORE Cooperative Limited, and that you agree to be bound by these Terms.
+
+YEAR-END FOOD PACKAGE
+On top of the projected profit share, every member receives a food package of FOODCORE staples worth 2% of their unit capital at the end of the one-year term (for example ₦20,000 for one ₦1,000,000 unit). It is given in goods, not cash, and is separate from the profit share and the capital.
+Packages: Starter 1 unit, Builder 5 units, Partner 10 units, Anchor 25 units, Mart Owner 50 units.
