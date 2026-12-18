@@ -308,7 +308,7 @@ Elubo (yam flour)
 5 kg bag of FOODCORE elubo.
 FOODCORE
 Also on FOODCORE shelves: Food Hybrid Ijebu garri, ground egusi and honey beans, and FOODCORE palm oil.
-COMING SOON
+FROM US TO YOU
 , coming to a location near you.
 Ibadan and Lagos
 Bodija
