@@ -308,8 +308,8 @@ Elubo (yam flour)
 5 kg bag of FOODCORE elubo.
 FOODCORE
 Also on FOODCORE shelves: Food Hybrid Ijebu garri, ground egusi and honey beans, and FOODCORE palm oil.
-ACTIVE LOCATIONS
- near you.
+COMING SOON
+, coming to a location near you.
 Ibadan and Lagos
 Bodija
 Ibadan · FOODCORE Mart
@@ -352,7 +352,7 @@ Lagos · FOODCORE Mart
 Ajah
 Lagos · FOODCORE Mart
 ‹
-20 active locations
+20 locations coming soon
 ›
 FRANCHISE SHOPS
 Host a  shop in your space.
