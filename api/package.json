@@ -16,7 +16,8 @@
     "backup": "node scripts/backup.js",
     "launch-reset": "node scripts/launch-reset.js",
     "cme-welcome": "node scripts/cme-welcome.js",
-    "kyc-recheck": "node scripts/kyc-recheck.js"
+    "kyc-recheck": "node scripts/kyc-recheck.js",
+    "send-brochures": "node scripts/send-brochures.js"
   },
   "license": "UNLICENSED",
   "dependencies": {

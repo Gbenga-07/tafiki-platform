@@ -106,12 +106,15 @@ function textVersion(m) {
   out.push(`Questions? Reply to this email${m.ref && !/^[0-9a-f-]{30,}$/.test(m.ref) ? ' quoting ' + m.ref : ''}, or write to support@tafiki.com.`, 'Kind regards,', m.team || TEAM_BY_CAT[m.category] || 'Tafiki Operations', 'tafiki.com');
   return out.filter((x) => x && String(x).trim()).join('\n\n');
 }
+// Documents sent as they are (assets/docs): m.docs = ['offer'] or ['cme', 'offer']
+const DOCS = { offer: 'FOODCORE-Mart-Unit-Offer.pdf', cme: 'FOODCORE-CME-Remuneration-Package.pdf' };
 // PDF attachments. spec: [{ kind: 'receipt', data, to, issuer } | { kind: 'certificate', data }]
 const slug = (x) => String(x || '').replace(/[^A-Za-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
 async function buildAttachments(spec) {
   const pdf = require('./pdf'); const out = [];
   for (const a of spec || []) {
     try {
+      if (a.kind === 'doc' && DOCS[a.name]) out.push({ filename: DOCS[a.name], content: require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'assets', 'docs', DOCS[a.name])), contentType: 'application/pdf' });
       if (a.kind === 'receipt') out.push({ filename: `Tafiki-${slug(a.data.title.replace(/\b\w/g, (c) => c.toUpperCase()))}-${a.data.number}.pdf`, content: await pdf.receiptPdf(a.data, a.to, a.issuer), contentType: 'application/pdf' });
       if (a.kind === 'transcript') out.push({ filename: `Tafiki-Chat-Transcript-${slug(a.data.code)}.pdf`, content: await pdf.transcriptPdf(a.data), contentType: 'application/pdf' });
       if (a.kind === 'certificate') { const d = { ...a.data }; const items = d.pack || []; d.packLine = items.length ? (n) => items.map((i) => `${(i.bags * n).toLocaleString()} bags of ${i.size} ${i.name}`).join(' + ') : null; out.push({ filename: `Certificate-of-Stake-${d.certNo}.pdf`, content: await pdf.certificatePdf(d), contentType: 'application/pdf' }); }
@@ -119,7 +122,7 @@ async function buildAttachments(spec) {
   }
   return out;
 }
-const attachNames = (spec) => (spec || []).map((a) => (a.kind === 'transcript' ? `Tafiki-Chat-Transcript-${slug(a.data.code)}.pdf` : a.kind === 'receipt' ? `Tafiki-${slug(a.data.title.replace(/\b\w/g, (c) => c.toUpperCase()))}-${a.data.number}.pdf` : `Certificate-of-Stake-${a.data.certNo}.pdf`));
+const attachNames = (spec) => (spec || []).map((a) => (a.kind === 'doc' ? DOCS[a.name] : a.kind === 'transcript' ? `Tafiki-Chat-Transcript-${slug(a.data.code)}.pdf` : a.kind === 'receipt' ? `Tafiki-${slug(a.data.title.replace(/\b\w/g, (c) => c.toUpperCase()))}-${a.data.number}.pdf` : `Certificate-of-Stake-${a.data.certNo}.pdf`));
 async function nextReceiptNo(db) { const y = new Date().getFullYear(); const n = await require('./counters').next('receipt:' + y, 1); return `TFK-${y}-${String(n).padStart(6, '0')}`; }
 // receipt: { title, rows: [[label, value]], total: [label, value], note, amount, direction: 'in' (paid to Tafiki) | 'out' (paid by Tafiki) }
 // m: { to, name, category, subject, ref, title, lead, hero:{label,value,sub,tone}, paragraphs:[], blocks:[{type:'kv'|'items'|'steps'|'list'|'code'|'note'|'button',...}],
@@ -140,6 +143,7 @@ async function sendEmail(m) {
   for (const c of [].concat(m.certificate || [], m.certificates || [])) spec.push({ kind: 'certificate', data: c });
   if (m.transcript) spec.push({ kind: 'transcript', data: m.transcript });
   if (spec.length) m.blocks = [...(m.blocks || []), { type: 'note', tone: 'info', title: 'Attached', text: attachNames(spec).join(', ') + ' (PDF). Keep it for your records.' }];
+  for (const d of m.docs || []) if (DOCS[d]) spec.push({ kind: 'doc', name: d }); // these emails describe their own attachments
   const text = textVersion(m);
   const html = layout(m);
   if (process.env.EMAIL_CATALOG) { // builds the console's template library from real sends during the test run (npm run email-templates)

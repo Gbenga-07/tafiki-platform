@@ -409,6 +409,22 @@ async function welcome(m, lead, callNext) {
     : ['Share your link with people who want to co-own a FOODCORE Mart.', 'Everyone who joins through it is tied to you, and every unit they buy earns you commission.', callNext ? 'A member of our team will still call to welcome you and walk you through FOODCORE Mart Units.' : 'Track your sales, bonuses and payouts in your portal.'];
   await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: codeLabel(m.code), subject: WELCOME_SUBJECT, title: 'Welcome to the Tafiki marketing team',
     lead: lead || 'Your account is open. Your personal link is ready to share.', blocks, next, cta: { label: 'Open my portal', url: portalUrl() } });
+  try { await packEmail(m); } catch (e) { console.error('cme pack email', e.message); }
+}
+// The CME's working documents, as their own email: the remuneration package and the Mart Unit offer they share with
+// members. Sent once, right after the welcome, and by npm run send-brochures to CMEs approved earlier.
+const PACK_SUBJECT = 'Your CME Remuneration Package and the FOODCORE Mart Unit Offer';
+const hadPack = async (m) => !!(await getDb()('emails').where({ to_email: m.email, subject: PACK_SUBJECT }).whereNot({ status: 'failed' }).first('id'));
+async function packEmail(m) {
+  if (await hadPack(m)) return false; const R = await rules();
+  await sendEmail({ to: m.email, name: first(m), category: 'account', team: TEAM, ref: codeLabel(m.code), subject: PACK_SUBJECT, title: 'Your two working documents', docs: ['cme', 'offer'],
+    lead: 'Attached are the two documents you need as a Tafiki Company Marketing Executive: one shows **what you earn**, the other is **what you share** with the people you bring in.',
+    blocks: [{ type: 'kv', title: 'Attached (PDF)', rows: [['CME Remuneration Package', `Your commission (${R.commissionPct}% on a first stake, ${R.repeatPct}% on every later stake), unit bonuses and second-level commission, with worked examples`], ['FOODCORE Mart Unit Offer', 'The member brochure: packages from 1 to 50 units, projected profit sharing every 90 days, the 2% food package and capital back']] },
+      { type: 'link', title: 'Your CME link', label: linkFor(m.code), url: linkFor(m.code), sub: `Code ${codeLabel(m.code)}` },
+      { type: 'note', tone: 'info', text: 'The CME Remuneration Package is for you only. Please share only the **Mart Unit Offer** with members. The full rules are in the CME Terms and Conditions.' }],
+    next: ['Read the CME Remuneration Package so you know exactly what each sale earns you.', 'Send the Mart Unit Offer to people who want to co-own a FOODCORE Mart, together with your CME link.', 'Members who join through your link are tied to you.'],
+    cta: { label: 'Open my portal', url: portalUrl() } });
+  return true;
 }
 // "What next?": for CMEs approved before this content was in the welcome email. Only before the members-open date.
 const WHATNEXT_SUBJECT = 'What next?';
@@ -489,4 +505,4 @@ async function forMember(userId) {
   return m && m.status === 'active' ? { name: m.name, phone: m.phone, email: m.email, code: m.code, verified: m.kyc_status === 'verified', called: !!m.called_at } : null;
 }
 
-module.exports = { linkFor, portalUrl, recruitLinkFor, overrideFor, idAt, idInfo, idInfoOf, rules, newCode, slugFor, codeLabel, autoApprove, welcome, hadWelcome, WELCOME_SUBJECT, whatNext, hadWhatNext, WHATNEXT_SUBJECT, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
+module.exports = { linkFor, portalUrl, recruitLinkFor, overrideFor, idAt, idInfo, idInfoOf, rules, newCode, slugFor, codeLabel, autoApprove, welcome, hadWelcome, WELCOME_SUBJECT, whatNext, hadWhatNext, WHATNEXT_SUBJECT, packEmail, hadPack, PACK_SUBJECT, autoApproveOn, closeOwn, findActive, attach, onPaid, awardBonuses, unitsSold, summary, chooseBonus, requestPayout, decide, decidePayout, fulfilBonus, voidCommission, forMember, viewMarketer, linkFor, portalUrl, cleanCode, isCode, shortName };
