@@ -39,8 +39,9 @@ links() {
 }
 checks() {
   local a b
-  a="$(curl -s -o /dev/null -m 20 -w '%{http_code}' "https://$HOST/" || true)"
-  b="$(curl -s -m 20 "https://$HOST/api/health" | head -c 60 || true)"
+  # asked on this server itself, so the answer does not wait for the new address to reach its lookup
+  a="$(curl -s -o /dev/null -m 20 --resolve "$HOST:443:127.0.0.1" -w '%{http_code}' "https://$HOST/" || true)"
+  b="$(curl -s -m 20 --resolve "$HOST:443:127.0.0.1" "https://$HOST/api/health" | head -c 60 || true)"
   echo "  Website: HTTP $a"; echo "  Backend: ${b:-no answer}"
   case "$b" in *'"ok":true'*) [ "$a" = 200 ] && echo "  TEST SITE: working" || echo "  TEST SITE: backend works, website did not answer 200";; *) echo "  TEST SITE: not answering yet. Send me a screenshot.";; esac
 }
@@ -74,6 +75,8 @@ setup() {
   step "1/8 Checking the web address $HOST"
   if [[ $SKIP != *,dns,* ]]; then
     local ip; ip="$({ getent ahostsv4 "$HOST" || true; } | awk 'NR==1{print $1}')"
+    # a new record can take up to half an hour to reach this server's own lookup: ask public DNS directly as well
+    [ -n "$ip" ] || ip="$({ curl -s -m 15 -H 'accept: application/dns-json' "https://cloudflare-dns.com/dns-query?name=$HOST&type=A" || true; } | grep -o '"data":"[0-9.]*"' | head -1 | cut -d'"' -f4)"
     if [ -z "$ip" ]; then
       echo "  $HOST does not exist yet. At your domain registrar, add this DNS record, then run this command again:"
       echo "     Type A · Name: ${HOST%%.*} · Value: $({ getent ahostsv4 tafiki.com || true; } | awk 'NR==1{print $1}') (the same IP address as tafiki.com)"
