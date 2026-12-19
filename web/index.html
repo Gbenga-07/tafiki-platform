@@ -101,7 +101,27 @@
 .ye-yr div:before{content:"";display:block;width:14px;height:14px;margin:0 auto 9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#CFE3B8 45%,#7FA85C 100%);box-shadow:0 1px 2px rgba(0,0,0,.5);box-sizing:border-box}
 .ye-yr div.f:before{background:radial-gradient(circle at 35% 30%,#FFD2A6 0%,#F08A3C 50%,#D9661A 100%);box-shadow:0 0 0 5px rgba(240,138,60,.25),0 1px 2px rgba(0,0,0,.5)}.ye-yr div.f b{color:#F6B176}
 .ye-note{margin-top:18px;font-size:12px;line-height:1.5;color:#9DB884}
-@media (max-width:820px){.ye{grid-template-columns:minmax(0,1fr);border-radius:30px;padding:12px;gap:6px}.ye-art{min-height:0;height:270px;border-radius:22px}.ye-art img{width:34%;bottom:13%}.ye-art img:nth-of-type(2){bottom:17%}.ye-art img:nth-of-type(3){bottom:16%}.ye-art:after{bottom:9%}.ye-stamp{width:86px;height:86px;top:7%;left:auto;right:6%}.ye-stamp b{font-size:32px}.ye-stamp span{font-size:8.5px}.ye-body{padding:18px 8px 10px}.ye-tabs{border-radius:20px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.ye-tabs button{grid-column:span 2;padding:9px 4px;font-size:13px;border-radius:15px}.ye-tabs button:nth-child(4),.ye-tabs button:nth-child(5){grid-column:span 3}.ye-out{padding:18px}.ye-of{text-align:left}.ye-yr div{font-size:10.5px}}
+.ye-sec{display:contents}.ye-st{display:none}
+@media (max-width:820px){
+.ye{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px;border-radius:32px;background:linear-gradient(165deg,#3B7419 0%,#235010 30%,#132D04 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(165,199,131,.25),0 3px 0 #1D4107,0 6px 0 #132D04,0 9px 0 #0B1C02,0 30px 40px -18px rgba(11,28,2,.75)}
+.ye-art{min-height:0;height:262px;border-radius:22px;box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -3px 8px rgba(150,90,30,.18),0 3px 0 #D9B48A,0 5px 0 #0B1C02,0 16px 22px -12px rgba(0,0,0,.7)}
+.ye-art img{width:34%;bottom:13%}.ye-art img:nth-of-type(2){bottom:17%}.ye-art img:nth-of-type(3){bottom:16%}.ye-art:after{bottom:9%}
+.ye-stamp{width:86px;height:86px;top:7%;left:auto;right:6%}.ye-stamp b{font-size:32px}.ye-stamp span{font-size:8.5px}
+.ye-body{padding:0;gap:12px}
+.ye-sec{display:block;position:relative;overflow:hidden;padding:18px 16px;border-radius:22px;background:linear-gradient(165deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.07) 45%,rgba(255,255,255,.03) 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.3),inset 0 0 0 1px rgba(207,227,184,.14),0 3px 0 #0E2206,0 5px 0 #0B1C02,0 16px 22px -14px rgba(0,0,0,.75)}
+.ye-sec:before{content:"";position:absolute;left:-20%;right:-20%;top:-70%;height:100%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 75%);pointer-events:none}
+.ye-sec>*{position:relative}
+.ye-st{display:block;margin-bottom:12px;font:600 12.5px var(--body,inherit);letter-spacing:.02em;color:#CFE3B8}
+.ye-body h2{font-size:25px;margin-top:6px}.ye-lead{font-size:14.5px;margin-top:10px}
+.ye-tabs{margin-top:0;border-radius:18px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.ye-tabs button{grid-column:span 2;padding:10px 4px;font-size:13px;border-radius:14px}.ye-tabs button:nth-child(4),.ye-tabs button:nth-child(5){grid-column:span 3}
+.ye-tabs button[aria-pressed=true]{box-shadow:inset 0 1px 0 #fff,0 2px 0 #A5C783,0 6px 10px -4px rgba(0,0,0,.6)}
+.ye-out{margin-top:12px;padding:18px 16px;border-radius:18px;display:block;backdrop-filter:none;background:linear-gradient(165deg,#6FAE3C 0%,#3B7419 45%,#235010 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.3),0 3px 0 #1D4107,0 5px 0 #0B1C02,0 14px 18px -10px rgba(0,0,0,.7)}
+.ye-amt{font-size:40px}.ye-out small{color:#E8F2DC}
+.ye-of{text-align:left;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22);color:#FFD9B5}
+.ye-yr{margin-top:4px}.ye-yr div{font-size:10.5px}
+.ye-note{margin:2px 6px 6px;text-align:center;font-size:11.5px}
+}
 @media (prefers-reduced-motion:reduce){.ye-art img{transition:none}.ye-amt.pop{animation:none}}
 
 /* launch countdown under the sold-out picture */
@@ -3458,11 +3478,11 @@ const FOOD_PCT=0.02;
 function yearEnd(){const d=2,amt=n=>N(n*S.st.slotPrice*FOOD_PCT);return `<div class="ye">
  <div class="ye-art" aria-hidden="true"><div class="ye-stamp"><b>${Math.round(FOOD_PCT*100)}%</b><span>of your stake<br>in food</span></div>
   <img src="img/pack-garri-cut.webp" alt="" loading="lazy"><img src="img/pack-rice-cut.webp" alt="" loading="lazy"><img src="img/pack-beans-cut.webp" alt="" loading="lazy"><img src="img/pack-yam-cut.webp" alt="" loading="lazy"></div>
- <div class="ye-body"><span class="eyebrow">End of the year</span><h2>Your year ends with food on the table.</h2>
- <p class="ye-lead">On top of your profit share, every member receives a food package of FOODCORE staples at the end of the one-year term.</p>
- <div class="ye-tabs" role="group" aria-label="Choose a package">${PACKS.map(([t,n],i)=>`<button type="button" data-ye="${n}" data-yen="${esc(t)}" aria-pressed="${i===d}">${t}</button>`).join('')}</div>
- <div class="ye-out" aria-live="polite"><div><div class="ye-amt" id="ye-amt">${amt(PACKS[d][1])}</div><small><b id="ye-name">${PACKS[d][0]}</b> · <span id="ye-units">${PACKS[d][1]} units</span> at ${M(S.st.slotPrice)} each</small></div><div class="ye-of">of FOODCORE staples<br>at the end of the year</div></div>
- <div class="ye-yr" role="img" aria-label="Four payouts at days 90, 180, 270 and 360, then the food package, then your capital back"><div><b>Day 90</b>Payout 1</div><div><b>Day 180</b>Payout 2</div><div><b>Day 270</b>Payout 3</div><div><b>Day 360</b>Payout 4</div><div class="f"><b>Year end</b>Food package</div><div class="c"><b>Then</b>Capital back</div></div>
+ <div class="ye-body"><div class="ye-sec"><span class="eyebrow">End of the year</span><h2>Your year ends with food on the table.</h2>
+ <p class="ye-lead">On top of your profit share, every member receives a food package of FOODCORE staples at the end of the one-year term.</p></div>
+ <div class="ye-sec"><div class="ye-st">Choose your package</div><div class="ye-tabs" role="group" aria-label="Choose a package">${PACKS.map(([t,n],i)=>`<button type="button" data-ye="${n}" data-yen="${esc(t)}" aria-pressed="${i===d}">${t}</button>`).join('')}</div>
+ <div class="ye-out" aria-live="polite"><div><div class="ye-amt" id="ye-amt">${amt(PACKS[d][1])}</div><small><b id="ye-name">${PACKS[d][0]}</b> · <span id="ye-units">${PACKS[d][1]} units</span> at ${M(S.st.slotPrice)} each</small></div><div class="ye-of">of FOODCORE staples<br>at the end of the year</div></div></div>
+ <div class="ye-sec"><div class="ye-st">Your year at a glance</div><div class="ye-yr" role="img" aria-label="Four payouts at days 90, 180, 270 and 360, then the food package, then your capital back"><div><b>Day 90</b>Payout 1</div><div><b>Day 180</b>Payout 2</div><div><b>Day 270</b>Payout 3</div><div><b>Day 360</b>Payout 4</div><div class="f"><b>Year end</b>Food package</div><div class="c"><b>Then</b>Capital back</div></div></div>
  <p class="ye-note">The food package is given in goods, not cash, and is separate from your profit share and your capital. Terms and conditions apply.</p></div></div>`;}
 if(!window.__yeTabs){window.__yeTabs=1;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ye]');if(!b)return;const w=b.closest('.ye'),n=+b.dataset.ye;
  w.querySelectorAll('[data-ye]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));const a=w.querySelector('#ye-amt');a.textContent=N(n*S.st.slotPrice*FOOD_PCT);a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop');
