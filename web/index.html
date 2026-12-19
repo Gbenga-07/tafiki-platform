@@ -58,32 +58,39 @@
 .so-card b{display:block;font:600 18px/1.3 "Poppins",sans-serif;color:var(--x9,#132D04)}
 .so-card span{display:block;font-size:14px;line-height:1.5;color:#6b7a62;max-width:30em}
 .so-card .btn{margin-top:10px}
-/* year-end food package (home page) */
-.ye{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(26px,4.4vw,56px);border-radius:28px;color:#F4F8EF;background:linear-gradient(155deg,#24500F 0%,#1D4107 42%,#132D04 100%);box-shadow:inset 0 1px 0 rgba(207,227,184,.22),inset 0 0 0 1px rgba(165,199,131,.18)}
-.ye:before{content:"";position:absolute;right:-120px;top:-140px;width:420px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(236,124,39,.16),rgba(236,124,39,0));pointer-events:none}
-.ye>*{position:relative}
-.ye .eyebrow{color:#F3A662}.ye h2{color:#fff;font-size:clamp(26px,3.4vw,40px);font-weight:800;line-height:1.12;margin-top:8px;letter-spacing:-.01em}
-.ye-lead{margin-top:12px;color:#CFE3B8;font-size:16px;line-height:1.6;max-width:500px}
-.ye-big{display:inline-flex;align-items:center;gap:14px;margin-top:22px;padding:10px 18px 10px 14px;border-radius:18px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(165,199,131,.22)}
-.ye-big b{font:800 clamp(40px,5.4vw,56px)/1 var(--display);color:#F08A3C;letter-spacing:-.03em}
-.ye-big span{font-size:14px;line-height:1.4;color:#E8F2DC;max-width:180px}
-.ye-yr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:28px;position:relative}
-.ye-yr:before{content:"";position:absolute;left:8.33%;right:8.33%;top:6px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(165,199,131,.35) 0%,rgba(165,199,131,.35) 60%,#F08A3C 80%,#A5C783 100%)}
-.ye-yr div{position:relative;text-align:center;font-size:11.5px;line-height:1.35;color:#B9D09F}
-.ye-yr div b{display:block;font-weight:600;color:#E8F2DC}
-.ye-yr div:before{content:"";display:block;width:14px;height:14px;margin:0 auto 10px;border-radius:50%;background:#1D4107;border:2px solid #A5C783;box-sizing:border-box}
-.ye-yr div.f:before{background:#F08A3C;border-color:#F08A3C;box-shadow:0 0 0 5px rgba(240,138,60,.22)}.ye-yr div.c:before{background:#A5C783}
-.ye-yr div.f b{color:#fff}
-.ye-card{border-radius:22px;padding:6px clamp(16px,2.2vw,24px) 14px;background:rgba(255,255,255,.055);box-shadow:inset 0 0 0 1px rgba(165,199,131,.2);backdrop-filter:blur(4px)}
-.ye-card h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0 12px;font-size:13px;font-weight:600;letter-spacing:.02em;color:#CFE3B8;border-bottom:1px solid rgba(165,199,131,.22)}
-.ye-card h3 small{font-size:12.5px;font-weight:500;color:#9DB884}
-.ye-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(165,199,131,.13)}.ye-row:last-of-type{border-bottom:0}
-.ye-row span{display:flex;align-items:center;gap:10px;font-size:15.5px;color:#fff;font-weight:600}
-.ye-row span small{font-weight:500;color:#CFE3B8;font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(165,199,131,.14);white-space:nowrap}
-.ye-row b{font:700 17px var(--display);color:#CFE3B8;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ye-row:last-of-type b{color:#F3A662}
-.ye-note{margin-top:6px;padding-top:12px;border-top:1px solid rgba(165,199,131,.22);font-size:12px;line-height:1.5;color:#9DB884}
-@media (max-width:820px){.ye{grid-template-columns:minmax(0,1fr);border-radius:24px;gap:24px;padding:26px 20px 20px}.ye-lead{font-size:15px}.ye-yr{margin-top:24px}.ye-yr div{font-size:10.5px}}
+/* year-end food package (home page): the hamper */
+.ye{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:stretch;border-radius:32px;overflow:hidden;background:#fff;box-shadow:0 1px 0 rgba(29,65,7,.04),0 24px 60px -30px rgba(29,65,7,.35),inset 0 0 0 1px var(--line)}
+.ye-art{position:relative;min-height:440px;background:radial-gradient(90% 80% at 50% 62%,#FFF3E4 0%,#FBE7CF 55%,#F6D9B8 100%);overflow:hidden}
+.ye-art:after{content:"";position:absolute;left:8%;right:8%;bottom:16%;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(120,70,20,.28),rgba(120,70,20,0))}
+.ye-art img{position:absolute;bottom:20%;width:37%;height:auto;filter:drop-shadow(0 14px 14px rgba(110,60,15,.28));transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.ye-art img:nth-of-type(1){left:5%;transform:rotate(-11deg);z-index:1}
+.ye-art img:nth-of-type(2){left:22%;bottom:25%;transform:rotate(-4deg);z-index:2}
+.ye-art img:nth-of-type(3){left:39%;bottom:24%;transform:rotate(5deg);z-index:3}
+.ye-art img:nth-of-type(4){left:57%;transform:rotate(12deg);z-index:4}
+.ye:hover .ye-art img:nth-of-type(1){transform:rotate(-14deg) translate(-6px,-4px)}.ye:hover .ye-art img:nth-of-type(4){transform:rotate(15deg) translate(6px,-4px)}
+.ye:hover .ye-art img:nth-of-type(2){transform:rotate(-5deg) translateY(-8px)}.ye:hover .ye-art img:nth-of-type(3){transform:rotate(6deg) translateY(-8px)}
+.ye-stamp{position:absolute;z-index:6;top:7%;left:6%;width:118px;height:118px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#EC7C27;color:#fff;transform:rotate(-9deg);box-shadow:0 0 0 5px #fff,0 0 0 7px #EC7C27,0 14px 26px -10px rgba(170,80,10,.6)}
+.ye-stamp b{font:800 44px/1 var(--display);letter-spacing:-.03em}.ye-stamp span{margin-top:3px;font-size:10.5px;font-weight:600;line-height:1.2;letter-spacing:.04em;text-transform:uppercase}
+.ye-body{padding:clamp(26px,4vw,52px);display:flex;flex-direction:column;justify-content:center}
+.ye-body h2{font-size:clamp(27px,3.3vw,40px);font-weight:800;line-height:1.1;letter-spacing:-.015em;color:var(--forest);margin-top:8px}
+.ye-lead{margin-top:12px;color:var(--muted);font-size:16px;line-height:1.6;max-width:500px}
+.ye-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.ye-tabs button{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 14px var(--body,inherit);padding:9px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .15s}
+.ye-tabs button:hover{border-color:#A5C783}.ye-tabs button:active{transform:scale(.97)}
+.ye-tabs button[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#fff}
+.ye-out{margin-top:18px;padding:18px 20px;border-radius:20px;background:linear-gradient(135deg,#F4F8EF,#E8F2DC);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ye-out small{display:block;font-size:13px;color:var(--muted)}.ye-out small b{color:var(--forest)}
+.ye-amt{font:800 clamp(34px,5vw,50px)/1 var(--display);letter-spacing:-.02em;color:var(--forest);font-variant-numeric:tabular-nums}
+.ye-amt.pop{animation:yePop .35s cubic-bezier(.2,.9,.3,1.3)}@keyframes yePop{0%{transform:scale(.92);opacity:.4}100%{transform:none;opacity:1}}
+.ye-of{font-size:14px;line-height:1.4;color:#3B7419;font-weight:600;text-align:right}
+.ye-yr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:24px;position:relative}
+.ye-yr:before{content:"";position:absolute;left:8.33%;right:8.33%;top:6px;height:2px;border-radius:2px;background:linear-gradient(90deg,#CFE3B8 0%,#CFE3B8 60%,#EC7C27 80%,#3B7419 100%)}
+.ye-yr div{position:relative;text-align:center;font-size:11.5px;line-height:1.35;color:var(--muted)}.ye-yr div b{display:block;font-weight:600;color:var(--ink)}
+.ye-yr div:before{content:"";display:block;width:14px;height:14px;margin:0 auto 9px;border-radius:50%;background:#fff;border:2px solid #A5C783;box-sizing:border-box}
+.ye-yr div.f:before{background:#EC7C27;border-color:#EC7C27;box-shadow:0 0 0 5px rgba(236,124,39,.2)}.ye-yr div.c:before{background:#3B7419;border-color:#3B7419}.ye-yr div.f b{color:#C25E12}
+.ye-note{margin-top:18px;font-size:12px;line-height:1.5;color:var(--muted)}
+@media (max-width:820px){.ye{grid-template-columns:minmax(0,1fr);border-radius:26px}.ye-art{min-height:0;height:280px}.ye-art img{width:34%;bottom:13%}.ye-art img:nth-of-type(2){bottom:17%}.ye-art img:nth-of-type(3){bottom:16%}.ye-art:after{bottom:9%}.ye-stamp{width:88px;height:88px;top:7%;left:auto;right:6%}.ye-stamp b{font-size:34px}.ye-stamp span{font-size:8.5px}.ye-body{padding:24px 20px 22px}.ye-tabs button{padding:8px 12px;font-size:13px}.ye-of{text-align:left}.ye-yr div{font-size:10.5px}}
+@media (prefers-reduced-motion:reduce){.ye-art img{transition:none}.ye-amt.pop{animation:none}}
 
 /* launch countdown under the sold-out picture */
 .cd{--cdl:#CFE3B8;--cdb:#A5C783;position:relative;width:100%;max-width:560px;margin:2px auto 14px;padding:22px 18px 20px;border-radius:26px;overflow:hidden;color:#F4F8EF;
@@ -3436,13 +3443,18 @@ const lazyImgs=h=>h.replace(/<img (?![^>]*\bloading=)/g,'<img loading="lazy" dec
 function pHome(){return '<div class="h3">'+lazyImgs(pHome0())+'</div>';}
 /* The food package every member receives at the end of the one-year term: 2% of the stake, in FOODCORE staples */
 const FOOD_PCT=0.02;
-function yearEnd(){return `<div class="ye"><div><span class="eyebrow">End of the year</span><h2>Your year ends with food on the table.</h2>
+function yearEnd(){const d=2,amt=n=>N(n*S.st.slotPrice*FOOD_PCT);return `<div class="ye">
+ <div class="ye-art" aria-hidden="true"><div class="ye-stamp"><b>${Math.round(FOOD_PCT*100)}%</b><span>of your stake<br>in food</span></div>
+  <img src="img/pack-garri-cut.webp" alt="" loading="lazy"><img src="img/pack-rice-cut.webp" alt="" loading="lazy"><img src="img/pack-beans-cut.webp" alt="" loading="lazy"><img src="img/pack-yam-cut.webp" alt="" loading="lazy"></div>
+ <div class="ye-body"><span class="eyebrow">End of the year</span><h2>Your year ends with food on the table.</h2>
  <p class="ye-lead">On top of your profit share, every member receives a food package of FOODCORE staples at the end of the one-year term.</p>
- <div class="ye-big"><b>${Math.round(FOOD_PCT*100)}%</b><span>of your stake, delivered as FOODCORE staples</span></div>
- <div class="ye-yr" role="img" aria-label="Four payouts at days 90, 180, 270 and 360, then the food package, then your capital back"><div><b>Day 90</b>Payout 1</div><div><b>Day 180</b>Payout 2</div><div><b>Day 270</b>Payout 3</div><div><b>Day 360</b>Payout 4</div><div class="f"><b>Year end</b>Food package</div><div class="c"><b>Then</b>Capital back</div></div></div>
- <div class="ye-card"><h3>Your food package by stake<small>${M(S.st.slotPrice)} per unit</small></h3>
- ${PACKS.map(([t,n])=>`<div class="ye-row"><span>${t}<small>${n} ${n===1?'unit':'units'}</small></span><b>${M(n*S.st.slotPrice*FOOD_PCT)}</b></div>`).join('')}
- <p class="ye-note">The food package is separate from your profit share and your capital. Terms and conditions apply.</p></div></div>`;}
+ <div class="ye-tabs" role="group" aria-label="Choose a package">${PACKS.map(([t,n],i)=>`<button type="button" data-ye="${n}" data-yen="${esc(t)}" aria-pressed="${i===d}">${t}</button>`).join('')}</div>
+ <div class="ye-out" aria-live="polite"><div><div class="ye-amt" id="ye-amt">${amt(PACKS[d][1])}</div><small><b id="ye-name">${PACKS[d][0]}</b> · <span id="ye-units">${PACKS[d][1]} units</span> at ${M(S.st.slotPrice)} each</small></div><div class="ye-of">of FOODCORE staples<br>at the end of the year</div></div>
+ <div class="ye-yr" role="img" aria-label="Four payouts at days 90, 180, 270 and 360, then the food package, then your capital back"><div><b>Day 90</b>Payout 1</div><div><b>Day 180</b>Payout 2</div><div><b>Day 270</b>Payout 3</div><div><b>Day 360</b>Payout 4</div><div class="f"><b>Year end</b>Food package</div><div class="c"><b>Then</b>Capital back</div></div>
+ <p class="ye-note">The food package is given in goods, not cash, and is separate from your profit share and your capital. Terms and conditions apply.</p></div></div>`;}
+if(!window.__yeTabs){window.__yeTabs=1;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ye]');if(!b)return;const w=b.closest('.ye'),n=+b.dataset.ye;
+ w.querySelectorAll('[data-ye]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));const a=w.querySelector('#ye-amt');a.textContent=N(n*S.st.slotPrice*FOOD_PCT);a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop');
+ w.querySelector('#ye-name').textContent=b.dataset.yen;w.querySelector('#ye-units').textContent=n+(n===1?' unit':' units');});}
 
 function pHome0(){
   const feat=S.stores.find(s=>s.stage==='funding'&&freeSlots(s)>0)||S.stores[0];
