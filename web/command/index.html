@@ -255,6 +255,7 @@ button,select,input{font-family:var(--body)}
 .an-bar{display:inline-block;vertical-align:middle;width:60px;height:6px;border-radius:9px;background:#EAF0E2;margin-right:8px;overflow:hidden}.an-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7DB548,#3E7A1E)}
 @media(max-width:520px){.an-bar{display:none}.an-cols{height:140px}.an-fun .cc-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.an-fun .cc-row .cc-tr{grid-column:1/-1;grid-row:2;margin:0}.an-ref th,.an-ref td{padding-left:4px!important;padding-right:4px!important;font-size:12.5px}.an-ref td:first-child{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.an-ref{min-width:0!important;width:100%}.an-ref th:nth-child(2),.an-ref td:nth-child(2){display:none}}
 </style>
+<script>/* Test site marker: shows only on test.tafiki.com, never on tafiki.com */(function(){if(!/^test[.-]/i.test(location.hostname))return;var s=document.createElement('style');s.textContent='#tf-test{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;background:#B45309;color:#fff;font:700 10px/1 system-ui,sans-serif;letter-spacing:.14em;padding:10px 4px;border-radius:0 6px 6px 0;writing-mode:vertical-rl;pointer-events:none;opacity:.92}';document.head.appendChild(s);var add=function(){if(document.getElementById('tf-test'))return;var d=document.createElement('div');d.id='tf-test';d.textContent='TEST SITE';document.body.appendChild(d);};if(document.body)add();else addEventListener('DOMContentLoaded',add);})();</script>
 </head>
 <body>
 <div id="app"><div class="loading"><span class="spin"></span>Loading the FOODCORE Command Centre…</div></div>
@@ -685,9 +686,9 @@ async function start(){
   try{const r=await fetch('/',{cache:'no-store',credentials:'same-origin'});const t=await r.text();
    const m=t.match(/<meta[^>]+name=["']tafiki-api["'][^>]*content=["']([^"']*)["']/i)||t.match(/<meta[^>]+content=["']([^"']*)["'][^>]*name=["']tafiki-api["']/i);
    if(m&&/^https:\/\//.test(m[1])){API_BASE=m[1].replace(/\/$/,'');LIVE=true;APP.state='boot';}
-   else if(!r.ok&&/(^|\.)tafiki\.com$/i.test(location.hostname)){API_BASE='https://api.tafiki.com';LIVE=true;APP.state='boot';}
+   else if(!r.ok&&/^(www\.)?tafiki\.com$/i.test(location.hostname)){API_BASE='https://api.tafiki.com';LIVE=true;APP.state='boot';}
   }catch(e){ /* the homepage could not be read: on tafiki.com, still use the console's backend rather than demo records */
-   if(/(^|\.)tafiki\.com$/i.test(location.hostname)){API_BASE='https://api.tafiki.com';LIVE=true;APP.state='boot';}
+   if(/^(www\.)?tafiki\.com$/i.test(location.hostname)){API_BASE='https://api.tafiki.com';LIVE=true;APP.state='boot';}
   }
  }
  boot();

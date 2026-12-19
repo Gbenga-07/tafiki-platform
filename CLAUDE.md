@@ -9,6 +9,13 @@ This repository runs tafiki.com: the public website, the investor portal, the FO
   - `api/docs/deploy-interserver.md`: the manual deployment steps (Ubuntu VPS, Nginx, PM2, Certbot).
   - `api/docs/go-live-with-claude.md`: the owner's step-by-step plan for a test-mode launch, then going live.
 
+## Test site (test.tafiki.com)
+A second, separate copy on the same server for trying updates before they go live: folder `~/tafiki-test`, database `tafiki_test`, PM2 process `tafiki-test-api` (port 4100), its own cookies (`COOKIE_PREFIX=tft`), Nginx file `tafiki-test`. Its `api/.env` has `SITE_MODE=test` and holds no payment, Smile ID, email, SMS or WhatsApp keys (only test or sandbox keys may ever go there). Its database is test data: a copy of the live data, safe to change.
+- `sudo bash ~/tafiki-platform/scripts/test-site.sh setup`: first time, as root, from the live folder
+- `bash ~/tafiki-test/scripts/test-site.sh update [branch]`: update the test site (as `tafiki`)
+- `sudo bash ~/tafiki-platform/scripts/test-site.sh copy-data`: replace the test data with a fresh copy of the live data
+Order for every change: update the test site, check it at https://test.tafiki.com, then run the live update. Never point the test copy at the live database or give it live keys.
+
 ## Commands (run in `api/`)
 - `npm ci --omit=dev`: install
 - `npm run migrate`: create or update tables

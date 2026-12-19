@@ -4,7 +4,7 @@ require('dotenv').config({ quiet: true });
 const { spawn } = require('child_process');
 const fs = require('fs'); const path = require('path'); const os = require('os');
 const client = process.env.DB_CLIENT || 'mysql2';
-const dir = path.join(os.homedir(), 'tafiki-backups'); fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+const dir = process.env.BACKUP_HOME || path.join(os.homedir(), 'tafiki-backups'); // the test site sets BACKUP_HOME to its own folder fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
 const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
 if (!/mysql/.test(client)) { // SQLite: copy the file
   const src = path.resolve(__dirname, '..', process.env.DB_FILE || './data/tafiki.sqlite'); const out = path.join(dir, `tafiki-${stamp}.sqlite`);

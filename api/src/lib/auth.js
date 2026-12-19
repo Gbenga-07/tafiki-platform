@@ -4,7 +4,10 @@ const { getDb } = require('../db');
 const { uuid, HttpError, addMinutes, now } = require('./util');
 const { getSetting } = require('./settings');
 const { can } = require('./permissions');
-const COOKIE = { user: 'tf_s', admin: 'tf_a', marketer: 'tf_k' };
+// COOKIE_PREFIX (letters only) gives a second copy of the platform, such as the test site on test.tafiki.com, its own
+// cookie names, so a sign-in on tafiki.com and a sign-in on the test site never read or replace each other.
+const PRE = /^[a-z]{2,8}$/.test(process.env.COOKIE_PREFIX || '') ? process.env.COOKIE_PREFIX : 'tf';
+const COOKIE = { user: PRE + '_s', admin: PRE + '_a', marketer: PRE + '_k' };
 
 function cookieOpts(expires) {
   return { httpOnly: true, secure: config.isProd, sameSite: 'lax', domain: config.isProd ? config.cookieDomain : undefined, path: '/', expires };
