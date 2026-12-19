@@ -17,7 +17,8 @@
     "launch-reset": "node scripts/launch-reset.js",
     "cme-welcome": "node scripts/cme-welcome.js",
     "kyc-recheck": "node scripts/kyc-recheck.js",
-    "send-brochures": "node scripts/send-brochures.js"
+    "send-brochures": "node scripts/send-brochures.js",
+    "mail-test": "node scripts/mail-test.js"
   },
   "license": "UNLICENSED",
   "dependencies": {

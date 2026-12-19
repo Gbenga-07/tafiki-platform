@@ -86,6 +86,7 @@ const mask = (v) => (v ? v.slice(0, 8) + '…' : '(empty)');
   ok('Transcripts go to ' + (e.SUPPORT_EMAIL || 'support@tafiki.com') + ' and the member');
 
   console.log('\nEmail');
+  ok(`Emails are sent from ${require('../src/config').mail.from}`);
   e.SMTP_HOST ? ok(`SMTP ${e.SMTP_HOST}:${e.SMTP_PORT || 587} as ${e.SMTP_USER || '(no user)'}`) : warn('No SMTP: emails are kept in the console (Email Correspondence) and not sent');
   console.log(process.exitCode ? '\nSome checks failed. Fix the ✘ lines above.\n' : '\nAll required checks passed.\n');
 })();

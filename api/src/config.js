@@ -10,7 +10,7 @@ const config = {
   corsOrigins: list(env.CORS_ORIGINS),
   jwtSecret: env.JWT_SECRET || '',
   cookieDomain: env.COOKIE_DOMAIN || undefined,
-  mail: { from: env.MAIL_FROM || 'Tafiki <updates@tafiki.com>', replyTo: env.MAIL_REPLY_TO || 'support@tafiki.com', host: env.SMTP_HOST, port: +(env.SMTP_PORT || 587), user: env.SMTP_USER, pass: env.SMTP_PASS },
+  mail: { from: env.MAIL_FROM || 'Tafiki <info@tafiki.com>', replyTo: env.MAIL_REPLY_TO || 'support@tafiki.com', host: env.SMTP_HOST, port: +(env.SMTP_PORT || 587), user: env.SMTP_USER, pass: env.SMTP_PASS },
   termsVersion: '2.5 · December 2026',
   memberSessionHours: 24 * 7,
 };
