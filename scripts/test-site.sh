@@ -15,7 +15,7 @@
 #   sudo bash ~/tafiki-platform/scripts/test-site.sh copy-data   replace the test data with a fresh copy of the live data
 #
 # No key, password or token is ever printed.
-set -euo pipefail
+set -Eeuo pipefail
 
 HOST="${TEST_HOST:-test.tafiki.com}"
 PORT_T=4100
@@ -73,10 +73,10 @@ setup() {
 
   step "1/8 Checking the web address $HOST"
   if [[ $SKIP != *,dns,* ]]; then
-    local ip; ip="$(getent ahostsv4 "$HOST" | awk 'NR==1{print $1}')"
+    local ip; ip="$({ getent ahostsv4 "$HOST" || true; } | awk 'NR==1{print $1}')"
     if [ -z "$ip" ]; then
       echo "  $HOST does not exist yet. At your domain registrar, add this DNS record, then run this command again:"
-      echo "     Type A · Name: ${HOST%%.*} · Value: $(getent ahostsv4 tafiki.com | awk 'NR==1{print $1}') (the same IP address as tafiki.com)"
+      echo "     Type A · Name: ${HOST%%.*} · Value: $({ getent ahostsv4 tafiki.com || true; } | awk 'NR==1{print $1}') (the same IP address as tafiki.com)"
       die "Nothing was changed."
     fi
     echo "✔ $HOST points to $ip"
