@@ -14,7 +14,7 @@ A second, separate copy on the same server for trying updates before they go liv
 - `sudo bash ~/tafiki-platform/scripts/test-site.sh setup`: first time, as root, from the live folder
 - `bash ~/tafiki-test/scripts/test-site.sh update [branch]`: update the test site (as `tafiki`)
 - `sudo bash ~/tafiki-platform/scripts/test-site.sh copy-data`: replace the test data with a fresh copy of the live data
-Order for every change: update the test site, check it at https://test.tafiki.com, then run the live update. Never point the test copy at the live database or give it live keys.
+Owner's rule: every update goes to the live site with the usual live update command. Use the test site first only when the owner specifically asks for that. Never point the test copy at the live database or give it live keys.
 
 ## Commands (run in `api/`)
 - `npm ci --omit=dev`: install
