@@ -68,7 +68,7 @@ ORG = {'@type':'Organization','@id':SITE+'/#org','name':'Tafiki','url':SITE+'/',
        'description':'Tafiki moves Made-in-Nigeria food staples from processors to supermarket shelves without warehouses or middlemen, tracks every sale, and lets members co-own the stock of FOODCORE Marts in Nigeria.',
        'areaServed':[{'@type':'Country','name':'Nigeria'}],
        'knowsAbout':['investing in Nigeria','food retail investment','agritech investment in Nigeria','food tech in Nigeria','food logistics','farm-to-shelf distribution'],
-       'sameAs':['https://foodhybrid.com']}
+       'sameAs':['https://foodcore.co','https://www.instagram.com/foodcorebytafiki/']}
 PRODUCT = {'@type':'FinancialProduct','@id':SITE+'/#units','name':'FOODCORE Mart Units',
   'description':'A ₦1M stake in the stock of a FOODCORE Mart in Nigeria. 50 units per mart, a projected payout of 8.33% every 90 days (projections, not guaranteed), capital secured on mart stock and takings.',
   'provider':{'@type':'Organization','name':'FOODCORE Cooperative Limited'},'broker':{'@id':SITE+'/#org'},
