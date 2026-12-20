@@ -96,11 +96,11 @@ function headHtml(m, label) {
     + `<table role="presentation" style="${T}" cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle;padding:8px 8px 6px 0;font:800 24px/1.2 ${FONT};color:${LUX.sage}">${esc(headline(m))}</td><td width="112" style="width:112px;text-align:right;vertical-align:middle;padding:4px 0 2px"><img src="${asset('mail/' + iconFor(m) + '.gif')}" width="110" height="110" alt="" style="display:block;border:0;width:110px;height:110px;margin-left:auto"></td></tr></table></td></tr>`;
 }
 function footHtml(m) {
-  const a = `color:${LUX.sage};font-weight:700;text-decoration:none`; const p = 'margin:0 0 9px';
+  const bg = asset('mail/foot.jpg'); const a = `color:${LUX.sage};font-weight:700;text-decoration:none`; const p = 'margin:0 0 9px';
   const first = m.audience === 'team' ? 'This is an internal alert from the Tafiki Console. Do not forward it outside the team.'
     : `This is an automated ${({ receipts: 'receipt', payouts: 'payment advice', delivery: 'delivery update' })[m.category] || String(CAT_LABEL[m.category] || 'account').toLowerCase().replace(/^your /, '') + ' update'} from Tafiki. Tafiki will never ask for your password, PIN or one-time code.`;
   const terms = m.audience === 'team' ? '' : ` If you are unsure which organisation provides your service, please see our <a href="${esc(require('./emailkit').link('terms'))}" style="color:${LUX.sage};font-weight:700">Terms and Conditions</a> or write to support@tafiki.com.`;
-  return `<tr><td bgcolor="${LUX.deep}" style="background:${LUX.deep};background-image:linear-gradient(160deg,#335D1B 0%,#244A12 45%,#143107 100%);border-top:3px solid ${LUX.gold};border-radius:22px 22px 13px 13px;padding:16px 18px 12px;font-size:11.5px;color:${LUX.sage};line-height:1.6">`
+  return `<tr><td bgcolor="${LUX.deep}" style="background:${LUX.deep} url('${bg}') center bottom / 600px auto no-repeat;border-top:3px solid ${LUX.gold};border-radius:22px 22px 13px 13px;padding:16px 18px 12px;font-size:11.5px;color:${LUX.sage};line-height:1.6">`
     + `<p style="margin:0 0 4px;text-align:center;font-size:12.5px;font-weight:700;color:${LUX.goldLight}">&copy; ${new Date().getFullYear()} Tafiki. All Rights Reserved</p>`
     + `<p style="margin:0 0 10px;text-align:center"><a href="https://tafiki.com" style="${a}">tafiki.com</a> &nbsp;&middot;&nbsp; <a href="https://foodcore.co" style="${a}">foodcore.co</a> &nbsp;&middot;&nbsp; <a href="https://www.instagram.com/foodcorebytafiki/" style="${a}"><img src="${asset('ig.png')}" width="14" height="14" alt="Instagram" style="border:0;vertical-align:-2px;margin-right:4px">@foodcorebytafiki</a></p>`
     + `<div style="border-top:1px solid ${LUX.gold};font-size:0;line-height:0;height:1px;margin:0 0 10px">&nbsp;</div>`
