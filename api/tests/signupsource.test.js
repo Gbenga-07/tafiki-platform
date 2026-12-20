@@ -29,3 +29,18 @@ test('the console sees where each new member came from; earlier members show not
   const one = (await sup.get('/api/admin/users/' + by('ad@example.com').id)).body.user;
   assert.equal(one.cameFrom, 'Membership advert link · campaign jan-launch · facebook');
 });
+
+test('analytics count each source and how far its members went', async () => {
+  const u = await db('users').where({ email: 'ad@example.com' }).first();
+  await db('users').where({ id: u.id }).update({ email_verified: true, kyc_status: 'verified' });
+  const pkg = await db('packages').first();
+  if (pkg) await db('holdings').insert({ id: 'h-src-1', ref: 'FC-9901', user_id: u.id, package_id: pkg.id, units: 2, amount: 2000000, status: 'active', signed_name: 'Ada Obi', signed_at: new Date(), agreement_version: 'x' });
+  const a = (await sup.get('/api/admin/users/sources?days=30')).body;
+  assert.equal(a.total.signups, 2); assert.equal(a.adverts, 1); assert.equal(a.earlier, 1);
+  const m = a.sources.find((s) => s.via === 'membership'); assert.deepEqual([m.signups, m.confirmed, m.verified], [1, 1, 1]);
+  if (pkg) assert.deepEqual([m.buyers, m.capital], [1, 2000000]);
+  assert.equal(a.sources.find((s) => s.via === 'direct').signups, 1);
+  assert.deepEqual([a.campaigns[0].campaign, a.campaigns[0].platform, a.campaigns[0].signups], ['jan-launch', 'facebook', 1]);
+  assert.equal(a.daily.length, 30); assert.equal(a.daily[29].signups + a.daily[28].signups, 2);
+  assert.equal((await agent(app).get('/api/admin/users/sources')).status, 401, 'console only');
+});

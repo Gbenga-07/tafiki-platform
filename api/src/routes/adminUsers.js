@@ -27,6 +27,8 @@ r.get('/', async (req, res) => {
   { const SS = require('../lib/signupsource'); const src = Object.fromEntries(rows.map((u) => [u.id, SS.label(u.signup_source)])); out.forEach((u) => { if (src[u.id]) u.cameFrom = src[u.id]; }); } // where each member came from
   res.json({ users: out });
 });
+// sign-up analytics: where new members came from and how far they went (kept above /:id so 'sources' is not read as a member)
+r.get('/sources', async (req, res) => { const d = Number(req.query.days); res.json(await require('../lib/signupsource').analytics(getDb(), [7, 30, 90].includes(d) ? d : 0)); });
 r.get('/:id/photo', async (req, res) => res.json({ photo: await require('../lib/photos').get(req.params.id) }));
 r.get('/:id', async (req, res) => {
   const u = await getDb()('users').where({ id: req.params.id }).first(); if (!u) throw new HttpError(404, 'Member not found.');
