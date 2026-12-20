@@ -24,6 +24,7 @@ const Register = z.object({
   shop: z.string().trim().max(120).optional(), area: z.string().trim().max(160).optional(),
   dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   ref: z.string().trim().max(64).optional(), // a referral link name (okafor.a) or code from someone's invite
+  source: z.object({ via: z.string().max(20).optional(), source: z.string().max(80).optional(), medium: z.string().max(80).optional(), campaign: z.string().max(80).optional(), content: z.string().max(80).optional(), click: z.string().max(20).optional() }).optional(), // where they came from (advert link, campaign)
   mref: z.string().trim().max(20).optional(), // a CME code (MKXXXXXX) from a CME's link, tafiki.com/?m=CODE
   refMember: z.boolean().optional(), // ref came from a member's own link (tafiki.com/okafor.a): never read it as a CME code, even if a CME has the same name
   bank: z.object({ name: z.string().trim().min(2).max(80), account: z.string().regex(/^\d{10}$/), accountName: z.string().trim().min(3).max(120) }).optional(),
@@ -62,7 +63,8 @@ r.post('/register', async (req, res) => {
   const coopNo = await nextCoopNo(db);
   await db('users').insert({ id, role: d.role, name: `${d.firstName} ${d.lastName}`, email, phone: d.phone, city: d.city || null, shop: d.role === 'retailer' ? d.shop : null, area: d.role === 'retailer' ? d.area || null : null, dob: d.dob || null,
     password_hash: await pw.hash(d.password), bank_name: d.bank ? d.bank.name : null, bank_account: d.bank ? d.bank.account : null, bank_account_name: d.bank ? d.bank.accountName : null,
-    coop_no: coopNo, coop_agreed_at: new Date(), terms_version: d.termsVersion || config.termsVersion });
+    coop_no: coopNo, coop_agreed_at: new Date(), terms_version: d.termsVersion || config.termsVersion,
+    signup_source: require('../lib/signupsource').clean(d.source, { cme: !!d.mref, referral: !!d.ref }) });
   if (d.photo) await photos.save(id, d.photo);
   await activity.log({ type: 'user', id }, 'member.registered', { type: 'user', id }, { role: d.role, coopNo });
   { // a CME's link (mref, or a CME code typed in the referral box) ties the member to that CME; a member's link credits the member

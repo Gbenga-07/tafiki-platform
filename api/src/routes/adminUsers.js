@@ -24,13 +24,14 @@ r.get('/', async (req, res) => {
   // under every unverified member's name the console shows why: Smile ID's reason, and Tafiki's note when ours held it
   const why = await require('../lib/idreason').reasons('user', rows.filter((u) => u.kyc_status !== 'verified').map((u) => u.id));
   out.forEach((u) => { if (why[u.id]) u.idReason = why[u.id]; });
+  { const SS = require('../lib/signupsource'); const src = Object.fromEntries(rows.map((u) => [u.id, SS.label(u.signup_source)])); out.forEach((u) => { if (src[u.id]) u.cameFrom = src[u.id]; }); } // where each member came from
   res.json({ users: out });
 });
 r.get('/:id/photo', async (req, res) => res.json({ photo: await require('../lib/photos').get(req.params.id) }));
 r.get('/:id', async (req, res) => {
   const u = await getDb()('users').where({ id: req.params.id }).first(); if (!u) throw new HttpError(404, 'Member not found.');
   const log = await getDb()('activity_log').where({ target_type: 'user', target_id: u.id }).orderBy('id', 'desc').limit(50);
-  res.json({ user: present.userFull(u), activity: log });
+  res.json({ user: { ...present.userFull(u), cameFrom: require('../lib/signupsource').label(u.signup_source) || undefined }, activity: log });
 });
 const LABELS = { name: 'name', email: 'email', phone: 'phone', city: 'city', shop: 'mart name', area: 'mart address', bank_name: 'bank', bank_account: 'account number', bank_account_name: 'account name', kyc_status: 'verification status' };
 const Edit = z.object({ name: z.string().trim().min(3).max(120).optional(), email: z.string().trim().email().optional(), phone: z.string().trim().max(40).optional(), city: z.string().trim().max(80).optional(),

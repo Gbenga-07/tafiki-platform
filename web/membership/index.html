@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <style>html,body{margin:0;height:100%;background:#F6F8F3;color:#17210F;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}a{color:#1D4107;font-weight:700}</style>
 <script>
-(function(){try{try{sessionStorage.setItem('tfk_ad','membership');}catch(e){}location.replace(location.origin+'/'+(location.search||'')+'#register');}catch(e){location.replace('/#register');}})();
+(function(){try{try{sessionStorage.setItem('tfk_ad','membership');var q=new URLSearchParams(location.search),g=function(k){return (q.get(k)||'').slice(0,60)||undefined;};localStorage.setItem('tfk_src',JSON.stringify({via:'membership',source:g('utm_source'),medium:g('utm_medium'),campaign:g('utm_campaign'),content:g('utm_content'),click:q.get('fbclid')?'meta':q.get('gclid')?'google':undefined,at:Date.now()}));}catch(e){}location.replace(location.origin+'/'+(location.search||'')+'#register');}catch(e){location.replace('/#register');}})();
 </script>
 </head>
 <body><main><p>Opening Tafiki membership…</p><noscript><p>Join Tafiki and co-own a FOODCORE Food Mart. <a href="https://tafiki.com/#register">Continue to sign up</a></p></noscript></main></body>
