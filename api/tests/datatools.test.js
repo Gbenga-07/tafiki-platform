@@ -92,7 +92,10 @@ test('with live Paystack keys reset is refused unless ALLOW_DATA_RESET=on', asyn
 test('email template library: every template lists without its HTML, and each opens in the approved design', async () => {
   const lib = require('../assets/email-templates.json'); assert.ok(lib.templates.length >= 40, 'library has ' + lib.templates.length);
   assert.ok(lib.templates.every((t) => t.audience !== 'mart' || !/investor/i.test(t.html)), 'no investor wording in mart emails');
-  assert.ok(lib.templates.every((t) => !/Multipurpose|Hybrid Foods/i.test(t.html)), 'current cooperative name only');
+  assert.ok(lib.templates.every((t) => !/Multipurpose/i.test(t.html)), 'current cooperative name only');
+  // Hybrid Foods & Mart Limited is named once, in the footer, as the factory (owner's instruction, December 2026) and nowhere else
+  assert.ok(lib.templates.every((t) => (t.html.match(/Hybrid Foods/gi) || []).length === (t.html.match(/produced and packaged by Hybrid Foods &amp; Mart Limited/g) || []).length), 'Hybrid Foods only as the factory in the footer');
+  assert.ok(lib.templates.every((t) => /mail\/(party|mail|shield|clock|coin|store|mega|lock|truck)\.gif/.test(t.html) && /mail\/head\.jpg/.test(t.html) && /All Rights Reserved/.test(t.html)), 'every email has the new top and bottom');
   const l = await fin.get('/api/admin/email-templates'); assert.equal(l.status, 200); assert.equal(l.body.templates.length, lib.templates.length); assert.ok(!l.body.templates[0].html);
   const one = await fin.get('/api/admin/email-templates/' + l.body.templates[0].id); assert.match(one.body.template.html, /<!DOCTYPE html>/i);
   assert.equal((await agent(app).get('/api/admin/email-templates')).status, 401);

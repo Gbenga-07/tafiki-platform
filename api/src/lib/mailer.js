@@ -66,6 +66,50 @@ function receiptBlock(r) {
 }
 const SIG = { 'Tafiki Operations': 'Tafiki Distribution Centre · tafiki.com', 'Tafiki Finance': 'Payments and Collections · tafiki.com', 'Tafiki Member Services': 'FOODCORE Cooperative Limited · tafiki.com', 'Tafiki Security': 'Account protection · tafiki.com' };
 const TEAM_BY_CAT = { receipts: 'Tafiki Finance', payouts: 'Tafiki Finance', wallet: 'Tafiki Finance', remittance: 'Tafiki Finance', units: 'Tafiki Member Services', account: 'Tafiki Member Services', security: 'Tafiki Security', delivery: 'Tafiki Operations', audit: 'Tafiki Operations', operations: 'Tafiki Operations' };
+// The top and bottom of every email: emerald and gold, with a moving icon chosen from what the email is about.
+// The pictures live in web/img/mail (nine icons, plus the background for the top and for the bottom).
+const LUX = { green: '#295214', deep: '#1F4410', gold: '#C9982A', goldLight: '#F7DB7E', sage: '#D2E4BF' };
+const ICONS = ['party', 'mail', 'shield', 'clock', 'coin', 'store', 'mega', 'lock', 'truck'];
+function iconFor(m) {
+  if (ICONS.includes(m.icon)) return m.icon;
+  const s = `${m.subject || ''} ${m.title || ''}`.toLowerCase(); const cat = m.category;
+  if (/new cme application|what next|to share|share with/.test(s)) return 'mega';
+  if (/new member registered|new mart registered/.test(s)) return 'party';
+  if (/could not|couldn't|was not|not completed|not paid|suspended|account is closed|closed their account|problem|refund needed|is due|due:|reviewing|please verify|finish your|reminder|expire/.test(s)) return 'clock';
+  if (/confirm your email|confirmation link|tester link|transcript|feedback|details were updated/.test(s)) return 'mail';
+  if (cat === 'security' || /password|security code|verification code|your code|bank account was changed|data was (reset|restored)/.test(s)) return 'lock';
+  if (cat === 'receipts') return 'coin';
+  if (/verified|approved|active again|is active|reconciled|audit recorded|certificate of stake/.test(s)) return 'shield';
+  if (/welcome|you are now|you now manage|added to the tafiki console/.test(s)) return 'party';
+  if (/now open|is open|fully subscribed|released|new mart/.test(s)) return 'store';
+  if (cat === 'delivery' || /order #|restock|opening stock|on its way/.test(s)) return 'truck';
+  if (['payouts', 'wallet', 'remittance'].includes(cat) || /payment|payout|paid|bonus|commission|override|withdrawal|redemption|units bought|how to pay|transfer|receipt/.test(s)) return 'coin';
+  if (cat === 'units') return 'store';
+  if (cat === 'audit') return 'shield';
+  return 'mail';
+}
+const headline = (m) => String(m.title || String(m.subject || 'Tafiki').replace(/^Welcome to Tafiki:\s*/i, '').replace(/\s*·\s*\S+$/, '')).replace(/^([a-z])/, (c) => c.toUpperCase());
+function headHtml(m, label) {
+  const bg = asset('mail/head.jpg');
+  return `<tr><td bgcolor="${LUX.green}" style="background:${LUX.green} url('${bg}') center top / 600px auto no-repeat;border-bottom:3px solid ${LUX.gold};border-radius:13px 13px 22px 22px;padding:16px 18px 12px">`
+    + `<table role="presentation" style="${T}" cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle"><img src="${asset('email-logo-light.png')}" width="105" height="30" alt="Tafiki" style="display:block;border:0;height:30px;width:auto;color:#fff;font-weight:800;font-size:22px"></td><td style="text-align:right;vertical-align:middle"><span style="display:inline-block;border:1px solid ${LUX.goldLight};border-radius:20px;padding:4px 11px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${LUX.goldLight}">${esc(label)}</span></td></tr></table>`
+    + `<table role="presentation" style="${T}" cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle;padding:8px 8px 6px 0;font:800 24px/1.2 ${FONT};color:${LUX.sage}">${esc(headline(m))}</td><td width="112" style="width:112px;text-align:right;vertical-align:middle;padding:4px 0 2px"><img src="${asset('mail/' + iconFor(m) + '.gif')}" width="110" height="110" alt="" style="display:block;border:0;width:110px;height:110px;margin-left:auto"></td></tr></table></td></tr>`;
+}
+function footHtml(m) {
+  const a = `color:${LUX.sage};font-weight:700;text-decoration:none`; const p = 'margin:0 0 9px';
+  const first = m.audience === 'team' ? 'This is an internal alert from the Tafiki Console. Do not forward it outside the team.'
+    : `This is an automated ${({ receipts: 'receipt', payouts: 'payment advice', delivery: 'delivery update' })[m.category] || String(CAT_LABEL[m.category] || 'account').toLowerCase().replace(/^your /, '') + ' update'} from Tafiki. Tafiki will never ask for your password, PIN or one-time code.`;
+  const terms = m.audience === 'team' ? '' : ` If you are unsure which organisation provides your service, please see our <a href="${esc(require('./emailkit').link('terms'))}" style="color:${LUX.sage};font-weight:700">Terms and Conditions</a> or write to support@tafiki.com.`;
+  return `<tr><td bgcolor="${LUX.deep}" style="background:${LUX.deep};background-image:linear-gradient(160deg,#335D1B 0%,#244A12 45%,#143107 100%);border-top:3px solid ${LUX.gold};border-radius:22px 22px 13px 13px;padding:16px 18px 12px;font-size:11.5px;color:${LUX.sage};line-height:1.6">`
+    + `<p style="margin:0 0 4px;text-align:center;font-size:12.5px;font-weight:700;color:${LUX.goldLight}">&copy; ${new Date().getFullYear()} Tafiki. All Rights Reserved</p>`
+    + `<p style="margin:0 0 10px;text-align:center"><a href="https://tafiki.com" style="${a}">tafiki.com</a> &nbsp;&middot;&nbsp; <a href="https://foodcore.co" style="${a}">foodcore.co</a> &nbsp;&middot;&nbsp; <a href="https://www.instagram.com/foodcorebytafiki/" style="${a}"><img src="${asset('ig.png')}" width="14" height="14" alt="Instagram" style="border:0;vertical-align:-2px;margin-right:4px">@foodcorebytafiki</a></p>`
+    + `<div style="border-top:1px solid ${LUX.gold};font-size:0;line-height:0;height:1px;margin:0 0 10px">&nbsp;</div>`
+    + `<p style="${p}">${esc(first)}${terms}</p>`
+    + `<p style="${p}">FOODCORE is a product of FOODCORE Cooperative Limited, registered with and licensed by the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment and with the Oyo State Ministry of Trade, Industry, Investment and Cooperatives.${m.audience === 'mart' || m.audience === 'team' ? '' : ' FOODCORE stock units are issued by the cooperative.'}</p>`
+    + `<p style="${p}">FOODCORE products are produced and packaged by Hybrid Foods &amp; Mart Limited, the packaging and manufacturing factory for the FOODCORE brand, a company duly registered with the Corporate Affairs Commission (CAC) under registration number 7550808.</p>`
+    + `<p style="${p}">FOODCORE Marts Limited operates the distribution outlets: the FOODCORE Marts where FOODCORE products reach members and customers.</p>`
+    + `<p style="margin:0">Each of these organisations is independently responsible for the services it provides and complies with local regulatory requirements.</p></td></tr>`;
+}
 function layout(m) {
   const label = m.tag || CAT_LABEL[m.category] || 'Tafiki';
   const team = m.team || TEAM_BY_CAT[m.category] || 'Tafiki Operations';
@@ -73,18 +117,16 @@ function layout(m) {
   const blocks = (m.blocks || []).filter(Boolean).map((b) => (BLOCK[b.type] || BLOCK.kv)(b)).join('');
   const next = m.next && m.next.length ? BLOCK.list({ title: 'What Happens Next', items: m.next }) : '';
   const help = m.help !== false ? `<table role="presentation" style="${T};margin:0 0 14px"><tr><td style="background:#FAFCF7;border-left:3px solid #A5C783;border-radius:0 8px 8px 0;padding:8px 12px;font-size:12.5px;color:${C.mid};line-height:1.5">${rich(m.help || `Questions? Reply to this email${m.ref && !/^[0-9a-f-]{30,}$/.test(m.ref) ? ` quoting **${m.ref}**` : ''}, or contact ${team} at **support@tafiki.com**.`)}</td></tr></table>` : '';
-  const foot = m.audience === 'team' ? 'This is an internal alert from the Tafiki Console. Do not forward it outside the team. FOODCORE is a product of FOODCORE Cooperative Limited, registered with and licensed by the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment and with the Oyo State Ministry of Trade, Industry, Investment and Cooperatives.'
-    : `This is an automated ${({ receipts: 'receipt', payouts: 'payment advice', delivery: 'delivery update' })[m.category] || String(CAT_LABEL[m.category] || 'account').toLowerCase().replace(/^your /, '') + ' update'} from Tafiki. Tafiki will never ask for your password, PIN or one-time code. FOODCORE is a product of FOODCORE Cooperative Limited, registered with and licensed by the Lagos State Ministry of Commerce, Cooperatives, Trade and Investment and with the Oyo State Ministry of Trade, Industry, Investment and Cooperatives.${m.audience === 'mart' ? '' : ' FOODCORE stock units are issued by the cooperative.'}`;
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(m.subject || 'Tafiki')}</title></head>`
     + `<body style="margin:0;padding:0;background:#F4F7F0">${m.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(m.preheader)}</div>` : ''}`
     + `<table role="presentation" style="${T};background:#F4F7F0" cellpadding="0" cellspacing="0"><tr><td style="padding:20px 10px">`
     + `<table role="presentation" style="border-collapse:collapse;width:100%;max-width:600px;margin:0 auto;background:#fff;border:1px solid #E3EBD9;border-radius:14px;overflow:hidden;font-family:${FONT}" cellpadding="0" cellspacing="0">`
-    + `<tr><td style="background:${C.dark};padding:14px 18px"><table role="presentation" style="${T}"><tr><td><img src="${asset('email-logo-light.png')}" width="105" height="30" alt="Tafiki" style="display:block;border:0;height:30px;width:auto;color:#fff;font-weight:800;font-size:22px"></td><td style="text-align:right;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#BFD8A4">${esc(label)}</td></tr></table></td></tr>`
+    + headHtml(m, label)
     + `<tr><td style="padding:16px 18px 4px;color:${C.ink};font-size:14px;line-height:1.55">`
     + `<p style="margin:0 0 10px">Hello ${esc(m.name || 'there')},</p>${m.lead ? `<p style="margin:0 0 12px">${rich(m.lead)}</p>` : ''}${paras}${m.hero ? heroHtml(m.hero) : ''}${blocks}${m.receipt ? receiptBlock(m.receipt) : ''}${next}${m.cta ? BLOCK.button(m.cta) : ''}${help}`
     + `<table role="presentation" style="${T};border-top:1px solid #EEF2E8;margin-top:4px"><tr><td style="padding:12px 0 16px;font-size:14px;color:${C.ink}"><p style="margin:0 0 8px">Kind regards,</p><img src="${asset('email-logo.png')}" width="91" height="26" alt="Tafiki" style="display:block;border:0;height:26px;width:auto;margin:0 0 6px"><b style="display:block;color:${C.dark}">${esc(team)}</b><span style="display:block;font-size:12px;color:${C.mute}">${esc(SIG[team] || 'tafiki.com')}</span></td></tr></table>`
     + `</td></tr>`
-    + `<tr><td style="background:${C.soft};border-top:1px solid ${C.line};padding:10px 18px;font-size:11px;color:${C.mute};line-height:1.55">${esc(foot)}</td></tr>`
+    + footHtml(m)
     + `</table></td></tr></table></body></html>`;
 }
 function textVersion(m) {
