@@ -18,5 +18,7 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <!-- the first instant on Android 12 and later: deep emerald, matching the launch artwork -->
+        <item name="windowSplashScreenBackground">#0E2A07</item>
     </style>
 </resources>

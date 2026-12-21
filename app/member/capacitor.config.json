@@ -28,10 +28,11 @@
   "plugins": {
     "SplashScreen": {
       "launchAutoHide": true,
-      "launchShowDuration": 1200,
-      "backgroundColor": "#FFFFFF",
+      "launchShowDuration": 2200,
+      "backgroundColor": "#0E2A07",
       "showSpinner": false,
-      "androidScaleType": "CENTER_CROP"
+      "androidScaleType": "CENTER_CROP",
+      "launchFadeOutDuration": 350
     },
     "PushNotifications": {
       "presentationOptions": [

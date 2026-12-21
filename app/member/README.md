@@ -22,6 +22,11 @@ The member portal and the FOODCORE Mart portal of tafiki.com as one phone app. P
     `GOOGLE_SERVICES_JSON_BASE64`; its service-account JSON file goes on the server, with `FCM_SERVICE_ACCOUNT_FILE` pointing to it.
   - iPhone: an Apple push key (.p8) on the server, with `APNS_KEY_FILE`, `APNS_KEY_ID` and `APNS_TEAM_ID` in `api/.env`.
 
+## Launch screen
+The first screen is `assets/splash.png`: emerald and gold artwork made in Figma (`assets/launch-art.png`) with the white Tafiki
+logo. After `npm run assets`, the generated launch images are converted to JPEG (Android `res/drawable*/splash.jpg`, iPhone
+`Splash.imageset/launch.jpg` used for every scale), which keeps the app about 40 MB smaller than the PNG versions.
+
 ## Folders
 - `assets/`: icon and launch-screen masters. `npm run assets` regenerates every size for both phones.
 - `store/`: store icons and screenshots, ready to upload.

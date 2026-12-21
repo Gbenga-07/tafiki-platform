@@ -4,7 +4,7 @@
   "private": true,
   "description": "Tafiki Member: the App Store and Play Store app for members of FOODCORE Cooperative Limited.",
   "scripts": {
-    "assets": "capacitor-assets generate --iconBackgroundColor '#FFFFFF' --iconBackgroundColorDark '#FFFFFF' --splashBackgroundColor '#FFFFFF' --splashBackgroundColorDark '#FFFFFF'",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#FFFFFF' --iconBackgroundColorDark '#FFFFFF' --splashBackgroundColor '#0E2A07' --splashBackgroundColorDark '#0E2A07' && echo 'Then convert the launch images to JPEG (see README: Launch screen) to keep the app small'",
     "sync": "cap sync"
   },
   "dependencies": {
