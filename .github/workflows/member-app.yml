@@ -25,12 +25,13 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
-      - name: Phone notifications (only when the Firebase file is set as the GOOGLE_SERVICES_JSON_BASE64 secret)
+      - name: Phone notifications (only when the Firebase file is saved as the GOOGLE_SERVICES_JSON secret)
         env:
-          GS: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
         if: ${{ env.GS != '' }}
         run: |
-          echo "$GS" | base64 -d > android/app/google-services.json
+          printf '%s' "$GS" > android/app/google-services.json
+          node -e "JSON.parse(require('fs').readFileSync('android/app/google-services.json','utf8'))"
           sed -i 's#TafikiMemberApp/1.0#TafikiMemberApp/1.0 Push#' capacitor.config.json
       - run: npx cap sync android
       - name: Test build (APK)

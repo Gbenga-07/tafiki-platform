@@ -18,8 +18,8 @@ The member portal and the FOODCORE Mart portal of tafiki.com as one phone app. P
 - **Phone notifications**: every notice that appears in a member's Notifications screen is also sent to their phone, subject
   line only. Codes and sign-in links are never sent. Server: `api/src/lib/push.js`, table `push_devices`, routes `/api/me/push`.
   It stays off until the keys exist:
-  - Android: a Firebase project for `com.tafiki.member`. Its `google-services.json` goes into GitHub as the secret
-    `GOOGLE_SERVICES_JSON_BASE64`; its service-account JSON file goes on the server, with `FCM_SERVICE_ACCOUNT_FILE` pointing to it.
+  - Android: a Firebase project for `com.tafiki.member`. The text of its `google-services.json` goes into GitHub as the secret
+    `GOOGLE_SERVICES_JSON`; its service-account JSON file goes on the server, with `FCM_SERVICE_ACCOUNT_FILE` pointing to it.
   - iPhone: an Apple push key (.p8) on the server, with `APNS_KEY_FILE`, `APNS_KEY_ID` and `APNS_TEAM_ID` in `api/.env`.
 
 ## Printing and downloads
