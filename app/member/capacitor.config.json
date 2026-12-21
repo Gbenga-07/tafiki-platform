@@ -1,0 +1,37 @@
+{
+  "appId": "com.tafiki.member",
+  "appName": "Tafiki Member",
+  "webDir": "www",
+  "appendUserAgent": "TafikiMemberApp/1.0",
+  "backgroundColor": "#FFFFFF",
+  "server": {
+    "url": "https://tafiki.com/?app=member",
+    "androidScheme": "https",
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "tafiki.com",
+      "*.tafiki.com",
+      "checkout.paystack.com",
+      "*.paystack.com",
+      "*.paystack.co",
+      "*.smileidentity.com",
+      "*.usesmileid.com"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 1200,
+      "backgroundColor": "#FFFFFF",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    }
+  }
+}

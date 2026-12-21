@@ -848,7 +848,8 @@ button.af-row{width:100%;border:0;background:none;font:inherit;text-align:left;c
 var pv=null;try{pv=JSON.parse(localStorage.getItem('tfk_src')||'null');}catch(e){}var via=pv&&pv.via==='membership'&&Date.now()-(pv.at||0)<300000?'membership':'site'; /* arriving from tafiki.com/membership a moment ago: still the membership link, even when the advert added its own click tag */
 if(g('utm_source')||g('utm_campaign')||c)localStorage.setItem('tfk_src',JSON.stringify({via:via,source:g('utm_source'),medium:g('utm_medium'),campaign:g('utm_campaign'),content:g('utm_content'),click:c,at:Date.now()}));}catch(e){}})();</script>
 <script>/* Meta Pixel (FOODCORE by Tafiki). Loads only on the public tafiki.com page: never on the console, the mart portal, the test site or a demo copy. */
-(function(){try{if(!/^(www\.)?tafiki\.com$/i.test(location.hostname)||!/^\/(index\.html)?$/.test(location.pathname))return;
+(function(){try{if(/TafikiMemberApp/.test(navigator.userAgent))return; /* never inside the store app */
+if(!/^(www\.)?tafiki\.com$/i.test(location.hostname)||!/^\/(index\.html)?$/.test(location.pathname))return;
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq.disablePushState=true;fbq('init','1222871980308749');fbq('track','PageView');
 if(sessionStorage.getItem('tfk_ad')==='membership'){sessionStorage.removeItem('tfk_ad');fbq('track','ViewContent',{content_name:'Membership sign-up'});}}catch(e){}})();</script>
@@ -3385,7 +3386,9 @@ window.__Q=location.search; /* kept for pages that read a link parameter, e.g. t
 if(CLEAN){const h=location.hash.slice(1),p=location.pathname.replace(/\/+$/,'');window.__R=h||(p==='/tester'||p==='/testing'?'tester':'')||(history.state&&history.state.r)||(p==='/console'||p==='/control'?'admin':p==='/mart'?'shop':p==='/privacy'?'privacy':'home');cleanUrl();
  window.addEventListener('hashchange',cleanUrl);
  window.addEventListener('popstate',e=>{if(e.state&&e.state.r){window.__R=e.state.r;window.dispatchEvent(new HashChangeEvent('hashchange'));}});}
-const route=()=>(CLEAN?(location.hash.slice(1)||window.__R):location.hash.slice(1))||'home';
+/* Inside the Tafiki Member app (App Store / Play Store) there is no public home page: it opens on the member's account or the sign-in screen. */
+window.TFK_APP=/TafikiMemberApp/.test(navigator.userAgent);
+const route=()=>{const r=(CLEAN?(location.hash.slice(1)||window.__R):location.hash.slice(1))||'home';return window.TFK_APP&&r==='home'?'me':r;};
 function go(r){if(route()===r)render();else location.hash=r;}
 window.addEventListener('hashchange',()=>{if(window.navTrack)navTrack();document.getElementById('modal').innerHTML='';render();window.scrollTo(0,0);});
 /* ---------- Installable console app (tafiki.com/console) ----------
@@ -3395,7 +3398,7 @@ window.addEventListener('hashchange',()=>{if(window.navTrack)navTrack();document
 (function(){
  const onConsole=()=>/^(admin|console)/.test(route())||/^\/(console|control)/.test(location.pathname);
  const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const standalone=()=>window.TFK_APP||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const add=(tag,a)=>{const e=document.createElement(tag);for(const k in a)e.setAttribute(k,a[k]);document.head.appendChild(e);return e;};
  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
  let deferred=null;
