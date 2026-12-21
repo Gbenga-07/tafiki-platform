@@ -22,6 +22,12 @@ The member portal and the FOODCORE Mart portal of tafiki.com as one phone app. P
     `GOOGLE_SERVICES_JSON_BASE64`; its service-account JSON file goes on the server, with `FCM_SERVICE_ACCOUNT_FILE` pointing to it.
   - iPhone: an Apple push key (.p8) on the server, with `APNS_KEY_FILE`, `APNS_KEY_ID` and `APNS_TEAM_ID` in `api/.env`.
 
+## Printing and downloads
+There are no pop-up windows or browser downloads inside the app, so the site hands these to the phone:
+- "Print or save as PDF" (Terms, signed agreement) calls the Printer plugin, which opens the phone's print screen.
+- Statements and certificates are written to the app's temporary folder and passed to the share screen
+  (Filesystem and Share plugins). See `printDoc` and `DL` in `web/index.html`.
+
 ## Launch screen
 The first screen is `assets/splash.png`: emerald and gold artwork made in Figma (`assets/launch-art.png`) with the white Tafiki
 logo. After `npm run assets`, the generated launch images are converted to JPEG (Android `res/drawable*/splash.jpg`, iPhone
