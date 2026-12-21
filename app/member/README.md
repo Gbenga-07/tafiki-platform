@@ -1,6 +1,6 @@
 # Tafiki Member (App Store and Play Store app)
 
-The member portal of tafiki.com as a phone app. Publisher: Tafiki Technology LLC. App id: `com.tafiki.member`.
+The member portal of tafiki.com as a phone app. Publisher: FOODCORE Marts Limited (Nigeria). The developer accounts on both stores must be organisation accounts in that company's name. App id: `com.tafiki.member`.
 
 ## How it works
 - The app is a Capacitor 8 shell (`android/`, `ios/`) that opens `https://tafiki.com/?app=member`. It uses the same
