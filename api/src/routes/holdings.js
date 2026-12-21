@@ -84,7 +84,9 @@ r.get('/:id/deliveries', async (req, res) => {
 
 async function startCheckout(user, h, method, network) {
   const db = getDb();
-  if (method === 'transfer' && !manualTransfers()) throw bad('Bank transfer is not available. Please pay online with Flutterwave.');
+  // the website's "pay online" button sends one fixed word; when Flutterwave is not set up, online payment goes through Paystack
+  if (method === 'flutterwave' && !flutterwave.configured()) method = 'any';
+  if (method === 'transfer' && !manualTransfers()) throw bad('Bank transfer is not available. Please pay online.');
   if (h.status !== 'unpaid' || h.payment_verified) throw bad('This purchase is not waiting for payment.');
   if (h.reserved_until && new Date(h.reserved_until) < now()) throw bad('This checkout has timed out. Buy again.');
   const provider = method === 'transfer' || method === 'usdt' ? 'transfer' : method === 'flutterwave' ? 'flutterwave' : 'paystack';

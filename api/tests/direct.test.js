@@ -85,3 +85,11 @@ test('every receipt and the Certificate of Stake go out with a PDF attached, dow
     assert.equal(f.status, 200); assert.equal(f.headers['content-type'], 'application/pdf'); assert.equal(f.body.slice(0, 4).toString(), '%PDF'); assert.ok(f.body.length > 5000);
   }
 });
+
+test('the website\'s pay-online button opens Paystack when Paystack is the only payment company set up', async () => {
+  assert.ok(!process.env.FLW_SECRET_KEY, 'this test runs without a Flutterwave key');
+  const r = await a.post('/api/holdings').send({ packageId: pkg, units: 1, signedName: 'Ada Obi', agree: true, method: 'flutterwave' });
+  assert.equal(r.status, 201, JSON.stringify(r.body)); assert.match(r.body.checkout.authorizationUrl, /checkout\.paystack\.com/);
+  const again = await a.post('/api/holdings/' + r.body.holding.id + '/pay').send({ method: 'flutterwave' });
+  assert.equal(again.status, 200, JSON.stringify(again.body)); assert.match(again.body.authorizationUrl, /checkout\.paystack\.com/);
+});
