@@ -7150,6 +7150,10 @@ const NOTE_FIX={'me-transactions':'me-wallet','me-payouts':'me-wallet','me-order
 <path d="M120 92a24 24 0 0 1 13 44l9 44a4 4 0 0 1-4 5h-36a4 4 0 0 1-4-5l9-44a24 24 0 0 1 13-44z" fill="url(#alK)"/>
 <path d="M105 108a17 17 0 0 1 22-9" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></svg>`;
  const SCAN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 16.5c.9-2.4 2.5-3.4 4.5-3.4s3.6 1 4.5 3.4"/></svg>';
+ /* the member's first name, remembered on this phone so the lock screen can greet them before the account has loaded */
+ const who=()=>{let n='';let u=null;try{u=LV.me;}catch(e){}if(!u){try{u=S.session&&me();}catch(e){}}n=u&&u.name?String(u.name).trim().split(/\s+/)[0]:'';if(n)ls('tfk_name',n.slice(0,30));return n||ls('tfk_name')||'';};
+ const hello=()=>{const n=who();return n?'Welcome back, '+esc(n):'Welcome back';};
+ {const _r0=render;render=function(){_r0();try{who();const h=document.querySelector('#app-lock .al-h');if(h)h.innerHTML=hello();}catch(e){}};}
  const dress=on=>{try{document.documentElement.style.background=on?'#0E2A07':'';}catch(e){}np('StatusBar','setStyle',{style:on?'DARK':'DEFAULT'}).catch(()=>{});};
  const unlocked=el=>{if(el)el.remove();dress(false);};
  function lock(){if(!lockOn()||document.getElementById('app-lock'))return;const d=document.createElement('div');d.id='app-lock';d.setAttribute('role','dialog');d.setAttribute('aria-label','Tafiki Member is locked');
@@ -7164,12 +7168,12 @@ const NOTE_FIX={'me-transactions':'me-wallet','me-payouts':'me-wallet','me-order
 <i class="al-glow"></i><i class="al-ring" style="width:300px;height:300px"></i><i class="al-ring" style="width:430px;height:430px;border-color:rgba(247,219,126,.09)"></i><i class="al-ring" style="width:580px;height:580px;border-color:rgba(247,219,126,.05)"></i>
 <img src="${LOGO_L}" alt="Tafiki" style="height:30px;position:relative;opacity:.96">
 <div style="position:relative;width:100%;text-align:center"><div class="al-em">${EMBLEM}</div><div class="al-floor"></div>
-<h2 style="text-align:center;margin:22px 0 0;font:700 27px/1.2 Poppins,system-ui,sans-serif;color:#fff;letter-spacing:-.01em">Welcome back</h2>
-<p class="al-m" style="text-align:center;margin:10px auto 0;max-width:290px;font:400 16px/1.5 Figtree,system-ui,sans-serif;color:#D2E4BF">Your account is locked. Use ${HOW}, or your phone passcode, to open it.</p></div>
+<h2 style="text-align:center;margin:22px 0 0;font:700 27px/1.2 Poppins,system-ui,sans-serif;color:#fff;letter-spacing:-.01em" class="al-h">${hello()}</h2>
+<p class="al-m" style="text-align:center;margin:10px auto 0;max-width:290px;font:400 16px/1.5 Figtree,system-ui,sans-serif;color:#D2E4BF">Your Tafiki account is locked. Use ${HOW}, or your phone passcode, to open it.</p></div>
 <div style="position:relative;width:100%"><button type="button" id="al-go">${SCAN}<span>${isIOS?'Unlock with Face ID':'Unlock'}</span></button><div><button type="button" id="al-out">Log out instead</button></div>
 <p style="text-align:center;margin:14px 0 0;font:500 12px/1.4 Figtree,system-ui,sans-serif;color:rgba(210,228,191,.62)">Only you can open this account on this phone.</p></div>`;
   document.body.appendChild(d);dress(true);d.querySelector('#al-go').onclick=tryUnlock;
-  d.querySelector('#al-out').onclick=async()=>{ls('tfk_lock',null);try{if(A.logout)await A.logout({});}catch(e){}location.reload();};
+  d.querySelector('#al-out').onclick=async()=>{ls('tfk_lock',null);ls('tfk_name',null);try{if(A.logout)await A.logout({});}catch(e){}location.reload();};
   tryUnlock();}
  let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>60000)lock();});
  window.appLockRow=()=>bio?`<div class="card" style="max-width:640px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:14px"><div><b>App lock</b><p class="note" style="margin:4px 0 0">${lockOn()?'On':'Off'}. Asks for ${HOW}, or your phone passcode, each time the app opens.</p></div><button class="btn sm${lockOn()?' ghost':''}" type="button" data-a="appLock">${lockOn()?'Turn off':'Turn on'}</button></div>`:'';
