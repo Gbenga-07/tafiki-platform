@@ -1,6 +1,6 @@
 # Tafiki Member (App Store and Play Store app)
 
-The member portal of tafiki.com as a phone app. Publisher: Tafiki Technology LLC (USA). The developer accounts on both stores must be organisation accounts in that company's name. App id: `com.tafiki.member`.
+The member portal and the FOODCORE Mart portal of tafiki.com as one phone app. Publisher: Tafiki Technology LLC (USA). The developer accounts on both stores must be organisation accounts in that company's name. App id: `com.tafiki.member`.
 
 ## How it works
 - The app is a Capacitor 8 shell (`android/`, `ios/`) that opens `https://tafiki.com/?app=member`. It uses the same
@@ -33,5 +33,7 @@ The Android test build (APK) is attached to the run. Signing keys are GitHub sec
 
 ## Rules
 - Never commit a keystore, `.p8`, `.p12` or provisioning profile.
-- The app shows the member portal only. Do not add the console or the mart portal to it.
+- The app serves two kinds of account: members and FOODCORE Marts. A mart signs in (or registers with "Run a FOODCORE Mart") and
+  gets the mart portal inside the same app. Never add the Tafiki Console to it.
+- The word "investor" must not appear on mart screens or in mart notifications.
 - Raise `versionCode` (android/app/build.gradle) and `CURRENT_PROJECT_VERSION` (iOS) for every store upload.

@@ -44,3 +44,11 @@ test('a phone that removed the app is forgotten; signing out or closing the acco
   await a.post('/api/me/push').send({ token: TOKEN, platform: 'ios' }); await push.forgetAll(uid);
   assert.equal((await db('push_devices').where({ user_id: uid })).length, 0);
 });
+
+test('a mart also gets its notices on the phone, since the app serves marts too', async () => {
+  await db('users').insert({ id: 'mart-1', role: 'retailer', name: 'Kemi Ade', shop: 'FOODCORE Mokola', email: 'mart.push@example.com', phone: '0803', password_hash: 'x' });
+  await push.register('mart-1', 'ios', 'apns-' + 'b'.repeat(40));
+  const got = []; push._setTransport(async (d, n) => { got.push(n); return 'ok'; });
+  await sendEmail({ to: 'mart.push@example.com', name: 'Kemi', category: 'delivery', subject: 'Your stock delivery is on the way', lead: 'A delivery is coming.' }); await tick();
+  assert.equal(got.length, 1); assert.equal(got[0].body, 'Your stock delivery is on the way'); assert.doesNotMatch(got[0].title + got[0].body, /investor/i);
+});

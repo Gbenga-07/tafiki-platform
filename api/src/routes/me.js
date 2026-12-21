@@ -20,11 +20,11 @@ r.get('/notifications', async (req, res) => {
   const notes = rows.map((e) => ({ id: e.id, category: e.category, title: String(e.subject || '').replace(/ · [A-Z]+-[\w-]+$/, ''), text: e.lead || '', at: e.created_at, receiptNo: e.receipt_no || null, ref: e.ref && !/^[0-9a-f-]{30,}$/i.test(e.ref) ? e.ref : null, chat: /chat transcript/i.test(e.subject || '') && /^C-\d+$/.test(e.ref || '') ? e.ref : null, unread: new Date(e.created_at).getTime() > seen }));
   res.json({ notes, unread: notes.filter((n) => n.unread).length });
 });
-// Phone notifications in the Tafiki Member app: which phones can receive them, and this member's devices
+// Phone notifications in the Tafiki Member app (used by members and by marts): which phones can receive them, and this account's devices
 const PushDevice = z.object({ token: z.string().trim().min(20).max(400).regex(/^[\w:.\-]+$/), platform: z.enum(['ios', 'android']) });
 r.get('/push', (req, res) => res.json({ enabled: require('../lib/push').enabled() }));
 r.post('/push', async (req, res) => {
-  if (req.user.role !== 'investor') throw bad('Phone notifications are for members.');
+  if (!['investor', 'retailer'].includes(req.user.role)) throw bad('Phone notifications are for members and marts.');
   const b = PushDevice.parse(req.body); await require('../lib/push').register(req.user.id, b.platform, b.token); res.json({ ok: true });
 });
 r.delete('/push', async (req, res) => { const t = String((req.body && req.body.token) || ''); if (t) await require('../lib/push').forget(req.user.id, t); res.json({ ok: true }); });

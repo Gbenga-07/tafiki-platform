@@ -10,7 +10,7 @@ This repository runs tafiki.com: the public website, the investor portal, the FO
   - `api/docs/go-live-with-claude.md`: the owner's step-by-step plan for a test-mode launch, then going live.
 
 ## Member app (App Store and Play Store)
-`app/member/`: the Tafiki Member app (Capacitor 8, app id `com.tafiki.member`, publisher Tafiki Technology LLC). It opens the live member portal (`https://tafiki.com/?app=member`); the site detects it by `TafikiMemberApp` in the browser name (`window.TFK_APP`). Builds run on GitHub Actions (`.github/workflows/member-app.yml`), not on the server. Signing keys live only in GitHub secrets. See `app/member/README.md`.
+`app/member/`: the Tafiki Member app (Capacitor 8, app id `com.tafiki.member`, publisher Tafiki Technology LLC). It serves members and marts: it opens the live site's portals (`https://tafiki.com/?app=member`), never the console; the site detects it by `TafikiMemberApp` in the browser name (`window.TFK_APP`). Builds run on GitHub Actions (`.github/workflows/member-app.yml`), not on the server. Signing keys live only in GitHub secrets. See `app/member/README.md`.
 
 ## Test site (test.tafiki.com)
 A second, separate copy on the same server for trying updates before they go live: folder `~/tafiki-test`, database `tafiki_test`, PM2 process `tafiki-test-api` (port 4100), its own cookies (`COOKIE_PREFIX=tft`), Nginx file `tafiki-test`. Its `api/.env` has `SITE_MODE=test` and holds no payment, Smile ID, email, SMS or WhatsApp keys (only test or sandbox keys may ever go there). Its database is test data: a copy of the live data, safe to change.

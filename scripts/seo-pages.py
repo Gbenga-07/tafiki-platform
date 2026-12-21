@@ -134,7 +134,7 @@ for p in PAGES:
                                                        {'@type':'ListItem','position':2,'name':p['nav'],'item':url}]}]
     if p['slug'] == 'invest-in-nigeria':
         steps = next(bl for h, bl in secs if h.startswith('How to invest'))[0][1]
-        ld.append({'@type':'HowTo','name':'How to invest in a FOODCORE Mart with Tafiki','url':url,
+        ld.append({'@type':'HowTo','name':'How to co-own a FOODCORE Mart with Tafiki','url':url,
                    'step':[{'@type':'HowToStep','position':i+1,'text':_re.sub(r'\*\*','',t)} for i, t in enumerate(steps)]})
     os.makedirs(os.path.join(WEB, p['slug']), exist_ok=True)
     open(os.path.join(WEB, p['slug'], 'index.html'), 'w').write(page(p['slug'], p['title'], p['desc'], p['h1'], p['lead'], inner, ld))
