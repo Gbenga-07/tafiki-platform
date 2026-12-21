@@ -857,12 +857,12 @@ if(sessionStorage.getItem('tfk_ad')==='membership'){sessionStorage.removeItem('t
 html.app-auth,html.app-auth body{background:#0E2A07}
 html.app-auth #app{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 html.app-auth #app:before{content:"";position:fixed;inset:0;z-index:0;background:#0E2A07 url(img/app/launch-art.jpg) center/cover no-repeat}
-html.app-auth #app:after{content:"";position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,rgba(8,26,5,.15) 0%,rgba(8,26,5,.55) 55%,rgba(8,26,5,.82) 100%)}
+html.app-auth #app:after{content:"";position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,rgba(5,22,4,.86) 0,rgba(5,22,4,.55) 12%,rgba(5,22,4,.2) 24%,rgba(8,26,5,.5) 60%,rgba(8,26,5,.8) 100%)}
 html.app-auth #app>*{position:relative;z-index:1}
 html.app-auth .site-h,html.app-auth .footer .cols,html.app-auth .footer .mo-foot{display:none!important}
 html.app-auth #app>section.band{background:transparent!important;padding:0 0 26px;flex:1}
 html.app-auth #app>section.band>.wrap{padding-top:0}
-html.app-auth #app>section.band>.wrap:before{content:"";display:block;height:34px;margin:30px auto 26px;background:url(img/app/logo-light.png) center/contain no-repeat;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+html.app-auth #app>section.band>.wrap:before{content:"";display:block;height:38px;margin:30px auto 26px;background:url(img/app/logo-light.png) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7)) drop-shadow(0 8px 18px rgba(0,0,0,.55))}
 html.app-auth #app>section.band>.wrap>.card{border-radius:26px;border:1px solid rgba(233,194,90,.55);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 26px 60px rgba(0,0,0,.5);margin-left:auto;margin-right:auto}
 html.app-auth .footer{background:transparent!important;border:0!important;padding:0 0 22px!important;margin:0!important}
 html.app-auth .footer .legal{color:rgba(210,228,191,.72)!important;font-size:11.5px;line-height:1.5;border:0!important;padding-top:0!important;margin-top:0!important;text-align:center}
@@ -7235,7 +7235,7 @@ const NOTE_FIX={'me-transactions':'me-wallet','me-payouts':'me-wallet','me-order
  const unlocked=el=>{if(el)el.remove();dress(false);};
  function lock(){if(!lockOn()||document.getElementById('app-lock'))return;const d=document.createElement('div');d.id='app-lock';d.setAttribute('role','dialog');d.setAttribute('aria-label','Tafiki Foodcore is locked');
   d.style.cssText='position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:34px 28px 30px;text-align:center;color:#fff;overflow:hidden;background:#0E2A07 url(img/app/launch-art.jpg) center/cover no-repeat';
-  d.innerHTML=`<style>#app-lock .al-veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(62vh 46vh at 50% 46%,rgba(4,16,3,.62),rgba(4,16,3,.18) 70%,rgba(4,16,3,0) 100%),linear-gradient(180deg,rgba(4,16,3,0) 55%,rgba(4,16,3,.6) 100%)}
+  d.innerHTML=`<style>#app-lock .al-veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,22,4,.86) 0,rgba(5,22,4,.6) 11%,rgba(5,22,4,0) 24%),radial-gradient(60vh 40vh at 50% 50%,rgba(4,16,3,.3),rgba(4,16,3,0) 100%),linear-gradient(180deg,rgba(4,16,3,0) 62%,rgba(4,16,3,.5) 100%),linear-gradient(0deg,rgba(64,140,40,.16),rgba(64,140,40,.16))}
 #app-lock .al-glow{position:absolute;left:50%;top:39%;width:320px;height:320px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(247,219,126,.16),rgba(247,219,126,0));pointer-events:none}
 #app-lock .al-floor{width:150px;height:22px;margin:6px auto 0;background:radial-gradient(closest-side,rgba(247,219,126,.5),rgba(247,219,126,0))}
 #app-lock #al-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:330px;border:0;border-radius:18px;padding:18px 22px;font:700 17px/1 Poppins,system-ui,sans-serif;color:#1B3F0B;background:linear-gradient(180deg,#FFF0B3 0%,#F1CF68 42%,#C9982A 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(122,86,10,.45),0 14px 30px rgba(0,0,0,.42)}
@@ -7243,7 +7243,7 @@ const NOTE_FIX={'me-transactions':'me-wallet','me-payouts':'me-wallet','me-order
 #app-lock #al-out{background:none;border:0;margin-top:18px;padding:8px;font:600 15px/1 Figtree,system-ui,sans-serif;color:#D2E4BF;text-decoration:underline;text-underline-offset:4px}
 @media (prefers-reduced-motion:no-preference){#app-lock .al-em{animation:alFloat 5s ease-in-out infinite}}@keyframes alFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}</style>
 <i class="al-veil"></i><i class="al-glow"></i>
-<img src="${LOGO_L}" alt="Tafiki" style="height:30px;position:relative;opacity:.96">
+<img src="${LOGO_L}" alt="Tafiki" style="height:38px;position:relative;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7)) drop-shadow(0 8px 18px rgba(0,0,0,.55))">
 <div style="position:relative;width:100%;text-align:center"><div class="al-em">${EMBLEM}</div><div class="al-floor"></div>
 <h2 style="text-align:center;margin:22px 0 0;font:700 27px/1.2 Poppins,system-ui,sans-serif;color:#fff;letter-spacing:-.01em" class="al-h">${hello()}</h2>
 <p class="al-m" style="text-align:center;margin:10px auto 0;max-width:290px;font:400 16px/1.5 Figtree,system-ui,sans-serif;color:#D2E4BF">Your Tafiki account is locked. Use ${HOW}, or your phone passcode, to open it.</p></div>
