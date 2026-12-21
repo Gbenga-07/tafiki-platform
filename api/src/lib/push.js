@@ -1,4 +1,4 @@
-// Phone notifications for the Tafiki Member app (App Store / Play Store).
+// Phone notifications for the Tafiki Foodcore app (App Store / Play Store).
 // Android goes through Firebase Cloud Messaging, iPhone straight to Apple. Both stay off until their keys are set:
 //   FCM_SERVICE_ACCOUNT_FILE  path to the Firebase service-account JSON file on the server (Android)
 //   APNS_KEY_FILE, APNS_KEY_ID, APNS_TEAM_ID  Apple's .p8 key file and its two IDs (iPhone)

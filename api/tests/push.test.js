@@ -1,4 +1,4 @@
-// Phone notifications for the Tafiki Member app: devices are saved per member, notices follow the member's
+// Phone notifications for the Tafiki Foodcore app: devices are saved per member, notices follow the member's
 // Notifications screen, codes and links never go to a phone, and nothing is sent until keys are set.
 const { test, before, after } = require('node:test'); const assert = require('node:assert');
 const { setup, agent } = require('./helpers');

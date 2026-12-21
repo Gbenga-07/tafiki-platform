@@ -855,7 +855,7 @@ fbq.disablePushState=true;fbq('init','1222871980308749');fbq('track','PageView')
 if(sessionStorage.getItem('tfk_ad')==='membership'){sessionStorage.removeItem('tfk_ad');fbq('track','ViewContent',{content_name:'Membership sign-up'});}}catch(e){}})();</script>
 </head>
 <body>
-<script>/* Tafiki Member app: animated opening. The phone's own launch screen is a still picture, so the app continues it here with the
+<script>/* Tafiki Foodcore app: animated opening. The phone's own launch screen is a still picture, so the app continues it here with the
 same artwork and logo in the same place, then brings the logo to life while the account loads. Only inside the store app. */
 (function(){var APP=/TafikiMemberApp/.test(navigator.userAgent);if(!APP)return;
 var still=false;try{still=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
@@ -3427,7 +3427,7 @@ window.__Q=location.search; /* kept for pages that read a link parameter, e.g. t
 if(CLEAN){const h=location.hash.slice(1),p=location.pathname.replace(/\/+$/,'');window.__R=h||(p==='/tester'||p==='/testing'?'tester':'')||(history.state&&history.state.r)||(p==='/console'||p==='/control'?'admin':p==='/mart'?'shop':p==='/privacy'?'privacy':'home');cleanUrl();
  window.addEventListener('hashchange',cleanUrl);
  window.addEventListener('popstate',e=>{if(e.state&&e.state.r){window.__R=e.state.r;window.dispatchEvent(new HashChangeEvent('hashchange'));}});}
-/* Inside the Tafiki Member app (App Store / Play Store) there is no public home page: it opens on the member's account or the sign-in screen. */
+/* Inside the Tafiki Foodcore app (App Store / Play Store) there is no public home page: it opens on the member's account or the sign-in screen. */
 window.TFK_APP=/TafikiMemberApp/.test(navigator.userAgent);
 const route=()=>{const r=(CLEAN?(location.hash.slice(1)||window.__R):location.hash.slice(1))||'home';return window.TFK_APP&&r==='home'?'me':r;};
 function go(r){if(route()===r)render();else location.hash=r;}
@@ -7158,7 +7158,7 @@ function noteRoute(n,u){const inv=u.role==='investor',b=inv?'me':'shop',t=String
  return b;}
 /* older page names from earlier designs, so no notification ever lands on a page that no longer exists */
 const NOTE_FIX={'me-transactions':'me-wallet','me-payouts':'me-wallet','me-orders':'me-slots','me-docs':'me-slots','shop-transactions':'shop-pay','shop-sales':'shop-pay','shop-deliveries':'shop-orders','shop-order':'shop-orders','shop-profile':'shop'};
-/* ---------- Tafiki Member app (App Store / Play Store): app lock ----------
+/* ---------- Tafiki Foodcore app (App Store / Play Store): app lock ----------
    The app serves members and marts. Either can ask the app to check their face, fingerprint or phone passcode each time it opens (Profile > App lock).
    The lock covers the screen at launch and after a minute in the background. It is kept on the phone only. */
 (function(){
@@ -7168,7 +7168,7 @@ const NOTE_FIX={'me-transactions':'me-wallet','me-payouts':'me-wallet','me-order
  const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),HOW=isIOS?'Face ID or Touch ID':'your fingerprint or face';
  let bio=null,busy=false;
  const check=()=>np('NativeBiometric','isAvailable',{useFallback:true}).then(r=>{bio=!!(r&&r.isAvailable);return bio;}).catch(()=>{bio=false;return false;});
- const verify=why=>np('NativeBiometric','verifyIdentity',{reason:why,title:'Tafiki Member',subtitle:why,negativeButtonText:'Cancel',useFallback:true,maxAttempts:5});
+ const verify=why=>np('NativeBiometric','verifyIdentity',{reason:why,title:'Tafiki Foodcore',subtitle:why,negativeButtonText:'Cancel',useFallback:true,maxAttempts:5});
  const lockOn=()=>ls('tfk_lock')==='1';
  async function tryUnlock(){if(busy)return;busy=true;const el=document.getElementById('app-lock');
   try{if(!(await check())){/* the phone no longer has a screen lock, so there is nothing to unlock with */ls('tfk_lock',null);unlocked(el);return;}
@@ -7199,7 +7199,7 @@ const NOTE_FIX={'me-transactions':'me-wallet','me-payouts':'me-wallet','me-order
    if(route()==='shop'&&bio&&!document.querySelector('[data-a="appLock"]')){const m=document.querySelector('#app main');if(m)m.insertAdjacentHTML('beforeend',window.appLockRow());}}catch(e){}};}
  const dress=on=>{try{document.documentElement.style.background=on?'#0E2A07':'';}catch(e){}np('StatusBar','setStyle',{style:on?'DARK':'DEFAULT'}).catch(()=>{});};
  const unlocked=el=>{if(el)el.remove();dress(false);};
- function lock(){if(!lockOn()||document.getElementById('app-lock'))return;const d=document.createElement('div');d.id='app-lock';d.setAttribute('role','dialog');d.setAttribute('aria-label','Tafiki Member is locked');
+ function lock(){if(!lockOn()||document.getElementById('app-lock'))return;const d=document.createElement('div');d.id='app-lock';d.setAttribute('role','dialog');d.setAttribute('aria-label','Tafiki Foodcore is locked');
   d.style.cssText='position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:34px 28px 30px;text-align:center;color:#fff;overflow:hidden;background:radial-gradient(120% 70% at 50% 34%,#2F6A17 0%,#1B4A0E 38%,#0E2A07 78%,#091C05 100%)';
   d.innerHTML=`<style>#app-lock .al-ring{position:absolute;left:50%;top:39%;border-radius:50%;transform:translate(-50%,-50%);border:1px solid rgba(247,219,126,.16);pointer-events:none}
 #app-lock .al-glow{position:absolute;left:50%;top:39%;width:340px;height:340px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(247,219,126,.22),rgba(247,219,126,0));pointer-events:none}
@@ -7526,7 +7526,7 @@ if(window.LIVE){LV.checked=Date.now();window.addEventListener('hashchange',()=>{
     let seen=false;try{seen=sessionStorage.getItem('tfk_idp')==='1';}catch(e){}
     if(!off&&!c&&!seen&&LV.me.emailVerified&&r==='me'){try{sessionStorage.setItem('tfk_idp','1');}catch(e){}setTimeout(()=>{try{A.smStart();}catch(e){}},700);}}}
   }catch(e){}};}
- /* ---------- Tafiki Member app: phone notifications ----------
+ /* ---------- Tafiki Foodcore app: phone notifications ----------
    Once a member is signed in inside the app, and the server holds the keys for their kind of phone, the app asks permission
    and saves the phone's notification address. Signing out removes it. Tapping a notification opens Notifications. */
 if(window.TFK_APP){(function(){

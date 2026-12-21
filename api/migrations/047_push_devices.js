@@ -1,4 +1,4 @@
-// Phones that have the Tafiki Member app and agreed to notifications: one row per device.
+// Phones that have the Tafiki Foodcore app and agreed to notifications: one row per device.
 exports.up = async (knex) => {
   if (await knex.schema.hasTable('push_devices')) return;
   await knex.schema.createTable('push_devices', (t) => {

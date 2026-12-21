@@ -1,4 +1,4 @@
-# Tafiki Member (App Store and Play Store app)
+# Tafiki Foodcore (App Store and Play Store app)
 
 The member portal and the FOODCORE Mart portal of tafiki.com as one phone app. Publisher: Tafiki Technology LLC (USA). The developer accounts on both stores must be organisation accounts in that company's name. App id: `com.tafiki.member`.
 
@@ -33,7 +33,7 @@ logo. After `npm run assets`, the generated launch images are converted to JPEG 
 - `android/`, `ios/`: the native projects.
 
 ## Building
-Builds run on GitHub (`.github/workflows/member-app.yml`): Actions > Tafiki Member app > Run workflow.
+Builds run on GitHub (`.github/workflows/member-app.yml`): Actions > Tafiki Foodcore app > Run workflow.
 The Android test build (APK) is attached to the run. Signing keys are GitHub secrets, never files in this repository.
 
 ## Rules

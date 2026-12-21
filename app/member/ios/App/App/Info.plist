@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Tafiki Member</string>
+        <string>Tafiki Foodcore</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -23,11 +23,11 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Tafiki Member uses Face ID to unlock the app, so only you can open your account on this phone.</string>
+	<string>Tafiki Foodcore uses Face ID to unlock the app, so only you can open your account on this phone.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Tafiki Member uses the camera for your identity check: a selfie and a photo of your ID.</string>
+	<string>Tafiki Foodcore uses the camera for your identity check: a selfie and a photo of your ID.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Tafiki Member lets you choose a photo of your ID or a document to upload to your account.</string>
+	<string>Tafiki Foodcore lets you choose a photo of your ID or a document to upload to your account.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>

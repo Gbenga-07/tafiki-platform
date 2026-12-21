@@ -20,7 +20,7 @@ r.get('/notifications', async (req, res) => {
   const notes = rows.map((e) => ({ id: e.id, category: e.category, title: String(e.subject || '').replace(/ · [A-Z]+-[\w-]+$/, ''), text: e.lead || '', at: e.created_at, receiptNo: e.receipt_no || null, ref: e.ref && !/^[0-9a-f-]{30,}$/i.test(e.ref) ? e.ref : null, chat: /chat transcript/i.test(e.subject || '') && /^C-\d+$/.test(e.ref || '') ? e.ref : null, unread: new Date(e.created_at).getTime() > seen }));
   res.json({ notes, unread: notes.filter((n) => n.unread).length });
 });
-// Phone notifications in the Tafiki Member app (used by members and by marts): which phones can receive them, and this account's devices
+// Phone notifications in the Tafiki Foodcore app (used by members and by marts): which phones can receive them, and this account's devices
 const PushDevice = z.object({ token: z.string().trim().min(20).max(400).regex(/^[\w:.\-]+$/), platform: z.enum(['ios', 'android']) });
 r.get('/push', (req, res) => res.json({ enabled: require('../lib/push').enabled() }));
 r.post('/push', async (req, res) => {

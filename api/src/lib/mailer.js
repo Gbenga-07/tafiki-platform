@@ -197,7 +197,7 @@ async function sendEmail(m) {
   const lead = String(m.lead || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 480) || null;
   await db('emails').insert({ notify, lead, id, to_email: to, to_name: name || null, category, subject: receipt ? `${subject} · ${receipt.number}` : subject, body_text: text, body_html: html, ref: ref || null, status: 'queued', created_at: new Date(),
     attach: spec.length ? JSON.stringify(spec) : null, receipt_no: receipt ? receipt.number : null, amount: receipt && receipt.amount != null ? receipt.amount : null, direction: receipt ? receipt.direction || null : null, audience });
-  // the same notice goes to the member's or mart's phone when they have the Tafiki Member app: the subject only, never a code or a link
+  // the same notice goes to the member's or mart's phone when they have the Tafiki Foodcore app: the subject only, never a code or a link
   if (notify && (audience === 'member' || audience === 'mart') && who && !process.env.EMAIL_CATALOG) require('./push').sendToUser(who.id, { title: 'Tafiki', body: String(subject || '').slice(0, 180) }).catch(() => {});
   if (/@closed\.tafiki\.invalid$/i.test(String(to))) { await db('emails').where({ id }).update({ status: 'skipped', error: 'Account closed' }); return { id, status: 'skipped' }; }
   if (require('./marts').isPlaceholderEmail(to)) { await db('emails').where({ id }).update({ status: 'skipped', error: 'Mart manager email not set yet' }); return { id, status: 'skipped' }; }
