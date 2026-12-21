@@ -1,6 +1,6 @@
 # Tafiki Member (App Store and Play Store app)
 
-The member portal of tafiki.com as a phone app. Publisher: FOODCORE Marts Limited (Nigeria). The developer accounts on both stores must be organisation accounts in that company's name. App id: `com.tafiki.member`.
+The member portal of tafiki.com as a phone app. Publisher: Tafiki Technology LLC (USA). The developer accounts on both stores must be organisation accounts in that company's name. App id: `com.tafiki.member`.
 
 ## How it works
 - The app is a Capacitor 8 shell (`android/`, `ios/`) that opens `https://tafiki.com/?app=member`. It uses the same
@@ -11,6 +11,16 @@ The member portal of tafiki.com as a phone app. Publisher: FOODCORE Marts Limite
 - Paystack checkout and the Smile ID check open inside the app (`server.allowNavigation` in `capacitor.config.json`).
   Any other outside link opens in the phone's browser.
 - With no connection the app shows `www/offline.html`.
+
+## App lock and phone notifications
+- **App lock** (Profile > App lock, in the app only): asks for Face ID, a fingerprint or the phone passcode at launch and after
+  a minute in the background. The choice is kept on the phone (`tfk_lock`). Code: "app lock" block in `web/index.html`.
+- **Phone notifications**: every notice that appears in a member's Notifications screen is also sent to their phone, subject
+  line only. Codes and sign-in links are never sent. Server: `api/src/lib/push.js`, table `push_devices`, routes `/api/me/push`.
+  It stays off until the keys exist:
+  - Android: a Firebase project for `com.tafiki.member`. Its `google-services.json` goes into GitHub as the secret
+    `GOOGLE_SERVICES_JSON_BASE64`; its service-account JSON file goes on the server, with `FCM_SERVICE_ACCOUNT_FILE` pointing to it.
+  - iPhone: an Apple push key (.p8) on the server, with `APNS_KEY_FILE`, `APNS_KEY_ID` and `APNS_TEAM_ID` in `api/.env`.
 
 ## Folders
 - `assets/`: icon and launch-screen masters. `npm run assets` regenerates every size for both phones.

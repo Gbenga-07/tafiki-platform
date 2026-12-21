@@ -71,6 +71,7 @@ async function close(u, actor, reason, opts = {}) {
   const by = actor.type === 'admin' ? ((await db('admins').where({ id: actor.id }).first()) || {}).name || 'Tafiki' : 'Member';
   if (!(await db('users').where({ id: u.id }).whereNot({ status: 'closed' }).update({ status: 'closed', closed_at: new Date(), closed_reason: reason || null, closed_by: by, deleted: !!opts.deleted, closed_email: u.email, email: closedEmail(u.id), updated_at: new Date() }))) throw bad('This account is already closed.');
   await revokeAll('user', u.id);
+  await require('./push').forgetAll(u.id); // a closed account gets no more phone notifications
   await activity.log(actor, opts.deleted ? 'member.deleted' : 'member.closed', { type: 'user', id: u.id }, { reason: reason || null });
   await sendEmail({ to: u.email, name: first(u), category: 'account', ref: u.id, subject: 'Your Tafiki account is closed', title: 'Your account is closed',
     lead: `Your Tafiki account was closed on **${day()}**${actor.type === 'admin' ? ' by Tafiki' : ' at your request'}. Thank you for being part of FOODCORE.`,

@@ -22,6 +22,8 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Tafiki Member uses Face ID to unlock the app, so only you can open your account on this phone.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Tafiki Member uses the camera for your identity check: a selfie and a photo of your ID.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

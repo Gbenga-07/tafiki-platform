@@ -18,3 +18,4 @@ ios/DerivedData/
 *.p8
 *.p12
 *.mobileprovision
+android/app/google-services.json

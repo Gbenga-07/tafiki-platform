@@ -3945,7 +3945,7 @@ function pfPhoto(u){const c=MYPH[u.id],ini=esc(String(u.name||'').split(/\s+/).m
  if(window.LIVE&&c===undefined){MYPH[u.id]=null;API('/api/me/photo').then(x=>{MYPH[u.id]=(x&&x.photo)||'';const e=document.getElementById('pf-av');if(e&&MYPH[u.id])e.innerHTML=`<img src="${MYPH[u.id]}" alt="Your passport photograph">`;}).catch(()=>{delete MYPH[u.id];});}
  const src=c||u.photo||'';return `<div class="pf-head"><div class="pf-av" id="pf-av">${src?`<img src="${src}" alt="Your passport photograph">`:`<span>${ini}</span>`}</div><div class="pf-id"><b>${esc(u.name)}</b>${u.coopNo||u.coop_no?`<small>Member ${esc(u.coopNo||u.coop_no)}</small>`:''}<div>${kycChip(u)}</div></div></div>`;}
 function tcRow(u){const v=(u.coop&&u.coop.termsVersion)||(typeof TERMS_V2!=='undefined'?TERMS_V2:''),at=(u.coop&&u.coop.agreedAt)||u.joined;return `<div class="pf-doc">${ic('file')}<span><b>Terms and Conditions</b><small>${v?'Version '+esc(v)+' · ':''}accepted ${fd(at)}</small></span><div><button type="button" class="link small" data-a="tcView">Read</button><button type="button" class="link small" data-a="tcPrint">Download PDF</button></div></div>`;}
-function iProfile(u){return `${topH('Profile')}<div class="sect"><div class="card stack" style="max-width:640px">${pfPhoto(u)}<dl class="kv"><dt>Name</dt><dd>${esc(u.name)}</dd><dt>Email</dt><dd>${esc(u.email)}</dd><dt>Phone</dt><dd>${esc(u.phone||'—')}</dd><dt>City</dt><dd>${esc(u.city||'—')}</dd><dt>Identity</dt><dd>${kycChip(u)}</dd><dt>Payout bank</dt><dd>${esc(u.bank||'Not added')}</dd><dt>Member since</dt><dd>${fd(u.joined)}</dd></dl><p class="note">Bank details are added and changed by phone with Tafiki support, never by email.</p>${tcRow(u)}</div><button class="btn ghost block u-lo-b" type="button" data-a="logout">${ic('logout')}Log out</button></div>`;}
+function iProfile(u){return `${topH('Profile')}<div class="sect"><div class="card stack" style="max-width:640px">${pfPhoto(u)}<dl class="kv"><dt>Name</dt><dd>${esc(u.name)}</dd><dt>Email</dt><dd>${esc(u.email)}</dd><dt>Phone</dt><dd>${esc(u.phone||'—')}</dd><dt>City</dt><dd>${esc(u.city||'—')}</dd><dt>Identity</dt><dd>${kycChip(u)}</dd><dt>Payout bank</dt><dd>${esc(u.bank||'Not added')}</dd><dt>Member since</dt><dd>${fd(u.joined)}</dd></dl><p class="note">Bank details are added and changed by phone with Tafiki support, never by email.</p>${tcRow(u)}</div>${window.appLockRow?window.appLockRow():''}<button class="btn ghost block u-lo-b" type="button" data-a="logout">${ic('logout')}Log out</button></div>`;}
 
 /* ============================== PARTNER SHOP PORTAL ============================== */
 function shopShell(r){
@@ -7117,6 +7117,35 @@ function noteRoute(n,u){const inv=u.role==='investor',b=inv?'me':'shop',t=String
  return b;}
 /* older page names from earlier designs, so no notification ever lands on a page that no longer exists */
 const NOTE_FIX={'me-transactions':'me-wallet','me-payouts':'me-wallet','me-orders':'me-slots','me-docs':'me-slots','shop-transactions':'shop-pay','shop-sales':'shop-pay','shop-deliveries':'shop-orders','shop-order':'shop-orders','shop-profile':'shop'};
+/* ---------- Tafiki Member app (App Store / Play Store): app lock ----------
+   A member can ask the app to check their face, fingerprint or phone passcode each time it opens (Profile > App lock).
+   The lock covers the screen at launch and after a minute in the background. It is kept on the phone only. */
+(function(){
+ if(!window.TFK_APP)return;
+ const np=(p,m,o)=>{const C=window.Capacitor;return C&&C.nativePromise?C.nativePromise(p,m,o||{}):Promise.reject(new Error('unavailable'));};
+ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}};
+ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),HOW=isIOS?'Face ID or Touch ID':'your fingerprint or face';
+ let bio=null,busy=false;
+ const check=()=>np('NativeBiometric','isAvailable',{useFallback:true}).then(r=>{bio=!!(r&&r.isAvailable);return bio;}).catch(()=>{bio=false;return false;});
+ const verify=why=>np('NativeBiometric','verifyIdentity',{reason:why,title:'Tafiki Member',subtitle:why,negativeButtonText:'Cancel',useFallback:true,maxAttempts:5});
+ const lockOn=()=>ls('tfk_lock')==='1';
+ async function tryUnlock(){if(busy)return;busy=true;const el=document.getElementById('app-lock');
+  try{if(!(await check())){/* the phone no longer has a screen lock, so there is nothing to unlock with */ls('tfk_lock',null);if(el)el.remove();return;}
+   await verify('Unlock your Tafiki account');if(el)el.remove();}
+  catch(e){const m=el&&el.querySelector('.al-m');if(m)m.textContent='Not unlocked. Tap Unlock to try again.';}finally{busy=false;}}
+ function lock(){if(!lockOn()||document.getElementById('app-lock'))return;const d=document.createElement('div');d.id='app-lock';d.setAttribute('role','dialog');d.setAttribute('aria-label','Tafiki Member is locked');
+  d.style.cssText='position:fixed;inset:0;z-index:2147483600;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center';
+  d.innerHTML=`<img src="${LOGO_C}" alt="Tafiki" style="height:44px"><h2 style="margin:8px 0 0;font-size:22px;color:#1D4107">Tafiki Member is locked</h2><p class="al-m" style="margin:0;color:#4B5A44;max-width:300px">Use ${HOW}, or your phone passcode, to open your account.</p><button type="button" id="al-go" style="min-width:200px;border:0;border-radius:12px;background:#20460F;color:#fff;font:600 16px/1 inherit;padding:16px 28px">Unlock</button><button type="button" class="link small" id="al-out">Log out instead</button>`;
+  document.body.appendChild(d);d.querySelector('#al-go').onclick=tryUnlock;
+  d.querySelector('#al-out').onclick=async()=>{ls('tfk_lock',null);try{if(A.logout)await A.logout({});}catch(e){}location.reload();};
+  tryUnlock();}
+ let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>60000)lock();});
+ window.appLockRow=()=>bio?`<div class="card" style="max-width:640px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:14px"><div><b>App lock</b><p class="note" style="margin:4px 0 0">${lockOn()?'On':'Off'}. Asks for ${HOW}, or your phone passcode, each time the app opens.</p></div><button class="btn sm${lockOn()?' ghost':''}" type="button" data-a="appLock">${lockOn()?'Turn off':'Turn on'}</button></div>`:'';
+ A.appLock=async()=>{const on=lockOn();try{await verify(on?'Confirm to turn the app lock off':'Confirm to turn the app lock on');}catch(e){return toast('Not confirmed. The app lock was not changed.');}
+  ls('tfk_lock',on?null:'1');render();toast(on?'App lock is off.':'App lock is on.');};
+ lock();check().then(()=>{try{if(route()==='me-profile')render();}catch(e){}});
+})();
+
 window.LIVE=!!LIVE_API;
 if(window.LIVE){
 const API=async(path,opts={})=>{const o={method:opts.method||'GET',credentials:'include',headers:{'Content-Type':'application/json','X-Tafiki-Client':'1'}};if(opts.body!==undefined)o.body=JSON.stringify(opts.body);
@@ -7418,7 +7447,24 @@ if(window.LIVE){LV.checked=Date.now();window.addEventListener('hashchange',()=>{
     let seen=false;try{seen=sessionStorage.getItem('tfk_idp')==='1';}catch(e){}
     if(!off&&!c&&!seen&&LV.me.emailVerified&&r==='me'){try{sessionStorage.setItem('tfk_idp','1');}catch(e){}setTimeout(()=>{try{A.smStart();}catch(e){}},700);}}}
   }catch(e){}};}
- {const _rPh=render;LV.photos={};render=function(){_rPh();try{const r=route(),m=/^admin-(?:inv|store)-(.+)$/.exec(r);if(!LV.admin||!m)return;const id=m[1],av=document.querySelector('#app .ad-prof .fx-av');if(!av||av.classList.contains('ph'))return;
+ /* ---------- Tafiki Member app: phone notifications ----------
+   Once a member is signed in inside the app, and the server holds the keys for their kind of phone, the app asks permission
+   and saves the phone's notification address. Signing out removes it. Tapping a notification opens Notifications. */
+if(window.TFK_APP){(function(){
+ const np=(p,m,o)=>{const C=window.Capacitor;return C&&C.nativePromise?C.nativePromise(p,m,o||{}):Promise.reject(new Error('unavailable'));};
+ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}};
+ const plat=/iPhone|iPad|iPod/.test(navigator.userAgent)?'ios':'android';let tried=false;
+ async function start(){if(tried)return;tried=true;
+  try{if(plat==='android'&&!/TafikiMemberApp\/[\d.]+ Push/.test(navigator.userAgent))return; /* an Android build without the Firebase file cannot register */
+   const s=await API('/api/me/push');if(!s.enabled||!s.enabled[plat])return;const C=window.Capacitor;
+   C.addListener('PushNotifications','registration',t=>{const v=t&&t.value;if(!v)return;ls('tfk_push_tok',v);API('/api/me/push',{method:'POST',body:{token:v,platform:plat}}).catch(()=>{});});
+   C.addListener('PushNotifications','pushNotificationActionPerformed',()=>{location.hash='me-notifications';});
+   let p=await np('PushNotifications','checkPermissions');if(p&&/^prompt/.test(p.receive))p=await np('PushNotifications','requestPermissions');
+   if(p&&p.receive==='granted')await np('PushNotifications','register');}catch(e){}}
+ const _r=render;render=function(){_r();try{if(LV.me&&route().startsWith('me'))start();}catch(e){}};
+ const _lo=A.logout;A.logout=async d=>{const t=ls('tfk_push_tok');if(t){try{await API('/api/me/push',{method:'DELETE',body:{token:t}});}catch(e){}ls('tfk_push_tok',null);}tried=false;return _lo(d);};
+})();}
+{const _rPh=render;LV.photos={};render=function(){_rPh();try{const r=route(),m=/^admin-(?:inv|store)-(.+)$/.exec(r);if(!LV.admin||!m)return;const id=m[1],av=document.querySelector('#app .ad-prof .fx-av');if(!av||av.classList.contains('ph'))return;
    const put=d=>{const a=document.querySelector('#app .ad-prof .fx-av');if(a&&d&&route()===r){a.classList.add('ph');a.innerHTML='<img src="'+d+'" alt="Passport photograph">';a.title='Passport photograph. Tap to enlarge.';a.onclick=()=>openModal(mh('Passport photograph','')+'<div class="modal-b" style="text-align:center"><img src="'+d+'" alt="Passport photograph" style="max-width:100%;border-radius:14px"></div><div class="modal-f"><button class="btn dark" data-a="close">Close</button></div>');}};
    if(id in LV.photos)put(LV.photos[id]);else{LV.photos[id]=null;API('/api/admin/users/'+id+'/photo').then(x=>{LV.photos[id]=x.photo||null;put(LV.photos[id]);}).catch(()=>{delete LV.photos[id];});}}catch(e){}};}
  {const _rQ=render;render=function(){_rQ();try{const r=route();const host=document.querySelector('#app .fx-panel')||document.querySelector('#app main');if(!host||!LV.me)return;

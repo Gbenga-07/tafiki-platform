@@ -32,6 +32,13 @@
       "backgroundColor": "#FFFFFF",
       "showSpinner": false,
       "androidScaleType": "CENTER_CROP"
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
     }
   }
 }
