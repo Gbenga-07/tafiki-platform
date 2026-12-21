@@ -7130,13 +7130,45 @@ const NOTE_FIX={'me-transactions':'me-wallet','me-payouts':'me-wallet','me-order
  const verify=why=>np('NativeBiometric','verifyIdentity',{reason:why,title:'Tafiki Member',subtitle:why,negativeButtonText:'Cancel',useFallback:true,maxAttempts:5});
  const lockOn=()=>ls('tfk_lock')==='1';
  async function tryUnlock(){if(busy)return;busy=true;const el=document.getElementById('app-lock');
-  try{if(!(await check())){/* the phone no longer has a screen lock, so there is nothing to unlock with */ls('tfk_lock',null);if(el)el.remove();return;}
-   await verify('Unlock your Tafiki account');if(el)el.remove();}
-  catch(e){const m=el&&el.querySelector('.al-m');if(m)m.textContent='Not unlocked. Tap Unlock to try again.';}finally{busy=false;}}
+  try{if(!(await check())){/* the phone no longer has a screen lock, so there is nothing to unlock with */ls('tfk_lock',null);unlocked(el);return;}
+   await verify('Unlock your Tafiki account');unlocked(el);}
+  catch(e){const m=el&&el.querySelector('.al-m');if(m)m.textContent='Not unlocked yet. Tap the button to try again.';}finally{busy=false;}}
+ /* the lock screen: deep emerald with a gold-rimmed shield, drawn as vector so it stays sharp on every phone */
+ const EMBLEM=`<svg viewBox="0 0 240 270" width="188" height="212" aria-hidden="true" style="display:block;margin:0 auto;filter:drop-shadow(0 22px 26px rgba(0,0,0,.45))"><defs>
+<linearGradient id="alG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".28" stop-color="#E9C25A"/><stop offset=".55" stop-color="#B98A1F"/><stop offset=".8" stop-color="#F3D777"/><stop offset="1" stop-color="#9A6F14"/></linearGradient>
+<linearGradient id="alG2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E6510"/><stop offset=".5" stop-color="#E7C25C"/><stop offset="1" stop-color="#FFF3C4"/></linearGradient>
+<radialGradient id="alE" cx=".36" cy=".24" r=".95"><stop offset="0" stop-color="#5FB03A"/><stop offset=".38" stop-color="#2F7A1C"/><stop offset=".75" stop-color="#17500F"/><stop offset="1" stop-color="#0B3308"/></radialGradient>
+<linearGradient id="alS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="alK" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4C6"/><stop offset=".5" stop-color="#E2B84C"/><stop offset="1" stop-color="#A57812"/></linearGradient>
+<clipPath id="alC"><path d="M120 36c26 14 52 20 76 22v62c0 52-32 90-76 112-44-22-76-60-76-112V58c24-2 50-8 76-22z"/></clipPath></defs>
+<path d="M120 8c32 18 64 26 96 28a8 8 0 0 1 8 8v78c0 62-40 108-100 136a10 10 0 0 1-8 0C56 230 16 184 16 122V44a8 8 0 0 1 8-8c32-2 64-10 96-28z" fill="url(#alG)"/>
+<path d="M120 22c29 16 58 23 86 25v75c0 56-35 97-86 122-51-25-86-66-86-122V47c28-2 57-9 86-25z" fill="url(#alG2)"/>
+<path d="M120 36c26 14 52 20 76 22v62c0 52-32 90-76 112-44-22-76-60-76-112V58c24-2 50-8 76-22z" fill="url(#alE)"/>
+<g clip-path="url(#alC)"><path d="M30 40h180v70c-40 26-120 34-180 6z" fill="url(#alS)"/><path d="M196 120c0 52-32 90-76 112 20-30 30-70 30-112z" fill="#000" opacity=".16"/></g>
+<path d="M120 36c26 14 52 20 76 22v62c0 52-32 90-76 112-44-22-76-60-76-112V58c24-2 50-8 76-22z" fill="none" stroke="#0A2A06" stroke-opacity=".55" stroke-width="2"/>
+<path d="M120 92a24 24 0 0 1 13 44l9 44a4 4 0 0 1-4 5h-36a4 4 0 0 1-4-5l9-44a24 24 0 0 1 13-44z" fill="#0A2A06" opacity=".45" transform="translate(3 5)"/>
+<path d="M120 92a24 24 0 0 1 13 44l9 44a4 4 0 0 1-4 5h-36a4 4 0 0 1-4-5l9-44a24 24 0 0 1 13-44z" fill="url(#alK)"/>
+<path d="M105 108a17 17 0 0 1 22-9" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></svg>`;
+ const SCAN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 16.5c.9-2.4 2.5-3.4 4.5-3.4s3.6 1 4.5 3.4"/></svg>';
+ const dress=on=>{try{document.documentElement.style.background=on?'#0E2A07':'';}catch(e){}np('StatusBar','setStyle',{style:on?'DARK':'DEFAULT'}).catch(()=>{});};
+ const unlocked=el=>{if(el)el.remove();dress(false);};
  function lock(){if(!lockOn()||document.getElementById('app-lock'))return;const d=document.createElement('div');d.id='app-lock';d.setAttribute('role','dialog');d.setAttribute('aria-label','Tafiki Member is locked');
-  d.style.cssText='position:fixed;inset:0;z-index:2147483600;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center';
-  d.innerHTML=`<img src="${LOGO_C}" alt="Tafiki" style="height:44px"><h2 style="margin:8px 0 0;font-size:22px;color:#1D4107">Tafiki Member is locked</h2><p class="al-m" style="margin:0;color:#4B5A44;max-width:300px">Use ${HOW}, or your phone passcode, to open your account.</p><button type="button" id="al-go" style="min-width:200px;border:0;border-radius:12px;background:#20460F;color:#fff;font:600 16px/1 inherit;padding:16px 28px">Unlock</button><button type="button" class="link small" id="al-out">Log out instead</button>`;
-  document.body.appendChild(d);d.querySelector('#al-go').onclick=tryUnlock;
+  d.style.cssText='position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:34px 28px 30px;text-align:center;color:#fff;overflow:hidden;background:radial-gradient(120% 70% at 50% 34%,#2F6A17 0%,#1B4A0E 38%,#0E2A07 78%,#091C05 100%)';
+  d.innerHTML=`<style>#app-lock .al-ring{position:absolute;left:50%;top:39%;border-radius:50%;transform:translate(-50%,-50%);border:1px solid rgba(247,219,126,.16);pointer-events:none}
+#app-lock .al-glow{position:absolute;left:50%;top:39%;width:340px;height:340px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(247,219,126,.22),rgba(247,219,126,0));pointer-events:none}
+#app-lock .al-floor{width:150px;height:22px;margin:6px auto 0;background:radial-gradient(closest-side,rgba(247,219,126,.5),rgba(247,219,126,0))}
+#app-lock #al-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:330px;border:0;border-radius:18px;padding:18px 22px;font:700 17px/1 Poppins,system-ui,sans-serif;color:#1B3F0B;background:linear-gradient(180deg,#FFF0B3 0%,#F1CF68 42%,#C9982A 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(122,86,10,.45),0 14px 30px rgba(0,0,0,.42)}
+#app-lock #al-go:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(122,86,10,.45),0 6px 14px rgba(0,0,0,.4)}
+#app-lock #al-out{background:none;border:0;margin-top:18px;padding:8px;font:600 15px/1 Figtree,system-ui,sans-serif;color:#D2E4BF;text-decoration:underline;text-underline-offset:4px}
+@media (prefers-reduced-motion:no-preference){#app-lock .al-em{animation:alFloat 5s ease-in-out infinite}}@keyframes alFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}</style>
+<i class="al-glow"></i><i class="al-ring" style="width:300px;height:300px"></i><i class="al-ring" style="width:430px;height:430px;border-color:rgba(247,219,126,.09)"></i><i class="al-ring" style="width:580px;height:580px;border-color:rgba(247,219,126,.05)"></i>
+<img src="${LOGO_L}" alt="Tafiki" style="height:30px;position:relative;opacity:.96">
+<div style="position:relative;width:100%;text-align:center"><div class="al-em">${EMBLEM}</div><div class="al-floor"></div>
+<h2 style="text-align:center;margin:22px 0 0;font:700 27px/1.2 Poppins,system-ui,sans-serif;color:#fff;letter-spacing:-.01em">Welcome back</h2>
+<p class="al-m" style="text-align:center;margin:10px auto 0;max-width:290px;font:400 16px/1.5 Figtree,system-ui,sans-serif;color:#D2E4BF">Your account is locked. Use ${HOW}, or your phone passcode, to open it.</p></div>
+<div style="position:relative;width:100%"><button type="button" id="al-go">${SCAN}<span>${isIOS?'Unlock with Face ID':'Unlock'}</span></button><div><button type="button" id="al-out">Log out instead</button></div>
+<p style="text-align:center;margin:14px 0 0;font:500 12px/1.4 Figtree,system-ui,sans-serif;color:rgba(210,228,191,.62)">Only you can open this account on this phone.</p></div>`;
+  document.body.appendChild(d);dress(true);d.querySelector('#al-go').onclick=tryUnlock;
   d.querySelector('#al-out').onclick=async()=>{ls('tfk_lock',null);try{if(A.logout)await A.logout({});}catch(e){}location.reload();};
   tryUnlock();}
  let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>60000)lock();});
