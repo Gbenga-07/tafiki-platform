@@ -15,6 +15,8 @@ on:
 jobs:
   android:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # to attach the finished app file to a labelled release
     defaults: { run: { working-directory: app/member } }
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +39,17 @@ jobs:
         with:
           name: Tafiki-Member-test-build-android
           path: app/member/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish the app file as a labelled release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -m1 'versionName' android/app/build.gradle | sed 's/[^0-9.]//g')
+          F="Tafiki-Member-$V-build${{ github.run_number }}-android-test.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/$F"
+          gh release create "member-app-$V-build${{ github.run_number }}" "$RUNNER_TEMP/$F" \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "Tafiki Member app $V (build ${{ github.run_number }}): Android test build" \
+            --notes "The complete Tafiki Member app for Android, as a test build. Download the .apk file below on an Android phone and open it to install. This is for testing only: it is not the file that goes to Google Play. Website code is not part of this file."
       - name: Signed bundle for Google Play
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
