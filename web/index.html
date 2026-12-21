@@ -861,13 +861,13 @@ same artwork and logo in the same place, then brings the logo to life while the 
 var still=false;try{still=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 var d=document.createElement('div');d.id='app-intro';d.setAttribute('role','status');d.setAttribute('aria-label','Tafiki is opening');
 d.innerHTML='<style>'
-+'#app-intro{position:fixed;inset:0;z-index:2147483646;overflow:hidden;background:#0E2A07 url(/img/app/launch-art.jpg) center/auto 100% no-repeat;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}'
++'#app-intro{position:fixed;inset:0;z-index:2147483646;overflow:hidden;background:#0E2A07 url(img/app/launch-art.jpg) center/auto 100% no-repeat;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}'
 +'#app-intro:before{content:"";position:absolute;inset:0;background:radial-gradient(56vh 31vh at 50% 50%,rgba(0,0,0,.42),rgba(0,0,0,0) 100%)}'
 +'#app-intro.out{opacity:0;pointer-events:none}'
 +'#app-intro .ai-c{position:relative;display:flex;flex-direction:column;align-items:center}'
 +'#app-intro .ai-l{position:relative;width:23.43vh;max-width:70vw;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}'
 +'#app-intro .ai-l img{display:block;width:100%;height:auto}'
-+'#app-intro .ai-s{position:absolute;inset:-6% -4%;-webkit-mask:url(/img/app/logo-light.png) center/calc(100%/1.08) auto no-repeat;mask:url(/img/app/logo-light.png) center/calc(100%/1.08) auto no-repeat;overflow:hidden}'
++'#app-intro .ai-s{position:absolute;inset:-6% -4%;-webkit-mask:url(img/app/logo-light.png) center/calc(100%/1.08) auto no-repeat;mask:url(img/app/logo-light.png) center/calc(100%/1.08) auto no-repeat;overflow:hidden}'
 +'#app-intro .ai-s i{position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,rgba(255,240,179,0),rgba(255,240,179,.95) 50%,rgba(255,240,179,0));transform:skewX(-18deg)}'
 +'#app-intro .ai-r{height:3px;width:8.8vh;margin-top:1.7vh;border-radius:2px;background:linear-gradient(90deg,rgba(233,194,90,0),#E9C25A,rgba(233,194,90,0))}'
 +'#app-intro .ai-d{display:flex;gap:9px;margin-top:3.4vh;height:8px;opacity:0}'
@@ -884,7 +884,7 @@ d.innerHTML='<style>'
 +'@keyframes aiSweep{0%{left:-60%}55%,100%{left:120%}}'
 +'@keyframes aiRule{0%{transform:scaleX(.25);opacity:.4}100%{transform:scaleX(1);opacity:1}}'
 +'@keyframes aiDot{0%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-6px);opacity:1}}'
-+'</style><div class="ai-c"><div class="ai-l"><img src="/img/app/logo-light.png" alt="Tafiki" width="720" height="206"><span class="ai-s"><i></i></span></div><div class="ai-r"></div><div class="ai-d" aria-hidden="true"><b></b><b></b><b></b></div></div>';
++'</style><div class="ai-c"><div class="ai-l"><img src="img/app/logo-light.png" alt="" width="720" height="206" onerror="this.parentNode.style.visibility=\'hidden\'"><span class="ai-s"><i></i></span></div><div class="ai-r"></div><div class="ai-d" aria-hidden="true"><b></b><b></b><b></b></div></div>';
 document.body.appendChild(d);
 var t0=Date.now(),started=false,done=false;
 function start(){if(started)return;started=true;t0=Date.now();
