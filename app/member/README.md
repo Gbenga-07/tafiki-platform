@@ -29,8 +29,8 @@ There are no pop-up windows or browser downloads inside the app, so the site han
   (Filesystem and Share plugins). See `printDoc` and `DL` in `web/index.html`.
 
 ## Look of the signed-in screens
-In the app only, member and mart screens get a clean green header behind the logo and title, with soft motion (`html.app-in`
-styles in `web/index.html`). The owner asked for this to stay simple: no ribbons or gold outlines. The website itself is unchanged. The app draws behind the phone's notch and home bar, so anything new at the
+Member and mart screens keep the website's plain light look, with soft motion added in the app (`html.app-in` styles in
+`web/index.html`). The owner tried ribbons and a green header here and asked for both to be removed. The website itself is unchanged. The app draws behind the phone's notch and home bar, so anything new at the
 top or bottom of a screen must use the safe-area variables the other `app-any` styles use.
 
 ## Launch screen
