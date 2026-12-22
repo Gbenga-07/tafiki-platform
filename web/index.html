@@ -870,6 +870,46 @@ html.app-auth .footer .legal a{color:#E9C25A!important}
 html.app-auth .app-auth-links{display:flex;justify-content:center;gap:22px;margin:0 0 14px;font:600 13px/1 Figtree,system-ui,sans-serif}
 html.app-auth .app-auth-links a{color:#F1CF68;text-decoration:underline;text-underline-offset:4px}
 html:not(.app-auth) .app-auth-links{display:none}
+/* Inside the store app: keep clear of the phone's notch, clock and home bar */
+html.app-any:not(.app-in):not(.app-auth) .site-h{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
+html.app-auth #app>section.band>.wrap{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))!important}
+html.app-any .scrim{padding-top:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));padding-bottom:calc(12px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+/* Inside the store app only: the signed-in member and mart screens. Emerald header with a gold wave, gold ribbons down both edges, gold trim on the cards. */
+@media(max-width:900px){
+html.app-in,html.app-in body{background:#0E2A07}
+html.app-in .fx.user{position:relative;z-index:0;min-height:100vh;min-height:100dvh}
+html.app-in .fx.user:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(img/app/edge-l.svg) left top/auto 100% no-repeat,url(img/app/edge-r.svg) right top/auto 100% no-repeat}
+html.app-in .fx.user .fx-main{padding-left:20px;padding-right:20px}
+html.app-in .u-appbar{margin:0 -20px;padding:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 20px 6px;background:transparent;z-index:6;transition:background .25s,box-shadow .25s}
+html.app-in.app-sc .u-appbar{background:linear-gradient(180deg,#0C2C0D,#123F16);box-shadow:0 1.5px 0 #D9A93C,0 10px 24px rgba(8,30,6,.35)}
+html.app-in .u-appbar img{content:url(img/app/logo-light.png);filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+html.app-in .u-appbar .u-bell,html.app-in .u-appbar .u-lo{color:#F7DB7E;background:rgba(6,28,8,.55);border:1px solid rgba(233,194,90,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.3)}
+html.app-in .u-appbar .u-bell.dot:after{border-color:#123F16}
+html.app-in .u-top{position:relative;z-index:0;margin-bottom:16px}
+html.app-in .u-top>:not(.u-top-r):not(i),html.app-in .u-top>:not(.u-top-r) :not(.vf-badge):not(.vf-badge *){color:#fff}
+html.app-in .u-top h1,html.app-in .u-top h2,html.app-in .u-top b{text-shadow:0 2px 6px rgba(0,0,0,.4)}
+html.app-in .u-top .fx-back{color:#F7DB7E;border-radius:50%;background:rgba(6,28,8,.55);border:1px solid rgba(233,194,90,.6)}
+html.app-in .ag-h,html.app-in .ag-w,html.app-in .ag-g{position:absolute;left:-20px;right:-20px;pointer-events:none}
+html.app-in .ag-h{top:-220px;bottom:0;z-index:-2;background:linear-gradient(90deg,rgba(9,36,12,.92) 0,rgba(9,36,12,.66) 40%,rgba(9,36,12,.05) 100%),linear-gradient(0deg,#174A1B,rgba(23,74,27,0) 60px),#123F16 url(img/app/launch-art.jpg) right -40px bottom -500px/170% auto no-repeat}
+html.app-in .ag-w,html.app-in .ag-g{top:calc(100% - 1px);height:30px;z-index:-1}
+html.app-in .ag-w{background:url(img/app/wave.svg) 0 0/100% 100% no-repeat;filter:drop-shadow(0 7px 9px rgba(12,45,8,.3))}
+html.app-in .ag-g{background:linear-gradient(100deg,#B98A1F 0,#E9C25A 22%,#C9982A 40%,#FFF8D6 50%,#C9982A 60%,#E9C25A 78%,#A87A17 100%) 70% 0/300% 100%;-webkit-mask:url(img/app/wave-gold.svg) 0 0/100% 100% no-repeat;mask:url(img/app/wave-gold.svg) 0 0/100% 100% no-repeat}
+html.app-in .hy-card,html.app-in .fv-head,html.app-in .rf-promo,html.app-in .coop-card,html.app-in .u-hero{outline:1.5px solid rgba(226,184,76,.85);outline-offset:-1.5px}
+html.app-in .hy-ret,html.app-in .u-card,html.app-in .u-slot,html.app-in .card{box-shadow:0 0 0 1px rgba(217,169,60,.42),0 12px 28px rgba(29,65,7,.12)}
+html.app-in .u-tabbar{border:1.5px solid rgba(217,169,60,.75)!important;bottom:calc(10px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))/2)}
+html.app-in .fx.user{padding-bottom:calc(84px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))/2)}
+html.app-in .u-tabbar a.on{box-shadow:inset 0 0 0 1.5px #E2B84C,0 5px 14px rgba(29,65,7,.35)!important}
+html.app-in .u-tabbar a.on svg{color:#F7DB7E}
+}
+@media(max-width:900px) and (prefers-reduced-motion:no-preference){
+html.app-in .ag-g{animation:agGlint 7s ease-in-out infinite}
+html.app-in.app-new .fx-main>*:not(.u-appbar):not(.u-top){animation:agRise .5s cubic-bezier(.2,.8,.3,1) backwards}
+html.app-in.app-new .fx-main>*:nth-child(4){animation-delay:.07s!important}html.app-in.app-new .fx-main>*:nth-child(5){animation-delay:.14s!important}html.app-in.app-new .fx-main>*:nth-child(n+6){animation-delay:.2s!important}
+html.app-in .fx.user .btn,html.app-in .fx.user .fx-btn,html.app-in .u-tabbar a{transition:transform .12s}
+html.app-in .fx.user .btn:active,html.app-in .fx.user .fx-btn:active,html.app-in .u-tabbar a:active{transform:scale(.96)}
+}
+@keyframes agGlint{0%,35%{background-position:100% 0}75%,100%{background-position:0 0}}
+@keyframes agRise{from{opacity:0;transform:translateY(16px)}}
 </style>
 </head>
 <body>
@@ -877,6 +917,7 @@ html:not(.app-auth) .app-auth-links{display:none}
 same artwork and logo in the same place, then brings the logo to life while the account loads. Only inside the store app. */
 (function(){var APP=/TafikiMemberApp/.test(navigator.userAgent);if(!APP)return;
 var still=false;try{still=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+document.documentElement.classList.add('app-any');var vp=document.querySelector('meta[name=viewport]');if(vp)vp.content+=', viewport-fit=cover';
 var d=document.createElement('div');d.id='app-intro';d.setAttribute('role','status');d.setAttribute('aria-label','Tafiki is opening');
 d.innerHTML='<style>'
 +'#app-intro{position:fixed;inset:0;z-index:2147483646;overflow:hidden;background:#0E2A07 url(img/app/launch-art.jpg) center/auto 100% no-repeat;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}'
@@ -7224,17 +7265,27 @@ const NOTE_FIX={'me-transactions':'me-wallet','me-payouts':'me-wallet','me-order
  /* the member's first name, remembered on this phone so the lock screen can greet them before the account has loaded */
  const who=()=>{let n='';let u=null;try{u=LV.me;}catch(e){}if(!u){try{u=S.session&&me();}catch(e){}}n=u&&u.name?String(u.name).trim().split(/\s+/)[0]:'';if(n)ls('tfk_name',n.slice(0,30));return n||ls('tfk_name')||'';};
  const hello=()=>{const n=who();return n?'Welcome back, '+esc(n):'Welcome back';};
+ /* signed-in screens: the emerald header and gold ribbons (see the app-in styles). Cards rise into place only when the screen changes, not on every refresh. */
+ let lastR='',newT=0,barS='';
+ function dressIn(au){const H=document.documentElement,fx=!au&&document.querySelector('#app .fx.user');H.classList.toggle('app-in',!!fx);
+  if(fx){const t=fx.querySelector('.u-top');if(t&&!t.querySelector('.ag-h'))t.insertAdjacentHTML('beforeend','<i class="ag-h"></i><i class="ag-w"></i><i class="ag-g"></i>');
+   if(route()!==lastR){H.classList.add('app-new');clearTimeout(newT);newT=setTimeout(()=>H.classList.remove('app-new'),900);}onSc();}
+  lastR=route();bar();}
+ const onSc=()=>document.documentElement.classList.toggle('app-sc',scrollY>24);addEventListener('scroll',onSc,{passive:true});
+ /* light clock and battery wherever the top of the screen is dark green */
+ function bar(){const H=document.documentElement.classList,w=document.getElementById('app-lock')||H.contains('app-in')||H.contains('app-auth')?'DARK':'DEFAULT';if(w!==barS){barS=w;np('StatusBar','setStyle',{style:w}).catch(()=>{});}}
  {const _r0=render;render=function(){_r0();try{
    /* sign-in and sign-up screens get the app's own look (see the app-auth styles) */
    const au=/^(login|register|reset|confirm)/.test(route());document.documentElement.classList.toggle('app-auth',au);
-   if(au){const lg=document.querySelector('#app .footer .legal');if(lg&&!document.querySelector('.app-auth-links'))lg.insertAdjacentHTML('beforebegin','<p class="app-auth-links"><a href="#terms">Terms and Conditions</a><a href="#privacy">Privacy policy</a></p>');}
+   if(au){const lg=document.querySelector('#app .footer .legal');if(lg&&!document.querySelector('.app-auth-links'))lg.insertAdjacentHTML('beforebegin','<p class="app-auth-links"><a href="#terms" data-a="tcView">Terms and Conditions</a><a href="#privacy">Privacy policy</a></p>');}
+   dressIn(au);
    who();const h=document.querySelector('#app-lock .al-h');if(h)h.innerHTML=hello();
    /* the mart portal has no Profile screen, so its App lock switch sits at the foot of the mart's home screen */
    if(route()==='shop'&&bio&&!document.querySelector('[data-a="appLock"]')){const m=document.querySelector('#app main');if(m)m.insertAdjacentHTML('beforeend',window.appLockRow());}}catch(e){}};}
- const dress=on=>{try{document.documentElement.style.background=on?'#0E2A07':'';}catch(e){}np('StatusBar','setStyle',{style:on?'DARK':'DEFAULT'}).catch(()=>{});};
+ const dress=on=>{try{document.documentElement.style.background=on?'#0E2A07':'';}catch(e){}bar();};
  const unlocked=el=>{if(el)el.remove();dress(false);};
  function lock(){if(!lockOn()||document.getElementById('app-lock'))return;const d=document.createElement('div');d.id='app-lock';d.setAttribute('role','dialog');d.setAttribute('aria-label','Tafiki Foodcore is locked');
-  d.style.cssText='position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:34px 28px 30px;text-align:center;color:#fff;overflow:hidden;background:#0E2A07 url(img/app/launch-art.jpg) center/cover no-repeat';
+  d.style.cssText='position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(22px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 28px calc(18px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));text-align:center;color:#fff;overflow:hidden;background:#0E2A07 url(img/app/launch-art.jpg) center/cover no-repeat';
   d.innerHTML=`<style>#app-lock .al-veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,22,4,.86) 0,rgba(5,22,4,.6) 11%,rgba(5,22,4,0) 24%),radial-gradient(60vh 40vh at 50% 50%,rgba(4,16,3,.3),rgba(4,16,3,0) 100%),linear-gradient(180deg,rgba(4,16,3,0) 62%,rgba(4,16,3,.5) 100%),linear-gradient(0deg,rgba(64,140,40,.16),rgba(64,140,40,.16))}
 #app-lock .al-glow{position:absolute;left:50%;top:39%;width:320px;height:320px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(247,219,126,.16),rgba(247,219,126,0));pointer-events:none}
 #app-lock .al-floor{width:150px;height:22px;margin:6px auto 0;background:radial-gradient(closest-side,rgba(247,219,126,.5),rgba(247,219,126,0))}
