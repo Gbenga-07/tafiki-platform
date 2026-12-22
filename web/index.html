@@ -870,13 +870,25 @@ html.app-auth .footer .legal a{color:#E9C25A!important}
 html.app-auth .app-auth-links{display:flex;justify-content:center;gap:22px;margin:0 0 14px;font:600 13px/1 Figtree,system-ui,sans-serif}
 html.app-auth .app-auth-links a{color:#F1CF68;text-decoration:underline;text-underline-offset:4px}
 html:not(.app-auth) .app-auth-links{display:none}
-/* Inside the store app: one thin gold line around the edge of every screen, above everything, never in the way of a tap */
+/* Inside the store app: one thin gold line around the edge of the opening, sign-in and lock screens only; the pages after sign-in stay plain */
 #app-frame{position:fixed;inset:0;z-index:2147483647;pointer-events:none;padding:3px;border-radius:calc(20px + min(34px,var(--safe-area-inset-top,env(safe-area-inset-top,0px))));background:linear-gradient(135deg,#FBE9A6 0%,#D9A93C 18%,#B98A1F 34%,#F3D777 50%,#C9982A 66%,#A87A17 82%,#F7DB7E 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.app-in body:not(:has(#app-lock,#app-intro)) #app-frame,html:not(.app-auth) body:not(:has(#app-lock,#app-intro)) #app-frame{display:none}
 /* Inside the store app: keep clear of the phone's notch, clock and home bar */
 html.app-any:not(.app-in):not(.app-auth) .site-h{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
 html.app-auth #app>section.band>.wrap{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))!important}
 html.app-any .scrim{padding-top:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));padding-bottom:calc(12px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
 /* Inside the store app only: the signed-in member and mart screens keep the website's plain light look, with soft motion. */
+/* sharp text and full-resolution art: no soft shadows behind words, solid (not see-through) menu, deeper and cleaner greens */
+html.app-in .fx.user *,html.app-in .modal *{text-shadow:none!important}
+html.app-in,html.app-in .fx,html.app-in .modal{--fx-t4:#3F4F37;--fx-t1:#17340A;--fx-t2:#17340A;--muted:#3F4F37}
+html.app-in .fx.user .eyebrow{color:#A64B0C}html.app-in .sd-date>em{color:#3B6E17;font-size:10.5px;letter-spacing:.02em}html.app-in .sd-row.f .sd-date em{color:#DCEDC8}
+html.app-in .fx.user .sd-l2,html.app-in .fx.user .ut-m>span,html.app-in .fx.user .rf-who>small,html.app-in .fx.user .loc-l,html.app-in .fx.user .d>em,html.app-in .fx.user .oh-s>b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+html.app-in .fx.user .sd-date{text-align:center;justify-items:center}html.app-in .fx.user .sd-date>em{letter-spacing:0;text-align:center;margin:3px 0 0!important;padding:0!important}
+html.app-in .fx.user,html.app-in .modal{-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+html.app-in .fx.user img[src*="foodcore-mark.png"]{content:url(img/app/foodcore-mark-hd.png)}
+html.app-in .u-tabbar{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.app-in .hy-card,html.app-in .fv-head,html.app-in .at-us,html.app-in .os-hero{background:radial-gradient(110% 130% at 100% 0%,rgba(150,215,95,.34) 0%,transparent 58%),linear-gradient(155deg,#2C7A0F 0%,#1A4C05 58%,#0D2F02 100%)!important}
+@media(color-gamut:p3){html.app-in .hy-card,html.app-in .fv-head,html.app-in .at-us,html.app-in .os-hero{background:radial-gradient(110% 130% at 100% 0%,color(display-p3 .6 .86 .36/.34) 0%,transparent 58%),linear-gradient(155deg,color(display-p3 .2 .48 .06) 0%,color(display-p3 .12 .3 .03) 58%,color(display-p3 .06 .18 .01) 100%)!important}}
 @media(max-width:900px){
 html.app-in,html.app-in body{background:#F3F6EF}
 html.app-in .fx.user{min-height:100vh;min-height:100dvh;padding-bottom:calc(84px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))/2)}
@@ -7248,7 +7260,18 @@ const NOTE_FIX={'me-transactions':'me-wallet','me-payouts':'me-wallet','me-order
  const hello=()=>{const n=who();return n?'Welcome back, '+esc(n):'Welcome back';};
  /* signed-in screens (see the app-in styles): cards rise into place only when the screen changes, not on every refresh. */
  let lastR='',newT=0,barS='';
+ /* sharper text, in the app only: each style sheet is read once and its faint greys are darkened, see-through white on green is made
+    solid, and labels under 12px are enlarged a little. The website's own styles are not touched. */
+ const crisp=()=>{const col=v=>{const m=/^rgba?\(([^)]+)\)$/.exec(v);if(!m)return null;const [r,g,b,a=1]=m[1].split(/[ ,/]+/).filter(Boolean).map(Number);const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+    if(a<.92&&a>=.5&&lo>245)return 'rgba(255,255,255,.94)';
+    return a===1&&hi-lo<=46&&hi>=88&&hi<=172&&g>=r&&g>=b?'#3F4F37':null;};
+  const walk=rs=>{for(const r of rs){if(r.cssRules&&r.cssRules.length)walk(r.cssRules);const t=r.style;if(!t||!r.selectorText||/app-lock|app-auth|app-intro|app-in|disabled/.test(r.selectorText))continue;
+    if(t.color){const c=col(t.color);if(c)t.setProperty('color',c,t.getPropertyPriority('color'));}
+    const o=+t.opacity;if(o>=.6&&o<.95&&/(span|small|p|b|em|\.fx-st)$/.test(r.selectorText.split(',')[0].trim()))t.opacity='.96';
+    const f=/^([\d.]+)px$/.exec(t.fontSize);if(f&&f[1]<12)t.setProperty('font-size',Math.min(12,Math.max(10.5,+f[1]+1))+'px',t.getPropertyPriority('font-size'));}};
+  for(const sh of document.styleSheets){if(sh._cr)continue;try{const rs=sh.cssRules;sh._cr=1;walk(rs);}catch(e){sh._cr=1;}}};
  function dressIn(au){const H=document.documentElement,fx=!au&&document.querySelector('#app .fx.user');H.classList.toggle('app-in',!!fx);
+  try{crisp();}catch(e){}
   if(fx){if(route()!==lastR){H.classList.add('app-new');clearTimeout(newT);newT=setTimeout(()=>H.classList.remove('app-new'),900);}}
   lastR=route();bar();}
  /* light clock and battery wherever the top of the screen is dark green */
