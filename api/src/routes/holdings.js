@@ -159,7 +159,7 @@ r.post('/:id/transfer-sent', async (req, res) => {
   const p = (wanted && open.find((x) => x.reference === wanted)) || open[0];
   if (!p) throw bad('Start a bank transfer first.');
   const viaUsdt = usdt.isUsdt(p);
-  if (!viaUsdt && !manualTransfers()) throw bad('Bank transfer is not available. Please pay online with Flutterwave.');
+  if (!viaUsdt && !manualTransfers()) throw bad('Bank transfer is not available. Please pay online.');
   const txid = viaUsdt ? String((req.body && req.body.txid) || '').trim().slice(0, 120) : '';
   if (viaUsdt && txid && !/^[A-Za-z0-9]{20,120}$/.test(txid.replace(/^0x/, ''))) throw bad('That does not look like a transaction ID. Copy it from your wallet or exchange, or leave it empty.');
   await db('payments').where({ id: p.id }).update({ status: 'pending_review', ...(txid ? { asset_txid: txid } : {}) });

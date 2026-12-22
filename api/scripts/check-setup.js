@@ -24,10 +24,17 @@ const mask = (v) => (v ? v.slice(0, 8) + '…' : '(empty)');
     await db.destroy();
   } catch (err) { bad('Database: ' + err.message); }
 
-  console.log('\nFlutterwave');
-  const fk = e.FLW_SECRET_KEY || '';
-  if (!fk) warn('No FLW_SECRET_KEY: online payment is off (bank transfer still works)');
+  console.log('\nPaystack (online payment)');
+  const pk = e.PAYSTACK_SECRET_KEY || '';
+  if (!pk) warn('No PAYSTACK_SECRET_KEY: online payment is off (bank transfer still works)');
   else {
+    pk.startsWith('sk_test_') ? ok(`Test key ${mask(pk)} (simulation: no real money)`) : pk.startsWith('sk_live_') ? warn(`LIVE key ${mask(pk)}: real money moves`) : bad('PAYSTACK_SECRET_KEY should start with sk_test_ or sk_live_');
+    try { const r = await fetch('https://api.paystack.co/bank?country=nigeria&perPage=1', { headers: { Authorization: 'Bearer ' + pk } }); r.ok ? ok('Paystack accepted the key') : bad('Paystack rejected the key (HTTP ' + r.status + ')'); } catch (err) { bad('Cannot reach Paystack: ' + err.message); }
+    console.log('    Set the webhook URL in Paystack (same mode as the key): ' + (e.API_URL || 'https://api.tafiki.com') + '/webhooks/paystack');
+  }
+  const fk = e.FLW_SECRET_KEY || '';
+  if (fk) {
+    console.log('\nFlutterwave'); warn('A Flutterwave key is set, so checkout uses Flutterwave instead of Paystack. Empty FLW_SECRET_KEY to use Paystack.');
     fk.startsWith('FLWSECK_TEST') ? ok(`Test key ${mask(fk)} (simulation: no real money)`) : fk.startsWith('FLWSECK-') ? warn(`LIVE key ${mask(fk)}: real money moves`) : bad('FLW_SECRET_KEY should start with FLWSECK_TEST- or FLWSECK-');
     try { const r = await fetch('https://api.flutterwave.com/v3/banks/NG', { headers: { Authorization: 'Bearer ' + fk } }); r.ok ? ok('Flutterwave accepted the key') : bad('Flutterwave rejected the key (HTTP ' + r.status + ')'); } catch (err) { warn('Could not reach Flutterwave: ' + err.message); }
     e.FLW_SECRET_HASH ? ok('Webhook secret hash is set') : bad('FLW_SECRET_HASH is empty: payment confirmations from Flutterwave will be refused');
@@ -35,15 +42,6 @@ const mask = (v) => (v ? v.slice(0, 8) + '…' : '(empty)');
   }
   console.log('\nBank transfer');
   ['0', 'false', 'off'].includes(String(e.MANUAL_TRANSFERS || 'on').toLowerCase()) ? warn('MANUAL_TRANSFERS=off: bank transfer is hidden at checkout') : ok(`Bank transfer is offered; units are held ${e.RELEASE_AFTER_HOURS || 24} hours`);
-
-  console.log('\nPaystack (older payments only)');
-  const pk = e.PAYSTACK_SECRET_KEY || '';
-  if (!pk) warn('No PAYSTACK_SECRET_KEY: card payments are off (bank transfer still works)');
-  else {
-    pk.startsWith('sk_test_') ? ok(`Test key ${mask(pk)} (simulation: no real money)`) : pk.startsWith('sk_live_') ? warn(`LIVE key ${mask(pk)}: real money moves`) : bad('PAYSTACK_SECRET_KEY should start with sk_test_ or sk_live_');
-    try { const r = await fetch('https://api.paystack.co/bank?country=nigeria&perPage=1', { headers: { Authorization: 'Bearer ' + pk } }); r.ok ? ok('Paystack accepted the key') : bad('Paystack rejected the key (HTTP ' + r.status + ')'); } catch (err) { bad('Cannot reach Paystack: ' + err.message); }
-    console.log('    Set the webhook URL in Paystack (same mode as the key): ' + (e.API_URL || 'https://api.tafiki.com') + '/webhooks/paystack');
-  }
 
   console.log('\nSmile ID');
   if (!e.SMILE_PARTNER_ID || !e.SMILE_API_KEY) warn('Smile ID keys are empty: identity checks are off (admins can verify members by hand)');
