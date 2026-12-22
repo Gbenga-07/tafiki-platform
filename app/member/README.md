@@ -29,9 +29,8 @@ There are no pop-up windows or browser downloads inside the app, so the site han
   (Filesystem and Share plugins). See `printDoc` and `DL` in `web/index.html`.
 
 ## Look of the signed-in screens
-In the app only, member and mart screens get an emerald header with a gold wave, gold ribbons down both edges and gold trim
-on the cards (`html.app-in` styles in `web/index.html`; artwork `web/img/app/edge-l.svg`, `edge-r.svg`, `wave.svg`,
-`wave-gold.svg`). The website itself is unchanged. The app draws behind the phone's notch and home bar, so anything new at the
+In the app only, member and mart screens get a clean green header behind the logo and title, with soft motion (`html.app-in`
+styles in `web/index.html`). The owner asked for this to stay simple: no ribbons or gold outlines. The website itself is unchanged. The app draws behind the phone's notch and home bar, so anything new at the
 top or bottom of a screen must use the safe-area variables the other `app-any` styles use.
 
 ## Launch screen

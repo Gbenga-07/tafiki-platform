@@ -874,41 +874,33 @@ html:not(.app-auth) .app-auth-links{display:none}
 html.app-any:not(.app-in):not(.app-auth) .site-h{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
 html.app-auth #app>section.band>.wrap{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))!important}
 html.app-any .scrim{padding-top:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));padding-bottom:calc(12px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
-/* Inside the store app only: the signed-in member and mart screens. Emerald header with a gold wave, gold ribbons down both edges, gold trim on the cards. */
+/* Inside the store app only: the signed-in member and mart screens. A clean green header that flows behind the logo and title; everything below it stays plain. */
 @media(max-width:900px){
 html.app-in,html.app-in body{background:#0E2A07}
 html.app-in .fx.user{position:relative;z-index:0;min-height:100vh;min-height:100dvh}
-html.app-in .fx.user:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(img/app/edge-l.svg) left top/auto 100% no-repeat,url(img/app/edge-r.svg) right top/auto 100% no-repeat}
-html.app-in .fx.user .fx-main{padding-left:20px;padding-right:20px}
-html.app-in .u-appbar{margin:0 -20px;padding:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 20px 6px;background:transparent;z-index:6;transition:background .25s,box-shadow .25s}
-html.app-in.app-sc .u-appbar{background:linear-gradient(180deg,#0C2C0D,#123F16);box-shadow:0 1.5px 0 #D9A93C,0 10px 24px rgba(8,30,6,.35)}
+html.app-in .fx.user .fx-main{padding-left:16px;padding-right:16px}
+html.app-in .u-appbar{margin:0 -16px;padding:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 20px 6px;background:transparent;z-index:6;transition:background .25s,box-shadow .25s}
+html.app-in.app-sc .u-appbar{background:linear-gradient(180deg,#1E4A0A,#28590F);box-shadow:0 8px 22px rgba(20,50,6,.28)}
 html.app-in .u-appbar img{content:url(img/app/logo-light.png);filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-html.app-in .u-appbar .u-bell,html.app-in .u-appbar .u-lo{color:#F7DB7E;background:rgba(6,28,8,.55);border:1px solid rgba(233,194,90,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.3)}
-html.app-in .u-appbar .u-bell.dot:after{border-color:#123F16}
-html.app-in .u-top{position:relative;z-index:0;margin-bottom:16px}
+html.app-in .u-appbar .u-bell,html.app-in .u-appbar .u-lo{color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);box-shadow:none}
+html.app-in .u-appbar .u-bell.dot:after{border-color:#2B5C12}
+html.app-in .u-top{position:relative;z-index:0;padding-bottom:14px;margin-bottom:4px}
 html.app-in .u-top>:not(.u-top-r):not(i),html.app-in .u-top>:not(.u-top-r) :not(.vf-badge):not(.vf-badge *){color:#fff}
 html.app-in .u-top h1,html.app-in .u-top h2,html.app-in .u-top b{text-shadow:0 2px 6px rgba(0,0,0,.4)}
-html.app-in .u-top .fx-back{color:#F7DB7E;border-radius:50%;background:rgba(6,28,8,.55);border:1px solid rgba(233,194,90,.6)}
-html.app-in .ag-h,html.app-in .ag-w,html.app-in .ag-g{position:absolute;left:-20px;right:-20px;pointer-events:none}
-html.app-in .ag-h{top:-220px;bottom:0;z-index:-2;background:linear-gradient(90deg,rgba(9,36,12,.92) 0,rgba(9,36,12,.66) 40%,rgba(9,36,12,.05) 100%),linear-gradient(0deg,#174A1B,rgba(23,74,27,0) 60px),#123F16 url(img/app/launch-art.jpg) right -40px bottom -500px/170% auto no-repeat}
-html.app-in .ag-w,html.app-in .ag-g{top:calc(100% - 1px);height:30px;z-index:-1}
-html.app-in .ag-w{background:url(img/app/wave.svg) 0 0/100% 100% no-repeat;filter:drop-shadow(0 7px 9px rgba(12,45,8,.3))}
-html.app-in .ag-g{background:linear-gradient(100deg,#B98A1F 0,#E9C25A 22%,#C9982A 40%,#FFF8D6 50%,#C9982A 60%,#E9C25A 78%,#A87A17 100%) 70% 0/300% 100%;-webkit-mask:url(img/app/wave-gold.svg) 0 0/100% 100% no-repeat;mask:url(img/app/wave-gold.svg) 0 0/100% 100% no-repeat}
-html.app-in .hy-card,html.app-in .fv-head,html.app-in .rf-promo,html.app-in .coop-card,html.app-in .u-hero{outline:1.5px solid rgba(226,184,76,.85);outline-offset:-1.5px}
-html.app-in .hy-ret,html.app-in .u-card,html.app-in .u-slot,html.app-in .card{box-shadow:0 0 0 1px rgba(217,169,60,.42),0 12px 28px rgba(29,65,7,.12)}
-html.app-in .u-tabbar{border:1.5px solid rgba(217,169,60,.75)!important;bottom:calc(10px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))/2)}
+html.app-in .u-top .fx-back{color:#fff;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)}
+html.app-in .ag-h{position:absolute;left:-16px;right:-16px;pointer-events:none;overflow:hidden}
+html.app-in .ag-h{top:-220px;bottom:0;z-index:-1;border-radius:0 0 28px 28px;background:radial-gradient(90% 150px at 88% calc(100% - 96px),rgba(150,205,95,.38),rgba(150,205,95,0) 72%),linear-gradient(160deg,#1E4A0A 45%,#2F6B12 78%,#417F1D 100%);box-shadow:0 12px 26px rgba(29,65,7,.22)}
+html.app-in .u-tabbar{bottom:calc(10px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))/2)}
 html.app-in .fx.user{padding-bottom:calc(84px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))/2)}
-html.app-in .u-tabbar a.on{box-shadow:inset 0 0 0 1.5px #E2B84C,0 5px 14px rgba(29,65,7,.35)!important}
-html.app-in .u-tabbar a.on svg{color:#F7DB7E}
 }
 @media(max-width:900px) and (prefers-reduced-motion:no-preference){
-html.app-in .ag-g{animation:agGlint 7s ease-in-out infinite}
+html.app-in .ag-h:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.13) 50%,rgba(255,255,255,0) 58%) 100% 0/300% 100% no-repeat;animation:agGlint 8s ease-in-out infinite}
 html.app-in.app-new .fx-main>*:not(.u-appbar):not(.u-top){animation:agRise .5s cubic-bezier(.2,.8,.3,1) backwards}
 html.app-in.app-new .fx-main>*:nth-child(4){animation-delay:.07s!important}html.app-in.app-new .fx-main>*:nth-child(5){animation-delay:.14s!important}html.app-in.app-new .fx-main>*:nth-child(n+6){animation-delay:.2s!important}
 html.app-in .fx.user .btn,html.app-in .fx.user .fx-btn,html.app-in .u-tabbar a{transition:transform .12s}
 html.app-in .fx.user .btn:active,html.app-in .fx.user .fx-btn:active,html.app-in .u-tabbar a:active{transform:scale(.96)}
 }
-@keyframes agGlint{0%,35%{background-position:100% 0}75%,100%{background-position:0 0}}
+@keyframes agGlint{0%,45%{background-position:100% 0}80%,100%{background-position:0 0}}
 @keyframes agRise{from{opacity:0;transform:translateY(16px)}}
 </style>
 </head>
@@ -7265,10 +7257,10 @@ const NOTE_FIX={'me-transactions':'me-wallet','me-payouts':'me-wallet','me-order
  /* the member's first name, remembered on this phone so the lock screen can greet them before the account has loaded */
  const who=()=>{let n='';let u=null;try{u=LV.me;}catch(e){}if(!u){try{u=S.session&&me();}catch(e){}}n=u&&u.name?String(u.name).trim().split(/\s+/)[0]:'';if(n)ls('tfk_name',n.slice(0,30));return n||ls('tfk_name')||'';};
  const hello=()=>{const n=who();return n?'Welcome back, '+esc(n):'Welcome back';};
- /* signed-in screens: the emerald header and gold ribbons (see the app-in styles). Cards rise into place only when the screen changes, not on every refresh. */
+ /* signed-in screens: the green header (see the app-in styles). Cards rise into place only when the screen changes, not on every refresh. */
  let lastR='',newT=0,barS='';
  function dressIn(au){const H=document.documentElement,fx=!au&&document.querySelector('#app .fx.user');H.classList.toggle('app-in',!!fx);
-  if(fx){const t=fx.querySelector('.u-top');if(t&&!t.querySelector('.ag-h'))t.insertAdjacentHTML('beforeend','<i class="ag-h"></i><i class="ag-w"></i><i class="ag-g"></i>');
+  if(fx){const t=fx.querySelector('.u-top');if(t&&!t.querySelector('.ag-h'))t.insertAdjacentHTML('beforeend','<i class="ag-h"></i>');
    if(route()!==lastR){H.classList.add('app-new');clearTimeout(newT);newT=setTimeout(()=>H.classList.remove('app-new'),900);}onSc();}
   lastR=route();bar();}
  const onSc=()=>document.documentElement.classList.toggle('app-sc',scrollY>24);addEventListener('scroll',onSc,{passive:true});
