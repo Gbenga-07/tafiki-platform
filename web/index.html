@@ -870,6 +870,8 @@ html.app-auth .footer .legal a{color:#E9C25A!important}
 html.app-auth .app-auth-links{display:flex;justify-content:center;gap:22px;margin:0 0 14px;font:600 13px/1 Figtree,system-ui,sans-serif}
 html.app-auth .app-auth-links a{color:#F1CF68;text-decoration:underline;text-underline-offset:4px}
 html:not(.app-auth) .app-auth-links{display:none}
+/* Inside the store app: one thin gold line around the edge of every screen, above everything, never in the way of a tap */
+#app-frame{position:fixed;inset:0;z-index:2147483647;pointer-events:none;padding:3px;border-radius:calc(20px + min(34px,var(--safe-area-inset-top,env(safe-area-inset-top,0px))));background:linear-gradient(135deg,#FBE9A6 0%,#D9A93C 18%,#B98A1F 34%,#F3D777 50%,#C9982A 66%,#A87A17 82%,#F7DB7E 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 /* Inside the store app: keep clear of the phone's notch, clock and home bar */
 html.app-any:not(.app-in):not(.app-auth) .site-h{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
 html.app-auth #app>section.band>.wrap{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))!important}
@@ -923,6 +925,7 @@ d.innerHTML='<style>'
 +'@keyframes aiDot{0%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-6px);opacity:1}}'
 +'</style><div class="ai-c"><div class="ai-l"><img src="img/app/logo-light.png" alt="" width="720" height="206" onerror="this.parentNode.style.visibility=\'hidden\'"><span class="ai-s"><i></i></span></div><div class="ai-r"></div><div class="ai-d" aria-hidden="true"><b></b><b></b><b></b></div></div>';
 document.body.appendChild(d);
+var fr=document.createElement('div');fr.id='app-frame';fr.setAttribute('aria-hidden','true');document.body.appendChild(fr);
 var t0=Date.now(),started=false,done=false;
 function start(){if(started)return;started=true;t0=Date.now();
  /* hand over from the phone's still launch screen, then animate */

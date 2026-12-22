@@ -30,7 +30,8 @@ There are no pop-up windows or browser downloads inside the app, so the site han
 
 ## Look of the signed-in screens
 Member and mart screens keep the website's plain light look, with soft motion added in the app (`html.app-in` styles in
-`web/index.html`). The owner tried ribbons and a green header here and asked for both to be removed. The website itself is unchanged. The app draws behind the phone's notch and home bar, so anything new at the
+`web/index.html`). The owner tried ribbons and a green header here and asked for both to be removed. The one
+decoration on every app screen is a thin gold line around the edge (`#app-frame`). The website itself is unchanged. The app draws behind the phone's notch and home bar, so anything new at the
 top or bottom of a screen must use the safe-area variables the other `app-any` styles use.
 
 ## Launch screen
