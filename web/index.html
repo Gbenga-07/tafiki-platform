@@ -886,6 +886,7 @@ html.app-in .fx.user .sd-l2,html.app-in .fx.user .ut-m>span,html.app-in .fx.user
 html.app-in .fx.user .sd-date{text-align:center;justify-items:center}html.app-in .fx.user .sd-date>em{letter-spacing:0;text-align:center;margin:3px 0 0!important;padding:0!important}
 html.app-in .fx.user,html.app-in .modal{-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
 html.app-in .fx.user img[src*="foodcore-mark.png"]{content:url(img/app/foodcore-mark-hd.png)}
+html.app-in body:has(.u-tabbar) .toasts{bottom:calc(var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + 104px)}
 html.app-in .u-tabbar{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.app-in .hy-card,html.app-in .fv-head,html.app-in .at-us,html.app-in .os-hero{background:radial-gradient(110% 130% at 100% 0%,rgba(150,215,95,.34) 0%,transparent 58%),linear-gradient(155deg,#2C7A0F 0%,#1A4C05 58%,#0D2F02 100%)!important}
 @media(color-gamut:p3){html.app-in .hy-card,html.app-in .fv-head,html.app-in .at-us,html.app-in .os-hero{background:radial-gradient(110% 130% at 100% 0%,color(display-p3 .6 .86 .36/.34) 0%,transparent 58%),linear-gradient(155deg,color(display-p3 .2 .48 .06) 0%,color(display-p3 .12 .3 .03) 58%,color(display-p3 .06 .18 .01) 100%)!important}}
@@ -4311,12 +4312,14 @@ if(window.TFK_APP&&window.Capacitor&&Capacitor.nativePromise)DL={save:async({fil
  const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(data);});
  const safe=String(filename).replace(/[^\w .()-]/g,' ').replace(/\s+/g,' ').trim()||'Tafiki.pdf';
  const w=await Capacitor.nativePromise('Filesystem','writeFile',{path:safe,data:b64,directory:'CACHE'});
- try{await Capacitor.nativePromise('Share','share',{title:safe,files:[w.uri]});}catch(e){if(/cancel|abort/i.test((e&&e.message)||''))throw Object.assign(new Error('cancelled'),{code:'declined'});throw e;}}};
+ if(!w||!w.uri)throw new Error('The file was not written.');
+ try{const r=await Capacitor.nativePromise('Share','share',{title:safe,files:[w.uri]});return {word:/SaveToFiles/i.test((r&&r.activityType)||'')?'downloaded':'ready'};}catch(e){if(/cancel|abort/i.test((e&&e.message)||''))throw Object.assign(new Error('cancelled'),{code:'declined'});throw e;}}};
 (async()=>{try{if(!DL&&window.claude&&typeof window.claude.use==='function')DL=await window.claude.use('downloads');}catch(e){}DLready=true;})();
+const dlWord=r=>(r&&r.word)||'downloaded';
 async function downloadCert(h){
  if(!(await needPdf())){toast('The certificate generator could not load. Check your connection and try again.');return;}
  const blob=certPdf(h),name='FOODCORE Certificate of Stake '+h.certNo+'.pdf';
- if(DL){try{await DL.save({filename:name,data:blob});toast('Certificate saved.');}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Downloads are not available in this view.');}return;}
+ if(DL){try{const r=await DL.save({filename:name,data:blob});toast('Certificate '+dlWord(r)+'.');}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Downloads are not available in this view.');}return;}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast('Certificate downloading.');}catch(e){toast('Downloads are not available in this view.');}
 }
 
@@ -5174,7 +5177,7 @@ function statementPdf(u){
  footer();return {blob:doc.output('blob'),no};}
 async function downloadStatement(){const u=me();if(!u)return;if(!(await needPdf())){toast('The statement generator could not load. Check your connection and try again.');return;}
  const {blob,no}=statementPdf(u),name='Tafiki Statement '+no+'.pdf';
- if(DL){try{await DL.save({filename:name,data:blob});toast('Statement saved.');}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Downloads are not available in this view.');}return;}
+ if(DL){try{const r=await DL.save({filename:name,data:blob});toast('Statement '+dlWord(r)+'.');}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Downloads are not available in this view.');}return;}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast('Statement downloading.');}catch(e){toast('Downloads are not available in this view.');}}
 A.stmt=()=>downloadStatement();
 
@@ -6012,7 +6015,7 @@ A.dataPdf=async()=>{if(!(await needPdf()))return toast('The PDF tool could not l
  title('Deliveries ('+D.deliveries.length+')');table([['Order',.2],['Mart',.38],['Kind',.12],['Value',.18],['Stage',.12]],D.deliveries.map(d=>[d.code,d.mart,d.kind,pdfN(d.value),['Received','Picked up','In transit','Delivered'][d.status]||d.status]));
  if(D.emails&&D.emails.length){title('Emails by audience and category');table([['Audience',.3],['Category',.4],['Emails',.3]],D.emails.map(e=>[e.audience||'other',e.category,e.n]));}
  foot();const name='tafiki-data-'+new Date().toISOString().slice(0,10)+'.pdf';
- if(typeof DL!=='undefined'&&DL&&DL.save){try{await DL.save(name,doc.output('blob'));return toast('Data report saved.');}catch(e){}}doc.save(name);toast('Data report downloaded.');};
+ if(typeof DL!=='undefined'&&DL&&DL.save){try{const r=await DL.save({filename:name,data:doc.output('blob')});return toast('Data report '+dlWord(r)+'.');}catch(e){return toast(e&&e.code==='declined'?'Download cancelled.':'Downloads are not available in this view.');}}doc.save(name);toast('Data report downloaded.');};
 A.dataReset=()=>{if(!window.LIVE)return toast('Reset is available on the live site.');fxModal(`<div class="dt-m"><h2>Reset all data?</h2><p><b>Step 1 of 2.</b> This deletes every member, mart, package, stake, payment, wallet, delivery and email. Console admins and settings are kept, and a backup is saved on the server first.</p><div class="ad-fld"><label class="ad-lbl" for="dr-pw">Enter your password to continue</label><input class="ad-in" id="dr-pw" type="password" autocomplete="current-password"></div><div class="acts"><button class="fx-btn light" data-a="close">Cancel</button><button class="fx-btn dt-red" data-a="dataResetStep">Continue</button></div></div>`,'fxm');};
 A.dataResetStep=async()=>{let r;try{r=await API('/api/admin/data/reset/start',{method:'POST',body:{password:(document.getElementById('dr-pw')||{}).value||''}});}catch(e){return toast(e.message);}const c=r.counts||{};window.DRT=r.token;
  fxModal(`<div class="dt-m"><h2>Final confirmation</h2><p><b>Step 2 of 2.</b> These records will be deleted for good:</p><ul class="dt-list"><li>${c.users||0} member and mart accounts</li><li>${c.packages||0} packages and ${c.holdings||0} stakes</li><li>${c.payments||0} payments, ${c.wallet_tx||0} wallet entries, ${c.withdrawals||0} withdrawals</li><li>${c.deliveries||0} deliveries, ${c.remittances||0} remittances</li><li>${c.emails||0} emails</li></ul><div class="ad-fld"><label class="ad-lbl" for="dr-ph">Type <b>${esc(r.phrase)}</b> to confirm</label><input class="ad-in" id="dr-ph" autocomplete="off" autocapitalize="characters"></div><p class="ad-note">This request expires in ${r.expiresInMinutes} minutes.</p><div class="acts"><button class="fx-btn light" data-a="close">Cancel</button><button class="fx-btn dt-red" data-a="dataResetGo">Delete all data</button></div></div>`,'fxm');};
@@ -6101,7 +6104,7 @@ function coopCertPdf(u){const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'l
  return doc.output('blob');}
 async function downloadCoop(u){if(!(await needPdf())){toast('The certificate generator could not load. Check your connection and try again.');return;}
  const blob=coopCertPdf(u),name='FOODCORE Cooperative Membership Certificate '+coopNo(u)+'.pdf';
- if(DL){try{await DL.save({filename:name,data:blob});toast('Membership certificate saved.');}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Downloads are not available in this view.');}return;}
+ if(DL){try{const r=await DL.save({filename:name,data:blob});toast('Membership certificate '+dlWord(r)+'.');}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Downloads are not available in this view.');}return;}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast('Membership certificate downloading.');}catch(e){toast('Downloads are not available in this view.');}}
 /* the membership certificate is issued once the member's first stake is confirmed paid (marts: on admission) */
 const coopPaid=u=>!!u&&(u.role==='retailer'||S.holdings.some(h=>h.userId===u.id&&['reserved','active','redeem','redeemed'].includes(h.status)));
