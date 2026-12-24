@@ -3699,7 +3699,7 @@ function pHome0(){
 </div></section>
 `;
 }
-function investorSteps(){return `<div class="steps4 inv-steps">${[['01','Choose','Choose a mart and how many units you want, from 1 to ${S.st.slotsPerStore}.'],['02','Sign and pay','Sign on screen, then pay by card, transfer or USSD, or by bank transfer to escrow.'],['03','Mart opens','When all the units fill, FOODCORE fits out the mart and your capital stocks the shelves.'],['04','Get paid','A payout and sales report every 90 days. Withdraw to your bank any time.']].map(([n,t,d])=>`<div><span class="n">${n}</span><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}</div>`;}
+function investorSteps(){return `<div class="steps4 inv-steps">${[['01','Choose','Choose a mart and how many units you want, from 1 to 50.'],['02','Sign and pay','Sign on screen, then pay by card, transfer or USSD, or by bank transfer to escrow.'],['03','Mart opens','When all the units fill, FOODCORE fits out the mart and your capital stocks the shelves.'],['04','Get paid','A payout and sales report every 90 days. Withdraw to your bank any time.']].map(([n,t,d])=>`<div><span class="n">${n}</span><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}</div>`;}
 function fourSteps(){return `<div class="steps4 s4c">${[['01','Source','Food Hybrid and FOODCORE staples come from partner processors at producer prices.'],['02','Move','Tafiki carries stock from the distribution centre to the shelf on fixed route days, and logs every handover.'],['03','Sell','FOODCORE Marts at busy residential and commercial junctions sell to households and FOODCORE franchise shops.'],['04','Pay out','Unit holders earn from stock sales every 90 days, secured on the stock.']].map(([n,t,d])=>`<div><span class="n">${n}</span><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}</div>`;}
 function packages(cta){const q=perSlotQ();return `<div class="grid g5 pkgrid">${PACKS.map(([t,n],i)=>`<div class="pk2 t${i}">
  <span class="pk-tag">${t}</span>
@@ -9018,6 +9018,84 @@ A.mkIdOk=d=>{if(!confirm('Confirm this CME\'s identity yourself? Do this only af
 A.mkRules=()=>{const v=id=>Number((document.getElementById(id)||{}).value);const body={commissionPct:v('mk-pct'),repeatPct:v('mk-rp'),overridePct:v('mk-op'),overrideRepeatPct:v('mk-orp'),bonusEvery:Math.round(v('mk-every')),bonusUnits:v('mk-units'),extraAt100:v('mk-x100'),minPayout:Math.round(v('mk-min')),open:!!(document.getElementById('mk-open')||{}).checked};
  mkRun(async()=>{if(window.LIVE)await window.API('/api/admin/settings/marketers',{method:'PUT',body});else Object.assign(window.MKDEMO.rules,body);},'CME rules saved.');};
 })();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style id="tafiki-home-theme">
+/* Home page: light backgrounds, dark green cards, gold accents. Public home page only. */
+.h3{--or:#D2691B;--gold:#D2691B;background:#fff}
+.h3>section.band,.h3>section.chapter,.h3>section.brandstrip{background:#fff}
+.h3>section.band.soft,.h3>section.mo-band{background:#F4F7F0}
+.h3 .eyebrow{color:#B4540F!important}.h3 :is(.steps4,.s4c) .n{color:#B4540F!important}
+.h3 .mo-fine{color:#5D6B55}
+/* opening: light */
+body:has(.h3) .site-h{background:rgba(255,255,255,.94)!important}
+.h3>section.hero2{background:radial-gradient(60% 70% at 90% 30%,rgba(236,124,39,.09) 0%,rgba(236,124,39,0) 70%),linear-gradient(180deg,#fff 0%,#F4F7F0 100%)!important}
+.h3 .hero2 .stack em{color:#B4540F!important;background:none!important}
+/* dark green cards */
+.h3 .hero2 .float-card,.h3 .csg-grid,.h3>section.final-cta>.wrap{border-color:rgba(236,124,39,.35)!important;background:radial-gradient(120% 140% at 0% 0%,rgba(110,170,72,.34),rgba(110,170,72,0) 55%),linear-gradient(155deg,#2B5A17 0%,#1A3F0A 45%,#0F2C05 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 #0A2003,0 20px 34px rgba(19,45,4,.26)!important}
+.h3 .hero2 .float-card :is(b,b *,.fl,.flw){color:#fff!important}.h3 .hero2 .float-card :is(small,p,.small,.muted){color:#D5E0CC!important}
+.h3 .csg-grid .csg-card b{color:#fff!important}.h3 .csg-grid .csg-card p{color:#CFDCC4!important}
+.h3 .csg-grid .csg-card+.csg-card{border-top-color:rgba(255,255,255,.12)!important}@media(min-width:761px){.h3 .csg-grid .csg-card:nth-child(odd){border-right-color:rgba(255,255,255,.12)!important}}
+.h3 .csg-grid .csg-card::before,.h3 .csg-flow i,.h3 .at-coop-ic{color:#fff!important;background:linear-gradient(180deg,#F7A25E,#EC7C27 50%,#C95A10)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 0 #8A3B07!important}
+.h3 :is(.float-card,.re-big,.at-side,.at-coop,.ye) .eyebrow,.h3>section.final-cta .eyebrow{color:#EC7C27!important}
+/* consignment: light background, dark words */
+.h3>section.csg{background:#F4F7F0!important;color:#1F2A1A!important}
+.h3>section.csg::before,.h3>section.csg::after{display:none!important}
+.h3 .csg .sec-h :is(h1,h2,h3){color:#1F2A1A!important}.h3 .csg .sec-h p{color:#5C6A55!important}
+.h3 .csg-flow span,.h3 .csg-flow b,.h3 .csg-flow p,.h3 .csg-flow div{color:#2B3524!important}.h3 .csg-flow small,.h3 .csg-arr{color:#B4540F!important}
+/* closing: a dark green card on a light background */
+.h3>section.final-cta{background:#fff!important;padding-inline:20px}
+.h3>section.final-cta>.wrap{border:1px solid;border-radius:32px;padding:clamp(28px,4vw,60px)!important}
+/* main buttons in gold where the landing page has them */
+body:has(.h3) .site-h .btn.dark,.h3 .hero2 .btn.dark,.h3>section.final-cta .btn.dark{color:#fff!important;text-shadow:none!important;border-color:#F7A25E!important;background:linear-gradient(180deg,#F7A25E 0%,#EC7C27 48%,#C95A10 100%)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),0 3px 0 #8A3B07,0 10px 18px rgba(120,55,10,.2)!important}
+.h3 .re-big b,.h3 .re-t.hl2 b{color:#F7A25E!important}
+.h3 .ye-stamp{background:radial-gradient(120% 120% at 30% 18%,#FFB46E 0%,#EC7C27 55%,#D2691B 100%)!important}.h3 .ye-stamp *{color:#fff!important;text-shadow:none!important}
+.h3 .ye-art{background:radial-gradient(90% 80% at 50% 62%,#fff 0%,#EEF4E6 60%,#D5E3C6 100%)}
+/* refinement: landing page headings, tighter rhythm, one button style, richer cards */
+.h3{background:linear-gradient(180deg,#fff 0,#F6F8F2 9%,#F6F8F2 100%)}
+.h3>section.band,.h3>section.band.soft,.h3>section.mo-band,.h3>section.csg,.h3>section.chapter,.h3>section.final-cta{background:none!important;border:0!important}
+.h3>section.band{padding-block:clamp(30px,3.6vw,52px)!important}.h3>section.chapter{padding-block:clamp(36px,4vw,60px) 0!important;border-top:1px solid #DCE5D2!important}
+.h3>section.brandstrip{background:none;border-color:#E3EADB}
+.h3 .hero2 h1,.h3>section :is(.sec-h,.stack,.row.between,.mo-l) h2,.h3>section.chapter h2,.h3 .ye h2,.h3 .mo h2{font-family:"Cormorant Garamond",Georgia,serif!important;font-weight:600!important;letter-spacing:-.015em!important;line-height:1.06!important;text-wrap:balance}
+.h3>section :is(.sec-h,.stack,.row.between,.mo-l) h2,.h3>section.chapter h2,.h3 .ye h2,.h3 .mo h2{font-size:clamp(35px,3.9vw,52px)!important}.h3 .hero2 h1{font-size:clamp(47px,5.6vw,76px)!important}
+.h3 :is(h1,h2) img.fcw{height:.62em!important}
+.h3 .sec-h{margin-bottom:clamp(18px,2.2vw,30px)!important}.h3 .hero2{padding-bottom:26px!important}
+.h3 .eyebrow{letter-spacing:.12em!important;font-size:11.5px!important}
+.h3 .btn.dark{color:#fff!important;text-shadow:none!important;border-color:#F7A25E!important;background:linear-gradient(180deg,#F7A25E 0%,#EC7C27 48%,#C95A10 100%)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),0 3px 0 #8A3B07,0 10px 18px rgba(120,55,10,.2)!important}
+body:has(.h3) .site-h .btn,.h3 .btn{border-radius:99px!important}
+/* white cards: crisp, raised, like the landing page */
+.h3 .mo,.h3 .re-split,.h3 .re-t:not(.hl):not(.hl2),.h3 .s4c>div,.h3 .p4:not(.t4),.h3 .pc3{border-color:#E3EADB!important;box-shadow:inset 0 1px 0 #fff,0 3px 0 #CEDAC3,0 14px 26px rgba(27,55,16,.1)!important}
+/* dark green cards: steps and security figures */
+.h3 .inv-steps>div,.h3 .numgrid>div{border:1px solid rgba(236,124,39,.32)!important;border-left-width:1px!important;background:radial-gradient(120% 130% at 0% 0%,rgba(110,170,72,.34),rgba(110,170,72,0) 55%),linear-gradient(155deg,#2B5A17 0%,#1A3F0A 45%,#0F2C05 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #0A2003,0 14px 24px rgba(19,45,4,.2)!important}
+.h3 .inv-steps :is(h3,b),.h3 .numgrid :is(b,h3,strong,.num){color:#fff!important}.h3 .inv-steps p,.h3 .numgrid :is(p,span,small){color:#CFDCC4!important}.h3 .numgrid>div::before{background:#EC7C27!important}
+.h3 .steps4 .n{display:inline-grid!important;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff!important;font-size:12.5px!important;background:linear-gradient(180deg,#F7A25E,#EC7C27 50%,#C95A10);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 0 #8A3B07}
+.h3 img[src*="haccp"]{mix-blend-mode:normal!important;background:#fff;border:1px solid #E3EADB;border-radius:16px}
+/* main buttons: deep green 3D */
+.h3 .btn.dark,.h3 .hero2 .btn.dark,.h3>section.final-cta .btn.dark,body:has(.h3) .site-h .btn.dark{color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.35)!important;border-color:#7DB043!important;background:radial-gradient(130% 70% at 50% -8%,rgba(255,255,255,.3) 0 46%,rgba(255,255,255,0) 49%),linear-gradient(180deg,#4B8B26 0%,#2B5A12 50%,#1D4107 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #0F2703,0 8px 16px rgba(19,45,4,.32)!important}
+.h3>section.final-cta .btn.dark{border-color:#A5C783!important}
+.h3 .steps4 .n,.h3 .csg-flow i,.h3 .at-coop-ic,.h3 .csg-grid .csg-card::before{background:linear-gradient(180deg,#F5954A,#E06E1A 52%,#BE520B)!important}
+.h3 :is(.float-card,.re-big,.at-side,.at-coop,.ye) .eyebrow,.h3>section.final-cta .eyebrow{color:#F7A25E!important}
+.h3 .ye-stamp{background:radial-gradient(120% 120% at 30% 18%,#F79A4C 0%,#DD6A17 50%,#B54D09 100%)!important}
+/* Clicked and chosen, on every public page: always the deep green 3D gradient */
+body:has(.site-h) :is(.btn,.fs-btn,.fv-btn,.mnav a,.site-nav a,.ddn-t,.ye-tabs button){-webkit-tap-highlight-color:transparent}
+body:has(.site-h) :is(.btn,.fs-btn,.fv-btn,.mnav a,.site-nav a):is(.tapc,.now,:active),body:has(.site-h) .hero2 .btn.dark:is(.tapc,:active),body:has(.site-h) .h3>section.final-cta .btn.dark:is(.tapc,:active),body:has(.site-h) .site-h .btn.dark:is(.tapc,:active),body:has(.site-h) .ye-tabs button:is([aria-pressed="true"],.tapc,:active){color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.35)!important;border-color:#7DB043!important;background:radial-gradient(130% 70% at 50% -8%,rgba(255,255,255,.3) 0 46%,rgba(255,255,255,0) 49%),linear-gradient(180deg,#4B8B26 0%,#2B5A12 50%,#1D4107 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #0F2703,0 8px 16px rgba(19,45,4,.32)!important}
+body:has(.site-h) :is(.btn,.fs-btn,.fv-btn):is(.tapc,:active){transform:translateY(2px)}
+body:has(.site-h) .site-nav a.now{border-radius:99px;padding-inline:14px;margin-inline:-2px}
+body:has(.site-h) :is(.footer a,a.link):is(.tapc,:active){opacity:.7}
+.h3 .fs-nav i{transition:background .2s}
+body:has(.site-h) .mnav a:not(.now):not(.tapc):not(:active){background:linear-gradient(180deg,#fff,#F1F5EC)!important;border-color:#D5E3C6!important}
+body:has(.site-h) .btn.dark:is(.tapc,:active),body:has(.site-h) .site-h .btn.dark:is(.tapc,:active),body:has(.site-h) .hero2 .btn.dark:is(.tapc,:active),body:has(.site-h) .h3>section.final-cta .btn.dark:is(.tapc,:active),body:has(.site-h) .fv-btn:is(.tapc,:active){background:linear-gradient(180deg,#1D4107,#2B5A12)!important;box-shadow:inset 0 3px 7px rgba(0,0,0,.45),0 1px 0 #0F2703!important}
+/* inner public pages: same headings and button shape as the home page */
+.h3 :is(h1,h2){font-family:"Cormorant Garamond",Georgia,serif!important;font-weight:600!important;letter-spacing:-.012em!important;line-height:1.08!important}.h3:not(:has(>.hero2)) h1{font-size:clamp(43px,4.8vw,66px)!important}.h3:not(:has(>.hero2)) h2{font-size:clamp(30px,3.1vw,44px)!important}
+body:has(.site-h) .site-h .btn,body:has(.site-h) :is(.btn.dark,.btn.ghost){border-radius:99px!important}
+body:has(.site-h) .btn.gold,body:has(.site-h) .h3 button.on{color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.35)!important;border:1.5px solid #A5C783!important;background:radial-gradient(130% 70% at 50% -8%,rgba(255,255,255,.3) 0 46%,rgba(255,255,255,0) 49%),linear-gradient(180deg,#4B8B26 0%,#2B5A12 50%,#1D4107 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #0A1F02,0 8px 16px rgba(10,31,2,.34)!important}
+</style>
+<script>
+/* Tabs and buttons show their pressed colour at once on a phone and keep it for a moment; the top tab of the open page stays coloured. */
+(()=>{const Q='.btn,.fs-btn,.fv-btn,.mnav a,.site-nav a,.ddn-t,.ye-tabs button,.footer a,a.link';
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest(Q);if(!b||!document.querySelector('.site-h'))return;b.classList.add('tapc');const off=()=>setTimeout(()=>b.classList.remove('tapc'),320);addEventListener('pointerup',off,{once:true});addEventListener('pointercancel',()=>b.classList.remove('tapc'),{once:true});},{passive:true});
+const mark=()=>{let r='';try{r=route();}catch(e){}document.querySelectorAll('.site-nav a,.mnav a').forEach(a=>{const on=(a.getAttribute('href')||'').slice(1)===r&&r!=='home';if(a.classList.contains('now')!==on)a.classList.toggle('now',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});};
+let t=0;const app=document.getElementById('app');if(app)new MutationObserver(()=>{cancelAnimationFrame(t);t=requestAnimationFrame(mark);}).observe(app,{childList:true,subtree:true});mark();})();
 </script>
 </body>
 </html>
