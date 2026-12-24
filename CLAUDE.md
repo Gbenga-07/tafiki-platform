@@ -4,6 +4,7 @@ This repository runs tafiki.com: the public website, the investor portal, the FO
 
 ## Layout
 - `web/index.html`: the whole website as one file (with `web/img/`). It runs in **demo mode** when the `<meta name="tafiki-api" content="">` tag near the top is empty, and in **live mode** when it holds the API address (`https://api.tafiki.com`).
+- `web/welcome/index.html`: the FOODCORE welcome page (tafiki.com/welcome). A new visitor opening plain tafiki.com sees it once, then the home page; the small script near the top of `web/index.html` ("Welcome page first") decides. Direct links, adverts, referrals, the console, the mart portal and the store app never see it. Keep that script away from the `tafiki-api` line, which the server edits.
 - `api/`: Node 20 + Express + Knex. MariaDB/MySQL in production, SQLite for tests.
   - `api/.env.example`: every setting, with comments. The real `api/.env` lives only on the server.
   - `api/docs/deploy-interserver.md`: the manual deployment steps (Ubuntu VPS, Nginx, PM2, Certbot).

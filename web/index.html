@@ -6,6 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta id="app-theme" name="theme-color" content="#FFFFFF">
+<script>/* Welcome page first: a new visitor opening plain tafiki.com sees /welcome once, then the home page.
+   Skipped for every direct link (sign-up, sign-in, adverts, referrals, email links, console, mart), the store and Home Screen apps, search engines, and anyone who has seen it. */
+(function(){try{var l=location,h=history.state;if(!/^(www\.|test\.)?tafiki\.com$/i.test(l.hostname)||!/^\/(index\.html)?$/.test(l.pathname)||l.search||l.hash.length>1||(h&&h.r))return;
+if(/TafikiMemberApp|bot|crawl|spider|slurp|lighthouse|facebookexternalhit|whatsapp|preview|headless/i.test(navigator.userAgent)||navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
+if(localStorage.getItem('tfk_welcome'))return;localStorage.setItem('tfk_welcome','1');if(localStorage.getItem('tfk_welcome'))l.replace('/welcome/');}catch(e){}})();</script>
 <style>html,body{background:#fff}
 .u-hero .sup .fx-av{display:inline-grid!important;place-items:center;opacity:1!important;font-size:15px!important;letter-spacing:0}
 /* order page cards */
