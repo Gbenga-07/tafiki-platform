@@ -1,5 +1,6 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { getDb } = require('../src/db');
 const { setup, addAdmin, agent, lastEmail } = require('./helpers');
 let app, db;
 before(async () => ({ app, db } = await setup()));
@@ -56,7 +57,7 @@ test('console login, roles and permissions', async () => {
   assert.equal((await view.patch('/api/admin/users/' + id).send({ phone: '+2348000000000' })).status, 403);
   assert.equal((await logi.patch('/api/admin/users/' + id).send({ phone: '+2348000000000' })).status, 403);
   const ed = await sup.patch('/api/admin/users/' + id).send({ phone: '+2348000000000', kycStatus: 'verified' }); assert.equal(ed.status, 200); assert.deepEqual(ed.body.changed.sort(), ['kyc_status', 'phone']);
-  assert.match((await lastEmail('ada@example.com')).subject, /details were updated/);
+  assert.ok((await getDb()('emails').where({ to_email: 'ada@example.com' })).some((e) => /details were updated/.test(e.subject))); // two emails can share the same millisecond, so look for this one
   const tp = await sup.post('/api/admin/users/' + id + '/temporary-password'); assert.equal(tp.status, 200);
   assert.equal((await agent(app).post('/api/auth/login').send({ email: 'ada@example.com', password: tp.body.temporaryPassword })).body.user.mustChangePassword, true);
 });

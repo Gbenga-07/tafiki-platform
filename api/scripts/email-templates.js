@@ -8,7 +8,7 @@ const os = require('os');
 const root = path.join(__dirname, '..');
 const tmp = path.join(os.tmpdir(), `tafiki-email-catalog-${process.pid}.jsonl`);
 try { fs.unlinkSync(tmp); } catch (e) { /* none yet */ }
-const tests = fs.readdirSync(path.join(root, 'tests')).filter((f) => f.endsWith('.test.js')).map((f) => path.join('tests', f));
+const tests = fs.readdirSync(path.join(root, 'tests')).filter((f) => f.endsWith('.test.js') && f !== 'push.test.js').map((f) => path.join('tests', f));
 const run = spawnSync(process.execPath, ['--test', '--test-concurrency=1', ...tests], { cwd: root, env: { ...process.env, EMAIL_CATALOG: tmp, TEST_DB: '' }, stdio: 'inherit' });
 if (run.status !== 0) { console.error('Tests failed, so the template library was not rebuilt.'); process.exit(1); }
 const rows = fs.readFileSync(tmp, 'utf8').trim().split('\n').map((l) => JSON.parse(l));

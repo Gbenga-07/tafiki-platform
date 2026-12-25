@@ -45,4 +45,5 @@ async function people(extra = []) {
   return { list: out, already, unverified: out.filter((p) => !['team', 'friend'].includes(p.kind) && !(p.row.email_verified && (p.kind === 'mart' || p.row.kyc_status === 'verified'))).length };
 }
 const send = (p) => sendEmail(mail(p.kind, p.row));
-module.exports = { SUBJECT, MESSAGE, mail, people, send };
+const test = (email) => sendEmail({ ...mail('friend', { id: null, name: '', email }), subject: 'Test: ' + SUBJECT, notify: false });
+module.exports = { test, SUBJECT, MESSAGE, mail, people, send };
