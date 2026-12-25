@@ -69,7 +69,7 @@ const TEAM_BY_CAT = { receipts: 'Tafiki Finance', payouts: 'Tafiki Finance', wal
 // The top and bottom of every email: emerald and gold, with a moving icon chosen from what the email is about.
 // The pictures live in web/img/mail (nine icons, plus the background for the top and for the bottom).
 const LUX = { green: '#295214', deep: '#1F4410', gold: '#C9982A', goldLight: '#F7DB7E', sage: '#D2E4BF' };
-const ICONS = ['party', 'mail', 'shield', 'clock', 'coin', 'store', 'mega', 'lock', 'truck'];
+const ICONS = ['party', 'mail', 'shield', 'clock', 'coin', 'store', 'mega', 'lock', 'truck', 'xmas']; // xmas: only the Christmas greeting asks for it
 function iconFor(m) {
   if (ICONS.includes(m.icon)) return m.icon;
   const s = `${m.subject || ''} ${m.title || ''}`.toLowerCase(); const cat = m.category;
@@ -92,12 +92,12 @@ const headline = (m) => String(m.title || String(m.subject || 'Tafiki').replace(
 function headHtml(m, label) {
   const bg = asset('mail/head.jpg');
   return `<tr><td bgcolor="${LUX.deep}" style="background:${LUX.deep} url('${bg}') center bottom / 600px auto no-repeat;border-bottom:3px solid ${LUX.gold};border-radius:13px 13px 22px 22px;padding:16px 18px 12px">`
-    + `<table role="presentation" style="${T}" cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle"><img src="${asset('email-logo-light.png')}" width="105" height="30" alt="Tafiki" style="display:block;border:0;height:30px;width:auto;color:#fff;font-weight:800;font-size:22px"></td><td style="text-align:right;vertical-align:middle"><span style="display:inline-block;border:1px solid ${LUX.goldLight};border-radius:20px;padding:4px 11px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${LUX.goldLight}">${esc(label)}</span></td></tr></table>`
+    + `<table role="presentation" style="${T}" cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle">${m.icon === 'xmas' ? `<img src="${asset('email-logo-xmas.png')}" width="111" height="41" alt="Tafiki" style="display:block;border:0;width:111px;height:41px;color:#fff;font-weight:800;font-size:22px">` : `<img src="${asset('email-logo-light.png')}" width="105" height="30" alt="Tafiki" style="display:block;border:0;height:30px;width:auto;color:#fff;font-weight:800;font-size:22px">`}</td><td style="text-align:right;vertical-align:middle"><span style="display:inline-block;border:1px solid ${LUX.goldLight};border-radius:20px;padding:4px 11px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${LUX.goldLight}">${esc(label)}</span></td></tr></table>`
     + `<table role="presentation" style="${T}" cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle;padding:8px 8px 6px 0;font:800 24px/1.2 ${FONT};color:${LUX.sage}">${esc(headline(m))}</td><td width="112" style="width:112px;text-align:right;vertical-align:middle;padding:4px 0 2px"><img src="${asset('mail/' + iconFor(m) + '.gif')}" width="110" height="110" alt="" style="display:block;border:0;width:110px;height:110px;margin-left:auto"></td></tr></table></td></tr>`;
 }
 function footHtml(m) {
   const bg = asset('mail/foot.jpg'); const a = `color:${LUX.sage};font-weight:700;text-decoration:none`; const p = 'margin:0 0 9px';
-  const first = m.audience === 'team' ? 'This is an internal alert from the Tafiki Console. Do not forward it outside the team.'
+  const first = m.footNote ? m.footNote : m.audience === 'team' ? 'This is an internal alert from the Tafiki Console. Do not forward it outside the team.'
     : `This is an automated ${({ receipts: 'receipt', payouts: 'payment advice', delivery: 'delivery update' })[m.category] || String(CAT_LABEL[m.category] || 'account').toLowerCase().replace(/^your /, '') + ' update'} from Tafiki. Tafiki will never ask for your password, PIN or one-time code.`;
   const terms = m.audience === 'team' ? '' : ` If you are unsure which organisation provides your service, please see our <a href="${esc(require('./emailkit').link('terms'))}" style="color:${LUX.sage};font-weight:700">Terms and Conditions</a> or write to support@tafiki.com.`;
   return `<tr><td bgcolor="${LUX.deep}" style="background:${LUX.deep} url('${bg}') center bottom / 600px auto no-repeat;border-top:3px solid ${LUX.gold};border-radius:22px 22px 13px 13px;padding:16px 18px 12px;font-size:11.5px;color:${LUX.sage};line-height:1.6">`
@@ -124,7 +124,7 @@ function layout(m) {
     + headHtml(m, label)
     + `<tr><td style="padding:16px 18px 4px;color:${C.ink};font-size:14px;line-height:1.55">`
     + `<p style="margin:0 0 10px">Hello ${esc(m.name || 'there')},</p>${m.lead ? `<p style="margin:0 0 12px">${rich(m.lead)}</p>` : ''}${paras}${m.hero ? heroHtml(m.hero) : ''}${blocks}${m.receipt ? receiptBlock(m.receipt) : ''}${next}${m.cta ? BLOCK.button(m.cta) : ''}${help}`
-    + `<table role="presentation" style="${T};border-top:1px solid #EEF2E8;margin-top:4px"><tr><td style="padding:12px 0 16px;font-size:14px;color:${C.ink}"><p style="margin:0 0 8px">Kind regards,</p><img src="${asset('email-logo.png')}" width="91" height="26" alt="Tafiki" style="display:block;border:0;height:26px;width:auto;margin:0 0 6px"><b style="display:block;color:${C.dark}">${esc(team)}</b><span style="display:block;font-size:12px;color:${C.mute}">${esc(SIG[team] || 'tafiki.com')}</span></td></tr></table>`
+    + `<table role="presentation" style="${T};border-top:1px solid #EEF2E8;margin-top:4px"><tr><td style="padding:12px 0 16px;font-size:14px;color:${C.ink}"><p style="margin:0 0 8px">${esc(m.signoff || 'Kind regards')},</p><img src="${asset('email-logo.png')}" width="91" height="26" alt="Tafiki" style="display:block;border:0;height:26px;width:auto;margin:0 0 6px"><b style="display:block;color:${C.dark}">${esc(team)}</b><span style="display:block;font-size:12px;color:${C.mute}">${esc(m.sig || SIG[team] || 'tafiki.com')}</span></td></tr></table>`
     + `</td></tr>`
     + footHtml(m)
     + `</table></td></tr></table></body></html>`;

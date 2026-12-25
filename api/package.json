@@ -18,6 +18,7 @@
     "cme-welcome": "node scripts/cme-welcome.js",
     "kyc-recheck": "node scripts/kyc-recheck.js",
     "send-brochures": "node scripts/send-brochures.js",
+    "christmas": "node scripts/christmas.js",
     "mail-test": "node scripts/mail-test.js"
   },
   "license": "UNLICENSED",
