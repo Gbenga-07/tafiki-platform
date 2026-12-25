@@ -3318,11 +3318,11 @@ const ROUTEMAP=[
  {name:'Lagos West',city:'Lagos',hub:'Lagos TDC · Ojota',stops:['Ikeja','Agege','Egbeda','Ikotun','Oshodi'],c:'lw'}];
 const DRIVERS=['Kunle A. · Truck IB-07','Sadiq M. · Truck IB-03','Chuks E. · Van LG-11','Rider pool · Tricycle'];
 const SKUS=[
- {id:'garri-w',brand:'FOODCORE',name:'Garri',size:'1.5 kg',cost:2200,price:2600,reorder:500,w:.13,img:'img/3d/prod-garri.webp',desc:'Crunchy, dry and crisp, from 100% processed cassava. Drink it or make eba.'},
- {id:'yam',brand:'FOODCORE',name:'Yam flour',size:'1.5 kg',cost:6800,price:7800,reorder:200,w:.12,img:'img/3d/prod-yam.webp',desc:'Finely processed yams for light, smooth amala that pairs with any soup.'},
- {id:'beans-p',brand:'FOODCORE',name:'Peeled beans',size:'1.5 kg',cost:6400,price:7300,reorder:180,w:.09,img:'img/3d/prod-beans.webp',desc:'Ready for moin-moin and akara, with the natural flavour kept and none of the peeling.'},
- {id:'rice',brand:'FOODCORE',name:'Parboiled rice',size:'1.5 kg',cost:2900,price:3300,reorder:600,w:.18,img:'img/3d/prod-rice.webp',desc:'Premium-quality parboiled rice with no additives and no preservatives.'},
- {id:'riceflour',brand:'FOODCORE',name:'Rice flour',size:'1.5 kg',cost:5000,price:5800,reorder:100,w:.04,img:'img/3d/prod-riceflour.webp',desc:'Finely milled and gluten-free, for baking, thickening soups or tuwo shinkafa.'},
+ {id:'garri-w',brand:'FOODCORE',name:'Garri',size:'1.5 kg',cost:2200,price:2600,reorder:500,w:.13,img:'img/3d/pouch-garri.webp',desc:'Crunchy, dry and crisp, from 100% processed cassava. Drink it or make eba.'},
+ {id:'yam',brand:'FOODCORE',name:'Yam flour',size:'1.5 kg',cost:6800,price:7800,reorder:200,w:.12,img:'img/3d/pouch-elubo.webp',desc:'Finely processed yams for light, smooth amala that pairs with any soup.'},
+ {id:'beans-p',brand:'FOODCORE',name:'Peeled beans',size:'1.5 kg',cost:6400,price:7300,reorder:180,w:.09,img:'img/3d/pouch-beans.webp',desc:'Ready for moin-moin and akara, with the natural flavour kept and none of the peeling.'},
+ {id:'rice',brand:'FOODCORE',name:'Parboiled rice',size:'1.5 kg',cost:2900,price:3300,reorder:600,w:.18,img:'img/3d/pouch-rice.webp',desc:'Premium-quality parboiled rice with no additives and no preservatives.'},
+ {id:'riceflour',brand:'FOODCORE',name:'Rice flour',size:'1.5 kg',cost:5000,price:5800,reorder:100,w:.04,img:'img/3d/pouch-riceflour.webp',desc:'Finely milled and gluten-free, for baking, thickening soups or tuwo shinkafa.'},
  {id:'palm',brand:'FOODCORE',name:'Palm oil',size:'4 L',cost:9800,price:11200,reorder:90,w:.10},
  {id:'plantain',brand:'Green Oasis',name:'Plantain flour',size:'1 kg',cost:5200,price:6000,reorder:120,w:.06,img:'img/pack-plantain.webp',desc:'100% natural unripe plantain, rich in protein and dietary fibre. NAFDAC 08-6912L.'},
  {id:'beansflour',brand:'Green Oasis',name:'Beans flour',size:'1 kg',cost:4800,price:5600,reorder:100,w:.04,img:'img/pack-beansflour.webp',desc:'Seasoned with crayfish and pepper for quick moin-moin and akara. NAFDAC 08-6911L.'},
@@ -3589,7 +3589,7 @@ function pHome(){return '<div class="h3">'+lazyImgs(pHome0())+'</div>';}
 const FOOD_PCT=0.02;
 function yearEnd(){const d=2,amt=n=>N(n*S.st.slotPrice*FOOD_PCT);return `<div class="ye">
  <div class="ye-art" aria-hidden="true"><div class="ye-stamp"><b>${Math.round(FOOD_PCT*100)}%</b><span>of your stake<br>in food</span></div>
-  <img src="img/pack-garri-cut.webp" alt="" loading="lazy"><img src="img/pack-rice-cut.webp" alt="" loading="lazy"><img src="img/pack-beans-cut.webp" alt="" loading="lazy"><img src="img/pack-yam-cut.webp" alt="" loading="lazy"></div>
+  <img src="img/pouch-garri-cut.webp" alt="" loading="lazy"><img src="img/pouch-rice-cut.webp" alt="" loading="lazy"><img src="img/pouch-beans-cut.webp" alt="" loading="lazy"><img src="img/pouch-elubo-cut.webp" alt="" loading="lazy"></div>
  <div class="ye-body"><div class="ye-sec"><span class="eyebrow">End of the year</span><h2>Your year ends with food on the table.</h2>
  <p class="ye-lead">On top of your profit share, every member receives a food package of FOODCORE staples at the end of the one-year term.</p></div>
  <div class="ye-sec"><div class="ye-st">Choose your package</div><div class="ye-tabs" role="group" aria-label="Choose a package">${PACKS.map(([t,n],i)=>`<button type="button" data-ye="${n}" data-yen="${esc(t)}" aria-pressed="${i===d}">${t}</button>`).join('')}</div>
@@ -3683,7 +3683,7 @@ function pHome0(){
 <section class="band soft"><div class="wrap">
  <div class="sec-h center"><span class="eyebrow">Our products</span><h2>The stock behind your unit.</h2><p>Processed in HACCP-certified facilities, blending African tradition with modern food processing.</p></div>
  <div class="ring"><div class="ring-in"><img style="--i:0" src="img/3d/sack-rice-10.webp" alt="FOODCORE Rice, 10 kg sack" loading="lazy"><img style="--i:1" src="img/3d/sack-garri-10.webp" alt="FOODCORE Garri, 10 kg sack" loading="lazy"><img style="--i:2" src="img/3d/sack-elubo-10.webp" alt="FOODCORE Elubo yam flour, 10 kg sack" loading="lazy"><img style="--i:3" src="img/3d/sack-rice-5.webp" alt="FOODCORE Rice, 5 kg sack" loading="lazy"><img style="--i:4" src="img/3d/sack-garri-5.webp" alt="FOODCORE Garri, 5 kg sack" loading="lazy"><img style="--i:5" src="img/3d/sack-elubo-5.webp" alt="FOODCORE Elubo yam flour, 5 kg sack" aria-hidden="true" loading="lazy"><img style="--i:6" src="img/3d/sack-rice-10.webp" alt="" aria-hidden="true" loading="lazy"><img style="--i:7" src="img/3d/sack-garri-10.webp" alt="" aria-hidden="true" loading="lazy"><img style="--i:8" src="img/3d/sack-elubo-10.webp" alt="" aria-hidden="true" loading="lazy"><img style="--i:9" src="img/3d/sack-garri-5.webp" alt="" aria-hidden="true" loading="lazy"></div><i class="ring-fl"></i></div>
- <div class="fslides pcs" id="prod-slides"><div class="fs-track pc3g">${packs.concat([{img:'img/go-palm-oil.webp',brand:'Green Oasis',name:'Palm oil',size:'4 L'}]).filter((k,i,a)=>a.findIndex(x=>x.img===k.img)===i&&!/^Elubo/.test(k.name)).map(k=>`<div class="pc3"><div class="pc3i"><img src="${k.img}" alt="${esc(k.brand+' '+k.name)} pack" loading="lazy"></div><div class="pc3t"><b>${k.name}</b><span class="small muted">${k.size} · ${k.brand}</span></div></div>`).join('')}</div>
+ <div class="fslides pcs" id="prod-slides"><div class="fs-track pc3g">${packs.concat([{img:'img/go-palm-oil.webp',brand:'Green Oasis',name:'Palm oil',size:'4 L'}]).filter((k,i,a)=>a.findIndex(x=>x.img===k.img)===i&&!/^Elubo/.test(k.name)&&k.id!=='garri-5').map(k=>`<div class="pc3"><div class="pc3i"><img src="${k.img}" alt="${esc(k.brand+' '+k.name)} pack" loading="lazy"></div><div class="pc3t"><b>${k.name}</b><span class="small muted">${k.size} · ${k.brand}</span></div></div>`).join('')}</div>
  <div class="fs-nav"><button class="fs-btn" data-a="slide" data-id="prod-slides" data-d="-2" aria-label="Previous products">‹</button><span class="small muted">Slides on its own · swipe to browse</span><button class="fs-btn" data-a="slide" data-id="prod-slides" data-d="2" aria-label="Next products">›</button></div></div>
  <p class="small muted" style="text-align:center;margin-top:22px">Also on FOODCORE shelves: Food Hybrid Ijebu garri, ground egusi and honey beans, and FOODCORE palm oil.</p>
 </div></section>
@@ -5246,7 +5246,7 @@ function faEmails(){const L=(S.outbox||[]).slice().sort((a,b)=>b.ts-a.ts);return
 
 
 /* ============================== UNIT PACKAGE (stock one unit buys at today's unit price) ============================== */
-const PACK_DEFAULT=()=>({items:[{id:'pk-garri',sku:'garri-5',name:'Garri',brand:'FOODCORE',size:'5 kg',bags:250,cost:2000,img:'img/3d/prod-garri.webp'},{id:'pk-elubo',sku:'elubo-5',name:'Elubo (yam flour)',brand:'FOODCORE',size:'5 kg',bags:100,cost:5000,img:'img/3d/prod-yam.webp'}],updated:today()});
+const PACK_DEFAULT=()=>({items:[{id:'pk-garri',sku:'garri-5',name:'Garri',brand:'FOODCORE',size:'5 kg',bags:250,cost:2000,img:'img/3d/item-garri-5.webp'},{id:'pk-elubo',sku:'elubo-5',name:'Elubo (yam flour)',brand:'FOODCORE',size:'5 kg',bags:100,cost:5000,img:'img/3d/item-elubo-5.webp'}],updated:today()});
 const upack=()=>{if(!S.unitPack){S.unitPack=PACK_DEFAULT();save();}return S.unitPack;};
 const packVal=()=>upack().items.reduce((a,i)=>a+i.bags*i.cost,0);
 const packLine=(n=1,joiner=' + ')=>upack().items.map(i=>`${(i.bags*n).toLocaleString()} bags of ${i.size} ${i.name}`).join(joiner);
@@ -5288,7 +5288,7 @@ Object.assign(A,{
 
 /* ============================== STAKE STOCK TRACKING ============================== */
 /* 5 kg package SKUs that the unit package is bought in */
-[{id:'garri-5',brand:'FOODCORE',name:'Garri',size:'5 kg',cost:2000,price:2400,reorder:2000,w:0,img:'img/3d/prod-garri.webp',desc:'5 kg bag of FOODCORE garri.'},{id:'elubo-5',brand:'FOODCORE',name:'Elubo (yam flour)',size:'5 kg',cost:5000,price:6000,reorder:800,w:0,img:'img/3d/prod-yam.webp',desc:'5 kg bag of FOODCORE elubo.'}].forEach(k=>{if(!SKUS.find(x=>x.id===k.id))SKUS.push(k);});
+[{id:'garri-5',brand:'FOODCORE',name:'Garri',size:'5 kg',cost:2000,price:2400,reorder:2000,w:0,img:'img/3d/item-garri-5.webp',desc:'5 kg bag of FOODCORE garri.'},{id:'elubo-5',brand:'FOODCORE',name:'Elubo (yam flour)',size:'5 kg',cost:5000,price:6000,reorder:800,w:0,img:'img/3d/item-elubo-5.webp',desc:'5 kg bag of FOODCORE elubo.'}].forEach(k=>{if(!SKUS.find(x=>x.id===k.id))SKUS.push(k);});
 function ensureStake(){if(S.fxStake)return;const P=upack();P.items.forEach(i=>{if(!i.sku)i.sku=/garri/i.test(i.name)?'garri-5':/elubo|yam/i.test(i.name)?'elubo-5':null;});
  const lines40=s=>P.items.filter(i=>i.sku).map(i=>({sku:i.sku,qty:Math.round(i.bags*sUnits(s)*sPacks(s))}));
  S.stores.filter(s=>s.stage==='trading').forEach((s,k)=>{if(S.deliveries.find(d=>d.opening&&d.toId===s.id))return;const o=String(s.opened||today()).slice(0,10),day=n=>add(o,n);
@@ -6173,7 +6173,7 @@ const COLLAGE=[['go-plantain-flour','Green Oasis Foods plantain flour pack',2,10
  ['3d/s2','A FOODCORE Mart shopfront',23,31,20,'s',4],['3d/s13','A FOODCORE Mart on a neighbourhood street',44,28,21,'l',-3],
  ['3d/sackph-rice-10','FOODCORE rice, 10 kg sack',23,2,15,'k',-4],['3d/sackph-elubo-10','FOODCORE elubo yam flour, 10 kg sack',55,2,15,'k',4],['3d/sackph-garri-10','FOODCORE garri, 10 kg sack',39,0,15,'k',1],
  ['3d/sackph-rice-5','FOODCORE rice, 5 kg sack',26,53,13.5,'k',-4],['3d/sackph-elubo-5','FOODCORE elubo yam flour, 5 kg sack',52,52,13.5,'k',4],['3d/sackph-garri-5','FOODCORE garri, 5 kg sack',39,49,13.5,'k',1],
- ['pack-beansflour','FOODCORE beans flour pack',5,68,17,'p',3],['pack-riceflour','FOODCORE rice flour pack',48,73,18,'p',2],['pack-beans','FOODCORE beans pack',28,76,17,'p',-3],
+ ['pack-beansflour','FOODCORE beans flour pack',5,68,17,'p',3],['pouch-riceflour','FOODCORE rice flour pack',48,73,18,'p',2],['pouch-beans','FOODCORE beans pack',28,76,17,'p',-3],
  ['hero-truck','A Tafiki delivery truck',69,79,27,'l',-4]];
 function productCollage(){return `<div class="pcol-wrap"><div class="pcol" role="img" aria-label="Collage of FOODCORE and Green Oasis Foods products">${COLLAGE.map(([f,alt,l,t,w,sh,r],i)=>`<figure style="left:${l}%;top:${t}%;width:${w}%;--r:${r}deg;z-index:${i+1}" class="${sh}"><img src="img/${f}.webp" alt="${alt}" loading="lazy"></figure>`).join('')}</div></div>`;}
 
@@ -7330,7 +7330,7 @@ const API=async(path,opts={})=>{const o={method:opts.method||'GET',credentials:'
  const j=await res.json().catch(()=>({}));if(res.status===401&&!/\/auth\/(me|login|register|password|logout)|\/api\/me$|\/admin\/auth\/(me|login|code)/.test(path)&&window.LV)sessionEnded();if(!res.ok)throw Object.assign(new Error(j.error||'Something went wrong. Please try again.'),{status:res.status,data:j});return j;};
 window.API=API;
 const toD=x=>{if(typeof x==='string'&&/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(x))x=x.replace(' ','T')+'Z';const d=new Date(x);return isNaN(d)?null:d}, day=x=>{const d=x&&toD(x);return d?d.toISOString().slice(0,10):null}, isoT=x=>{const d=x&&toD(x);return d?d.toISOString():null};
-const IMG={'garri-5':'img/pack-garri.webp','elubo-5':'img/pack-yam.webp','rice':'img/pack-rice.webp','beans':'img/pack-beans.webp'};
+const IMG={'garri-5':'img/3d/item-garri-5.webp','elubo-5':'img/3d/item-elubo-5.webp','rice':'img/3d/pouch-rice.webp','beans':'img/3d/pouch-beans.webp'};
 const LV={me:null,admin:null,perms:[],busy:false};window.LV=LV;
 /* stop every demo-only routine from inventing or changing data */
 save=function(){};ensureFx=function(){};autoTick=function(){return false;};restockTick=function(){return false;};
@@ -8702,7 +8702,7 @@ if(document.readyState!=='loading')scan();else document.addEventListener('DOMCon
 .h3 .phead .ill{position:relative;perspective:900px}
 .h3 .phead .ill img{aspect-ratio:1.15;object-fit:cover;max-width:380px;border-radius:24px;border:4px solid rgba(255,255,255,.9);box-shadow:0 34px 60px -14px rgba(0,0,0,.5);transform:rotateY(-12deg) rotateX(3deg);transition:transform .4s ease-out}
 .h3 .phead .ill:hover img{transform:rotateY(0) rotateX(0)}
-.h3 .phead .ill::after{content:"";position:absolute;right:-3%;bottom:-11%;width:31%;aspect-ratio:.87;background:url(img/3d/bag-garri.webp) center/contain no-repeat;filter:drop-shadow(0 16px 12px rgba(0,0,0,.4));transform:rotate(7deg);animation:h3bob2 5s ease-in-out infinite alternate}
+.h3 .phead .ill::after{content:"";position:absolute;right:-3%;bottom:-11%;width:26%;aspect-ratio:.64;background:url(img/pouch-garri-cut.webp) center/contain no-repeat;filter:drop-shadow(0 16px 12px rgba(0,0,0,.4));transform:rotate(7deg);animation:h3bob2 5s ease-in-out infinite alternate}
 @keyframes h3bob2{from{translate:0 0}to{translate:0 -10px}}
 .rib{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0 0;perspective:1000px}
 .rib img{width:100%;height:clamp(96px,17vw,200px);object-fit:cover;border-radius:18px;display:block;box-shadow:0 22px 40px -14px rgba(15,42,4,.45);transition:transform .35s ease-out}
@@ -8723,7 +8723,7 @@ if(document.readyState!=='loading')scan();else document.addEventListener('DOMCon
 .pc3g::-webkit-scrollbar{display:none}
 .pc3{flex:0 0 172px;scroll-snap-align:center;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #E6EDDD;box-shadow:0 18px 30px -18px rgba(20,40,10,.4);display:flex;flex-direction:column;transform:rotateY(calc(var(--ly,0deg) + var(--ry,0deg))) rotateX(var(--rx,0deg)) scale(calc(1 - var(--la,0)*.1));transition:transform .2s ease-out,box-shadow .2s}
 .pc3.tilt{box-shadow:0 30px 46px -16px rgba(8,26,1,.45)}
-.pc3i{height:112px;overflow:hidden}.pc3i img{width:100%;height:100%;max-width:none;object-fit:cover;display:block;transition:transform .3s}.pc3.tilt .pc3i img{transform:scale(1.1)}
+.pc3i{aspect-ratio:1/1;overflow:hidden}.pc3i img{width:100%;height:100%;max-width:none;object-fit:cover;display:block;transition:transform .3s}.pc3.tilt .pc3i img{transform:scale(1.1)}
 .pc3t{padding:9px 11px 11px;display:flex;flex-direction:column;gap:4px}.pc3t b{font-size:14.5px}
 .pc3d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px!important;line-height:1.35}
 .pshot{height:clamp(130px,22vw,260px)!important;margin-bottom:8px!important}
@@ -8746,7 +8746,7 @@ if(document.readyState!=='loading')scan();else document.addEventListener('DOMCon
 .h3 .re-big{padding:14px 18px!important;border-radius:18px!important}.h3 .re-big b.num{font-size:clamp(34px,5vw,52px)!important;line-height:1}.h3 .re-big p{font-size:13.5px!important;margin:0}
 .h3 .re-split{gap:10px!important}.h3 .re-bar{height:14px!important}.h3 .re-legend b{font-size:17px!important}
 @media(max-width:760px){.h3 .re-flow{grid-template-columns:repeat(3,minmax(0,1fr))!important}.h3 .re-flow .hl,.h3 .re-flow .hl2{grid-column:span 1}.h3 .re-flow .re-t:nth-of-type(4){grid-column:1/2}.h3 .re-flow .hl2{grid-column:2/4!important}
- .h3 .re-big{display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px}.h3 .re-big .eyebrow{grid-column:1/-1}.h3 .re-legend{grid-template-columns:1fr 1fr!important;gap:6px 14px!important}.h3 .re-legend b{font-size:15px!important}.pc3{flex-basis:150px}.pc3i{height:96px}}
+ .h3 .re-big{display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px}.h3 .re-big .eyebrow{grid-column:1/-1}.h3 .re-legend{grid-template-columns:1fr 1fr!important;gap:6px 14px!important}.h3 .re-legend b{font-size:15px!important}.pc3{flex-basis:150px}.pc3i{height:auto}}
 .h3 .prod{flex-direction:column!important;height:auto!important}
 .h3 .prod .ph{display:block!important;position:relative;flex:none!important;width:100%!important;height:0!important;padding:0 0 78%!important;align-self:auto!important;overflow:hidden}
 .h3 .prod .ph img,.h3 .prod .ph img.photo{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover!important;mix-blend-mode:normal!important;border-radius:0!important}
@@ -9054,6 +9054,11 @@ body:has(.h3) .site-h .btn.dark,.h3 .hero2 .btn.dark,.h3>section.final-cta .btn.
 .h3 .re-big b,.h3 .re-t.hl2 b{color:#F7A25E!important}
 .h3 .ye-stamp{background:radial-gradient(120% 120% at 30% 18%,#FFB46E 0%,#EC7C27 55%,#D2691B 100%)!important}.h3 .ye-stamp *{color:#fff!important;text-shadow:none!important}
 .h3 .ye-art{background:radial-gradient(90% 80% at 50% 62%,#fff 0%,#EEF4E6 60%,#D5E3C6 100%)}
+.h3 .ye-art img{width:29%;bottom:15%;filter:drop-shadow(0 12px 12px rgba(27,55,16,.28))}
+.h3 .ye-art img:nth-of-type(1){left:3%;transform:rotate(-4deg)}.h3 .ye-art img:nth-of-type(2){left:25%;bottom:17%;transform:rotate(-1.5deg)}.h3 .ye-art img:nth-of-type(3){left:47%;bottom:17%;transform:rotate(1.5deg)}.h3 .ye-art img:nth-of-type(4){left:69%;transform:rotate(4deg)}
+.h3 .ye-art:after{bottom:11%;background:radial-gradient(closest-side,rgba(27,55,16,.26),rgba(27,55,16,0))}
+@media(max-width:900px){.h3 .ye-art img{bottom:7%}.h3 .ye-art img:nth-of-type(2),.h3 .ye-art img:nth-of-type(3){bottom:9%}.h3 .ye-art:after{bottom:4%}}
+@media(max-width:820px){.h3 .ye-stamp{width:78px;height:78px;top:4%;right:4%}.h3 .ye-stamp b{font-size:28px}.h3 .ye-stamp span{font-size:7.5px}.h3 .ye-art img{width:28%;bottom:5%}}
 /* refinement: landing page headings, tighter rhythm, one button style, richer cards */
 .h3{background:linear-gradient(180deg,#fff 0,#F6F8F2 9%,#F6F8F2 100%)}
 .h3>section.band,.h3>section.band.soft,.h3>section.mo-band,.h3>section.csg,.h3>section.chapter,.h3>section.final-cta{background:none!important;border:0!important}
