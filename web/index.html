@@ -3319,7 +3319,7 @@ const ROUTEMAP=[
 const DRIVERS=['Kunle A. · Truck IB-07','Sadiq M. · Truck IB-03','Chuks E. · Van LG-11','Rider pool · Tricycle'];
 const SKUS=[
  {id:'garri-w',brand:'FOODCORE',name:'Garri',size:'1.5 kg',cost:2200,price:2600,reorder:500,w:.13,img:'img/3d/pouch-garri.webp',desc:'Crunchy, dry and crisp, from 100% processed cassava. Drink it or make eba.'},
- {id:'yam',brand:'FOODCORE',name:'Yam flour',size:'1.5 kg',cost:6800,price:7800,reorder:200,w:.12,img:'img/3d/pouch-elubo.webp',desc:'Finely processed yams for light, smooth amala that pairs with any soup.'},
+ {id:'yam',brand:'FOODCORE',name:'Yam flour',size:'1.5 kg',cost:6800,price:7800,reorder:200,w:.12,img:'img/3d/pouch-elubo-isu.webp',desc:'Finely processed yams for light, smooth amala that pairs with any soup.'},
  {id:'beans-p',brand:'FOODCORE',name:'Peeled beans',size:'1.5 kg',cost:6400,price:7300,reorder:180,w:.09,img:'img/3d/pouch-beans.webp',desc:'Ready for moin-moin and akara, with the natural flavour kept and none of the peeling.'},
  {id:'rice',brand:'FOODCORE',name:'Parboiled rice',size:'1.5 kg',cost:2900,price:3300,reorder:600,w:.18,img:'img/3d/pouch-rice.webp',desc:'Premium-quality parboiled rice with no additives and no preservatives.'},
  {id:'riceflour',brand:'FOODCORE',name:'Rice flour',size:'1.5 kg',cost:5000,price:5800,reorder:100,w:.04,img:'img/3d/pouch-riceflour.webp',desc:'Finely milled and gluten-free, for baking, thickening soups or tuwo shinkafa.'},
@@ -3589,7 +3589,7 @@ function pHome(){return '<div class="h3">'+lazyImgs(pHome0())+'</div>';}
 const FOOD_PCT=0.02;
 function yearEnd(){const d=2,amt=n=>N(n*S.st.slotPrice*FOOD_PCT);return `<div class="ye">
  <div class="ye-art" aria-hidden="true"><div class="ye-stamp"><b>${Math.round(FOOD_PCT*100)}%</b><span>of your stake<br>in food</span></div>
-  <img src="img/pouch-garri-cut.webp" alt="" loading="lazy"><img src="img/pouch-rice-cut.webp" alt="" loading="lazy"><img src="img/pouch-beans-cut.webp" alt="" loading="lazy"><img src="img/pouch-elubo-cut.webp" alt="" loading="lazy"></div>
+  <img src="img/pouch-garri-cut.webp" alt="" loading="lazy"><img src="img/pouch-rice-cut.webp" alt="" loading="lazy"><img src="img/pouch-beans-cut.webp" alt="" loading="lazy"><img src="img/pouch-elubo-isu-cut.webp" alt="" loading="lazy"></div>
  <div class="ye-body"><div class="ye-sec"><span class="eyebrow">End of the year</span><h2>Your year ends with food on the table.</h2>
  <p class="ye-lead">On top of your profit share, every member receives a food package of FOODCORE staples at the end of the one-year term.</p></div>
  <div class="ye-sec"><div class="ye-st">Choose your package</div><div class="ye-tabs" role="group" aria-label="Choose a package">${PACKS.map(([t,n],i)=>`<button type="button" data-ye="${n}" data-yen="${esc(t)}" aria-pressed="${i===d}">${t}</button>`).join('')}</div>
