@@ -2735,7 +2735,7 @@ button.btn[disabled]{opacity:.5;cursor:not-allowed}
 .pcol{position:relative;width:100%;aspect-ratio:11/10}
 .pcol figure{position:absolute;margin:0;padding:5px;background:#fff;border-radius:10px;box-shadow:0 10px 24px -10px rgba(20,40,10,.45),0 2px 6px rgba(20,40,10,.12);transform:rotate(var(--r));transition:transform .25s ease,z-index 0s}
 .pcol figure img{display:block;width:100%;height:100%;object-fit:cover;border-radius:6px}
-.pcol figure.p{aspect-ratio:4/5}.pcol figure.l{aspect-ratio:4/3}.pcol figure.s{aspect-ratio:1/1}
+.pcol figure.p{aspect-ratio:4/5}.pcol figure.l{aspect-ratio:4/3}.pcol figure.s{aspect-ratio:1/1}.pcol figure.k{aspect-ratio:2/3}
 .pcol figure:hover{transform:rotate(0) scale(1.08);z-index:50!important}
 @media(max-width:600px){.pcol figure{padding:3px;border-radius:7px}.pcol figure img{border-radius:4px}}
 /* AI assistant */
@@ -6167,11 +6167,14 @@ function packages(cta){const q=perSlotQ();return `<div class="grid g5 pkgrid pkg
 </article>`).join('')}</div>`;}
 
 /* product photo collage (replaces the stock gallery image) */
-const COLLAGE=[['go-plantain-flour','Green Oasis Foods plantain flour pack',2,10,19,'p',-7],['pack-garri','FOODCORE garri pack',27,3,16,'p',3],['pack-yam','FOODCORE yam flour pack',48,9,16,'p',-3],['go-palm-oil','Green Oasis Foods palm oil, 3 litres',69,1,22,'s',5],
+const COLLAGE=[['go-plantain-flour','Green Oasis Foods plantain flour pack',2,10,19,'p',-7],['go-palm-oil','Green Oasis Foods palm oil, 3 litres',71,1,22,'s',5],
  ['go-plantain-box','A carton of plantain flour packs ready for delivery',66,26,28,'l',3],
- ['greenoasis-duo','Green Oasis Foods products',0,45,27,'l',-4],['pack-plantain','FOODCORE plantain flour pack',51,43,17,'p',-2],['go-beans','A clear bag of peeled beans',72,55,21,'s',4],
- ['pack-rice','FOODCORE rice pack',27,55,18,'p',-5],['pack-beansflour','FOODCORE beans flour pack',5,68,17,'p',3],['pack-riceflour','FOODCORE rice flour pack',47,68,18,'p',2],['pack-beans','FOODCORE beans pack',29,77,17,'p',-3],
- ['3d/s2','A FOODCORE Mart shopfront',23,31,20,'s',4],['3d/s13','A FOODCORE Mart on a neighbourhood street',44,27,21,'l',-3],['hero-truck','A Tafiki delivery truck',69,79,27,'l',-4]];
+ ['greenoasis-duo','Green Oasis Foods products',0,45,27,'l',-4],['pack-plantain','FOODCORE plantain flour pack',61,46,16,'p',3],['go-beans','A clear bag of peeled beans',74,55,21,'s',4],
+ ['3d/s2','A FOODCORE Mart shopfront',23,31,20,'s',4],['3d/s13','A FOODCORE Mart on a neighbourhood street',44,28,21,'l',-3],
+ ['3d/sackph-rice-10','FOODCORE rice, 10 kg sack',23,2,15,'k',-4],['3d/sackph-elubo-10','FOODCORE elubo yam flour, 10 kg sack',55,2,15,'k',4],['3d/sackph-garri-10','FOODCORE garri, 10 kg sack',39,0,15,'k',1],
+ ['3d/sackph-rice-5','FOODCORE rice, 5 kg sack',26,53,13.5,'k',-4],['3d/sackph-elubo-5','FOODCORE elubo yam flour, 5 kg sack',52,52,13.5,'k',4],['3d/sackph-garri-5','FOODCORE garri, 5 kg sack',39,49,13.5,'k',1],
+ ['pack-beansflour','FOODCORE beans flour pack',5,68,17,'p',3],['pack-riceflour','FOODCORE rice flour pack',48,73,18,'p',2],['pack-beans','FOODCORE beans pack',28,76,17,'p',-3],
+ ['hero-truck','A Tafiki delivery truck',69,79,27,'l',-4]];
 function productCollage(){return `<div class="pcol-wrap"><div class="pcol" role="img" aria-label="Collage of FOODCORE and Green Oasis Foods products">${COLLAGE.map(([f,alt,l,t,w,sh,r],i)=>`<figure style="left:${l}%;top:${t}%;width:${w}%;--r:${r}deg;z-index:${i+1}" class="${sh}"><img src="img/${f}.webp" alt="${alt}" loading="lazy"></figure>`).join('')}</div></div>`;}
 
 /* ============================== COOPERATIVE CERTIFICATE v2 ============================== */
