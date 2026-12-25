@@ -1,14 +1,17 @@
 // The Christmas greeting and the 4 January reminder.
 //   npm run christmas              counts who would get it (sends nothing)
 //   npm run christmas -- --send    sends it to everyone registered, verified or not, and the team
+//   add --also=Name:email,Name:email   to include people who are not registered (the name is optional)
 // Nobody gets it twice: run it again to retry only those that could not be sent.
 require('dotenv').config({ quiet: true });
 const { getDb } = require('../src/db');
 const X = require('../src/lib/christmas');
 const go = process.argv.includes('--send'); const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-const LABEL = { member: 'Members', mart: 'Marts', cme: 'CMEs', team: 'Tafiki team' };
+const extra = process.argv.filter((a) => a.startsWith('--also=')).flatMap((a) => a.slice(7).split(',')).map((x) => x.trim()).filter(Boolean).map((x) => { const i = x.indexOf(':'); return i > 0 ? { name: x.slice(0, i).trim(), email: x.slice(i + 1).trim() } : { name: '', email: x }; });
+const wrong = extra.filter((x) => !/^[^@\s:]+@[^@\s]+\.[^@\s]+$/.test(x.email)); if (wrong.length) { console.error('✖ Not an email address: ' + wrong.map((x) => x.email).join(', ') + '. Nothing was sent.'); process.exit(1); }
+const LABEL = { member: 'Members', mart: 'Marts', cme: 'CMEs', team: 'Tafiki team', friend: 'Added by you' };
 (async () => {
-  const db = getDb(); const { list, unverified, already } = await X.people();
+  const db = getDb(); const { list, unverified, already } = await X.people(extra);
   for (const k of Object.keys(LABEL)) console.log(`${LABEL[k].padEnd(12)} ${list.filter((p) => p.kind === k).length}`);
   if (already) console.log(`${already} already have it.`);
   if (unverified) console.log(`${unverified} of these have not finished verifying; their email shows the steps they still need.`);

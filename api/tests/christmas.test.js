@@ -16,5 +16,7 @@ test('one greeting each, once, and verified or not; nobody closed or suspended',
   const by = (e) => mails.find((m) => m.to_email === e).body_text; assert.match(by('notyet@xm.test'), /Confirm your email address/); assert.match(by('notyet@xm.test'), /Verify your identity/); assert.ok(!/Confirm your email address|Verify your identity/.test(by('tolu@xm.test')), 'nothing they have already done');
   assert.ok(!/investor/i.test(mails.find((m) => m.to_email === 'bola@xm.test').body_html));
   assert.equal((await X.people()).list.length, 0, 'never twice');
+  const more = (await X.people([{ name: 'Ada', email: 'Ada@XM.test' }, { name: '', email: 'friend@xm.test' }])).list; assert.deepEqual(more.map((p) => p.kind + ':' + p.email), ['friend:friend@xm.test'], 'added people, unless they already have it');
+  await X.send(more[0]); assert.match((await db('emails').where({ to_email: 'friend@xm.test' }).first()).body_text, /Hello there,[\s\S]*Thank you for standing with us/); assert.equal((await X.people([{ name: '', email: 'friend@xm.test' }])).list.length, 0);
 });
 test('other emails keep their usual logo and closing', () => { const h = require('../src/lib/mailer').layout({ category: 'account', subject: 'Welcome', name: 'Ada' }); assert.match(h, /email-logo-light\.png/); assert.match(h, /Kind regards,/); assert.ok(!/xmas/.test(h)); });
