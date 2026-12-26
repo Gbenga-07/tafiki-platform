@@ -18,6 +18,11 @@ after(async () => { await db.destroy(); });
 test('members: everyone who has not confirmed their email or verified their identity is listed, with what is missing', async () => {
   await reg(agent(app), 'Ada', 'Email', 'ada@example.com'); await db('users').where({ email: 'ada@example.com' }).update({ email_verified: false }); // email never confirmed
   await reg(agent(app), 'Ben', 'Started', 'ben@example.com'); await db('users').where({ email: 'ben@example.com' }).update({ email_verified: true, kyc_status: 'pending' });
+  await db('kyc_checks').insert({ id: 'k-ben', user_id: await uid('ben@example.com'), job_id: 'j-ben', product: 'smile_link', status: 'pending' });
+  // Smile ID could not pass this one: it is the only kind that needs a person
+  await reg(agent(app), 'Fay', 'Failed', 'fay@example.com'); await db('users').where({ email: 'fay@example.com' }).update({ email_verified: true, kyc_status: 'pending' });
+  await db('kyc_checks').insert({ id: 'k-fay', user_id: await uid('fay@example.com'), job_id: 'j-fay', product: 'smile_link', status: 'review', result_code: '1013', smile_text: 'Unable to validate ID - Result Not Found', completed_at: new Date() });
+  await reg(agent(app), 'Nia', 'None', 'nia@example.com'); await db('users').where({ email: 'nia@example.com' }).update({ email_verified: true, kyc_status: 'pending' }); // never opened the check
   await reg(agent(app), 'Cy', 'Review', 'cy@example.com'); await db('users').where({ email: 'cy@example.com' }).update({ email_verified: true, kyc_status: 'review' });
   await reg(agent(app), 'Done', 'Member', 'done@example.com'); await db('users').where({ email: 'done@example.com' }).update({ email_verified: true, kyc_status: 'verified' });
   // registered yesterday, before this list existed: listed too
@@ -25,6 +30,8 @@ test('members: everyone who has not confirmed their email or verified their iden
   const l = await ms.get('/api/admin/incomplete/members'); assert.equal(l.status, 200);
   const by = Object.fromEntries(l.body.members.map((m) => [m.email, m]));
   assert.equal(by['ada@example.com'].label, 'Email not confirmed'); assert.equal(by['ben@example.com'].label, 'Identity check started, not finished');
+  assert.equal(by['ben@example.com'].needsReview, undefined); assert.equal(by['nia@example.com'].label, 'Identity check not started'); assert.equal(by['nia@example.com'].needsReview, undefined);
+  assert.equal(by['fay@example.com'].label, 'Smile ID could not verify them'); assert.equal(by['fay@example.com'].needsReview, true);
   assert.equal(by['cy@example.com'], undefined, 'an identity waiting for the team is not incomplete: it is in ID in Review'); assert.ok(by['old@example.com'], 'a registration from yesterday is listed');
   assert.equal((await ms.post('/api/admin/incomplete/members/' + (await uid('cy@example.com')) + '/delete')).status, 409, 'and cannot be deleted here');
   assert.equal(by['done@example.com'], undefined, 'a member who finished both steps is not listed');
@@ -130,4 +137,15 @@ test('"What next?" email for approved CMEs: the opening note, links, the call li
   await M.welcome({ ...m, email: 'late2@cme.test' }, 'Open.', false); delete process.env.CME_MEMBERS_OPEN;
   assert.equal((await db('emails').where({ to_email: 'late@cme.test' })).length, 0);
   const w = (await db('emails').where({ to_email: 'late2@cme.test' }).first()).body_text; assert.ok(!/opens officially|Expect a call/.test(w)); assert.match(w, /Share your link with people who want to co-own/);
+});
+
+test('members: a Smile ID pass verifies at once, with no manual check: they leave the incomplete list by themselves', async () => {
+  await reg(agent(app), 'Sola', 'Passes', 'sola@example.com'); const id = await uid('sola@example.com');
+  await db('users').where({ id }).update({ email_verified: true, kyc_status: 'pending' });
+  await db('kyc_checks').insert({ id: 'k-sola', user_id: id, job_id: 'j-sola', product: 'smile_link', status: 'pending' });
+  const { handleResult } = require('../src/lib/kyc');
+  await handleResult({ PartnerParams: { job_id: 'j-sola', user_id: id }, ResultCode: '1210', ResultText: 'Enroll User', IDType: 'NIN_V2', FullName: 'SOLA PASSES', Actions: { Verify_ID_Number: 'Verified' }, SmileJobID: 's-1' });
+  assert.equal((await db('users').where({ id }).first()).kyc_status, 'verified');
+  const l = (await ms.get('/api/admin/incomplete/members')).body.members; assert.ok(!l.some((m) => m.id === id), 'not on the incomplete list');
+  const seen = (await ms.get('/api/admin/users?role=investor')).body.users.find((u) => u.id === id); assert.equal(seen.kycStatus, 'verified');
 });

@@ -23,6 +23,14 @@ function memberStep(u) {
   if (k === 'failed' || k === 'rejected') return { step: 'failed', label: 'Identity check failed' };
   return { step: 'identity', label: 'Identity check not started' };
 }
+// A member stays 'pending' until verified, so what is missing is read from their latest Smile ID check. A pass verifies
+// them at once and they leave this list; only a result Smile ID could not pass needs the team (needsReview).
+function memberMissing(u, why) {
+  const s = memberStep(u), st = why && why.state; if (s.step !== 'started') return s;
+  if (st === 'none') return { step: 'identity', label: 'Identity check not started' };
+  if (st && st !== 'pending') return { step: 'check', label: 'Smile ID could not verify them', needsReview: true };
+  return s;
+}
 const cmeStep = (m) => !yes(m.email_verified) ? { step: 'email', label: 'Email not confirmed' }
   : m.kyc_status === 'review' ? { step: 'review', label: 'Identity waiting for the team' }
   : m.kyc_status === 'pending' ? { step: 'started', label: 'Identity check started, not finished' }
@@ -63,7 +71,7 @@ r.get('/incomplete/members', async (req, res) => {
   const cmes = rows.some((u) => u.marketer_id) ? Object.fromEntries((await db('marketers').whereIn('id', [...new Set(rows.map((u) => u.marketer_id).filter(Boolean))]).select('id', 'name')).map((m) => [m.id, m.name])) : {};
   const out = []; const why = await require('../lib/idreason').reasons('user', rows.map((u) => u.id));
   for (const u of rows) { const b = await memberBlocks(db, u);
-    out.push({ id: u.id, name: u.name, email: u.email, phone: u.phone, city: u.city, registeredAt: u.created_at, ...memberStep(u), idReason: why[u.id], via: u.marketer_id ? cmes[u.marketer_id] || null : null, canDelete: !b.length, blockedBy: b }); }
+    out.push({ id: u.id, name: u.name, email: u.email, phone: u.phone, city: u.city, registeredAt: u.created_at, ...memberMissing(u, why[u.id]), idReason: why[u.id], via: u.marketer_id ? cmes[u.marketer_id] || null : null, canDelete: !b.length, blockedBy: b }); }
   res.json({ members: out });
 });
 r.post('/incomplete/members/:id/delete', requirePerm('members'), async (req, res) => {

@@ -2,10 +2,10 @@
 // (for example, names that do not match). Used by the console under every unverified member's and CME's name.
 const { getDb } = require('../db');
 const shape = (c) => {
-  if (!c) return { said: 'Has not taken the Smile ID check yet', smile: null, ours: null, code: null, at: null };
-  if (c.status === 'pending' && !c.result_code) return { said: 'Started the Smile ID check; Smile ID has not sent a result yet', smile: null, ours: null, code: null, at: c.created_at };
+  if (!c) return { state: 'none', said: 'Has not taken the Smile ID check yet', smile: null, ours: null, code: null, at: null };
+  if (c.status === 'pending' && !c.result_code) return { state: 'pending', said: 'Started the Smile ID check; Smile ID has not sent a result yet', smile: null, ours: null, code: null, at: c.created_at };
   const smile = c.smile_text || null; const ours = c.result_text && c.result_text !== c.smile_text ? c.result_text : null;
-  return { said: null, smile, ours, code: c.result_code || null, idType: c.id_type || null, at: c.completed_at || c.created_at };
+  return { state: c.status, said: null, smile, ours, code: c.result_code || null, idType: c.id_type || null, at: c.completed_at || c.created_at };
 };
 // latest identity check for each id: kind 'user' (members) or 'marketer' (CMEs)
 async function latest(kind, ids) {
