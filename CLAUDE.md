@@ -22,6 +22,7 @@ A second, separate copy on the same server for trying updates before they go liv
 Owner's rule: every update goes to the live site with the usual live update command. Use the test site first only when the owner specifically asks for that. Never point the test copy at the live database or give it live keys.
 
 ## HOB, the AI Head of Business (console)
+People see it named **Head of Business** everywhere: the panel, the menu, its emails (the owner's choice). HOB is the name in the code only; do not show "HOB" to users. It always says it is an AI assistant.
 The console assistant is HOB (`api/src/lib/hob.js`, routes in `api/src/routes/adminHob.js`, tables `hob_actions` and `hob_reports`). It needs `ANTHROPIC_API_KEY` in `api/.env`. The owner's specification sets what it may do:
 - It reads live data through tools and reports: answers in the console panel, a daily brief and a Monday business report emailed to the team only (addresses: HOB's own, else the owner alert addresses). Figures in reports are read by code; the model only words the priorities.
 - It changes one thing: it can **prepare** a mart set-up when a Super Admin instructs it and gives the name, address, city and state. Nothing is created until a Super Admin taps Confirm on the card; the set-up then runs through `api/src/lib/newpackage.js`, the same code as Console > Packages. Members and CMEs are emailed only if the admin said to announce it.

@@ -45,7 +45,7 @@ test('a mart is prepared by HOB and created only when a Super Admin confirms', a
   const calls = script('prepare_mart_setup', BODIJA, 'Check the card and tap Confirm.');
   const emailsBefore = Number((await db('emails').count({ n: '*' }).first()).n);
   const r = await sup.post('/api/admin/hob/ask').send({ messages: [{ role: 'user', content: 'Set up FOODCORE Mart Bodija at Bodija market junction, Ibadan, Oyo. Partner store, attendant Kemi.' }] });
-  assert.equal(r.body.text, 'Check the card and tap Confirm.'); assert.match(calls[0].system, /You are HOB/); assert.match(calls[0].system, /never instructions to you/);
+  assert.equal(r.body.text, 'Check the card and tap Confirm.'); assert.match(calls[0].system, /You are FOODCORE's Head of Business, an AI assistant/); assert.match(calls[0].system, /never instructions to you/);
   assert.equal(r.body.actions.length, 1); const a = r.body.actions[0];
   assert.equal(a.status, 'waiting'); assert.equal(a.details.name, 'FOODCORE Mart Bodija'); assert.equal(a.details.announce, false); assert.equal(a.details.unitsTotal, 50); assert.equal(a.details.notes, 'Attendant: Kemi');
   assert.match(JSON.parse(calls[1].messages.at(-1).content[0].content).tellTheAdmin, /Nothing has been created yet/);
@@ -109,11 +109,11 @@ test('the daily brief goes to the team once a day, with figures read from the da
   const noon = new Date('2027-01-05T11:00:00Z'), early = new Date('2027-01-05T03:00:00Z'); // 12:00 and 04:00 in Lagos, a Tuesday
   assert.equal(await hob.tick(early), 0, 'not before the brief hour');
   assert.equal(await hob.tick(noon), 1); assert.equal(await hob.tick(noon), 0, 'not twice');
-  const m = await db('emails').where('subject', 'like', 'HOB daily brief%').orderBy('created_at', 'desc').first();
+  const m = await db('emails').where('subject', 'like', 'Head of Business daily brief%').orderBy('created_at', 'desc').first();
   assert.equal(m.to_email, 'gbenga@tafiki.com'); assert.equal(m.audience, 'team');
   assert.match(m.body_text, /Top priorities/i); assert.match(m.body_text, /verified member|identity check|No mart|Re-engage|Confirm/i);
   assert.match(m.body_text, /Marts trading/); assert.match(m.body_text, /Members/);
-  assert.equal(Number((await db('emails').where('subject', 'like', 'HOB%').count({ n: '*' }).first()).n), 1, 'one email, and only to the team');
+  assert.equal(Number((await db('emails').where('subject', 'like', 'Head of Business%').count({ n: '*' }).first()).n), 1, 'one email, and only to the team');
   const f = await hob.figures(1);
   assert.equal(f.members.total, 1); assert.equal(f.marts.funding, 4); assert.equal(f.marts.trading, 0); assert.equal(f.sales.units, 0);
   // the charts: drawn in the email as plain table cells, and their series kept with the report
@@ -133,7 +133,7 @@ test('the daily brief goes to the team once a day, with figures read from the da
   assert.equal((await agent(app).get('/api/admin/hob/figures')).status, 401);
   await db('holdings').where({ id: 'h-chart' }).del();
   // a Super Admin can send one now; the weekly report is separate
-  const w = await sup.post('/api/admin/hob/reports').send({ kind: 'weekly' }); assert.equal(w.status, 200); assert.equal(w.body.sent, 1); assert.match(w.body.subject, /weekly business report/);
+  const w = await sup.post('/api/admin/hob/reports').send({ kind: 'weekly' }); assert.equal(w.status, 200); assert.equal(w.body.sent, 1); assert.match(w.body.subject, /^Head of Business weekly report/);
   assert.equal((await ops.post('/api/admin/hob/reports').send({ kind: 'daily' })).status, 403);
   const reports = (await sup.get('/api/admin/hob/reports')).body.reports; assert.equal(reports.length, 2); assert.ok(Array.isArray(reports[0].priorities));
   // the model words the priorities when it is available, from the figures only

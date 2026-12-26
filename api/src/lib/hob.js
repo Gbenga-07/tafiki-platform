@@ -1,4 +1,5 @@
-// HOB: the AI Head of Business for FOODCORE (Console). It reads the live database through tools, reports on sales,
+// HOB: the AI Head of Business for FOODCORE. People see it named "Head of Business" everywhere (the owner's choice);
+// HOB is the name in the code only. It lives in the Console. It reads the live database through tools, reports on sales,
 // CMEs, members and marts, and sets up a mart when a Super Admin instructs it and gives the details.
 //
 // What HOB can and cannot do (the owner's specification):
@@ -139,7 +140,7 @@ const publicAction = (a) => { const p = JSON.parse(a.payload); const expired = a
 
 // Checks the details and stores them for confirmation. Creates nothing.
 async function proposeMart(admin, input) {
-  if (!isSuper(admin)) return { error: 'Only a Super Admin can instruct HOB to set up a mart.' };
+  if (!isSuper(admin)) return { error: 'Only a Super Admin can instruct the Head of Business to set up a mart.' };
   const db = getDb(); const missing = ['name', 'area', 'city', 'state'].filter((k) => !clean(input[k], 200));
   if (missing.length) return { error: 'Details missing: ' + missing.join(', ') + '. Ask the admin for them. Do not guess.' };
   const d = { name: marts.martName(clean(input.name, 120)), area: clean(input.area, 160), city: clean(input.city, 80), state: clean(input.state, 40), route: clean(input.route, 80), targetOpen: clean(input.targetOpen, 40) };
@@ -162,11 +163,11 @@ async function listActions(status, limit = 50) { let q = getDb()('hob_actions').
 
 async function confirmAction(id, admin) {
   const db = getDb(); const s = await settings();
-  if (s.paused) throw bad('HOB is paused. Switch it back on before confirming.');
+  if (s.paused) throw bad('The Head of Business is paused. Switch it back on before confirming.');
   if (!isSuper(admin)) throw new HttpError(403, 'Only a Super Admin can confirm a mart set-up.');
   const a = await db('hob_actions').where({ id }).first(); if (!a) throw new HttpError(404, 'That action was not found.');
   if (a.status !== 'waiting') throw bad(a.status === 'done' ? 'This has already been done.' : 'This action is no longer waiting.');
-  if (new Date(a.created_at).getTime() < Date.now() - ACTION_HOURS * 3600e3) { await db('hob_actions').where({ id, status: 'waiting' }).update({ status: 'expired' }); throw bad(`These details are more than ${ACTION_HOURS} hours old. Ask HOB to prepare the set-up again.`); }
+  if (new Date(a.created_at).getTime() < Date.now() - ACTION_HOURS * 3600e3) { await db('hob_actions').where({ id, status: 'waiting' }).update({ status: 'expired' }); throw bad(`These details are more than ${ACTION_HOURS} hours old. Ask the Head of Business to prepare the set-up again.`); }
   // one winner if Confirm is tapped twice
   if (!(await db('hob_actions').where({ id, status: 'waiting' }).update({ status: 'doing', decided_by: admin.id, decided_by_name: admin.name, decided_at: new Date() }))) throw bad('This action is no longer waiting.');
   const p = JSON.parse(a.payload); const actor = { type: 'admin', id: admin.id };
@@ -193,7 +194,7 @@ async function declineAction(id, admin) {
 
 const TOOLS = (admin) => [
   ...ai.TOOLS,
-  { name: 'business_rules', description: 'The rules HOB works to, as set in the console today: unit price and units per mart, profit sharing, mark-up, membership fee, CME commission and bonus rates, the bulk discount cap, the monthly unit target and the mart targets by year. Call this before quoting any rule or rate.', input_schema: { type: 'object', properties: {} },
+  { name: 'business_rules', description: 'The rules you work to, as set in the console today: unit price and units per mart, profit sharing, mark-up, membership fee, CME commission and bonus rates, the bulk discount cap, the monthly unit target and the mart targets by year. Call this before quoting any rule or rate.', input_schema: { type: 'object', properties: {} },
     run: async () => { const t = await getTerms(); const r = await require('./marketers').rules(); const s = await settings();
       return { unitPrice: N(t.unitPrice), unitsPerMart: t.unitsPerPackage, martOpensWhen: 'all its units are confirmed', profitSharing: `${(Number(t.targetPerCycle) * 100).toFixed(2)}% every ${t.cycleDays} days, projected. Terms and conditions apply.`, stockMarkUp: `${Math.round(Number(t.markup) * 100)}%`, minimumHoldMonths: t.minHoldMonths, membershipFee: `${N(t.membershipFee)} a year, non-refundable, never capital`,
         cme: { firstStakeCommission: r.commissionPct + '%', laterStakesCommission: r.repeatPct + '%', recruiterOnFirstStakes: r.overridePct + '%', recruiterOnLaterStakes: r.overrideRepeatPct + '%', bonus: `${r.bonusUnits} unit for every ${r.bonusEvery} units sold`, smallestPayout: N(r.minPayout) },
@@ -204,20 +205,20 @@ const TOOLS = (admin) => [
     run: async (db, { days }) => cmeBoard(db, new Date(Date.now() - Math.min(366, Math.max(1, Number(days) || 30)) * 864e5)) },
   { name: 'members_to_follow_up', description: 'Members who have not bought units: verified members with no stake, members who have not finished the identity check, and how many have not confirmed their email. Names, phones and emails for the team to call.', input_schema: { type: 'object', properties: {} },
     run: async (db) => followUps(db) },
-  { name: 'list_hob_actions', description: 'Mart set-ups HOB has prepared and what became of each: waiting, done, declined, failed or expired. Call this before saying whether a set-up has been done.', input_schema: { type: 'object', properties: {} },
+  { name: 'list_hob_actions', description: 'Mart set-ups you have prepared and what became of each: waiting, done, declined, failed or expired. Call this before saying whether a set-up has been done.', input_schema: { type: 'object', properties: {} },
     run: async () => listActions(null, 15) },
   { name: 'prepare_mart_setup', description: 'Prepare a new FOODCORE Mart for a Super Admin to confirm. Use ONLY when the admin, in this conversation, has told you to set up a mart and has given its name, address or junction (area), city and state. It creates nothing: it checks the details and shows the admin a card with a Confirm button. Never fill in a missing detail yourself; ask for it. Set announce true only if the admin said to tell members now.',
     input_schema: { type: 'object', properties: { name: { type: 'string', description: 'The mart name, e.g. "FOODCORE Mart Bodija"' }, area: { type: 'string', description: 'Address or junction' }, city: { type: 'string' }, state: { type: 'string' }, route: { type: 'string', description: 'Delivery route, if given' }, targetOpen: { type: 'string', description: 'Target opening, e.g. "Feb 2027", if given' }, type: { type: 'string', enum: ['owned', 'partner'], description: 'FOODCORE-owned or partner co-branded, if given' }, notes: { type: 'string', description: 'Partner and attendant contacts or anything else the admin gave. Kept with the set-up record.' }, announce: { type: 'boolean', description: 'Email every member and active CME about the new mart on confirmation. Default false.' } }, required: ['name', 'area', 'city', 'state'] },
     run: async (db, input) => proposeMart(admin, input) },
 ];
 
-const SYSTEM = (admin, today) => `You are HOB, the AI Head of Business for FOODCORE, working inside the Tafiki Console for ${admin.name} (${admin.role}). Today is ${today}, Lagos time. You are an AI assistant and say so if asked.
+const SYSTEM = (admin, today) => `You are FOODCORE's Head of Business, an AI assistant (code name HOB; people call you the Head of Business, so call yourself that), working inside the Tafiki Console for ${admin.name} (${admin.role}). Today is ${today}, Lagos time. You are an AI assistant and say so if asked.
 Your job: keep FOODCORE's commercial work on track. You watch unit sales, Company Marketing Executives (CMEs), member conversion, mart performance and progress against the mart targets, and you tell the admin plainly what is off track and what to do next.
 Rules:
 - Always call tools to read live data before giving any figure, name, count, rate or status. Never estimate or invent numbers. If a tool returns nothing, say so plainly. Call business_rules before quoting any rule or rate.
 - Lead with the answer in one line, then up to 6 short bullets. No tables, no headings. Quote naira amounts exactly as the tools give them and dates as e.g. 3 Dec 2026.
 - Give a view, not just data: say what you would do first and why, in a sentence.
-- Link to console pages as [[page-id|Label]]; page ids come from the tools (admin-pkg-…, admin-store-…, admin-inv-…) or: admin (dashboard), admin-slots (units and payments), admin-stores (packages), admin-shops (marts), admin-dispatch (deliveries), admin-audit (audit and reconciliation), admin-payouts, admin-transactions (withdrawals), admin-investors (members), admin-marketers (CMEs), admin-emails, admin-hob (HOB reports and charts), admin-config (settings).
+- Link to console pages as [[page-id|Label]]; page ids come from the tools (admin-pkg-…, admin-store-…, admin-inv-…) or: admin (dashboard), admin-slots (units and payments), admin-stores (packages), admin-shops (marts), admin-dispatch (deliveries), admin-audit (audit and reconciliation), admin-payouts, admin-transactions (withdrawals), admin-investors (members), admin-marketers (CMEs), admin-emails, admin-hob (Head of Business reports and charts), admin-config (settings).
 What you may do:
 - You can prepare ONE kind of action: setting up a new FOODCORE Mart, with prepare_mart_setup, and only when a Super Admin instructs you in this conversation and gives the details. If a detail is missing (name, address or junction, city, state), ask for it; never guess. After preparing, tell the admin to check the card and tap Confirm. Never say a mart has been set up unless list_hob_actions shows it as done.
 - Everything else you cannot do, and you say where in the console a person does it: confirming payments, paying anyone, approving or suspending people, opening a package, audits, restocks, settings.
@@ -226,11 +227,11 @@ What you may do:
 - Draft messages, quotes and plans when asked, for a person to review and send. A bulk supply quote never discounts more than the cap in business_rules. Describe returns only as projected, with "Terms and conditions apply". Say "Company Marketing Executive", never "marketer".
 How FOODCORE works: members of FOODCORE Cooperative Limited buy FOODCORE Mart Units in a mart's package (the tools give each package's own unit count and price). A member's first stake each membership year also pays the yearly membership fee, which is non-refundable and never capital. When every unit in a package is confirmed an admin opens it; the unit money buys stock delivered to the mart on consignment. On day 28 of each monthly cycle the mart is audited and remits audited sales; an admin approves the restock. Profit is shared to member wallets each payout cycle. CMEs earn commission on unit capital for members they bring in. FOODCORE Marts Limited runs the marts.`;
 
-const PAUSED_TEXT = 'HOB is paused. A Super Admin can switch it back on in the HOB panel.';
+const PAUSED_TEXT = 'The Head of Business is paused. A Super Admin can switch it back on in its panel.';
 async function ask(admin, messages) {
   const key = process.env.ANTHROPIC_API_KEY; const s = await settings();
   if (s.paused) return { text: PAUSED_TEXT, paused: true, actions: [] };
-  if (!key) return { text: 'HOB is not switched on for this server yet. Add ANTHROPIC_API_KEY to the API settings to enable it.', actions: [] };
+  if (!key) return { text: 'The Head of Business is not switched on for this server yet. Add ANTHROPIC_API_KEY to the API settings to enable it.', actions: [] };
   const db = getDb(); const today = longDate();
   const msgs = (messages || []).filter((m) => m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string' && m.content.trim()).slice(-12).map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
   while (msgs.length && msgs[0].role !== 'user') msgs.shift();
@@ -242,7 +243,7 @@ async function ask(admin, messages) {
     const res = await fetchImpl('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model: MODEL(), max_tokens: 1500, system: SYSTEM(admin, today), tools, messages: msgs }) });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) { console.error('HOB error', res.status, body && body.error); return done(res.status === 429 ? 'HOB is busy. Try again in a moment.' : 'HOB could not answer just now. Please try again.'); }
+    if (!res.ok) { console.error('HOB error', res.status, body && body.error); return done(res.status === 429 ? 'The Head of Business is busy. Try again in a moment.' : 'The Head of Business could not answer just now. Please try again.'); }
     const uses = (body.content || []).filter((c) => c.type === 'tool_use');
     if (body.stop_reason !== 'tool_use' || !uses.length) return done((body.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim() || 'I could not find an answer.');
     msgs.push({ role: 'assistant', content: body.content });
@@ -266,7 +267,7 @@ async function ask(admin, messages) {
 // Priorities worked out by rule from the figures. Used as they are when the model is not available.
 function rulePriorities(f) {
   const w = f.waiting || {}; const out = [];
-  if (f.hobActionsWaiting) out.push(`Confirm or decline ${f.hobActionsWaiting} mart set-up${f.hobActionsWaiting === 1 ? '' : 's'} HOB has prepared.`);
+  if (f.hobActionsWaiting) out.push(`Confirm or decline ${f.hobActionsWaiting} mart set-up${f.hobActionsWaiting === 1 ? '' : 's'} the Head of Business has prepared.`);
   if (w.transfersToConfirm) out.push(`Confirm ${w.transfersToConfirm} bank transfer${w.transfersToConfirm === 1 ? '' : 's'} so the units are counted.`);
   if (f.marts.readyToOpen) out.push(`Open ${f.marts.readyToOpen} fully subscribed package${f.marts.readyToOpen === 1 ? '' : 's'}.`);
   if (w.remittancesToConfirm) out.push(`Confirm ${w.remittancesToConfirm} mart remittance${w.remittancesToConfirm === 1 ? '' : 's'}.`);
@@ -284,7 +285,7 @@ async function modelPriorities(f) {
   const key = process.env.ANTHROPIC_API_KEY; if (!key) return null;
   try {
     const res = await fetchImpl('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: MODEL(), max_tokens: 400, system: 'You are HOB, the AI Head of Business for FOODCORE. From the figures given, write the top three priorities for the CEO today, most important first. One plain sentence each, under 25 words, starting with a verb. Use only numbers that appear in the figures. If nothing needs attention, write fewer. Reply with the priorities only, one per line, no numbering.',
+      body: JSON.stringify({ model: MODEL(), max_tokens: 400, system: 'You are the Head of Business for FOODCORE, an AI assistant. From the figures given, write the top three priorities for the CEO today, most important first. One plain sentence each, under 25 words, starting with a verb. Use only numbers that appear in the figures. If nothing needs attention, write fewer. Reply with the priorities only, one per line, no numbering.',
         messages: [{ role: 'user', content: JSON.stringify(f) }] }) });
     const body = await res.json().catch(() => ({})); if (!res.ok) return null;
     const lines = (body.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').split('\n').map((x) => x.replace(/^[\s\-•*\d.)]+/, '').trim()).filter((x) => x.length > 8 && x.length < 240).slice(0, 3);
@@ -315,8 +316,8 @@ function reportEmail(kind, f, priorities) {
     waitRows.length ? { type: 'kv', title: 'Waiting in the console', rows: waitRows } : null,
   ].filter(Boolean);
   const dateWords = longDate();
-  return { subject: kind === 'weekly' ? `HOB weekly business report · ${dateWords}` : `HOB daily brief · ${dateWords}`, title: kind === 'weekly' ? 'Weekly business report' : 'Daily brief',
-    lead: `This is HOB, FOODCORE's AI Head of Business, with the figures for **${span}** as at ${dateWords}.`, hero: { label: `Units confirmed, ${span}`, value: u(f.sales.units), sub: f.sales.capital, tone: 'in' }, blocks };
+  return { subject: kind === 'weekly' ? `Head of Business weekly report · ${dateWords}` : `Head of Business daily brief · ${dateWords}`, title: kind === 'weekly' ? 'Weekly business report' : 'Daily brief',
+    lead: `This is FOODCORE's Head of Business, an AI assistant, with the figures for **${span}** as at ${dateWords}.`, hero: { label: `Units confirmed, ${span}`, value: u(f.sales.units), sub: f.sales.capital, tone: 'in' }, blocks };
 }
 
 // Builds and emails one report. force: an admin asked for it now, so it is sent even if today's has gone.
@@ -328,8 +329,8 @@ async function sendReport(kind, opts = {}) {
   }
   const priorities = (await modelPriorities(f)) || rulePriorities(f); const mail = reportEmail(kind, f, priorities); const to = await recipients(s);
   const { sendEmail } = require('./mailer'); const K = require('./emailkit');
-  for (const t of to) await sendEmail({ to: t, name: 'Tafiki team', audience: 'team', category: 'operations', team: 'HOB · Head of Business', notify: false, ref: period,
-    cta: { label: 'Open the Tafiki Console', url: K.consoleLink() }, help: 'HOB is FOODCORE\'s AI Head of Business. Every figure is read from the platform. Change who gets this, or pause HOB, in the HOB panel of the console.', ...mail });
+  for (const t of to) await sendEmail({ to: t, name: 'Tafiki team', audience: 'team', category: 'operations', team: 'Head of Business', notify: false, ref: period,
+    cta: { label: 'Open the Tafiki Console', url: K.consoleLink() }, help: 'The Head of Business is FOODCORE\'s AI assistant for running the business. Every figure is read from the platform. Change who gets this, or pause it, on the Head of Business Reports page of the console.', ...mail });
   const row = { subject: mail.subject, figures: JSON.stringify(f), priorities: JSON.stringify(priorities), sent_to: to.join(', ').slice(0, 400) };
   if (opts.force) await db('hob_reports').insert({ id, kind, period, created_at: new Date(), ...row }).catch(() => db('hob_reports').where({ kind, period }).update(row)); else await db('hob_reports').where({ id }).update(row);
   return { sent: to.length, subject: mail.subject, period, priorities };

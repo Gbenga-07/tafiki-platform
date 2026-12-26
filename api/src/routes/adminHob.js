@@ -23,7 +23,7 @@ r.get('/hob/reports', async (req, res) => res.json({ reports: await hob.listRepo
 // Send a brief or the weekly report now (it also goes by itself each morning, Lagos time).
 r.post('/hob/reports', requirePerm('settings'), async (req, res) => {
   const d = z.object({ kind: z.enum(['daily', 'weekly']) }).parse(req.body || {});
-  const out = await hob.sendReport(d.kind, { force: true }); if (out.reason === 'paused') throw bad('HOB is paused. Switch it back on first.');
+  const out = await hob.sendReport(d.kind, { force: true }); if (out.reason === 'paused') throw bad('The Head of Business is paused. Switch it back on first.');
   res.json(out);
 });
 // The pause switch stops everything HOB does. Only a Super Admin can use it.
