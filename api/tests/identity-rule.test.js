@@ -158,3 +158,37 @@ test('console "Re-run check" asks Smile ID for the latest and never invents a re
   assert.equal(Number(after.n), Number(before.n), 'no check is created or changed');
   assert.equal((await ms.post('/api/admin/users/nope/kyc/refresh').send({})).status, 404);
 });
+
+// ---- Approved by the Tafiki team: the same email as an automatic pass, saying Tafiki approved it, and straight into the account ----
+const linkIn = (mail) => { const x = /#confirm\?t=([A-Za-z0-9_-]+)/.exec(mail.body_html); return x && x[1]; };
+test('a member approved by hand gets the verified email, marked Approved by Tafiki, and its button signs them in even if their email was never confirmed', async () => {
+  const u = await join('Ngozi', 'Bello'); await signed(nin(u.id, 'SOMEBODY ELSE')); await settle(); assert.notEqual(await kst(u.id), 'verified');
+  await db('users').where({ id: u.id }).update({ email_verified: false });
+  const raw = agent(app, { confirm: false }); assert.equal((await raw.post('/api/auth/login').send({ email: u.email, password: 'Secret123' })).status, 403, 'cannot sign in yet');
+  assert.equal((await ms.patch('/api/admin/users/' + u.id).send({ kycStatus: 'verified' })).status, 200); await settle();
+  const [mail, ...more] = await mails(u, VERIFIED); assert.equal(more.length, 0, 'one email'); assert.match(mail.subject, /^Your Tafiki account is verified/); assert.match(mail.body_text, /Approved by[:\s]+Tafiki/i); assert.ok(!/Smile ID/.test(mail.body_text));
+  assert.ok(!(await db('users').where({ id: u.id }).first()).email_verified, 'the address is confirmed by using the link, not by the approval');
+  const t = linkIn(mail); assert.ok(t, 'the button signs them in'); const c = await raw.post('/api/auth/confirm-email').send({ token: t }); assert.equal(c.status, 200, JSON.stringify(c.body)); assert.equal(c.body.user.kycStatus, 'verified'); assert.equal(c.body.user.kycBy, 'team');
+  assert.equal((await raw.post('/api/auth/login').send({ email: u.email, password: 'Secret123' })).status, 200, 'and with their password from then on');
+  assert.equal((await raw.post('/api/auth/confirm-email').send({ token: t })).status, 400, 'the link works once');
+  // already confirmed: the ordinary button, no sign-in link
+  const v = await join('Musa', 'Garba'); await db('users').where({ id: v.id }).update({ email_verified: true }); await ms.patch('/api/admin/users/' + v.id).send({ kycStatus: 'verified' }); await settle();
+  const [m2] = await mails(v, VERIFIED); assert.match(m2.body_text, /Approved by[:\s]+Tafiki/i); assert.equal(linkIn(m2), null);
+  // an automatic pass is still credited to Smile ID, also when an admin saves other details later
+  const w = await join('Ada', 'Eze'); await signed(nin(w.id, 'EZE ADA')); await settle(); await ms.patch('/api/admin/users/' + w.id).send({ kycStatus: 'verified', city: 'Enugu' });
+  const row = await db('users').where({ id: w.id }).first(); assert.equal(row.kyc_by, 'smile'); assert.match((await mails(w, VERIFIED))[0].body_text, /Smile ID \(automatic\)/); assert.equal((await mails(w, VERIFIED)).length, 1);
+});
+test('a CME approved by hand is told Tafiki approved them, never Smile ID; with an unconfirmed email the button opens the portal', async () => {
+  const c = await apply('Kemi', 'Lawal'); await db('marketers').where({ id: c.id }).update({ email_verified: true }); assert.equal((await ms.post('/api/admin/marketers/' + c.id + '/verify-id')).body.marketer.idBy, 'team'); await settle();
+  const [w] = await mails(c, WELCOME); assert.match(w.body_text, /Tafiki has approved your identity and your account is open/); assert.ok(!/Smile ID has confirmed/.test(w.body_text)); assert.equal((await me(c)).status, 'active');
+  const d = await apply('Dayo', 'Peters'); await db('marketers').where({ id: d.id }).update({ email_verified: false }); await ms.post('/api/admin/marketers/' + d.id + '/verify-id'); await settle();
+  const [v] = await mails(d, /^Your identity is verified$/); assert.match(v.body_text, /Approved by[:\s]+Tafiki/i); const raw = agent(app, { confirm: false }); const t = linkIn(v); assert.ok(t);
+  const r = await raw.post('/api/marketers/auth/confirm-email').send({ token: t }); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.marketer.status, 'active'); assert.equal(r.body.marketer.idBy, 'team');
+  assert.match((await mails(d, WELCOME))[0].body_text, /Tafiki has approved your identity/); assert.equal((await raw.post('/api/marketers/auth/login').send({ email: d.email, password: 'Secret123' })).status, 200);
+});
+test('people verified before this are credited correctly by the update', async () => {
+  const a = await join('Old', 'Smile'); await signed(nin(a.id, 'OLD SMILE')); const b = await join('Old', 'Team'); await ms.patch('/api/admin/users/' + b.id).send({ kycStatus: 'verified' }); await settle();
+  const c = await apply('Old', 'Hand'); await ms.post('/api/admin/marketers/' + c.id + '/verify-id'); const d = await apply('Old', 'Auto'); await signed(nin(d.id, 'OLD AUTO')); await settle();
+  await db('users').update({ kyc_by: null }); await db('marketers').update({ kyc_by: null }); await require('../migrations/048_kyc_by').up(db);
+  const of = async (t, id) => (await db(t).where({ id }).first()).kyc_by; assert.equal(await of('users', a.id), 'smile'); assert.equal(await of('users', b.id), 'team'); assert.equal(await of('marketers', c.id), 'team'); assert.equal(await of('marketers', d.id), 'smile');
+});

@@ -58,14 +58,16 @@ for (const a of ['approve', 'reject', 'suspend', 'reactivate']) r.post('/markete
 // the team confirms a CME's identity by hand (after a call, or when Smile ID sent the check for review)
 r.post('/marketers/:id/verify-id', requirePerm('members'), async (req, res) => {
   const db = require('../db').getDb(); const m = await db('marketers').where({ id: req.params.id }).first(); if (!m) return res.status(404).json({ error: 'CME not found.' });
-  await db('marketers').where({ id: m.id }).update({ kyc_status: 'verified', updated_at: new Date() });
+  await db('marketers').where({ id: m.id }).update({ kyc_status: 'verified', ...(m.kyc_status !== 'verified' ? { kyc_by: 'team' } : {}), updated_at: new Date() });
   await require('../lib/activity').log({ type: 'admin', id: req.admin.id }, 'marketer.kyc_verified', { type: 'marketer', id: m.id }, { provider: 'Tafiki team' });
   if (m.kyc_status !== 'verified') { // the review is finished: the CME is told, and a CME still waiting is approved at once (one email says both)
     await db('marketer_kyc_checks').where({ marketer_id: m.id }).whereIn('status', ['pending', 'review']).update({ status: 'verified', completed_at: new Date() });
     const opened = m.status === 'pending' && await M.autoApprove(m.id);
+    // not signed in yet because the email was never confirmed: the button confirms it and signs them in
+    const enter = !opened && !m.email_verified && ['active', 'pending'].includes(m.status) ? `${M.portalUrl()}#confirm?t=${(await require('../lib/codes').issue('mk_email_link', 'marketer', m.id, { minutes: 3 * 24 * 60, token: true })).value}` : null;
     if (!opened) await require('../lib/mailer').sendEmail({ to: m.email, name: m.name.split(' ')[0], category: 'account', team: 'Tafiki Marketing', ref: m.code, subject: 'Your identity is verified', title: 'Your identity is verified',
-      lead: 'Our team has finished reviewing your identity check and confirmed it. Thank you.', blocks: [{ type: 'kv', title: 'Identity check', rows: [['Name', m.name], ['CME code', M.codeLabel(m.code)], ['Checked by', 'Tafiki team'], ['Result', 'Verified']] }],
-      next: [m.status === 'active' ? 'Nothing more is needed. Keep sharing your link.' : 'Our team completes the review of your application and emails you once you are approved.'], cta: { label: 'Open my portal', url: M.portalUrl() } });
+      lead: 'Our team has finished reviewing your identity check and confirmed it. Thank you.', blocks: [{ type: 'kv', title: 'Identity check', rows: [['Name', m.name], ['CME code', M.codeLabel(m.code)], ['Approved by', 'Tafiki'], ['Result', 'Verified']] }],
+      next: [enter ? 'Tap **Log in to my portal** below. It confirms your email and signs you straight in. It works once, for 3 days; after that, sign in and ask for a new link.' : m.status === 'active' ? 'Nothing more is needed. Keep sharing your link.' : 'Our team completes the review of your application and emails you once you are approved.'], cta: enter ? { label: 'Log in to my portal', url: enter } : { label: 'Open my portal', url: M.portalUrl() } });
   }
   res.json({ marketer: M.viewMarketer(await db('marketers').where({ id: m.id }).first()) });
 });

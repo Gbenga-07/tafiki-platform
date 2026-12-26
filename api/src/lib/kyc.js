@@ -256,7 +256,7 @@ async function marketerResult(chk, body) {
   if (!won) return db('marketer_kyc_checks').where({ id: chk.id }).first();
   const fresh = () => db('marketer_kyc_checks').where({ id: chk.id }).first();
   // the CME moves forward only too: a later doubtful result never takes back a pass, and only one caller sends the emails
-  const moved = await db('marketers').where({ id: chk.marketer_id }).whereNot({ kyc_status: 'verified' }).modify((q) => { if (!ok) q.whereNot({ kyc_status: 'review' }); }).update({ kyc_status: ok ? 'verified' : 'review', updated_at: new Date() });
+  const moved = await db('marketers').where({ id: chk.marketer_id }).whereNot({ kyc_status: 'verified' }).modify((q) => { if (!ok) q.whereNot({ kyc_status: 'review' }); }).update({ kyc_status: ok ? 'verified' : 'review', kyc_by: ok ? 'smile' : null, updated_at: new Date() });
   const m = await db('marketers').where({ id: chk.marketer_id }).first(); if (!m || !moved) return fresh();
   await activity.log({ type: 'system' }, ok ? 'marketer.kyc_verified' : 'marketer.kyc_review', { type: 'marketer', id: m.id }, { provider: 'Smile ID', code, idType, note: note || undefined });
   const M = require('./marketers');
@@ -292,15 +292,19 @@ async function sendVerified(u, by, certs = []) {
   const owedBlocks = owed.length ? [{ type: 'kv', title: 'Bank transfer still to make', rows: [['Bank', escrow.bank], ['Account name', escrow.accountName], ['Account number', escrow.accountNumber],
     ...owed.flatMap(({ h, p }) => [['Stake ' + h.ref, `${K.units(h.units)} · ${K.N(p.amount)}`], ['Narration / reference', p.reference], ['Held until', h.reserved_until ? K.when(h.reserved_until) : '']])].filter((r) => r[1]) },
     { type: 'note', tone: 'warn', title: 'Pay only into this escrow account', text: "Use the reference exactly so we can match your transfer, then tap **I've sent the transfer** on your dashboard." }] : [];
+  // approved by the team before the email address was confirmed: the button confirms it and signs them in, so they can use
+  // their account at once. Only the owner of the inbox has the link; it works once, for 3 days.
+  let enter = null;
+  if (!smileId && !u.email_verified && !require('./marts').isPlaceholderEmail(u.email)) enter = `${config.appUrl}/#confirm?t=${(await require('./codes').issue('email_link', 'user', u.id, { minutes: 3 * 24 * 60, token: true })).value}`;
   const subject = certs.length ? `Your Tafiki account is verified: Certificate of Stake attached` : owed.length ? 'Your Tafiki account is verified: complete your bank transfer' : 'Your Tafiki account is verified';
   return sendEmail({ to: u.email, name: u.name.split(' ')[0], category: 'account', ref: u.id, subject, title: 'Your account is verified',
     extraBlocks: [...certBlocks, ...owedBlocks], ...(certData.length ? { fullName: u.name, certificates: certData } : {}),
     lead: smileId ? 'Smile ID has **confirmed your identity**, so your Tafiki account is now fully verified.' : 'Our team has **checked and verified your identity**, so your Tafiki account is now fully verified.',
-    blocks: [{ type: 'kv', title: 'Verification', rows: [['Name', retailer ? (u.shop || u.name) : u.name], ['Membership number', u.coop_no || ''], ['Checked by', smileId ? 'Smile ID (automatic)' : 'Tafiki team (manual review)'], ['Result', 'Verified'], ['Verified on', K.when()]].filter((r) => r[1]) }],
-    next: retailer ? ['Your mart portal is fully open: deliveries, sales and remittances.', 'Tafiki emails you when a package is assigned to your mart.']
+    blocks: [{ type: 'kv', title: 'Verification', rows: [['Name', retailer ? (u.shop || u.name) : u.name], ['Membership number', u.coop_no || ''], smileId ? ['Checked by', 'Smile ID (automatic)'] : ['Approved by', 'Tafiki'], ['Result', 'Verified'], ['Verified on', K.when()]].filter((r) => r[1]) }],
+    next: [...(enter ? ['Tap **Log in to my account** below. It confirms your email and signs you straight in. It works once, for 3 days; after that, sign in and ask for a new link.'] : []), ...(retailer ? ['Your mart portal is fully open: deliveries, sales and remittances.', 'Tafiki emails you when a package is assigned to your mart.']
       : [...(certs.length ? [`Your paid units are now confirmed. Your **Certificate${certs.length > 1 ? 's' : ''} of Stake** ${certs.length > 1 ? 'are' : 'is'} attached to this email.`] : []),
-        ...(owed.length ? [`**Your next step:** transfer ${owed.map(({ p }) => K.N(p.amount)).join(' and ')} to the escrow account below, using the reference as the narration.`] : ['**Your next step:** log in to your Tafiki account and buy units from the available FOODCORE Mart packages.']), 'You can now withdraw from your wallet to your bank account.', 'You can take part in every member offer from your dashboard.'],
-    cta: retailer ? { label: 'Open my mart portal', url: K.link('login') } : certs.length ? { label: 'Download my certificate', url: K.link('me-slots') } : owed.length ? { label: 'Open my stake', url: K.link('me-slots') } : { label: 'Log in and buy units', url: K.link('login') } });
+        ...(owed.length ? [`**Your next step:** transfer ${owed.map(({ p }) => K.N(p.amount)).join(' and ')} to the escrow account below, using the reference as the narration.`] : ['**Your next step:** log in to your Tafiki account and buy units from the available FOODCORE Mart packages.']), 'You can now withdraw from your wallet to your bank account.', 'You can take part in every member offer from your dashboard.'])],
+    cta: enter ? { label: 'Log in to my account', url: enter } : retailer ? { label: 'Open my mart portal', url: K.link('login') } : certs.length ? { label: 'Download my certificate', url: K.link('me-slots') } : owed.length ? { label: 'Open my stake', url: K.link('me-slots') } : { label: 'Log in and buy units', url: K.link('login') } });
 }
 async function handleResult(body) {
   const db = getDb(); const e = env();
@@ -322,7 +326,7 @@ async function handleResult(body) {
   if (ok && u.kyc_status !== 'verified') {
     // Smile ID can deliver the same result twice in the same instant: only the copy that changes the member's status
     // goes on to confirm their units and send the one "verified" email
-    const won = await db('users').where({ id: u.id }).whereNot({ kyc_status: 'verified' }).update({ kyc_status: 'verified', updated_at: new Date() });
+    const won = await db('users').where({ id: u.id }).whereNot({ kyc_status: 'verified' }).update({ kyc_status: 'verified', kyc_by: 'smile', updated_at: new Date() });
     if (!won) return chk;
     await activity.log({ type: 'system' }, 'kyc.verified', { type: 'user', id: u.id }, { provider: 'Smile ID', code });
     const certs = await require('./units').onKycVerified(u.id, { type: 'system' }, { quiet: true });

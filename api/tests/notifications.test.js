@@ -25,7 +25,7 @@ test('account emails show in Notifications; codes and links do not', async () =>
 test('manual verification by an admin sends "Your Tafiki account is verified" and a notification, not "details updated"', async () => {
   const r = await sup.patch('/api/admin/users/' + uid).send({ kycStatus: 'verified' }); assert.equal(r.status, 200, JSON.stringify(r.body));
   const v = await db('emails').where({ to_email: 'tolu@example.com', subject: 'Your Tafiki account is verified' });
-  assert.equal(v.length, 1); assert.match(v[0].body_text, /Tafiki team \(manual review\)/);
+  assert.equal(v.length, 1); assert.match(v[0].body_text, /Approved by[:\s]+Tafiki/i);
   assert.equal((await db('emails').where({ to_email: 'tolu@example.com', subject: 'Your Tafiki account details were updated' })).length, 0);
   const n = await a.get('/api/me/notifications'); assert.equal(n.body.notes[0].title, 'Your Tafiki account is verified'); assert.equal(n.body.notes[0].unread, true);
 });

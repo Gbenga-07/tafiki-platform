@@ -46,12 +46,13 @@ r.patch('/:id', requirePerm('members'), async (req, res) => {
   for (const k of ['name', 'phone', 'city', 'shop', 'area']) if (d[k] !== undefined) upd[k] = d[k];
   if (d.email) upd.email = lower(d.email);
   if (d.kycStatus) upd.kyc_status = d.kycStatus;
+  const by = d.kycStatus && d.kycStatus !== u.kyc_status ? { kyc_by: d.kycStatus === 'verified' ? 'team' : null } : {}; // approved by Tafiki
   if (d.bank) Object.assign(upd, { bank_name: d.bank.name || null, bank_account: d.bank.account || null, bank_account_name: d.bank.accountName || null });
   if (upd.shop && u.role === 'retailer' && !/^FOODCORE\s+\S/i.test(upd.shop)) throw bad('Mart names start with FOODCORE.');
   if (upd.email && upd.email !== u.email && (await db('users').where({ email: upd.email }).first())) throw new HttpError(409, 'That email is used by another account.');
   const changed = Object.keys(upd).filter((k) => String(u[k] ?? '') !== String(upd[k] ?? ''));
   if (!changed.length) return res.json({ user: present.userFull(u), changed: [] });
-  await db('users').where({ id: u.id }).update({ ...upd, updated_at: new Date() });
+  await db('users').where({ id: u.id }).update({ ...upd, ...by, updated_at: new Date() });
   await activity.log(me(req), 'member.edited_by_admin', { type: 'user', id: u.id }, { fields: changed });
   const certs = changed.includes('kyc_status') && upd.kyc_status === 'verified' ? await require('../lib/units').onKycVerified(u.id, me(req), { quiet: true }) : [];
   if (upd.email && require('../lib/marts').isPlaceholderEmail(u.email) && !require('../lib/marts').isPlaceholderEmail(upd.email)) {

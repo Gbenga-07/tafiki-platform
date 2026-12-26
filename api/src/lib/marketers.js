@@ -208,7 +208,7 @@ const stageCounts = (members, stakes) => { const by = (id) => stakes.filter((h) 
   return { stagePaid: paid, stageSelected: selected, stageJoined: members.length - paid - selected }; };
 const viewMarketer = (m) => m && ({ id: m.id, name: m.name, email: m.closed_email || m.email, phone: m.phone, city: m.city, state: m.state, code: m.closed_code || m.code, status: m.status, link: linkFor(m.closed_code || m.code),
   bank: m.bank_name ? { name: m.bank_name, accountLast4: String(m.bank_account || '').slice(-4), accountName: m.bank_account_name } : null,
-  hasPhoto: !!m.photo, idCheck: m.kyc_status || 'none', calledAt: m.called_at || null, autoApprove: autoApproveOn(), termsVersion: m.terms_version || null, agreedAt: m.agreed_at || null, createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
+  hasPhoto: !!m.photo, idCheck: m.kyc_status || 'none', idBy: m.kyc_status === 'verified' ? m.kyc_by || null : null, calledAt: m.called_at || null, autoApprove: autoApproveOn(), termsVersion: m.terms_version || null, agreedAt: m.agreed_at || null, createdAt: m.created_at, decidedAt: m.decided_at, decisionNote: m.decision_note });
 
 // The latest Smile ID result on a CME's identity check, for the team: what was checked and what Smile ID said.
 // why: the plain reason a result is waiting for the team. 'name' = fewer than two names match the ID or bank account; 'noselfie' = a phone number check.
@@ -445,12 +445,13 @@ const hadWelcome = async (m) => { const open = membersOpen(); const q = getDb()(
 const autoApproveOn = () => !/^(off|0|false|no|manual)$/i.test((process.env.CME_AUTO_APPROVE || '').trim());
 async function autoApprove(id) {
   if (!autoApproveOn()) return false; const db = getDb();
-  const k = await db('marketers').where({ id, status: 'pending', kyc_status: 'verified', email_verified: true }).update({ status: 'active', decided_by: null, decided_at: now(), decision_note: 'Approved automatically: identity verified by Smile ID', updated_at: now() });
+  const who = await db('marketers').where({ id }).first('kyc_by'); const team = !!who && who.kyc_by === 'team'; // identity approved by Tafiki, not by Smile ID
+  const k = await db('marketers').where({ id, status: 'pending', kyc_status: 'verified', email_verified: true }).update({ status: 'active', decided_by: null, decided_at: now(), decision_note: team ? 'Approved by Tafiki: identity confirmed by the team' : 'Approved automatically: identity verified by Smile ID', updated_at: now() });
   if (!k) return false; const m = await db('marketers').where({ id }).first(); live.add(m.code);
-  await activity.log({ type: 'system' }, 'marketer.approve', { type: 'marketer', id }, { auto: true, reason: 'Identity verified by Smile ID' });
-  await welcome(m, 'Smile ID has confirmed your identity and your account is open. Your personal link is ready to share.', true);
-  try { await require('./alerts').send('registrations', { ref: m.code, subject: `CME approved automatically: ${m.name}`, title: 'A CME was approved after their identity check',
-    lead: `**${m.name}** (${codeLabel(m.code)}) passed the Smile ID identity check and is now active.`, next: ['Call them to welcome them. You can suspend the account in Console > CMEs if anything is wrong.'] }); } catch (e) { console.error(e); }
+  await activity.log({ type: 'system' }, 'marketer.approve', { type: 'marketer', id }, { auto: true, reason: team ? 'Identity approved by Tafiki' : 'Identity verified by Smile ID' });
+  await welcome(m, (team ? 'Tafiki has approved' : 'Smile ID has confirmed') + ' your identity and your account is open. Your personal link is ready to share.', true);
+  try { await require('./alerts').send('registrations', { ref: m.code, subject: `CME approved${team ? '' : ' automatically'}: ${m.name}`, title: 'A CME was approved after their identity check',
+    lead: `**${m.name}** (${codeLabel(m.code)}) ${team ? 'was approved by Tafiki' : 'passed the Smile ID identity check'} and is now active.`, next: ['Call them to welcome them. You can suspend the account in Console > CMEs if anything is wrong.'] }); } catch (e) { console.error(e); }
   return true;
 }
 async function decidePayout(id, pay, admin, info = {}) {
