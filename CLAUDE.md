@@ -21,6 +21,13 @@ A second, separate copy on the same server for trying updates before they go liv
 - `sudo bash ~/tafiki-platform/scripts/test-site.sh copy-data`: replace the test data with a fresh copy of the live data
 Owner's rule: every update goes to the live site with the usual live update command. Use the test site first only when the owner specifically asks for that. Never point the test copy at the live database or give it live keys.
 
+## HOB, the AI Head of Business (console)
+The console assistant is HOB (`api/src/lib/hob.js`, routes in `api/src/routes/adminHob.js`, tables `hob_actions` and `hob_reports`). It needs `ANTHROPIC_API_KEY` in `api/.env`. The owner's specification sets what it may do:
+- It reads live data through tools and reports: answers in the console panel, a daily brief and a Monday business report emailed to the team only (addresses: HOB's own, else the owner alert addresses). Figures in reports are read by code; the model only words the priorities.
+- It changes one thing: it can **prepare** a mart set-up when a Super Admin instructs it and gives the name, address, city and state. Nothing is created until a Super Admin taps Confirm on the card; the set-up then runs through `api/src/lib/newpackage.js`, the same code as Console > Packages. Members and CMEs are emailed only if the admin said to announce it.
+- It never moves money, signs anything, changes prices, rates or Terms, admits members, overrides an identity check, edits records, deletes data or contacts members, CMEs or marts. Do not add a tool that does any of these without the owner's say-so in his own words.
+- The pause switch (Super Admin, in the HOB panel) stops answers, confirmations and reports.
+
 ## Commands (run in `api/`)
 - `npm ci --omit=dev`: install
 - `npm run migrate`: create or update tables
