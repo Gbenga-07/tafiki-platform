@@ -46,7 +46,9 @@ async function salesSince(db, since) {
   return { units: await sum(q(), 'units'), capital: await sum(q(), 'amount'), stakes: await num(q()), buyers: Number((await q().countDistinct({ n: 'user_id' }).first()).n) || 0 };
 }
 async function martProgress(db, s) {
-  const y = lagos().year; const target = Number((s.martTargets || {})[y]) || 0;
+  const tg = s.martTargets || {}; let y = lagos().year; // before the first target year, measure against the first target that is set
+  if (!Number(tg[y])) { const next = Object.keys(tg).map(Number).filter((k) => k > y && Number(tg[k])).sort((a, b) => a - b)[0]; if (next) y = next; }
+  const target = Number(tg[y]) || 0;
   const trading = await num(db('packages').where({ stage: 'trading' }).whereNull('deleted_at'));
   const funding = await num(db('packages').where({ stage: 'funding' }).whereNull('deleted_at'));
   const full = await num(db('packages').where({ stage: 'full' }).whereNull('deleted_at'));
@@ -85,6 +87,32 @@ async function fundingBoard(db) {
   }
   return out.sort((a, b) => a.unitsLeft - b.unitsLeft);
 }
+// The series behind the charts in a report and on the HOB reports page. Dates are Lagos dates (UTC+1, no clock changes).
+const lagosDay = (t) => new Date(new Date(t).getTime() + 3600e3).toISOString().slice(0, 10);
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+async function charts(db, days, f, fund, board) {
+  const today = lagosDay(Date.now()); const t0 = Date.parse(today + 'T00:00:00Z'); const weekly = days >= 7; let points;
+  const at = (i) => new Date(t0 + i * 864e5);
+  if (weekly) { // the last 8 weeks, Monday to Sunday
+    const mon = t0 - ((new Date(t0).getUTCDay() + 6) % 7) * 864e5;
+    points = Array.from({ length: 8 }, (_, i) => { const d = new Date(mon - (7 - i) * 7 * 864e5); return { from: d.toISOString().slice(0, 10), label: `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`, units: 0 }; });
+  } else points = Array.from({ length: 7 }, (_, i) => { const d = at(i - 6); return { from: d.toISOString().slice(0, 10), label: `${WD[d.getUTCDay()]} ${d.getUTCDate()}`, units: 0 }; });
+  const start = new Date(Date.parse(points[0].from + 'T00:00:00Z') - 3600e3);
+  for (const h of await db('holdings').whereIn('status', units.CONFIRMED).where('paid_at', '>=', start).select('units', 'paid_at')) {
+    const day = lagosDay(h.paid_at); let k = -1; for (let i = 0; i < points.length; i++) if (points[i].from <= day) k = i;
+    if (k >= 0) points[k].units += Number(h.units) || 0;
+  }
+  const members = () => db('users').where({ role: 'investor' }).whereNot({ status: 'closed' });
+  const bought = Number((await db('holdings').whereIn('status', units.HELD).countDistinct({ n: 'user_id' }).first()).n) || 0;
+  const targets = [];
+  if (f.sales.monthlyUnitTarget) targets.push({ label: 'Units this month', value: f.sales.unitsThisMonth, target: f.sales.monthlyUnitTarget, unit: 'units' });
+  if (f.marts.target) targets.push({ label: `Marts trading, ${f.marts.year} target`, value: f.marts.trading, target: f.marts.target, unit: 'marts' });
+  return { trend: { by: weekly ? 'week' : 'day', points }, targets,
+    funnel: [{ label: 'Registered', n: f.members.total }, { label: 'Email confirmed', n: await num(members().where({ email_verified: true })) }, { label: 'Identity verified', n: await num(members().where({ kyc_status: 'verified' })) }, { label: 'Bought units', n: bought }],
+    topCmes: board.cmes.filter((m) => m.unitsSoldInPeriod > 0).slice(0, 5).map((m) => ({ name: m.name, units: m.unitsSoldInPeriod })),
+    funding: fund.slice(0, 10).map((p) => ({ name: p.name, unitsConfirmed: p.unitsConfirmed, unitsTotal: p.unitsTotal, page: p.page })) };
+}
 // Everything a report needs, for the last `days` days.
 async function figures(days = 1) {
   const db = getDb(); const s = await settings(); const since = new Date(Date.now() - days * 864e5); const L = lagos();
@@ -93,12 +121,14 @@ async function figures(days = 1) {
   const fu = await followUps(db, 0); const board = await cmeBoard(db, since, 5); const fund = await fundingBoard(db);
   const sales = await salesSince(db, since); const month = await salesSince(db, monthStart);
   const members = () => db('users').where({ role: 'investor' }).whereNot({ status: 'closed' });
-  return { date: L.date, days, sales: { units: sales.units, capital: N(sales.capital), stakes: sales.stakes, buyers: sales.buyers, unitsThisMonth: month.units, capitalThisMonth: N(month.capital), monthlyUnitTarget: Number(s.monthlyUnitTarget) || 0,
+  const f = { date: L.date, days, sales: { units: sales.units, capital: N(sales.capital), stakes: sales.stakes, buyers: sales.buyers, unitsThisMonth: month.units, capitalThisMonth: N(month.capital), monthlyUnitTarget: Number(s.monthlyUnitTarget) || 0,
       unitsConfirmedEver: await sum(db('holdings').whereIn('status', units.CONFIRMED), 'units'), capitalConfirmedEver: overview.capitalInvested },
     members: { total: await num(members()), joined: await num(members().where('created_at', '>=', since)), verifiedWithoutAStake: fu.verifiedWithoutAStake.count, identityCheckNotFinished: fu.identityCheckNotFinished.count, emailNotConfirmed: fu.emailNotConfirmed.count },
     cmes: { active: board.active, joined: await num(db('marketers').where('created_at', '>=', since)), soldInPeriod: board.soldInPeriod, neverSold: board.neverSold, waitingForApproval: board.waitingForApproval, payoutsWaiting: board.payoutsWaiting, bonusesToFulfil: board.bonusesToFulfil, top: board.cmes.filter((m) => m.unitsSoldInPeriod > 0).map((m) => ({ name: m.name, units: m.unitsSoldInPeriod })) },
     marts: { ...(await martProgress(db, s)), closestToFull: fund.filter((p) => p.stage === 'funding').slice(0, 3).map((p) => ({ name: p.name, unitsConfirmed: p.unitsConfirmed, unitsTotal: p.unitsTotal })) },
     waiting: overview.tasks, hobActionsWaiting: await num(db('hob_actions').where({ status: 'waiting' }).where('created_at', '>=', new Date(Date.now() - ACTION_HOURS * 3600e3))) };
+  f.charts = await charts(db, days, f, fund, board);
+  return f;
 }
 
 /* ------------------------------------------------ mart set-up: prepared by HOB, confirmed by a Super Admin ------------------------------------------------ */
@@ -187,7 +217,7 @@ Rules:
 - Always call tools to read live data before giving any figure, name, count, rate or status. Never estimate or invent numbers. If a tool returns nothing, say so plainly. Call business_rules before quoting any rule or rate.
 - Lead with the answer in one line, then up to 6 short bullets. No tables, no headings. Quote naira amounts exactly as the tools give them and dates as e.g. 3 Dec 2026.
 - Give a view, not just data: say what you would do first and why, in a sentence.
-- Link to console pages as [[page-id|Label]]; page ids come from the tools (admin-pkg-…, admin-store-…, admin-inv-…) or: admin (dashboard), admin-slots (units and payments), admin-stores (packages), admin-shops (marts), admin-dispatch (deliveries), admin-audit (audit and reconciliation), admin-payouts, admin-transactions (withdrawals), admin-investors (members), admin-marketers (CMEs), admin-emails, admin-config (settings).
+- Link to console pages as [[page-id|Label]]; page ids come from the tools (admin-pkg-…, admin-store-…, admin-inv-…) or: admin (dashboard), admin-slots (units and payments), admin-stores (packages), admin-shops (marts), admin-dispatch (deliveries), admin-audit (audit and reconciliation), admin-payouts, admin-transactions (withdrawals), admin-investors (members), admin-marketers (CMEs), admin-emails, admin-hob (HOB reports and charts), admin-config (settings).
 What you may do:
 - You can prepare ONE kind of action: setting up a new FOODCORE Mart, with prepare_mart_setup, and only when a Super Admin instructs you in this conversation and gives the details. If a detail is missing (name, address or junction, city, state), ask for it; never guess. After preparing, tell the admin to check the card and tap Confirm. Never say a mart has been set up unless list_hob_actions shows it as done.
 - Everything else you cannot do, and you say where in the console a person does it: confirming payments, paying anyone, approving or suspending people, opening a package, audits, restocks, settings.
@@ -266,12 +296,22 @@ const recipients = async (s) => { const { emails } = require('./alerts'); const 
 function reportEmail(kind, f, priorities) {
   const span = kind === 'weekly' ? 'the last 7 days' : 'the last 24 hours'; const w = f.waiting || {}; const u = (n) => `${n} unit${Number(n) === 1 ? '' : 's'}`;
   const waitRows = [['Bank transfers to confirm', w.transfersToConfirm], ['Identity checks to review', w.idsToReview], ['Packages ready to open', f.marts.readyToOpen], ['Remittances to confirm', w.remittancesToConfirm], ['Audits due', w.auditsDue], ['Withdrawals to pay', w.withdrawalsToPay], ['Redemptions to settle', w.redemptionsToSettle], ['Refunds due', w.refundsDue], ['CME payouts to decide', f.cmes.payoutsWaiting], ['CME bonuses to fulfil', f.cmes.bonusesToFulfil], ['Mart set-ups waiting for you', f.hobActionsWaiting], ['Emails that failed', w.failedEmails]].filter((r) => r[1]).map((r) => [r[0], String(r[1])]);
+  const ch = f.charts || {}; const pct = (a, b) => (b ? Math.min(100, (a / b) * 100) : 0); const first = (ch.funnel && ch.funnel[0] && ch.funnel[0].n) || 0; const best = Math.max(1, ...(ch.topCmes || []).map((m) => m.units));
+  const share = (n) => (first ? ` · ${Math.round((n / first) * 100)}%` : '');
+  const visual = [
+    (ch.targets || []).length ? { type: 'bars', title: 'Progress against targets', rows: ch.targets.map((t) => ({ label: t.label, value: `${t.value} of ${t.target}`, pct: pct(t.value, t.target), tone: 'gold' })) } : null,
+    ch.trend ? { type: 'columns', title: ch.trend.by === 'week' ? 'Units confirmed each week · last 8 weeks' : 'Units confirmed each day · last 7 days', cols: ch.trend.points.map((p) => ({ label: p.label, n: p.units })), note: ch.trend.by === 'week' ? 'Each week runs Monday to Sunday, Lagos time. The date is the Monday.' : '' } : null,
+    first ? { type: 'bars', title: 'Members: from sign-up to units', rows: ch.funnel.map((x, i) => ({ label: x.label, value: i ? `${x.n}${share(x.n)}` : String(x.n), pct: pct(x.n, first) })) } : null,
+    (ch.topCmes || []).length ? { type: 'bars', title: `Top CMEs · units sold, ${span}`, rows: ch.topCmes.map((m) => ({ label: m.name, value: u(m.units), pct: pct(m.units, best) })) } : null,
+    (ch.funding || []).length ? { type: 'bars', title: 'Marts open for funding · units confirmed', rows: ch.funding.map((p) => ({ label: p.name, value: `${p.unitsConfirmed} of ${p.unitsTotal}`, pct: pct(p.unitsConfirmed, p.unitsTotal) })) } : null,
+  ].filter(Boolean);
   const blocks = [
     priorities.length ? { type: 'list', title: 'Top priorities', items: priorities } : { type: 'note', tone: 'info', title: 'Top priorities', text: 'Nothing is waiting on you today.' },
+    ...visual,
     { type: 'kv', title: 'Sales', rows: [[`Units confirmed, ${span}`, `${u(f.sales.units)} · ${f.sales.capital}`], ['Units confirmed this month', `${u(f.sales.unitsThisMonth)} · ${f.sales.capitalThisMonth}`], ['Monthly unit target', f.sales.monthlyUnitTarget ? u(f.sales.monthlyUnitTarget) : ''], ['Units confirmed to date', `${u(f.sales.unitsConfirmedEver)} · ${f.sales.capitalConfirmedEver}`]].filter((r) => r[1]) },
     { type: 'kv', title: 'Members', rows: [['Members', String(f.members.total)], [`Joined, ${span}`, String(f.members.joined)], ['Verified, no units yet', String(f.members.verifiedWithoutAStake)], ['Identity check not finished', String(f.members.identityCheckNotFinished)], ['Email not confirmed', String(f.members.emailNotConfirmed)]] },
-    { type: 'kv', title: 'Company Marketing Executives', rows: [['Active CMEs', String(f.cmes.active)], [`Joined, ${span}`, String(f.cmes.joined)], [`Sold units, ${span}`, String(f.cmes.soldInPeriod)], ['Not sold a unit yet', String(f.cmes.neverSold)], ...f.cmes.top.map((m, i) => [`Top seller ${i + 1}`, `${m.name} · ${u(m.units)}`])] },
-    { type: 'kv', title: `Marts · ${f.marts.year} target`, rows: [['Marts trading', f.marts.target ? `${f.marts.trading} of ${f.marts.target}` : String(f.marts.trading)], ['Ready to open', String(f.marts.readyToOpen)], ['Open for funding', String(f.marts.funding)], ...f.marts.closestToFull.map((p) => [p.name, `${p.unitsConfirmed} of ${u(p.unitsTotal)} confirmed`])] },
+    { type: 'kv', title: 'Company Marketing Executives', rows: [['Active CMEs', String(f.cmes.active)], [`Joined, ${span}`, String(f.cmes.joined)], [`Sold units, ${span}`, String(f.cmes.soldInPeriod)], ['Not sold a unit yet', String(f.cmes.neverSold)]] },
+    { type: 'kv', title: `Marts · ${f.marts.year} target`, rows: [['Marts trading', f.marts.target ? `${f.marts.trading} of ${f.marts.target}` : String(f.marts.trading)], ['Ready to open', String(f.marts.readyToOpen)], ['Open for funding', String(f.marts.funding)]] },
     waitRows.length ? { type: 'kv', title: 'Waiting in the console', rows: waitRows } : null,
   ].filter(Boolean);
   const dateWords = longDate();

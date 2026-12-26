@@ -17,6 +17,8 @@ r.get('/hob/status', async (req, res) => res.json(await hob.status(req.admin)));
 r.get('/hob/actions', async (req, res) => res.json({ actions: await hob.listActions(req.query.status ? String(req.query.status).slice(0, 12) : null) }));
 r.post('/hob/actions/:id/confirm', superOnly, async (req, res) => res.json({ action: await hob.confirmAction(req.params.id, req.admin) }));
 r.post('/hob/actions/:id/decline', superOnly, async (req, res) => res.json({ action: await hob.declineAction(req.params.id, req.admin) }));
+// The figures and chart series as they stand now, for the HOB reports page: the last day (7 daily bars) or 7 days (8 weekly bars).
+r.get('/hob/figures', async (req, res) => { const f = await hob.figures(String(req.query.days) === '7' ? 7 : 1); res.json({ figures: f, priorities: hob.rulePriorities(f) }); });
 r.get('/hob/reports', async (req, res) => res.json({ reports: await hob.listReports() }));
 // Send a brief or the weekly report now (it also goes by itself each morning, Lagos time).
 r.post('/hob/reports', requirePerm('settings'), async (req, res) => {

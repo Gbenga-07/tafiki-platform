@@ -27,6 +27,7 @@ The console assistant is HOB (`api/src/lib/hob.js`, routes in `api/src/routes/ad
 - It changes one thing: it can **prepare** a mart set-up when a Super Admin instructs it and gives the name, address, city and state. Nothing is created until a Super Admin taps Confirm on the card; the set-up then runs through `api/src/lib/newpackage.js`, the same code as Console > Packages. Members and CMEs are emailed only if the admin said to announce it.
 - It never moves money, signs anything, changes prices, rates or Terms, admits members, overrides an identity check, edits records, deletes data or contacts members, CMEs or marts. Do not add a tool that does any of these without the owner's say-so in his own words.
 - The pause switch (Super Admin, in the HOB panel) stops answers, confirmations and reports.
+- Console > HOB Reports (`admin-hob`, `window.faHob` in `web/index.html`) shows the same figures as charts, live and for every report sent, with HOB's settings. Charts in the emails are the `bars` and `columns` blocks in `api/src/lib/mailer.js`: plain table cells, so they show in every email app. Keep pictures and scripts out of them.
 
 ## Commands (run in `api/`)
 - `npm ci --omit=dev`: install

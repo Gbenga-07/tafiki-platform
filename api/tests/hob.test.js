@@ -116,6 +116,22 @@ test('the daily brief goes to the team once a day, with figures read from the da
   assert.equal(Number((await db('emails').where('subject', 'like', 'HOB%').count({ n: '*' }).first()).n), 1, 'one email, and only to the team');
   const f = await hob.figures(1);
   assert.equal(f.members.total, 1); assert.equal(f.marts.funding, 4); assert.equal(f.marts.trading, 0); assert.equal(f.sales.units, 0);
+  // the charts: drawn in the email as plain table cells, and their series kept with the report
+  assert.match(m.body_text, /UNITS CONFIRMED EACH DAY · LAST 7 DAYS/); assert.match(m.body_text, /MEMBERS: FROM SIGN-UP TO UNITS\nRegistered: 1/); assert.match(m.body_text, /MARTS OPEN FOR FUNDING · UNITS CONFIRMED\n.*0 of 50/);
+  assert.match(m.body_html, /bgcolor="#3B7419"/); assert.doesNotMatch(m.body_html, /<script|<img[^>]+chart/i);
+  assert.equal(f.charts.trend.by, 'day'); assert.equal(f.charts.trend.points.length, 7); assert.equal(f.charts.funnel[0].n, 1); assert.equal(f.charts.funding.length, 4);
+  assert.equal(f.marts.year, 2027, 'before 2027 it measures against the first target year'); assert.equal(f.marts.target, 25); assert.deepEqual(f.charts.targets.map((t) => t.target), [25]);
+  // units land in the right day and week (Lagos dates), and a monthly target adds its own bar
+  const member = await db('users').where({ email: 'ada@example.com' }).first(); const pkg = await db('packages').where({ name: 'FOODCORE Mart Ikotun' }).first(); const paid = new Date(Date.now() - 2 * 864e5);
+  await db('holdings').insert({ id: 'h-chart', ref: 'TFK-CH1', user_id: member.id, package_id: pkg.id, units: 4, amount: 4000000, status: 'reserved', signed_name: 'Ada Obi', signed_at: paid, agreement_version: 'v1', paid_at: paid, payment_verified: true, created_at: paid });
+  await sup.put('/api/admin/hob/settings').send({ monthlyUnitTarget: 40 });
+  const live = (await sup.get('/api/admin/hob/figures')).body; const pts = live.figures.charts.trend.points;
+  assert.equal(pts[4].units, 4, 'two days ago is the fifth of seven bars'); assert.equal(pts.reduce((a, x) => a + x.units, 0), 4); assert.ok(Array.isArray(live.priorities));
+  assert.equal(live.figures.charts.funnel[3].n, 1); assert.equal(live.figures.charts.funding[0].name, 'FOODCORE Mart Ikotun'); assert.equal(live.figures.charts.funding[0].unitsConfirmed, 4);
+  assert.equal(live.figures.charts.targets[0].target, 40);
+  const wk = (await sup.get('/api/admin/hob/figures?days=7')).body.figures.charts.trend; assert.equal(wk.by, 'week'); assert.equal(wk.points.length, 8); assert.equal(wk.points.reduce((a, x) => a + x.units, 0), 4);
+  assert.equal((await agent(app).get('/api/admin/hob/figures')).status, 401);
+  await db('holdings').where({ id: 'h-chart' }).del();
   // a Super Admin can send one now; the weekly report is separate
   const w = await sup.post('/api/admin/hob/reports').send({ kind: 'weekly' }); assert.equal(w.status, 200); assert.equal(w.body.sent, 1); assert.match(w.body.subject, /weekly business report/);
   assert.equal((await ops.post('/api/admin/hob/reports').send({ kind: 'daily' })).status, 403);
